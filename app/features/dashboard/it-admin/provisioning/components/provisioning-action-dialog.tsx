@@ -7,12 +7,16 @@ import * as api from '~/shared/api/generated/operations/provisioning-tasks'
 import { getSubscriptionListQueryKey } from '~/shared/api/generated/operations/subscriptions/subscription-list'
 import { getAssignmentExpiryQueueListQueryKey } from '~/shared/api/generated/operations/assignment-expiry'
 import { getGrantQueueListQueryKey } from '~/shared/api/generated/operations/grant-queue/grant-queue-list'
-import { useLicenseKeyList } from '~/shared/api/generated/operations/license-keys/license-key-list'
+import {
+  getLicenseKeyListQueryKey,
+  useLicenseKeyList
+} from '~/shared/api/generated/operations/license-keys/license-key-list'
 import { ItField, ItFormDialog, itInputClass } from '../../shared/components/it-form'
-import { ItQueryState, ItEmpty } from '../../shared/components/it-query-state'
+import { ItQueryState } from '../../shared/components/it-query-state'
 import { ItPagination } from '../../shared/components/it-pagination'
 import { useItMutationFeedback } from '../../shared/hooks/use-it-mutation-feedback'
 import type { TaskAction } from '../task-actions'
+import { buildK1Checklist, K1ChecklistFields, k1ChecklistProblem, type K1ChecklistTicks } from './k1-checklist-fields'
 
 export function ProvisioningActionDialog({
   task,
@@ -40,15 +44,25 @@ export function ProvisioningActionDialog({
   const [withdrawalReason, setWithdrawalReason] = useState('')
   const [keyId, setKeyId] = useState('')
   const [keyPage, setKeyPage] = useState(1)
-  const needsKey = action === 'complete' && task.plan?.provisioningType === 'K4'
+  const needsKey = action === 'complete' && task.kind === 'GRANT' && task.plan?.provisioningType === 'K4'
   const keys = useLicenseKeyList(
     { subscriptionId: task.subscriptionId ?? '', status: 'IN_STORE', withdrawn: 'false', page: keyPage, pageSize: 20 },
     { query: { enabled: needsKey && !!task.subscriptionId } }
+  )
+  const availableKeys = (keys.data?.data?.items ?? []).filter(
+    (key) => key.subscriptionId === task.subscriptionId && key.status === 'IN_STORE' && !key.withdrawnAt
   )
   const [accessState, setAccessState] = useState<'CUT' | 'UNTIL_PAID_END'>('UNTIL_PAID_END')
   const [paidThroughOn, setPaidThroughOn] = useState('')
   const [accessCutOn, setAccessCutOn] = useState('')
   const [accessEvidence, setAccessEvidence] = useState('')
+  const [k1Ticks, setK1Ticks] = useState<K1ChecklistTicks>({})
+  const completesK1 = action === 'revocation' && completion === 'RENEWAL_CANCELLED'
+  // The server decides the steps (5 or 6 for a departure, 2 otherwise) and they can change while another K1 seat
+  // of the same person is revoked, so the card is always read again before completing.
+  const card = api.useProvisioningTaskGet(task.id, { query: { enabled: completesK1, staleTime: 0 } })
+  const k1Template = completesK1 ? (card.data?.data?.task.k1Checklist ?? task.k1Checklist ?? null) : null
+  const k1Problem = k1Template ? k1ChecklistProblem(k1Template, k1Ticks) : null
   const feedback = useItMutationFeedback(
     [
       ['it-provisioning'],
@@ -56,6 +70,7 @@ export function ProvisioningActionDialog({
       api.getProvisioningTaskListQueryKey(),
       api.getProvisioningTaskGetQueryKey(task.id),
       getSubscriptionListQueryKey(),
+      getLicenseKeyListQueryKey(),
       getAssignmentExpiryQueueListQueryKey(),
       getGrantQueueListQueryKey()
     ],
@@ -98,13 +113,18 @@ export function ProvisioningActionDialog({
               ? {
                   paidThroughOn,
                   accessState,
-                  ...(accessState === 'CUT' ? { accessCutOn, accessEvidence: accessEvidence.trim() } : {})
+                  ...(accessState === 'CUT' ? { accessCutOn, accessEvidence: accessEvidence.trim() } : {}),
+                  ...(k1Template ? { k1Checklist: buildK1Checklist(k1Template, k1Ticks) } : {})
                 }
               : {})
           })
       }
     },
-    ...feedback
+    ...feedback,
+    onError: async (error) => {
+      setKeyId('')
+      await feedback.onError(error)
+    }
   })
   const needsEvidence =
     ['complete', 'accessCut'].includes(action) || (action === 'revocation' && completion !== 'ALREADY_GONE')
@@ -121,31 +141,36 @@ export function ProvisioningActionDialog({
       submitLabel={translate('confirm')}
       submitDisabled={
         (needsEvidence && !evidence.trim()) ||
-        (needsKey && (!task.subscriptionId || !keyId || keys.isError || keys.isFetching)) ||
+        (needsKey &&
+          (!task.subscriptionId ||
+            !availableKeys.some((key) => key.id === keyId) ||
+            keys.isError ||
+            keys.isFetching)) ||
         (['failure', 'closeFailed'].includes(action) && !reason.trim()) ||
         (action === 'revocation' &&
           completion === 'KEY_DEACTIVATED' &&
           keyDisposition === 'WITHDRAW' &&
           !withdrawalReason.trim()) ||
-        (action === 'revocation' && completion === 'ALREADY_GONE' && !note.trim())
+        (action === 'revocation' && completion === 'ALREADY_GONE' && !note.trim()) ||
+        (completesK1 && (card.isFetching || Boolean(k1Problem)))
       }
     >
       <p className='text-sm text-muted-foreground'>{translate(action === 'cancel' ? 'cancelHint' : 'confirmHint')}</p>
       {needsKey &&
         (task.subscriptionId ? (
           <ItQueryState query={keys}>
-            {keys.data?.data?.items.length ? (
+            {availableKeys.length ? (
               <>
                 <ItChoiceSelect
                   label={translate('availableKey')}
                   value={keyId}
-                  options={keys.data.data.items.map((item) => ({ value: item.id, label: item.masked }))}
+                  options={availableKeys.map((item) => ({ value: item.id, label: item.masked }))}
                   onChange={setKeyId}
                 />
                 <ItPagination
                   page={keyPage}
                   pageSize={20}
-                  total={keys.data.data.pagination.totalItems}
+                  total={keys.data?.data?.pagination.totalItems ?? 0}
                   onChange={(page) => {
                     setKeyPage(page)
                     setKeyId('')
@@ -153,7 +178,9 @@ export function ProvisioningActionDialog({
                 />
               </>
             ) : (
-              <ItEmpty />
+              <p role='status' className='text-sm'>
+                {translate('noFreeKeys')}
+              </p>
             )}
           </ItQueryState>
         ) : (
@@ -270,6 +297,7 @@ export function ProvisioningActionDialog({
               />
             </ItField>
           )}
+          {k1Template && <K1ChecklistFields template={k1Template} ticks={k1Ticks} onChange={setK1Ticks} />}
         </>
       )}
       {(action === 'accessCut' ||
