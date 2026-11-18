@@ -29,14 +29,14 @@ export function ItShadowItView({
   return (
     <div className='space-y-5'>
       <h1 className='text-2xl font-semibold tracking-tight [text-wrap:balance]'>{translate('title')}</h1>
-      {!id && (
+      <div hidden={!!id}>
         <AssessmentQueue
           onOpen={(requestId, canAct) => {
             setQueueAllowsAction(canAct)
             setId(requestId)
           }}
         />
-      )}
+      </div>
       {id && (
         <button type='button' className={itButtonClass} onClick={() => setId('')}>
           {translate('queue.back')}
@@ -51,7 +51,7 @@ export function ItShadowItView({
         }}
       >
         <div className='min-w-0 flex-1'>
-          <ItField label={translate('requestId')}>
+          <ItField label={translate('requestId')} hint={translate('fieldHints.requestId')}>
             <input
               required
               pattern='[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}'

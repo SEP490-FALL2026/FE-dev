@@ -10,11 +10,12 @@ import { accountWriteKeys } from '../hooks/use-super-admin-accounts'
 import { useAccountWriteGuard } from '../hooks/use-account-write-guard'
 import { useAdminSearch } from '../../shared/hooks/use-admin-search'
 
+const CANDIDATE_LIMIT = 5
+
 export function AccountInviteDialog({ onClose }: { onClose: () => void }) {
   const { t: translate } = useTranslation('adminAccounts')
   const [search, setSearch] = useState('')
   const [employeeId, setEmployeeId] = useState('')
-  const [email, setEmail] = useState('')
   const [role, setRole] = useState<DirectRole>('EMPLOYEE')
   const [invalid, setInvalid] = useState(false)
   const debouncedSearch = useAdminSearch(search)
@@ -22,6 +23,7 @@ export function AccountInviteDialog({ onClose }: { onClose: () => void }) {
     { ...(debouncedSearch ? { search: debouncedSearch } : {}) },
     { query: { retry: false } }
   )
+  const visibleCandidates = candidates.data?.data?.items.slice(0, CANDIDATE_LIMIT) ?? []
   const feedback = useAdminMutationFeedback(accountWriteKeys(undefined, employeeId), onClose)
   const guard = useAccountWriteGuard()
   const mutation = useAppUserCreate({
@@ -42,7 +44,6 @@ export function AccountInviteDialog({ onClose }: { onClose: () => void }) {
       pending={mutation.isPending}
       submitLabel={guard.remaining ? translate('retryIn', { count: guard.remaining }) : translate('inviteSubmit')}
       submitDisabled={guard.remaining > 0}
-      wide
       onSubmit={(event) => {
         event.preventDefault()
         if (mutation.isPending) return
@@ -50,8 +51,7 @@ export function AccountInviteDialog({ onClose }: { onClose: () => void }) {
           setInvalid(true)
           return
         }
-        if (guard.acquire())
-          mutation.mutate({ data: { employeeId, ...(email.trim() ? { loginEmail: email.trim() } : {}), role } })
+        if (guard.acquire()) mutation.mutate({ data: { employeeId, role } })
       }}
     >
       <AdminField label={translate('employeeSearch')}>
@@ -64,11 +64,17 @@ export function AccountInviteDialog({ onClose }: { onClose: () => void }) {
           onChange={(event) => setSearch(event.target.value)}
         />
       </AdminField>
-      <fieldset className='grid gap-2'>
-        <legend className='mb-2 text-sm font-medium'>{translate('employee')}</legend>
+      <fieldset className='grid min-w-0 gap-2'>
+        <legend className='mb-2 text-sm font-medium'>
+          {translate('employee')}
+          <span aria-hidden className='ml-1 text-danger'>
+            *
+          </span>
+        </legend>
+        <p className='text-xs text-muted-foreground'>{translate('employeeHelp')}</p>
         <AdminQueryState query={candidates}>
           {!candidates.data?.data?.items.length && <AdminEmpty />}
-          {candidates.data?.data?.items.map((candidate) => (
+          {visibleCandidates.map((candidate) => (
             <label
               key={candidate.id}
               className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-md border p-3 transition-colors ${employeeId === candidate.id ? 'border-primary/40 bg-primary-soft' : 'border-border hover:bg-surface-subtle'}`}
@@ -80,37 +86,28 @@ export function AccountInviteDialog({ onClose }: { onClose: () => void }) {
                 checked={employeeId === candidate.id}
                 onChange={() => {
                   setEmployeeId(candidate.id)
-                  setEmail(candidate.workEmail ?? '')
                   setInvalid(false)
                 }}
               />
-              <span>
+              <span className='min-w-0 [overflow-wrap:anywhere]'>
                 {candidate.employeeCode} · {candidate.fullName}
                 <span className='block text-xs text-muted-foreground'>{candidate.department ?? translate('none')}</span>
               </span>
             </label>
           ))}
         </AdminQueryState>
-        <p className='text-xs text-muted-foreground'>{translate('candidateLimit')}</p>
+        <p className='text-xs text-muted-foreground'>{translate('candidateLimit', { count: CANDIDATE_LIMIT })}</p>
         {invalid && (
           <p role='alert' className='text-sm text-danger'>
             {translate('selectEmployee')}
           </p>
         )}
       </fieldset>
-      <AdminField label={translate('loginEmail')}>
-        <input
-          className={adminInputClass}
-          type='email'
-          maxLength={254}
-          placeholder={translate('loginEmailPlaceholder')}
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-        />
-      </AdminField>
-      <p className='text-xs text-muted-foreground'>{translate('emailHint')}</p>
+      <p className='text-xs text-muted-foreground'>{translate('emailFromPersonnel')}</p>
       <fieldset>
         <legend className='mb-2 text-sm font-medium'>{translate('role')}</legend>
+        <p className='text-xs text-muted-foreground'>{translate('inviteRoleHelp')}</p>
+        <p className='mt-2 text-xs leading-relaxed text-muted-foreground'>{translate('spendingApproverInviteHelp')}</p>
         {directRoles
           .filter((value) => value !== 'SPENDING_APPROVER')
           .map((value) => (

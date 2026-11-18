@@ -1,4 +1,28 @@
 export const itPurchases = {
+  listTitle: 'Contracts',
+  contractOverview: 'Contract details',
+  contractInformation: 'Contract information',
+  contractNumber: 'Contract number',
+  endDate: 'Effective end date',
+  noEndDate: 'No end date',
+  createdAt: 'Created {{date}}',
+  noSubscriptions: 'No subscriptions are linked to this contract.',
+  noDocuments: 'No attachments have been uploaded.',
+  subscriptionsTruncated: 'Only some linked subscriptions are shown.',
+  documentsTruncated: 'Only some attachments are shown.',
+  vendor: 'Provider',
+  vendorHint: 'Choose a provider from the catalog.',
+  startDate: 'Effective start date',
+  startDateHint: 'Choose the date the contract takes effect.',
+  contractListHint: 'Choose a contract to view its linked subscriptions and documents.',
+  subscriptions: 'Linked subscriptions',
+  documents: 'Attachments',
+  contractStates: {
+    INCOMPLETE: 'Incomplete',
+    NOT_YET_EFFECTIVE: 'Not yet effective',
+    ACTIVE: 'Active',
+    EXPIRED: 'Expired'
+  },
   back: 'Back',
   help: {
     name: 'Use the agreement name shown in the signed contract so it can be identified later.',
