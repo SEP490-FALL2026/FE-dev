@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Ghost } from 'lucide-react'
+import { ItPageHeader } from '../shared/components/it-page-header'
 import { useSearchParams } from 'react-router'
 import { ItChoiceSelect } from '../shared/components/it-choice-select'
 import { OptimizationEscalation } from './components/optimization-escalation'
@@ -22,6 +24,7 @@ import { useItMutationFeedback } from '../shared/hooks/use-it-mutation-feedback'
 
 export function ItOptimizationView() {
   const { t } = useTranslation('itOptimization')
+  const { t: translatePlaceholder } = useTranslation('itPlaceholders')
   const [params, setParams] = useSearchParams()
   const update = (key: string, value: string) =>
     setParams((previous) => {
@@ -78,19 +81,25 @@ export function ItOptimizationView() {
   if (selectedId)
     return (
       <section className='space-y-5'>
-        <button type='button' className={itButtonClass} onClick={() => setSelectedId('')}>
-          {t('optimization.back')}
-        </button>
         <ItQueryState query={detail}>
           {selected && (
             <>
-              <h1 className='text-2xl font-semibold'>
-                {selected.application.applicationName} · {selected.plan.planName}
-              </h1>
+              <ItPageHeader
+                icon={Ghost}
+                eyebrow={t('optimization.title')}
+                title={`${selected.application.applicationName} · ${selected.plan.planName}`}
+                actions={
+                  <button type='button' className={itButtonClass} onClick={() => setSelectedId('')}>
+                    {t('optimization.back')}
+                  </button>
+                }
+              />
               <dl className='grid gap-4 rounded-lg border border-border bg-surface p-5 sm:grid-cols-2'>
                 <div>
                   <dt className='text-sm text-muted-foreground'>{t('optimization.holder')}</dt>
-                  <dd>{selected.holder?.employeeCode ?? t('unavailable')}</dd>
+                  <dd>
+                    {selected.holder?.employeeCode ?? t(selected.group === 'G1' ? 'vacantHolder' : 'holderUnavailable')}
+                  </dd>
                 </div>
                 <div>
                   <dt className='text-sm text-muted-foreground'>{t('optimization.group')}</dt>
@@ -149,6 +158,7 @@ export function ItOptimizationView() {
             <p className='text-sm text-muted-foreground'>{t('optimization.returnHint')}</p>
             <ItField label={t('reason')} hint={t('optimization.reasonHint')}>
               <textarea
+                placeholder={translatePlaceholder('reason')}
                 className={itInputClass}
                 value={reason}
                 minLength={3}
@@ -163,11 +173,8 @@ export function ItOptimizationView() {
     )
   return (
     <section className='space-y-5'>
-      <header>
-        <h1 className='text-2xl font-semibold'>{t('optimization.title')}</h1>
-        <p className='text-sm text-muted-foreground'>{t('optimization.description')}</p>
-      </header>
-      <div className='flex flex-wrap gap-3'>
+      <ItPageHeader icon={Ghost} title={t('optimization.title')} subtitle={t('optimization.description')} />
+      <div className='soft-panel grid gap-4 p-4 sm:grid-cols-2'>
         <ItChoiceSelect
           label={t('status')}
           value={state ?? ''}
@@ -205,9 +212,10 @@ export function ItOptimizationView() {
             ...Object.values(GhostSeatRecommendationListTier).map((value) => ({ value, label: t(value) }))
           ]}
         />
+        <p className='text-sm text-muted-foreground sm:col-span-2'>{t('selectionHint')}</p>
         <button
           type='button'
-          className={itButtonClass}
+          className={`${itButtonClass} sm:col-span-2 sm:justify-self-end`}
           disabled={!Object.keys(selectedIds).length}
           onClick={() => setEscalating(true)}
         >
@@ -218,39 +226,48 @@ export function ItOptimizationView() {
         {query.data?.data?.items.length ? (
           <div className='divide-y divide-border rounded-lg border border-border bg-surface'>
             {query.data.data.items.map((item) => (
-              <article key={item.id} className='flex flex-wrap items-center justify-between gap-4 p-4'>
+              <article key={item.id} className='flex items-center gap-3 p-4'>
                 {(item.group === 'G3' || item.group === 'G4') && item.tier === 'MONITOR' && item.state === 'OPEN' && (
-                  <input
-                    type='checkbox'
-                    aria-label={t('select', {
-                      employee: item.holder?.employeeCode ?? t('unavailable'),
-                      application: item.application.applicationName
-                    })}
-                    checked={!!selectedIds[item.id]}
-                    disabled={!selectedIds[item.id] && Object.keys(selectedIds).length >= 100}
-                    onChange={(event) =>
-                      setSelectedIds((previous) => {
-                        const next = { ...previous }
-                        if (event.target.checked)
-                          next[item.id] = [item.holder?.employeeCode, item.application.applicationName]
-                            .filter(Boolean)
-                            .join(' · ')
-                        else delete next[item.id]
-                        return next
-                      })
-                    }
-                  />
+                  <label className='flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md hover:bg-surface-subtle has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary'>
+                    <input
+                      type='checkbox'
+                      className='size-4 cursor-pointer'
+                      aria-label={t('select', {
+                        employee: item.holder?.employeeCode ?? t('unavailable'),
+                        application: item.application.applicationName
+                      })}
+                      checked={!!selectedIds[item.id]}
+                      disabled={!selectedIds[item.id] && Object.keys(selectedIds).length >= 100}
+                      onChange={(event) =>
+                        setSelectedIds((previous) => {
+                          const next = { ...previous }
+                          if (event.target.checked)
+                            next[item.id] = [item.holder?.employeeCode, item.application.applicationName]
+                              .filter(Boolean)
+                              .join(' · ')
+                          else delete next[item.id]
+                          return next
+                        })
+                      }
+                    />
+                  </label>
                 )}
-                <div>
+                <div className='min-w-0 flex-1'>
                   <h2 className='font-medium'>
                     {item.application.applicationName} · {item.plan.planName}
                   </h2>
-                  <p className='text-sm text-muted-foreground'>{item.holder?.employeeCode ?? t('unavailable')}</p>
+                  <p className='text-sm text-muted-foreground'>
+                    {item.holder?.employeeCode ?? t(item.group === 'G1' ? 'vacantHolder' : 'holderUnavailable')}
+                  </p>
+                  <p className='text-sm text-muted-foreground'>
+                    {t(`optimization.groups.${item.group}`, { defaultValue: t('unavailable') })}
+                    {item.tier && <> · {t(item.tier, { defaultValue: t('unavailable') })}</>}
+                  </p>
                   <p className='text-sm'>
                     {t(`optimization.states.${item.state}`, { defaultValue: t('unavailable') })}
                   </p>
                 </div>
-                <button type='button' className={itButtonClass} onClick={() => setSelectedId(item.id)}>
+                <button type='button' className={`${itButtonClass} shrink-0`} onClick={() => setSelectedId(item.id)}>
                   {t('details')}
                 </button>
               </article>

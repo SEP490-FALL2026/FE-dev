@@ -6,10 +6,13 @@
     searchApplication: 'Search by the name of an existing application in the shared catalogue.',
     softwareName: 'Enter the display name for the internal software being added to the catalogue.'
   },
-  checklistHint: 'Answer each question before completing the assessment.',
-  reasonHint: 'Explain the reason for refusal to the requester.',
-  alternativeHint: 'Describe an alternative if available.',
+  checklistHint: 'Answer each question. A No blocks completion and can provide the reason for rejection or return.',
+  reasonHint: 'Enter a reason or answer No to a relevant checklist question.',
+  alternativeHint: 'For uncontrollable software, describe an alternative or select a catalog plan.',
   title: 'Software requests outside the catalog',
+  eyebrow: 'New software assessment',
+  subtitle: 'Open a request from the queue to classify it, record the quote and add the software to the catalog.',
+  sections: { proposal: 'Requester proposal', assessment: 'Assessment result' },
   placeholders: {
     vendorName: 'e.g. Miro',
     plannedPlanName: 'e.g. Business',
@@ -38,7 +41,8 @@
       COMPLETABLE: 'Ready to complete',
       INCOMPLETE: 'Assessment incomplete',
       INTERNAL_BY_REGISTRATION: 'Internal registration required',
-      UNCONTROLLABLE: 'Control risk requires review'
+      UNCONTROLLABLE: 'Control risk requires review',
+      FREE_PLAN: 'Register an internal plan and reject the proposal'
     }
   },
   catalogLink: {
@@ -85,11 +89,14 @@
   requestId: 'Request ID',
   lookup: 'Open assessment',
   refresh: 'Refresh',
+  clearEquivalent: 'Remove equivalent plan',
   status: 'Status',
   unfilled: 'Not recorded',
   save: 'Save assessment',
   complete: 'Complete assessment',
   reject: 'Reject proposal',
+  return: 'Return for revision',
+  decisions: { title: 'Assessment decisions' },
   confirm: 'Confirm',
   saved: 'Assessment updated',
   reason: 'Reason',
@@ -126,7 +133,7 @@
     grantRevokeMethod: 'Grant and revoke method',
     controlRiskNote: 'Control risk evidence',
     proposedBusinessOwnerEmployeeId: 'Proposed business owner employee ID',
-    equivalentPlanId: 'Equivalent catalog plan ID'
+    equivalentPlanId: 'Equivalent catalog plan'
   },
   values: {
     K1: 'Individual account',

@@ -6,6 +6,7 @@ import { EmployeeLookup } from './employee-lookup'
 import { DepartmentLookup } from './department-lookup'
 import { EmployeeDepartmentSelect } from './employee-department-select'
 import { NoticeEventLookup, type NoticeEventSource } from './notice-event-lookup'
+import { AdminSelect } from './admin-select'
 
 export interface PersonnelField {
   name: string
@@ -21,6 +22,7 @@ export interface PersonnelField {
   pattern?: string
   eventSource?: NoticeEventSource
   employeeId?: string
+  description?: string
 }
 export const basisFields: PersonnelField[] = [
   { name: 'type', options: ['HR_DECISION', 'APPROVED_APPLICATION', 'WRITTEN_DIRECTIVE'] },
@@ -80,7 +82,13 @@ export function PersonnelForm({
   const { t: translate } = useTranslation('adminPersonnel')
   const [validation, setValidation] = useState(false)
   const [departmentReady, setDepartmentReady] = useState(false)
-  const [checkedFields, setCheckedFields] = useState<Record<string, boolean>>({})
+  const [checkedFields, setCheckedFields] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(
+      fields
+        .filter((field) => field.type === 'checkbox' && (field.initial === 'true' || field.initial === 'on' || Boolean(field.initial)))
+        .map((field) => [field.name, true])
+    )
+  )
   const [employmentType, setEmploymentType] = useState(
     fields.find((field) => field.name === 'employmentType')?.initial ?? ''
   )
@@ -126,7 +134,10 @@ export function PersonnelForm({
                   !field.fixed &&
                   !(field.optionalWhenChecked && checkedFields[field.optionalWhenChecked])
                 }
-                description={translate(`fieldHelp.${field.name}`, { defaultValue: translate('fieldHelp.default') })}
+                description={
+                  field.description ??
+                  translate(`fieldHelp.${field.name}`, { defaultValue: translate('fieldHelp.default') })
+                }
                 error={errors[field.name]}
               >
                 {field.fixed ? (
@@ -154,23 +165,20 @@ export function PersonnelForm({
                 ) : field.name === 'eventId' && field.eventSource && field.employeeId ? (
                   <NoticeEventLookup source={field.eventSource} employeeId={field.employeeId} />
                 ) : field.options ? (
-                  <select
+                  <AdminSelect
                     name={field.name}
-                    aria-invalid={!!errors[field.name] || undefined}
+                    invalid={!!errors[field.name]}
                     required={!field.optional}
                     defaultValue={field.initial ?? ''}
-                    className={adminInputClass}
-                    onChange={
-                      field.name === 'employmentType' ? (event) => setEmploymentType(event.target.value) : undefined
-                    }
-                  >
-                    <option value=''>{translate('choose')}</option>
-                    {field.options.map((option) => (
-                      <option key={option} value={option}>
-                        {translate(`codes.${option}`, { defaultValue: translate('unknown') })}
-                      </option>
-                    ))}
-                  </select>
+                    options={field.options.map((option) => ({
+                      value: option,
+                      label: translate(`codes.${option}`, { defaultValue: translate('unknown') })
+                    }))}
+                    placeholder={translate('ui.pickOption', {
+                      field: translate(`fields.${field.name}`, { defaultValue: translate('unknown') }).toLowerCase()
+                    })}
+                    onChange={field.name === 'employmentType' ? (next) => setEmploymentType(next) : undefined}
+                  />
                 ) : (
                   <input
                     name={field.name}
@@ -179,7 +187,12 @@ export function PersonnelForm({
                     pattern={field.type === 'uuid' ? uuidPattern : field.pattern}
                     minLength={field.minLength}
                     maxLength={field.maxLength}
-                    defaultValue={field.initial}
+                    defaultValue={field.type === 'checkbox' ? undefined : field.initial}
+                    defaultChecked={
+                      field.type === 'checkbox'
+                        ? field.initial === 'true' || field.initial === 'on' || Boolean(field.initial)
+                        : undefined
+                    }
                     placeholder={
                       field.type === 'checkbox' || field.type === 'date'
                         ? undefined

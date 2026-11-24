@@ -6,10 +6,13 @@ export const itNewSoftware = {
     searchApplication: 'Tìm theo tên ứng dụng đã có trong danh mục dùng chung.',
     softwareName: 'Nhập tên hiển thị của phần mềm nội bộ sẽ được tạo trong danh mục.'
   },
-  checklistHint: 'Trả lời từng câu hỏi để hoàn tất đánh giá.',
-  reasonHint: 'Mô tả lý do từ chối để người gửi hiểu quyết định.',
-  alternativeHint: 'Ghi phương án thay thế nếu có.',
+  checklistHint: 'Trả lời từng câu hỏi. Chọn Không sẽ chặn hoàn tất và có thể làm lý do từ chối hoặc trả về.',
+  reasonHint: 'Ghi lý do hoặc chọn Không ở câu hỏi liên quan để hệ thống ghi lý do.',
+  alternativeHint: 'Khi không kiểm soát được, cần ghi phương án thay thế hoặc chọn gói trong danh mục.',
   title: 'Yêu cầu phần mềm ngoài danh mục',
+  eyebrow: 'Thẩm định phần mềm mới',
+  subtitle: 'Mở một yêu cầu trong hàng đợi để phân loại, ghi báo giá và đưa phần mềm vào danh mục.',
+  sections: { proposal: 'Đề xuất của người gửi', assessment: 'Kết quả thẩm định' },
   placeholders: {
     vendorName: 'Ví dụ: Miro',
     plannedPlanName: 'Ví dụ: Business',
@@ -38,7 +41,8 @@ export const itNewSoftware = {
       COMPLETABLE: 'Đủ điều kiện hoàn tất',
       INCOMPLETE: 'Chưa đủ thông tin',
       INTERNAL_BY_REGISTRATION: 'Cần đăng ký phần mềm nội bộ',
-      UNCONTROLLABLE: 'Cần rà soát rủi ro kiểm soát'
+      UNCONTROLLABLE: 'Cần rà soát rủi ro kiểm soát',
+      FREE_PLAN: 'Cần đăng ký gói nội bộ và từ chối đề xuất'
     }
   },
   catalogLink: {
@@ -84,11 +88,14 @@ export const itNewSoftware = {
   requestId: 'ID yêu cầu',
   lookup: 'Mở thẩm định',
   refresh: 'Tải lại',
+  clearEquivalent: 'Bỏ gói tương đương',
   status: 'Trạng thái',
   unfilled: 'Chưa ghi nhận',
   save: 'Lưu thẩm định',
   complete: 'Hoàn tất thẩm định',
   reject: 'Từ chối đề xuất',
+  return: 'Trả về bổ sung',
+  decisions: { title: 'Đã thẩm định' },
   confirm: 'Xác nhận',
   saved: 'Đã cập nhật thẩm định',
   reason: 'Lý do',
@@ -123,7 +130,7 @@ export const itNewSoftware = {
     grantRevokeMethod: 'Cách cấp và thu hồi',
     controlRiskNote: 'Bằng chứng rủi ro kiểm soát',
     proposedBusinessOwnerEmployeeId: 'ID nhân viên phụ trách nghiệp vụ đề xuất',
-    equivalentPlanId: 'ID gói tương đương trong danh mục'
+    equivalentPlanId: 'Gói tương đương trong danh mục'
   },
   values: {
     K1: 'Tài khoản cá nhân',

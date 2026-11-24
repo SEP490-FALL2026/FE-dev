@@ -147,19 +147,14 @@ export const financeSettings = {
     codeInvalid: 'Chỉ gồm chữ, số, dấu chấm, gạch ngang hoặc gạch dưới và phải bắt đầu bằng chữ hoặc số.',
     name: 'Tên',
     department: 'Phòng ban',
-    pickDepartment: 'Chọn phòng ban',
+    pickDepartment: 'Chọn phòng ban, gõ để tìm',
     noDepartments:
       'Năm {{year}} chưa có kỳ lập ngân sách nên chưa có danh sách phòng. Hãy tạo kỳ lập ngân sách của năm đó trước.',
     allLinked: 'Mọi phòng đều đã có trung tâm chi phí ở năm {{year}}.',
     rename: 'Đổi tên',
     renameTitle: 'Đổi tên {{code}}',
     renameSubmit: 'Lưu tên',
-    renameHint: 'Chỉ đổi tên; mã, phòng và lịch sử giữ nguyên.',
-    deactivate: 'Ngừng dùng',
-    deactivateTitle: 'Ngừng dùng {{code}}',
-    deactivateSubmit: 'Ngừng dùng trung tâm chi phí',
-    deactivateHint:
-      'Phòng sẽ quay lại trạng thái cấu hình tài chính chưa hoàn tất nên yêu cầu có tiền của phòng chưa gửi được cho tới khi thêm trung tâm chi phí mới. Bị từ chối khi còn yêu cầu hoặc khoản cam kết đang gắn vào.'
+    renameHint: 'Chỉ đổi tên; mã, phòng và lịch sử giữ nguyên.'
   },
   costCentersDescription: 'Trung tâm chi phí của từng phòng ban cùng ngân sách hiện hành theo năm.',
   vendorTaxDescription: 'Nhóm thuế và dòng thuế của từng nhà cung cấp, dùng để ước tính chi phí sau thuế.',
@@ -249,7 +244,7 @@ export const financeSettings = {
   renewals: {
     title: 'Điều chỉnh thuê bao',
     description:
-      'Kết quả IT Admin đã ghi khi tới điểm điều chỉnh của từng thuê bao kho dùng chung (gia hạn, giảm, tăng hoặc hủy) và các mốc hạn đã qua mà chưa ghi kết quả. Tài chính chỉ xem.',
+      'Kết quả IT Admin đã ghi khi tới điểm điều chỉnh của từng thuê bao kho dùng chung (gia hạn, giảm, tăng hoặc hủy). Tài chính chỉ xem.',
     back: 'Về danh sách',
     cases: 'Các lần ghi kết quả',
     software: 'Phần mềm',
@@ -330,15 +325,6 @@ export const financeSettings = {
       recorded: 'Kỳ này đã có kết quả được ghi.',
       none: 'Thuê bao này chưa có điểm điều chỉnh. Chỉ thuê bao kho dùng chung có thời hạn đang hoạt động mới có, và máy chủ cần bản hỗ trợ việc này.',
       incomplete: 'Thiếu ngày trên thuê bao nên chưa tính được điểm điều chỉnh.'
-    },
-    events: {
-      title: 'Mốc hạn đã qua',
-      hint: 'Quá ngày gia hạn mà chưa ghi kết quả trong khi vẫn còn người giữ suất: thuê bao tự gia hạn ngoài ý muốn hoặc bị đánh dấu hết hạn.',
-      kind: 'Sự kiện',
-      allKinds: 'Mọi sự kiện',
-      kinds: { AUTO_RENEWAL_INCIDENT: 'Tự gia hạn ngoài ý muốn', EXPIRY_MARKED: 'Đánh dấu hết hạn' },
-      milestoneDate: 'Ngày mốc',
-      recordedOn: 'Ngày ghi nhận'
     }
   },
   catalogDetail: {

@@ -41,6 +41,7 @@ export function ManagerSoftwareProposalForm({ departmentId, onClose }: { departm
   return (
     <Dialog
       presentation='sheet'
+      size='lg'
       title={t('departmentSoftware.propose')}
       hint={t('departmentSoftware.proposalHint')}
       onClose={() => {
@@ -61,24 +62,22 @@ export function ManagerSoftwareProposalForm({ departmentId, onClose }: { departm
           }}
         >
           <fieldset disabled={action.blocked} className='space-y-4'>
-            <div className='grid items-start gap-4 sm:grid-cols-2'>
-              <ManagerCatalogApplication
-                value={application}
-                disabled={action.blocked}
-                onChange={(choice) => {
-                  setApplication(choice)
-                  setPlan(null)
-                }}
-              />
-              <ManagerCatalogPlans
-                key={application?.value ?? 'none'}
-                applicationId={application?.value ?? ''}
-                value={plan}
-                onChange={setPlan}
-                disabled={action.blocked || !application}
-                guidanceOnly
-              />
-            </div>
+            <ManagerCatalogApplication
+              value={application}
+              disabled={action.blocked}
+              onChange={(choice) => {
+                setApplication(choice)
+                setPlan(null)
+              }}
+            />
+            <ManagerCatalogPlans
+              key={application?.value ?? 'none'}
+              applicationId={application?.value ?? ''}
+              value={plan}
+              onChange={setPlan}
+              disabled={action.blocked || !application}
+              guidanceOnly
+            />
             <div className='flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground'>
               <p className='max-w-prose'>{t('departmentSoftware.optionalPlan')}</p>
               {plan && <ManagerButton onClick={() => setPlan(null)}>{t('departmentSoftware.allPlans')}</ManagerButton>}
@@ -89,6 +88,7 @@ export function ManagerSoftwareProposalForm({ departmentId, onClose }: { departm
                 name='reason'
                 maxLength={500}
                 rows={3}
+                placeholder={manager('ui.placeholders.proposalReason')}
                 value={reason}
                 onChange={(event) => setReason(event.target.value)}
                 className={managerInputClass}

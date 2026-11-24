@@ -27,6 +27,8 @@ import { BoundaryState } from '../enums/boundary-state'
 import { grantStockDecision } from '../grant-stock'
 import { ItDirectoryLookup } from '../../shared/components/it-directory-lookup'
 import { allProvisioningPages } from '../hooks/use-provisioning-departments'
+import { useAccumulatedOptions } from '../../shared/hooks/use-accumulated-options'
+import { usePlanGet } from '~/shared/api/generated/operations/plans/plan-get'
 
 function GrantDialog({
   request,
@@ -38,20 +40,32 @@ function GrantDialog({
   onCreated: (id: string) => void
 }) {
   const { t: translate } = useTranslation('itProvisioning')
+  const { t: translatePlaceholder } = useTranslation('itPlaceholders')
   const [draft, setDraft] = useState<GrantBodyDto>({
     requestId: request.requestId,
-    beneficiaryEmployeeId: request.beneficiary.employeeId
+    ...(request.type === 'GROUP_GRANT' ? { beneficiaryEmployeeId: request.beneficiary.employeeId } : {})
   })
+  const [accountEmail, setAccountEmail] = useState(
+    request.type === 'SERVICE_ACCOUNT' ? '' : (request.beneficiary.workEmail ?? '')
+  )
   const [page, setPage] = useState(1)
   const [purchaseReason, setPurchaseReason] = useState('')
   const [purchaseConfirmed, setPurchaseConfirmed] = useState(false)
   const needsPurchase = !!request.stock && request.stock.kind !== 'NONE' && request.stock.free === 0
   const decision = request.stock ? grantStockDecision(request.stock, purchaseReason) : { allowed: false as const }
-  const canSubmit = decision.allowed && (!needsPurchase || purchaseConfirmed)
+  const plan = usePlanGet(request.plan.planId, { query: { enabled: request.stock?.kind === 'NONE' } })
   const subscriptions = useQuery({
     queryKey: getSubscriptionListQueryKey({ planId: request.plan.planId, status: 'ACTIVE', page, pageSize: 20 }),
     queryFn: () => subscriptionList({ planId: request.plan.planId, status: 'ACTIVE', page, pageSize: 20 })
   })
+  const isNoStockPlan = request.stock?.kind === 'NONE'
+  const isK1 = isNoStockPlan && plan.data?.data?.provisioningType === 'K1'
+  const canSubmit =
+    decision.allowed &&
+    (!needsPurchase || purchaseConfirmed) &&
+    (!isNoStockPlan || (plan.isSuccess && !plan.isFetching && !!plan.data?.data?.provisioningType)) &&
+    (!isK1 ||
+      (subscriptions.isSuccess && !subscriptions.isFetching && !!subscriptions.data?.data?.pagination.totalItems))
   const feedback = useItMutationFeedback([
     ['it-provisioning'],
     ['it-grant-queue'],
@@ -64,6 +78,10 @@ function GrantDialog({
     mutationFn: () =>
       provisioningTaskGrant({
         ...draft,
+        ...(accountEmail.trim() &&
+        (request.type === 'SERVICE_ACCOUNT' || accountEmail.trim() !== request.beneficiary.workEmail?.trim())
+          ? { accountIdentifier: accountEmail.trim() }
+          : {}),
         ...(decision.allowed && 'purchase' in decision ? { purchase: decision.purchase } : {})
       }),
     onError: feedback.onError,
@@ -74,6 +92,13 @@ function GrantDialog({
     }
   })
   const data = subscriptions.data?.data
+  const subscriptionOptions = useAccumulatedOptions({
+    page,
+    items: data?.items,
+    resetKey: request.plan.planId,
+    onReset: () => setPage(1),
+    toOption: (item) => ({ value: item.id, label: item.planName })
+  })
   function update(key: keyof GrantBodyDto, value: string) {
     setDraft((previous) => ({ ...previous, [key]: value.trim() || undefined }))
   }
@@ -99,6 +124,16 @@ function GrantDialog({
           {translate('stockUnavailable')}
         </p>
       )}
+      {isNoStockPlan && <ItQueryState query={plan}>{null}</ItQueryState>}
+      {isK1 && <ItQueryState query={subscriptions}>{null}</ItQueryState>}
+      {isK1 &&
+        subscriptions.isSuccess &&
+        !subscriptions.isFetching &&
+        !subscriptions.data?.data?.pagination.totalItems && (
+          <p role='status' className='text-sm'>
+            {translate('noAvailableSubscription')}
+          </p>
+        )}
       {request.stock && request.stock.kind !== 'NONE' && (
         <div className='space-y-3'>
           <p className='text-sm'>
@@ -120,6 +155,7 @@ function GrantDialog({
               hint={translate(request.stock.inRevocation > 0 ? 'purchaseReasonRequired' : 'purchaseReasonOptional')}
             >
               <input
+                placeholder={translatePlaceholder('purchaseReason')}
                 className={itInputClass}
                 maxLength={500}
                 required={request.stock.inRevocation > 0}
@@ -130,35 +166,28 @@ function GrantDialog({
           )}
         </div>
       )}
-      <ItQueryState query={subscriptions}>
-        <ItChoiceSelect
-          label={translate('subscription')}
-          value={draft.subscriptionId ?? ''}
-          options={[
-            { value: '', label: translate('automaticSubscription') },
-            ...(data?.items.map((item) => ({ value: item.id, label: item.planName })) ?? [])
-          ]}
-          onChange={(value) => update('subscriptionId', value)}
-        />
-        {data && (
-          <ItPagination
-            page={page}
-            pageSize={20}
-            total={data.pagination.totalItems}
-            onChange={setPage}
-            disabled={mutation.isPending}
-          />
-        )}
-      </ItQueryState>
-      <ItField label={translate('account')} hint={translate('accountHint')}>
+      <ItChoiceSelect
+        label={translate('subscription')}
+        value={draft.subscriptionId ?? ''}
+        options={[{ value: '', label: translate('automaticSubscription') }, ...subscriptionOptions]}
+        loading={subscriptions.isFetching}
+        disabled={subscriptions.isError || mutation.isPending}
+        hasMore={!!data && page * 20 < data.pagination.totalItems}
+        onLoadMore={() => setPage((current) => current + 1)}
+        onChange={(value) => update('subscriptionId', value)}
+      />
+      {request.type !== 'SERVICE_ACCOUNT' && request.beneficiary.workEmail === null && (
+        <p role='status' className='text-sm text-muted-foreground'>
+          {translate('missingWorkEmail')}
+        </p>
+      )}
+      <ItField label={translate('accountEmail')} hint={translate('accountEmailHint')}>
         <input
           className={itInputClass}
           maxLength={254}
           placeholder={translate('placeholders.account')}
-          value={draft.accountIdentifier ?? ''}
-          onChange={(event) =>
-            setDraft((previous) => ({ ...previous, accountIdentifier: event.target.value || undefined }))
-          }
+          value={accountEmail}
+          onChange={(event) => setAccountEmail(event.target.value)}
         />
       </ItField>
       {request.expectedEndDate && (
@@ -167,9 +196,13 @@ function GrantDialog({
         </p>
       )}
       {request.type === 'SERVICE_ACCOUNT' && (
-        <ItField label={translate('responsibleEmployeeId')} hint={translate('responsibleEmployeeHint')}>
-          <ItDirectoryLookup mode='employee' onSelect={(id) => update('responsibleEmployeeId', id)} />
-        </ItField>
+        <ItDirectoryLookup
+          mode='employee'
+          label={translate('responsibleEmployeeId')}
+          hint={translate('responsibleEmployeeHint')}
+          value={draft.responsibleEmployeeId ?? ''}
+          onSelect={(id) => update('responsibleEmployeeId', id)}
+        />
       )}
     </ItFormDialog>
   )
@@ -184,7 +217,6 @@ export function ProvisioningGrantQueue({
 }) {
   const { t: translate } = useTranslation('itProvisioning')
   const [page, setPage] = useState(1)
-  const [employee, setEmployee] = useState('')
   const [filter, setFilter] = useState('')
   const [state, setState] = useState<GrantQueueListState | undefined>('WAITING')
   const [selected, setSelected] = useState<GrantQueueResponseDtoDataItemsItem | null>(null)
@@ -209,40 +241,36 @@ export function ProvisioningGrantQueue({
   return (
     <div className='space-y-4'>
       {!context && (
-        <form
-          className='flex flex-wrap items-end gap-3'
-          onSubmit={(event) => {
-            event.preventDefault()
-            setFilter(employee.trim())
-            setPage(1)
-          }}
-        >
-          <div className='w-full sm:max-w-sm'>
-            <ItField label={translate('beneficiaryFilter')} hint={translate('beneficiaryFilterHint')}>
-              <ItDirectoryLookup mode='employee' onSelect={setEmployee} />
-            </ItField>
-          </div>
-          <button type='submit' className={itButtonClass}>
-            {translate('applyFilter')}
-          </button>
-        </form>
-      )}
-      {!context && (
-        <div className='flex flex-wrap gap-2' role='group' aria-label={translate('executionFilter')}>
-          {([undefined, 'WAITING', 'EXECUTING', 'DONE'] as const).map((value) => (
-            <button
-              key={value ?? 'all'}
-              type='button'
-              className={itButtonClass}
-              aria-pressed={state === value}
-              onClick={() => {
-                setState(value)
+        <div className='soft-panel space-y-3 p-4'>
+          <div className='grid gap-3 lg:max-w-3xl'>
+            <ItDirectoryLookup
+              mode='employee'
+              clearable
+              label={translate('beneficiaryFilter')}
+              hint={translate('beneficiaryFilterHint')}
+              value={filter}
+              onSelect={(id) => {
+                setFilter(id)
                 setPage(1)
               }}
-            >
-              {translate(value ? `grantStates.${value}` : 'allStatuses')}
-            </button>
-          ))}
+            />
+          </div>
+          <div className='flex flex-wrap gap-2' role='group' aria-label={translate('executionFilter')}>
+            {([undefined, 'WAITING', 'EXECUTING', 'DONE'] as const).map((value) => (
+              <button
+                key={value ?? 'all'}
+                type='button'
+                className={itButtonClass}
+                aria-pressed={state === value}
+                onClick={() => {
+                  setState(value)
+                  setPage(1)
+                }}
+              >
+                {translate(value ? `grantStates.${value}` : 'allStatuses')}
+              </button>
+            ))}
+          </div>
         </div>
       )}
       <ItQueryState query={query}>

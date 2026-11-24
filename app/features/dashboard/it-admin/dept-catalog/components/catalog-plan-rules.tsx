@@ -14,21 +14,40 @@ export function readPlanRules(values: FormData, provisioningType: CreateApplicat
   )
   const dataLossOnRemoval = values.has('dataLossOnRemoval')
   const revocationNote = String(values.get('revocationNote') ?? '').trim()
+  const referenceAmount = String(values.get('referencePrice') ?? '').trim()
   if ((provisioningType !== 'K5' && !controlLevel) || (dataLossOnRemoval && !revocationNote)) return null
   return {
     ...(provisioningType !== 'K5' && controlLevel ? { controlLevel } : {}),
     ...(sharingPolicy ? { sharingPolicy } : {}),
     dataLossOnRemoval,
     ...(revocationNote ? { revocationNote } : {}),
+    ...(provisioningType !== 'K5' && referenceAmount
+      ? { referencePrice: { amount: referenceAmount, currency: 'VND' } }
+      : {}),
     ...(provisioningType === 'K4' ? { hasAdminConsole: values.has('hasAdminConsole') } : {})
   }
 }
 
 export function CatalogPlanRules({ provisioningType }: { provisioningType: string }) {
   const { t: translate } = useTranslation('itCatalog')
+  const { t: translatePlaceholder } = useTranslation('itPlaceholders')
   const [dataLoss, setDataLoss] = useState(false)
   return (
     <div className='space-y-4'>
+      {provisioningType !== 'K5' && (
+        <ItField
+          label={translate('referencePrice')}
+          hint={translate(provisioningType === 'K4' ? 'referencePriceKeyHint' : 'referencePriceSeatHint')}
+        >
+          <input
+            name='referencePrice'
+            inputMode='decimal'
+            pattern='[0-9]+([.][0-9]+)?'
+            maxLength={40}
+            className={itInputClass}
+          />
+        </ItField>
+      )}
       {provisioningType && provisioningType !== 'K5' && (
         <fieldset>
           <legend className='font-medium'>
@@ -71,7 +90,13 @@ export function CatalogPlanRules({ provisioningType }: { provisioningType: strin
       </label>
       {dataLoss && (
         <ItField label={translate('planRules.note')} hint={translate('help.revocationNote')}>
-          <textarea name='revocationNote' required maxLength={2000} className={itInputClass} />
+          <textarea
+            placeholder={translatePlaceholder('revocationNote')}
+            name='revocationNote'
+            required
+            maxLength={2000}
+            className={itInputClass}
+          />
         </ItField>
       )}
     </div>
