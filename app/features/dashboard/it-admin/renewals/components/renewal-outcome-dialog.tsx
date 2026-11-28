@@ -1,10 +1,12 @@
+import { RenewalPeriodFields } from './renewal-period-fields'
+import { readRenewalLines } from './renewal-line-fields'
+import { useMeGet } from '~/shared/api/generated/operations/me/me-get'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSubscriptionRenewalRecordOutcome } from '~/shared/api/generated/operations/subscription-renewals/subscription-renewal-record-outcome'
 import { getSubscriptionRenewalListQueryKey } from '~/shared/api/generated/operations/subscription-renewals/subscription-renewal-list'
 import { getSubscriptionRenewalGetQueryKey } from '~/shared/api/generated/operations/subscription-renewals/subscription-renewal-get'
 import { getSubscriptionListQueryKey } from '~/shared/api/generated/operations/subscriptions/subscription-list'
-import { SubscriptionRenewalOutcomeBodyDtoNextPeriodBillingCycle as BillingCycle } from '~/shared/api/generated/model/subscription-renewals/subscriptionRenewalOutcomeBodyDtoNextPeriodBillingCycle'
 import type {
   SubscriptionRenewalResponseDtoDataRenewal,
   SubscriptionRenewalOutcomeBodyDto
@@ -24,7 +26,9 @@ export function RenewalOutcomeDialog({
   const { t: translate } = useTranslation('itRenewals')
   const [outcome, setOutcome] = useState<RenewalOutcome>(RenewalOutcome.AS_DECIDED)
   const [confirmedPeriod, setConfirmedPeriod] = useState(false)
-  const [billingCycle, setBillingCycle] = useState<BillingCycle>(BillingCycle.MONTHLY)
+  const me = useMeGet()
+  const responsible =
+    !!me.data?.data?.employee.id && me.data.data.employee.id === renewal.subscription.responsibleItAdmin?.employeeId
   const [note, setNote] = useState('')
   const needsNote = outcome === RenewalOutcome.VENDOR_REFUSED || outcome === RenewalOutcome.DIFFERENT
   const needsPeriod = outcome === RenewalOutcome.AS_DECIDED && renewal.decidedChoice !== 'CANCEL'
@@ -47,18 +51,30 @@ export function RenewalOutcomeDialog({
       pending={mutation.isPending}
       onClose={onClose}
       submitLabel={translate('recordOutcome')}
-      submitDisabled={renewal.state !== 'DECIDED' || cancellationBlocked || (needsNote && !note.trim())}
+      submitDisabled={!responsible || renewal.state !== 'DECIDED' || cancellationBlocked || (needsNote && !note.trim())}
       onSubmit={(event) => {
         event.preventDefault()
-        if (mutation.isPending || renewal.state !== 'DECIDED' || cancellationBlocked || (needsNote && !note.trim()))
+        if (
+          !responsible ||
+          mutation.isPending ||
+          renewal.state !== 'DECIDED' ||
+          cancellationBlocked ||
+          (needsNote && !note.trim())
+        )
           return
         const form = new FormData(event.currentTarget)
         const text = (key: string) => String(form.get(key) ?? '').trim()
         const nextPeriod: SubscriptionRenewalOutcomeBodyDto['nextPeriod'] = showPeriod
           ? {
-              purchasedQuantity: Number(text('purchasedQuantity')),
-              unitPrice: { amount: text('amount'), currency: text('currency').toUpperCase() },
-              billingCycle,
+              ...(renewal.lines?.length
+                ? { lines: readRenewalLines(form, renewal.lines) }
+                : {
+                    purchasedQuantity: Number(text('purchasedQuantity')),
+                    unitPrice: { amount: text('amount'), currency: 'VND' }
+                  }),
+              billingCycle: text('billingCycle') as NonNullable<
+                SubscriptionRenewalOutcomeBodyDto['nextPeriod']
+              >['billingCycle'],
               startDate: text('startDate'),
               ...(text('endDate') ? { endDate: text('endDate') } : {}),
               ...(text('renewalDate') ? { renewalDate: text('renewalDate') } : {}),
@@ -112,79 +128,12 @@ export function RenewalOutcomeDialog({
         </label>
       )}
       {showPeriod && (
-        <fieldset className='grid gap-4 sm:grid-cols-2 [&>.it-form-field]:row-span-3 [&>.it-form-field]:grid-rows-subgrid'>
-          <legend className='mb-3 font-semibold'>{translate('nextPeriod')}</legend>
-          <ItField label={translate('purchasedQuantity')} hint={translate('fieldHints.purchasedQuantity')}>
-            <input
-              name='purchasedQuantity'
-              type='number'
-              required
-              min={0}
-              max={1000000000}
-              step={1}
-              defaultValue={renewal.decision?.quantity ?? undefined}
-              placeholder={translate('quantityPlaceholder')}
-              className={itInputClass}
-            />
-          </ItField>
-          <ItChoiceSelect
-            label={translate('billingCycle')}
-            required
-            value={billingCycle}
-            options={Object.values(BillingCycle).map((value) => ({ value, label: translate(`values.${value}`) }))}
-            onChange={(value) => {
-              const next = Object.values(BillingCycle).find((item) => item === value)
-              if (next) setBillingCycle(next)
-            }}
-          />
-          <ItField label={translate('amount')} hint={translate('fieldHints.amount')}>
-            <input
-              name='amount'
-              required
-              inputMode='numeric'
-              pattern='[0-9]{1,16}'
-              placeholder={translate('amountPlaceholder')}
-              className={itInputClass}
-            />
-          </ItField>
-          <ItField label={translate('currency')} hint={translate('fieldHints.currency')}>
-            <input
-              name='currency'
-              required
-              minLength={3}
-              maxLength={3}
-              pattern='VND'
-              value='VND'
-              readOnly
-              placeholder={translate('currencyPlaceholder')}
-              className={itInputClass}
-            />
-          </ItField>
-          {(['startDate', 'endDate', 'renewalDate', 'noticeDeadline'] as const).map((key) => (
-            <ItField key={key} label={translate(key)} hint={translate(`fieldHints.${key}`)}>
-              <input name={key} type='date' required={key === 'startDate'} className={itInputClass} />
-            </ItField>
-          ))}
-          <ItField label={translate('noticePeriodDays')} hint={translate('fieldHints.noticePeriodDays')}>
-            <input
-              name='noticePeriodDays'
-              type='number'
-              min={0}
-              max={3650}
-              step={1}
-              placeholder={translate('daysPlaceholder')}
-              className={itInputClass}
-            />
-          </ItField>
-          <div className='row-span-3 grid content-center gap-2'>
-            {(['autoRenew', 'allowsMidTermReduction'] as const).map((key) => (
-              <label key={key} className='flex min-h-11 items-center gap-2 text-sm'>
-                <input type='checkbox' name={key} />
-                {translate(key)}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <RenewalPeriodFields
+          quantity={renewal.decision?.quantity ?? 0}
+          renewalOn={renewal.period.renewalDate ?? ''}
+          annual={renewal.period.billingCycle === 'ANNUAL'}
+          lines={renewal.lines}
+        />
       )}
     </ItFormDialog>
   )

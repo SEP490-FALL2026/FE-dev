@@ -26,6 +26,8 @@ function emptyTotals(currency: string): BudgetSummaryTotalsItem {
     spent: zero(currency),
     pendingSpend: zero(currency),
     remaining: zero(currency),
+    runningUncommitted: zero(currency),
+    noPriceRightCount: 0,
     remainingBase: zero(currency),
     remainingWithReserve: zero(currency),
     costCenterCount: 0,

@@ -265,7 +265,7 @@ it('opens account creation from the employee directory', async () => {
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <MemoryRouter>
-        <EmployeePanel onInviteAccount={onInvite} />
+        <SuperAdminPersonnelView onInviteAccount={onInvite} />
       </MemoryRouter>
     </QueryClientProvider>
   )

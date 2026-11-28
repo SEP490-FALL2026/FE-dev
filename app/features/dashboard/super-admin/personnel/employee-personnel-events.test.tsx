@@ -32,7 +32,9 @@ it('filters the leave list to active leave and keeps creation in the employee pr
   )
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <LeavePanel />
+      <MemoryRouter>
+        <LeavePanel />
+      </MemoryRouter>
     </QueryClientProvider>
   )
   await waitFor(() => expect(status).toBe('ACTIVE'))
@@ -52,11 +54,14 @@ it('filters offboarding by current state and offers departed employees separatel
   )
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <OffboardingPanel />
+      <MemoryRouter>
+        <OffboardingPanel />
+      </MemoryRouter>
     </QueryClientProvider>
   )
   await waitFor(() => expect(states).toContain('HANDING_OVER'))
-  fireEvent.change(screen.getByLabelText('Departure status'), { target: { value: 'LEFT' } })
+  fireEvent.click(screen.getByRole('combobox', { name: 'Departure status' }))
+  fireEvent.click(screen.getByRole('option', { name: 'Left' }))
   await waitFor(() => expect(states).toContain('LEFT'))
   expect(screen.queryByRole('button', { name: 'Record offboarding' })).not.toBeInTheDocument()
 })
@@ -134,8 +139,8 @@ it.each<[EmployeeEventKind, string]>([
   )
   expect(screen.getByLabelText('Employee')).toBeDisabled()
   if (kind === 'transfer') {
-    await screen.findByRole('option', { name: /Engineering/ })
-    fireEvent.change(screen.getByLabelText('Destination department'), { target: { value: departmentId } })
+    fireEvent.click(screen.getByRole('combobox', { name: /^Destination department/ }))
+    fireEvent.click(await screen.findByRole('option', { name: /Engineering/ }))
     fireEvent.change(screen.getByLabelText('Effective date'), { target: { value: '2026-12-01' } })
   } else {
     fireEvent.change(screen.getByLabelText('Last working day'), { target: { value: '2026-12-01' } })

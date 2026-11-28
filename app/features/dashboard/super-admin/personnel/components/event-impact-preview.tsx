@@ -2,28 +2,25 @@ import { CalendarDays, Info, ShieldCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { formatMoney, moneyFromMinor } from '~/shared/lib/money'
 import { useDashboardFormat } from '../../../dashboard-ui'
+import type { DeparturePreviewResponseDtoData } from '~/shared/api/generated/model/offboarding-cases'
+import type { TransferPreviewResponseDtoData } from '~/shared/api/generated/model/department-transfers'
 
-export type EventImpact = {
-  rightsToRevoke: { assignmentId: string; application: { name: string }; plan: { name: string }; revocable: boolean }[]
-  openRequestsToCancel: { requestId: string }[]
-  provisioningInFlight: { requestId: string }[]
-  commitmentToRelease: { currency: string; amountMinor: string }[]
-  responsibilities: { subscriptions: number; applications: number }
-  vendorAdminRoles: string[]
-  headSuccessorRequired: boolean
-  revocationDueOn?: string
-  graceEndsOn?: string
-  graceReminderOn?: string
-}
+export type EventImpact = NonNullable<DeparturePreviewResponseDtoData | TransferPreviewResponseDtoData>
 
 /** A read-only preview; the record mutation remains owned by EmployeeEventForm. */
 export function EventImpactPreview({ impact }: { impact: EventImpact }) {
   const { t: translate, i18n } = useTranslation('adminPersonnel')
   const { formatDate } = useDashboardFormat()
   const dates = [
-    { label: translate('impact.revocationDueOn'), value: impact.revocationDueOn },
-    { label: translate('impact.graceEndsOn'), value: impact.graceEndsOn },
-    { label: translate('impact.graceReminderOn'), value: impact.graceReminderOn }
+    {
+      label: translate('impact.revocationDueOn'),
+      value: 'revocationDueOn' in impact ? impact.revocationDueOn : undefined
+    },
+    { label: translate('impact.graceEndsOn'), value: 'graceEndsOn' in impact ? impact.graceEndsOn : undefined },
+    {
+      label: translate('impact.graceReminderOn'),
+      value: 'graceReminderOn' in impact ? impact.graceReminderOn : undefined
+    }
   ].filter((date): date is { label: string; value: string } => Boolean(date.value))
 
   return (

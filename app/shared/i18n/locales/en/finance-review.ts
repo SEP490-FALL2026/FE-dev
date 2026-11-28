@@ -14,6 +14,7 @@ export const financeReview = {
   noCostCenter: 'Not allocated to a Cost Center',
   yearInvalid: 'Enter a year between 2000 and 2100.',
   periods: {
+    priorYearReleased: 'Prior-year commitment released',
     title: 'Budget review',
     description:
       'Close a finished month, read the figures of every Cost Center (a coloured dot marks the ones that need a look) and sign the period.',

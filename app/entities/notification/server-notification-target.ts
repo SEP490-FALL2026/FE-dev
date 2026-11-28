@@ -86,14 +86,10 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
           return detail('spend-batches')
         case 'purchaseInvoiceGet':
           return detail('purchase-invoices')
-        case 'subscriptionRenewalGet':
-          return detail('subscription-renewals')
         case 'budgetCycleGet':
           return validYear ? { tab: 'budget-cycles', params: { id: year } } : undefined
         case 'budgetReviewPeriodList':
           return { tab: 'period-close', params: {} }
-        case 'budgetAdjustmentList':
-          return { tab: 'budget-adjustments', params: {} }
       }
       break
     case 'spending-approver':
@@ -110,10 +106,6 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
           return validYear ? { tab: 'annual-budget', params: { id: `cycle:${year}` } } : undefined
         case 'budgetReviewPeriodList':
           return { tab: 'in-year', params: { id: 'section:periods' } }
-        case 'budgetAdjustmentList':
-          return { tab: 'in-year', params: { id: 'section:adjustments' } }
-        case 'subscriptionDeadlineEventList':
-          return { tab: 'in-year', params: { id: 'section:deadlines' } }
       }
       break
     case 'super-admin':

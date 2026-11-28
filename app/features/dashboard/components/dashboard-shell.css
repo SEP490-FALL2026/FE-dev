@@ -428,3 +428,34 @@
   border-color: rgb(255 255 255 / 7%);
   background: color-mix(in oklab, var(--theme-surface-subtle) 70%, var(--theme-surface));
 }
+
+/* A single light moves around the header and visible content, never the sidebar. */
+.dashboard-led {
+  position: fixed;
+  z-index: 40;
+  overflow: visible;
+  pointer-events: none;
+}
+.dashboard-led rect {
+  fill: none;
+  stroke: url('#dashboard-neon-gradient');
+  stroke-width: 1.5px;
+  filter: drop-shadow(0 0 3px #e32cff) drop-shadow(0 0 5px #198cff);
+  animation: dashboard-led-pulse 600ms ease-in-out both;
+}
+@keyframes dashboard-led-pulse {
+  from {
+    opacity: 0;
+  }
+  45% {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-led {
+    display: none;
+  }
+}

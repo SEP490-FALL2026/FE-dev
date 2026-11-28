@@ -1,172 +1,106 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, expect, it, vi } from 'vitest'
+import { customAxios } from '~/shared/api/mutator/custom-axios'
 import { setAppLanguage } from '~/shared/i18n/i18n'
 import { CatalogPurchaseForm } from './catalog-purchase-form'
-import { CatalogSubscriptionEditor } from './catalog-subscription-editor'
 
-const mocks = vi.hoisted(() => ({ create: vi.fn(), update: vi.fn(), planType: 'K2' }))
-vi.mock('~/shared/api/generated/operations/plans/plan-get', () => ({
-  usePlanGet: () => ({ data: { data: { provisioningType: mocks.planType } } })
-}))
-vi.mock('~/shared/api/generated/operations/subscriptions/subscription-list', () => ({
-  useSubscriptionList: () => ({ data: { data: { items: [] } } }),
-  getSubscriptionListQueryKey: () => ['subscriptions']
-}))
-vi.mock('~/shared/api/generated/operations/subscriptions/subscription-create', () => ({
-  useSubscriptionCreate: () => ({ mutate: mocks.create })
-}))
-vi.mock('~/shared/api/generated/operations/subscriptions/subscription-update', () => ({
-  useSubscriptionUpdate: () => ({ mutate: mocks.update })
-}))
-vi.mock('~/shared/api/generated/operations/it-admins/it-admin-list', () => ({
-  getItAdminListQueryKey: () => ['admins'],
-  itAdminList: async () => ({ data: { items: [], pagination: { totalPages: 1 } } })
-}))
-vi.mock('~/shared/api/generated/operations/subscriptions/subscription-get', () => ({
-  useSubscriptionGet: () => ({
-    data: {
-      data: {
-        id: 'sub',
-        planId: 'plan',
-        planName: 'Team',
-        status: 'DRAFT',
-        missing: [],
-        kind: 'TERM',
-        purchasedQuantity: null,
-        unitPrice: null,
-        startDate: null,
-        billingCycle: null,
-        commitmentTermMonths: null,
-        responsibleItAdminEmployeeId: null,
-        updatedAt: '2026-11-18T10:00:00.000Z'
+vi.mock('~/shared/api/mutator/custom-axios', () => ({ customAxios: vi.fn() }))
+const request = vi.mocked(customAxios)
+let planType = 'K2',
+  workspaces = [
+    { id: 'workspace-a', name: 'Workspace A' },
+    { id: 'workspace-b', name: 'Workspace B' }
+  ]
+beforeEach(async () => {
+  vi.resetAllMocks()
+  await setAppLanguage('en', false)
+  planType = 'K2'
+  workspaces = [
+    { id: 'workspace-a', name: 'Workspace A' },
+    { id: 'workspace-b', name: 'Workspace B' }
+  ]
+  request.mockImplementation(async (config) => {
+    if (config.method === 'POST') return { data: { id: 'created' } }
+    if (config.url?.endsWith('/plans/plan-1'))
+      return {
+        data: {
+          id: 'plan-1',
+          provisioningType: planType,
+          hasAdminConsole: false,
+          keyBinding: planType === 'K4' ? 'ACCOUNT' : null
+        }
       }
-    },
-    queryKey: ['sub'],
-    isFetching: false,
-    isError: false
+    if (config.url?.endsWith('/applications/app-1')) return { data: { vendor: { id: 'vendor-1' } } }
+    return {
+      data: { items: workspaces, pagination: { page: 1, pageSize: 100, totalPages: 1, totalItems: workspaces.length } }
+    }
   })
-}))
-function mount(component: React.ReactNode) {
+})
+function mount() {
   return render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      {component}
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })}
+    >
+      <CatalogPurchaseForm
+        mode='subscription'
+        applicationId='app-1'
+        applicationKind='EXTERNAL'
+        planId='plan-1'
+        onClose={vi.fn()}
+      />
     </QueryClientProvider>
   )
 }
-beforeEach(async () => {
-  mocks.create.mockReset()
-  mocks.update.mockReset()
-  mocks.planType = 'K2'
-  await setAppLanguage('en', false)
-})
-
-it('restricts K1 to term purchases with monthly billing and a one-month commitment', async () => {
-  mocks.planType = 'K1'
-  mount(
-    <CatalogPurchaseForm
-      mode='subscription'
-      applicationId='app'
-      applicationKind='SAAS'
-      planId='plan'
-      onClose={() => {}}
-    />
-  )
-  expect(screen.queryByRole('radio', { name: /perpetual/i })).not.toBeInTheDocument()
-  fireEvent.click(screen.getByRole('radio', { name: /term/i }))
-  expect(screen.queryByRole('radio', { name: /annual/i })).not.toBeInTheDocument()
-  expect(screen.queryByRole('radio', { name: /12 months/i })).not.toBeInTheDocument()
-})
-
-it('restricts K4 to a perpetual purchase without billing and commitment fields', () => {
-  mocks.planType = 'K4'
-  mount(
-    <CatalogPurchaseForm
-      mode='subscription'
-      applicationId='app'
-      applicationKind='SAAS'
-      planId='plan'
-      onClose={() => {}}
-    />
-  )
-  expect(screen.queryByRole('radio', { name: /^term$/i })).not.toBeInTheDocument()
-  fireEvent.click(screen.getByRole('radio', { name: /perpetual/i }))
-  expect(screen.queryByRole('radio', { name: /monthly/i })).not.toBeInTheDocument()
-  expect(screen.queryByRole('radio', { name: /1 month/i })).not.toBeInTheDocument()
+const posts = () => request.mock.calls.filter(([config]) => config.method === 'POST').map(([config]) => config)
+it('requires an explicit workspace when the vendor has more than one', async () => {
+  mount()
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled())
+  fireEvent.click(screen.getByRole('radio'))
+  await screen.findByRole('option', { name: 'Workspace B' })
+  expect(document.querySelector('form')?.checkValidity()).toBe(false)
+  fireEvent.change(screen.getByRole('combobox'), { target: { value: 'workspace-b' } })
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled())
   fireEvent.click(screen.getByRole('button', { name: 'Save' }))
-  expect(mocks.create).toHaveBeenCalledWith({ data: { planId: 'plan', kind: 'PERPETUAL' } })
+  await waitFor(() => expect(posts()).toHaveLength(1))
+  expect(posts()[0].url?.endsWith('/subscriptions')).toBe(true)
+  expect(posts()[0].data).toEqual({ planId: 'plan-1', kind: 'TERM', workspaceId: 'workspace-b' })
 })
-
-it('prevents an annual payment paired with a one-month commitment', async () => {
-  mount(
-    <CatalogPurchaseForm
-      mode='subscription'
-      applicationId='app'
-      applicationKind='SAAS'
-      planId='plan'
-      onClose={() => {}}
-    />
-  )
-  fireEvent.click(screen.getByRole('radio', { name: /term/i }))
-  fireEvent.click(screen.getByRole('radio', { name: /annual/i }))
-  fireEvent.click(screen.getByRole('radio', { name: /1 month/i }))
+it('records a K4 purchase as a license lot without sending a perpetual subscription', async () => {
+  planType = 'K4'
+  mount()
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled())
+  fireEvent.click(screen.getByRole('radio'))
+  fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '5' } })
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: '150000' } })
+  fireEvent.change(screen.getByLabelText(/Start date/), { target: { value: '2026-11-28' } })
   fireEvent.click(screen.getByRole('button', { name: 'Save' }))
-  expect(mocks.create).not.toHaveBeenCalled()
-  expect(screen.getByText(/annual billing requires a 12-month commitment/i)).toBeVisible()
-})
-
-it('prevents the same invalid combination when updating a draft', async () => {
-  mount(<CatalogSubscriptionEditor id='sub' onClose={() => {}} />)
-  fireEvent.click(await screen.findByRole('radio', { name: /annual/i }))
-  fireEvent.click(screen.getByRole('radio', { name: /1 month/i }))
-  fireEvent.click(screen.getByRole('button', { name: 'Save' }))
-  expect(mocks.update).not.toHaveBeenCalled()
-  expect(screen.getByText(/annual billing requires a 12-month commitment/i)).toBeVisible()
-})
-
-it('restricts K1 billing choices when editing', async () => {
-  mocks.planType = 'K1'
-  mount(<CatalogSubscriptionEditor id='sub' onClose={() => {}} />)
-  expect(await screen.findByRole('radio', { name: /monthly/i })).toBeVisible()
-  expect(screen.queryByRole('radio', { name: /annual/i })).not.toBeInTheDocument()
-  expect(screen.queryByRole('radio', { name: /12 months/i })).not.toBeInTheDocument()
-})
-
-it('requires only the purchase type when creating a draft', async () => {
-  mount(
-    <CatalogPurchaseForm
-      mode='subscription'
-      applicationId='app'
-      applicationKind='SAAS'
-      planId='plan'
-      onClose={() => {}}
-    />
-  )
-  fireEvent.click(screen.getByRole('radio', { name: /term/i }))
-  expect(screen.getByRole('radio', { name: /term/i })).toBeRequired()
-  expect(screen.getByRole('radio', { name: /monthly/i })).not.toBeRequired()
-  expect(screen.getByRole('radio', { name: /1 month/i })).not.toBeRequired()
-  expect(screen.getByLabelText('Purchased seats')).not.toBeRequired()
-  expect(screen.getByLabelText('Unit price (VND)')).not.toBeRequired()
-  expect(screen.getByLabelText('Start date')).not.toBeRequired()
-  expect(await screen.findByLabelText('Responsible IT administrator')).not.toBeRequired()
-  fireEvent.click(screen.getByRole('button', { name: 'Save' }))
-  await waitFor(() => expect(mocks.create).toHaveBeenCalledWith({ data: { planId: 'plan', kind: 'TERM' } }))
-})
-
-it('allows updating a single field of an incomplete draft without exposing unrelated fields', async () => {
-  mount(<CatalogSubscriptionEditor id='sub' onClose={() => {}} />)
-  const quantity = await screen.findByLabelText('Purchased seats')
-  expect(quantity).not.toBeRequired()
-  expect(screen.getByLabelText('Unit price (VND)')).not.toBeRequired()
-  expect(screen.getByLabelText('Start date')).not.toBeRequired()
-  expect(screen.getByRole('radio', { name: /monthly/i })).not.toBeRequired()
-  expect(screen.getByRole('radio', { name: /1 month/i })).not.toBeRequired()
-  expect(screen.queryByLabelText('End date')).not.toBeInTheDocument()
-  fireEvent.change(quantity, { target: { value: '5' } })
-  fireEvent.click(screen.getByRole('button', { name: 'Save' }))
-  expect(mocks.update).toHaveBeenCalledWith({
-    id: 'sub',
-    data: { purchasedQuantity: 5, expectedUpdatedAt: '2026-11-18T10:00:00.000Z' }
+  await waitFor(() => expect(posts()).toHaveLength(1))
+  expect(posts()[0].url?.endsWith('/license-lots')).toBe(true)
+  expect(posts()[0].data).toEqual({
+    planId: 'plan-1',
+    licenseCount: 5,
+    purchasedOn: '2026-11-28',
+    unitPrice: { amount: '150000', currency: 'VND' },
+    purpose: 'STOCK'
   })
+})
+it('rejects annual billing with a one-month commitment before writing', async () => {
+  workspaces = []
+  mount()
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled())
+  fireEvent.click(screen.getByRole('radio'))
+  fireEvent.click(document.querySelector('input[name=billingCycle][value=ANNUAL]')!)
+  fireEvent.click(document.querySelector('input[name=commitmentTermMonths][value="1"]')!)
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled())
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+  expect(await screen.findByRole('alert')).toBeInTheDocument()
+  expect(posts()).toHaveLength(0)
+})
+it('does not offer a K1 shared subscription purchase', async () => {
+  planType = 'K1'
+  mount()
+  await waitFor(() => expect(request.mock.calls.some(([config]) => config.url?.endsWith('/plans/plan-1'))).toBe(true))
+  expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
+  expect(posts()).toHaveLength(0)
 })

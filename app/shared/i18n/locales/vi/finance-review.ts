@@ -18,6 +18,7 @@ export const financeReview: Shape<typeof en> = {
   noCostCenter: 'Chưa phân bổ trung tâm chi phí',
   yearInvalid: 'Nhập năm từ 2000 đến 2100.',
   periods: {
+    priorYearReleased: 'Commitment năm trước đã giải phóng',
     title: 'Rà soát ngân sách',
     description:
       'Chốt tháng đã kết thúc, đọc số liệu từng trung tâm chi phí (chấm màu đánh dấu những trung tâm chi phí cần để mắt) và ký kỳ.',

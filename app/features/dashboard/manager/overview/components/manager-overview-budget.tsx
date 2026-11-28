@@ -83,6 +83,7 @@ export function ManagerOverviewBudget() {
                 spent={budget.spent}
                 committed={budget.committed}
                 pending={budget.pendingSpend}
+                runningUncommitted={budget.runningUncommitted}
                 remaining={budget.remainingWithReserve}
                 overBudget={budget.overBudget}
               />

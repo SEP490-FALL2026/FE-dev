@@ -87,6 +87,8 @@ export function ItSharedStockView({ onOpenGrants }: { onOpenGrants?: () => void 
                   <div className='mt-4 flex-1 border-t border-border/70 pt-4'>
                     {plan.provisioningType === 'K5' ? (
                       <p className='text-sm text-muted-foreground'>{t('stock.internalNoSubscription')}</p>
+                    ) : plan.provisioningType === 'K1' ? (
+                      <p className='text-sm text-muted-foreground'>{t('stock.personalNoPool')}</p>
                     ) : stock.isPending ? (
                       <p role='status' className='text-sm text-muted-foreground'>
                         {t('loading')}
@@ -109,7 +111,11 @@ export function ItSharedStockView({ onOpenGrants }: { onOpenGrants?: () => void 
                                     { label: t('stock.assigned'), value: summary.assigned },
                                     { label: t('stock.withdrawn'), value: summary.withdrawn }
                                   ]
-                                : [{ label: t('stock.accountHolders'), value: summary.holders }]
+                                : [
+                                    { label: t('stock.purchased'), value: summary.purchased },
+                                    { label: t('stock.occupied'), value: summary.occupied },
+                                    { label: t('stock.free'), value: summary.free, highlight: true }
+                                  ]
                           }
                         />
                         {summary.kind === 'KEYS' && (

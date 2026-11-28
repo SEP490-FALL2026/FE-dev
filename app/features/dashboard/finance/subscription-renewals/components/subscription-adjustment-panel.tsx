@@ -3,11 +3,7 @@ import { FinanceQueryState, FinanceSection, FinanceStat, FinanceStatGrid } from 
 import { formatDay } from '../../shared/finance-date'
 import { errorStatus, useSubscriptionAdjustment } from '../subscription-adjustment-api'
 
-/**
- * The adjustment point of one shared-pool subscription and the seats its next period needs, as the system counts
- * them. Finance reads it; IT Admin records the outcome. A subscription without an adjustment point (not a pool term,
- * missing dates, or a server that does not have the route yet) shows a short note instead of an error.
- */
+/** Finance reads the generated adjustment contract; only documented non-renewable states are empty. */
 export function SubscriptionAdjustmentPanel({ subscriptionId }: { subscriptionId: string }) {
   const { t: translate, i18n } = useTranslation('financeSettings')
   const query = useSubscriptionAdjustment(subscriptionId)
@@ -15,8 +11,13 @@ export function SubscriptionAdjustmentPanel({ subscriptionId }: { subscriptionId
   const day = (value: string | null | undefined) => formatDay(value, i18n.language)
   const title = translate('renewals.adjustment.title')
 
-  if (query.isError && (status === 404 || status === 409)) {
-    const code = (query.error as { response?: { data?: { error?: { code?: string } } } }).response?.data?.error?.code
+  const code = (query.error as { response?: { data?: { error?: { code?: string } } } } | null)?.response?.data?.error
+    ?.code
+  if (
+    query.isError &&
+    status === 409 &&
+    (code === 'SUBSCRIPTION_RENEWAL.NOT_RENEWABLE' || code === 'SUBSCRIPTION_RENEWAL.CONTRACT_DATA_INCOMPLETE')
+  ) {
     return (
       <FinanceSection title={title}>
         <p className='rounded-lg border border-border/70 bg-surface-subtle p-4 text-sm text-muted-foreground'>
@@ -91,6 +92,19 @@ export function SubscriptionAdjustmentPanel({ subscriptionId }: { subscriptionId
                 </div>
               ))}
             </dl>
+            {!!adjustment.lines?.length && (
+              <dl className='grid gap-3 sm:grid-cols-2'>
+                {adjustment.lines.map((line) => (
+                  <div key={line.subscriptionLineId} className='rounded-md border border-border p-3 text-sm'>
+                    <dt className='font-medium'>{line.plan.name}</dt>
+                    <dd>
+                      {translate('renewals.adjustment.seatsNeeded')}: {line.need} ·{' '}
+                      {translate('renewals.adjustment.target')}: {line.target}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
             {adjustment.recordedRenewalId && (
               <p role='note' className='text-sm text-muted-foreground'>
                 {translate('renewals.adjustment.recorded')}

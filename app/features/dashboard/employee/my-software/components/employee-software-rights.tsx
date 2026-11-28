@@ -29,8 +29,10 @@ const statusTone: Record<string, string> = {
 }
 
 export function EmployeeSoftwareRights({
-  onSelectTab
+  onSelectTab,
+  canRequest = true
 }: {
+  canRequest?: boolean
   onSelectTab: (tab: EmployeeTabKey, params?: Record<string, string>) => void
 }) {
   const { t: translate } = useTranslation('employee')
@@ -95,7 +97,7 @@ export function EmployeeSoftwareRights({
         rowKey={(item) => item.assignmentId}
         actionLabel={translate('redesign.actions')}
         renderAction={
-          view === SOFTWARE_RIGHT_VIEW.current
+          canRequest && view === SOFTWARE_RIGHT_VIEW.current
             ? (item) => <EmployeeSoftwareActions item={item} onSelectTab={onSelectTab} />
             : undefined
         }

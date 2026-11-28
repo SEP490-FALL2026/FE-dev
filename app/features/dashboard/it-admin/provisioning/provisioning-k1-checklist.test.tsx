@@ -5,6 +5,7 @@ import type { TaskResponseDtoDataTask } from '~/shared/api/generated/model'
 import { customAxios } from '~/shared/api/mutator/custom-axios'
 import { setAppLanguage } from '~/shared/i18n/i18n'
 import { ProvisioningActionDialog } from './components/provisioning-action-dialog'
+import { getMeGetQueryKey } from '~/shared/api/generated/operations/me/me-get'
 
 vi.mock('~/shared/api/mutator/custom-axios', () => ({ customAxios: vi.fn() }))
 const request = vi.mocked(customAxios)
@@ -25,6 +26,8 @@ const task = {
   id: 'task-1',
   kind: 'REVOKE',
   status: 'IN_PROGRESS',
+  awaitingItAdmin: false,
+  actingItAdmins: [{ id: 'it-1', fullName: 'Assigned IT', bySubstitute: false }],
   subscriptionId: 'subscription-1',
   plan: { provisioningType: 'K1' },
   // The list was loaded while another K1 seat was still open: 5 steps.
@@ -44,12 +47,12 @@ beforeEach(async () => {
   })
 })
 
-function mount() {
+function mount(currentTask = task, action: 'revocation' | 'complete' = 'revocation') {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
+  client.setQueryData(getMeGetQueryKey(), { data: { employee: { id: 'it-1' }, roles: ['IT_ADMIN'] } })
   render(
-    <QueryClientProvider
-      client={new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })}
-    >
-      <ProvisioningActionDialog task={task} action='revocation' onClose={vi.fn()} />
+    <QueryClientProvider client={client}>
+      <ProvisioningActionDialog task={currentTask} action={action} onClose={vi.fn()} />
     </QueryClientProvider>
   )
   return screen.getByRole('dialog')
@@ -110,12 +113,7 @@ it('sends K1 paid-through and actual cut details with the checklist', async () =
 it('completes a K1 grant with evidence and both server checklist steps', async () => {
   card = checklist(['COMPANY_EMAIL_REGISTERED', 'NO_PERSONAL_DEVICE_MFA'], 'GRANT')
   const grantTask = { ...task, kind: 'GRANT', k1Checklist: null } as TaskResponseDtoDataTask
-  render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <ProvisioningActionDialog task={grantTask} action='complete' onClose={vi.fn()} />
-    </QueryClientProvider>
-  )
-  const dialog = screen.getByRole('dialog')
+  const dialog = mount(grantTask, 'complete')
   const boxes = await within(dialog).findAllByRole('checkbox')
   fireEvent.change(within(dialog).getByLabelText('Evidence'), { target: { value: 'Registered with company email' } })
   boxes.forEach((box) => fireEvent.click(box))

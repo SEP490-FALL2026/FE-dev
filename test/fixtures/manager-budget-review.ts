@@ -31,6 +31,7 @@ export const reviewLine: ReviewPeriodDetailResponseDtoDataItemsItem = {
   spentAfterMonth: budgetMoney('3000'),
   changedAfterSnapshot: budgetMoney('1000'),
   committed: budgetMoney('10000'),
+  priorYearReleased: budgetMoney('0'),
   pendingSpend: budgetMoney('5000'),
   remaining: budgetMoney('85000'),
   variancePpm: 0,

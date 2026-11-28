@@ -145,12 +145,14 @@ export function MyDevicePrivacy() {
               </p>
               <div className='flex flex-wrap items-center gap-3 text-sm'>
                 <DeviceValue value={device.acknowledgementState} />
-                <DeviceButton
-                  disabled={!knownState || !device.canAcknowledge || query.isFetching}
-                  onClick={() => setAcknowledging(true)}
-                >
-                  {translate('acknowledge')}
-                </DeviceButton>
+                {device.acknowledgementState !== AcknowledgementState.NOT_REQUIRED && (
+                  <DeviceButton
+                    disabled={!knownState || !device.canAcknowledge || query.isFetching}
+                    onClick={() => setAcknowledging(true)}
+                  >
+                    {translate('acknowledge')}
+                  </DeviceButton>
+                )}
               </div>
               {device.blockedReason && (
                 <p className='text-sm text-muted-foreground'>

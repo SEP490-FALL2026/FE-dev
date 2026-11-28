@@ -5,6 +5,7 @@ import { useRequestablePlanGet } from '~/shared/api/generated/operations/request
 import { useAccessRequestLineList } from '~/shared/api/generated/operations/group-requests/access-request-line-list'
 import { termRule, termMonthsPayload } from '../term-months'
 import { GROUP_LINE_STATE } from '../enums/group-line-state'
+import { PROVISIONING_TYPE } from '../enums/provisioning-type'
 
 /** The spend supplement may only shorten the term and remove need-confirmed group members. */
 export function RequestSupplementForm({
@@ -28,7 +29,8 @@ export function RequestSupplementForm({
   const plan = useRequestablePlanGet(planId ?? '', { query: { enabled: !!planId } })
   const rule = termRule(!plan.isError ? plan.data?.data?.provisioningType : undefined)
   const max = Math.min(rule.maxMonths, termMonths ? termMonths - 1 : rule.maxMonths)
-  const canShorten = rule.asked && max >= 1 && !plan.isFetching
+  const annualK1 = plan.data?.data?.provisioningType === PROVISIONING_TYPE.K1 && termMonths === 12
+  const canShorten = rule.asked && !annualK1 && max >= 1 && !plan.isFetching
   const lines = useAccessRequestLineList(id, { page: 1, pageSize: 100 }, { query: { enabled: group } })
   const removable =
     !lines.isError && !lines.isFetching && lines.data?.data?.pagination.totalPages === 1

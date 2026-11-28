@@ -1,3 +1,4 @@
+import { InvoiceSubscriptionLink } from './invoice-subscription-link'
 import { useRef, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -31,6 +32,8 @@ export function InvoiceEntry({
   onSubmitted: (id: string) => void
 }) {
   const { t: translate, i18n } = useTranslation('itInvoices')
+  const [invoiceLink, setInvoiceLink] = useState(link)
+  const [linkReady, setLinkReady] = useState(!link.subscriptionId || !!resubmissionId)
   const [draft, setDraft] = useState<InvoiceDraft>({
     number: '',
     issuedOn: '',
@@ -55,7 +58,7 @@ export function InvoiceEntry({
   ])
   function body() {
     return {
-      link,
+      link: invoiceLink,
       vendorInvoiceNumber: draft.number.trim(),
       issuedOn: draft.issuedOn,
       servicePeriodMonth: draft.month,
@@ -99,13 +102,24 @@ export function InvoiceEntry({
         onClose={onBack}
         pending={pending || uploadPending}
         submitLabel={translate('confirm')}
-        submitDisabled={!preview || !documents.length || uncertain || uploading}
+        submitDisabled={!linkReady || !preview || !documents.length || uncertain || uploading}
         onSubmit={(event) => {
           event.preventDefault()
-          if (preview && documents.length && !pending && !uploading && !uncertain) submit.mutate()
+          if (linkReady && preview && documents.length && !pending && !uploading && !uncertain) submit.mutate()
         }}
       >
         <p className='text-sm text-muted-foreground'>{translate('sourceHint')}</p>
+        {link.subscriptionId && !resubmissionId && (
+          <InvoiceSubscriptionLink
+            link={invoiceLink}
+            onReady={setLinkReady}
+            disabled={pending || uncertain}
+            onChange={(next) => {
+              setInvoiceLink(next)
+              setPreview(null)
+            }}
+          />
+        )}
         <InvoiceFields
           draft={draft}
           disabled={pending || uncertain}
@@ -147,7 +161,7 @@ export function InvoiceEntry({
         <button
           type='button'
           className={itButtonClass}
-          disabled={pending || !documents.length || uncertain || uploading}
+          disabled={!linkReady || pending || !documents.length || uncertain || uploading}
           aria-busy={previewMutation.isPending}
           onClick={() => {
             if (formContainer.current?.querySelector('form')?.reportValidity()) previewMutation.mutate()

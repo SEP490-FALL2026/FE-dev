@@ -1,5 +1,6 @@
 import { useCatalogEditorSnapshot } from '../hooks/use-catalog-editor-snapshot'
 import { getSubscriptionSeatUsageQueryKey } from '~/shared/api/generated/operations/subscriptions/subscription-seat-usage'
+import { useMeGet } from '~/shared/api/generated/operations/me/me-get'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MoneyInput } from '~/shared/ui/money-input'
@@ -20,6 +21,7 @@ import { useItMutationFeedback } from '../../shared/hooks/use-it-mutation-feedba
 export function CatalogSubscriptionEditor({ id, onClose }: { id: string; onClose: () => void }) {
   const query = useSubscriptionGet(id, { query: { staleTime: 0, refetchOnMount: 'always' } })
   const plan = usePlanGet(query.data?.data?.planId ?? '', { query: { enabled: !!query.data?.data?.planId } })
+  const me = useMeGet()
   const editor = useCatalogEditorSnapshot(query)
   return (
     <ItQueryState
@@ -36,7 +38,14 @@ export function CatalogSubscriptionEditor({ id, onClose }: { id: string; onClose
           planType={plan.data?.data?.provisioningType}
           onClose={onClose}
           queryKey={query.queryKey}
-          blocked={editor.blocked || !plan.data?.data || plan.isError || plan.isFetching}
+          blocked={
+            editor.blocked ||
+            !plan.data?.data ||
+            plan.isError ||
+            plan.isFetching ||
+            !me.data?.data?.employee.id ||
+            me.data.data.employee.id !== editor.snapshot.responsibleItAdminEmployeeId
+          }
           onDirty={editor.markDirty}
           changed={editor.changed || query.isError}
           onReload={() => {
@@ -70,7 +79,7 @@ function SubscriptionFields({
   const { t: translate, i18n } = useTranslation('itCatalog')
   const [dirty, setDirty] = useState(false)
   const [unitAmount, setUnitAmount] = useState(
-    subscription.unitPrice?.currency === 'VND' ? subscription.unitPrice.amount : ''
+    subscription.monthlyUnitPrice?.currency === 'VND' ? subscription.monthlyUnitPrice.amount : ''
   )
   const [termError, setTermError] = useState<'invalidTerms' | 'k1Terms'>()
   const affected = [getSubscriptionListQueryKey(), queryKey, getSubscriptionSeatUsageQueryKey(subscription.id)]
@@ -136,29 +145,20 @@ function SubscriptionFields({
           onDirty()
         }}
       >
-        <ItField label={translate('quantity')} hint={translate('help.quantity')}>
-          <input
-            placeholder={translate('placeholders.quantity')}
-            name='quantity'
-            type='number'
-            min={0}
-            max={1000000000}
-            step={1}
-            defaultValue={subscription.purchasedQuantity ?? ''}
-            className={itInputClass}
-          />
-        </ItField>
-        <ItField label={translate('unitAmount')} hint={translate('help.unitAmount')}>
-          <MoneyInput
-            placeholder={translate('placeholders.amount')}
-            inputMode='numeric'
-            pattern={itMoneyPattern(i18n.resolvedLanguage, false)}
-            maxLength={16}
-            value={unitAmount}
-            onValueChange={setUnitAmount}
-            className={itInputClass}
-          />
-        </ItField>
+        <p className='text-sm text-muted-foreground sm:col-span-2'>{translate('ledgerSeatHint')}</p>
+        {!subscription.lines.length && (
+          <ItField label={translate('monthlyUnitAmount')} hint={translate('help.unitAmount')}>
+            <MoneyInput
+              placeholder={translate('placeholders.amount')}
+              inputMode='numeric'
+              pattern={itMoneyPattern(i18n.resolvedLanguage, false)}
+              maxLength={16}
+              value={unitAmount}
+              onValueChange={setUnitAmount}
+              className={itInputClass}
+            />
+          </ItField>
+        )}
         <input type='hidden' name='amount' value={unitAmount} />
         {subscription.unitPrice && subscription.unitPrice.currency !== 'VND' && (
           <p className='text-sm text-muted-foreground sm:col-span-2'>
@@ -172,6 +172,25 @@ function SubscriptionFields({
           <input name='startDate' type='date' defaultValue={subscription.startDate ?? ''} className={itInputClass} />
         </ItField>
       </div>
+      {subscription.lines.length > 0 && (
+        <section className='space-y-2'>
+          <p role='status' className='text-sm text-muted-foreground'>
+            {translate('lineVersionMissing')}
+          </p>
+          {subscription.lines.map((line) => (
+            <div
+              key={line.id}
+              className='flex flex-wrap justify-between gap-2 rounded-md border border-border p-3 text-sm'
+            >
+              <span>{line.plan.name}</span>
+              <span>
+                {translate('monthlyUnitAmount')}: {line.monthlyUnitPrice.amount} {line.monthlyUnitPrice.currency} ·{' '}
+                {translate('quantity')}: {line.seatsToday}
+              </span>
+            </div>
+          ))}
+        </section>
+      )}
       <SubscriptionBillingFields
         subscription={subscription}
         planType={planType}

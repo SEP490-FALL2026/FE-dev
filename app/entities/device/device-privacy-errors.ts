@@ -2,6 +2,7 @@ import axios from 'axios'
 import type { devicePrivacy } from '~/shared/i18n/locales/en/device-privacy'
 
 const deviceErrors = {
+  'DEVICE_ACKNOWLEDGEMENT.COLLECTOR_NOT_INSTALLED': 'noCollector',
   'DEVICE_REGISTRATION.SIGNATURE_RECORD_MISSING': 'signature',
   'DEVICE_REGISTRATION.ENDED': 'ended',
   'DEVICE_ACKNOWLEDGEMENT.NOTICE_NOT_CURRENT': 'conflict',

@@ -1,3 +1,5 @@
+import { useLicenseLotList } from '~/shared/api/generated/operations/license-lots'
+import { useMeGet } from '~/shared/api/generated/operations/me/me-get'
 import { useState } from 'react'
 import { Receipt } from 'lucide-react'
 import { ItPageHeader, ItSegmented } from '../../shared/components/it-page-header'
@@ -26,7 +28,11 @@ export function ItInvoicesView() {
   const page = Math.max(1, Number(params.get('page')) || 1)
   const state = (['SUBMITTED', 'CONFIRMED', 'RETURNED'] as const).find((value) => value === params.get('state'))
   const [entry, setEntry] = useState<{ link: PurchaseInvoiceSubmitBodyDtoLink; month?: string } | undefined>(() =>
-    params.get('requestId') ? { link: { requestId: params.get('requestId') ?? undefined } } : undefined
+    params.get('subscriptionId')
+      ? { link: { subscriptionId: params.get('subscriptionId') ?? undefined } }
+      : params.get('requestId')
+        ? { link: { requestId: params.get('requestId') ?? undefined } }
+        : undefined
   )
   const invoiceId = params.get('invoiceId') ?? ''
   const invoices = usePurchaseInvoiceList(
@@ -38,7 +44,12 @@ export function ItInvoicesView() {
     { query: { enabled: !entry && !invoiceId && view === 'missing' } }
   )
   const subscriptions = useSubscriptionList(
-    { page, pageSize: 20, status: 'ACTIVE' },
+    { page, pageSize: 20, status: 'ACTIVE', mine: 'true' },
+    { query: { enabled: !entry && !invoiceId && view === 'new' } }
+  )
+  const me = useMeGet()
+  const lots = useLicenseLotList(
+    { page, pageSize: 20, planId: params.get('planId') ?? undefined },
     { query: { enabled: !entry && !invoiceId && view === 'new' } }
   )
   function update(values: Record<string, string>) {
@@ -173,13 +184,38 @@ export function ItInvoicesView() {
                 </button>
               </article>
             ))}
-          {!query.data?.data?.items.length && <ItEmpty />}
+          {view === 'new' && (
+            <ItQueryState query={lots}>
+              {lots.data?.data?.items.map((lot) => (
+                <article key={lot.id} className='flex flex-wrap items-center justify-between gap-3 p-4'>
+                  <h2 className='font-medium'>
+                    {lot.plan.name} · {formatDate(lot.purchasedOn)}
+                  </h2>
+                  <button
+                    type='button'
+                    className={itButtonClass}
+                    disabled={
+                      !me.data?.data?.employee.id ||
+                      (lot.purpose !== 'REQUEST' && me.data.data.employee.id !== lot.responsibleItAdminEmployeeId)
+                    }
+                    onClick={() => setEntry({ link: { licenseLotId: lot.id } })}
+                  >
+                    {translate('submit')}
+                  </button>
+                </article>
+              ))}
+            </ItQueryState>
+          )}
+          {!query.data?.data?.items.length && (view !== 'new' || !lots.data?.data?.items.length) && <ItEmpty />}
         </div>
       </ItQueryState>
       <ItPagination
         page={page}
         pageSize={20}
-        total={query.data?.data?.pagination.totalItems ?? 0}
+        total={Math.max(
+          query.data?.data?.pagination.totalItems ?? 0,
+          view === 'new' ? (lots.data?.data?.pagination.totalItems ?? 0) : 0
+        )}
         onChange={(value) => update({ page: String(value) })}
       />
     </section>

@@ -52,6 +52,7 @@ export const itOptimization = {
   TRANSFER_GRACE: 'Transfer grace period',
   LEAVE_OR_HANDOVER: 'Leave or handover in progress',
   NO_DEPARTMENT: 'No department assigned',
+  NOT_IN_CHARGE: 'You are not assigned to this department.',
   NOT_FOUND: 'Recommendation unavailable',
   details: 'Details',
   confirm: 'Confirm',

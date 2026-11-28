@@ -21,8 +21,7 @@ describe('current request contract', () => {
     expect(requestPayload(readRequestFields(form))).toEqual({
       planId: 'plan',
       businessReason: 'Work',
-      expectedEndDate: '2027-01-31',
-      manyPaidSoftwareReason: 'Work across tools'
+      termMonths: 3
     })
   })
 })

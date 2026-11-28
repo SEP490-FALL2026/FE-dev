@@ -91,6 +91,7 @@ export const approvals = {
     WITHIN_LIMIT: 'Trong hạn mức',
     OVER_LIMIT: 'Vượt hạn mức',
     NO_BUDGET: 'Chưa có ngân sách',
+    RETRYABLE: 'Cần thử lại',
     SKIPPED: 'Đã bỏ qua',
     DECIDED: 'Đã quyết định',
     PROPOSED: 'Chờ quyết định',
@@ -168,6 +169,7 @@ export const approvals = {
     summary: 'Đã trả lời {{done}}/{{total}} câu hỏi'
   },
   errors: {
+    commitmentConflict: 'Chưa giữ được cam kết chi. Xem lại dữ liệu ngân sách vừa tải trước khi quyết định lại.',
     checklistIncomplete: 'Danh sách kiểm tra chưa đầy đủ. Hãy trả lời mọi câu hỏi.',
     checklistHasNo: 'Có câu trả lời Không nên không thể duyệt. Hãy từ chối hoặc trả về.',
     versionChanged: 'Danh sách kiểm tra chính sách vừa được cập nhật. Xem câu hỏi mới và trả lời lại.',

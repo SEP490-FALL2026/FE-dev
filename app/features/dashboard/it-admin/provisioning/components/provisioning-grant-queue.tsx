@@ -56,16 +56,14 @@ function GrantDialog({
   const plan = usePlanGet(request.plan.planId, { query: { enabled: request.stock?.kind === 'NONE' } })
   const subscriptions = useQuery({
     queryKey: getSubscriptionListQueryKey({ planId: request.plan.planId, status: 'ACTIVE', page, pageSize: 20 }),
-    queryFn: () => subscriptionList({ planId: request.plan.planId, status: 'ACTIVE', page, pageSize: 20 })
+    queryFn: () => subscriptionList({ planId: request.plan.planId, status: 'ACTIVE', page, pageSize: 20 }),
+    enabled: request.stock?.kind !== 'NONE'
   })
   const isNoStockPlan = request.stock?.kind === 'NONE'
-  const isK1 = isNoStockPlan && plan.data?.data?.provisioningType === 'K1'
   const canSubmit =
     decision.allowed &&
     (!needsPurchase || purchaseConfirmed) &&
-    (!isNoStockPlan || (plan.isSuccess && !plan.isFetching && !!plan.data?.data?.provisioningType)) &&
-    (!isK1 ||
-      (subscriptions.isSuccess && !subscriptions.isFetching && !!subscriptions.data?.data?.pagination.totalItems))
+    (!isNoStockPlan || (plan.isSuccess && !plan.isFetching && !!plan.data?.data?.provisioningType))
   const feedback = useItMutationFeedback([
     ['it-provisioning'],
     ['it-grant-queue'],
@@ -125,15 +123,6 @@ function GrantDialog({
         </p>
       )}
       {isNoStockPlan && <ItQueryState query={plan}>{null}</ItQueryState>}
-      {isK1 && <ItQueryState query={subscriptions}>{null}</ItQueryState>}
-      {isK1 &&
-        subscriptions.isSuccess &&
-        !subscriptions.isFetching &&
-        !subscriptions.data?.data?.pagination.totalItems && (
-          <p role='status' className='text-sm'>
-            {translate('noAvailableSubscription')}
-          </p>
-        )}
       {request.stock && request.stock.kind !== 'NONE' && (
         <div className='space-y-3'>
           <p className='text-sm'>
@@ -166,16 +155,18 @@ function GrantDialog({
           )}
         </div>
       )}
-      <ItChoiceSelect
-        label={translate('subscription')}
-        value={draft.subscriptionId ?? ''}
-        options={[{ value: '', label: translate('automaticSubscription') }, ...subscriptionOptions]}
-        loading={subscriptions.isFetching}
-        disabled={subscriptions.isError || mutation.isPending}
-        hasMore={!!data && page * 20 < data.pagination.totalItems}
-        onLoadMore={() => setPage((current) => current + 1)}
-        onChange={(value) => update('subscriptionId', value)}
-      />
+      {!isNoStockPlan && (
+        <ItChoiceSelect
+          label={translate('subscription')}
+          value={draft.subscriptionId ?? ''}
+          options={[{ value: '', label: translate('automaticSubscription') }, ...subscriptionOptions]}
+          loading={subscriptions.isFetching}
+          disabled={subscriptions.isError || mutation.isPending}
+          hasMore={!!data && page * 20 < data.pagination.totalItems}
+          onLoadMore={() => setPage((current) => current + 1)}
+          onChange={(value) => update('subscriptionId', value)}
+        />
+      )}
       {request.type !== 'SERVICE_ACCOUNT' && request.beneficiary.workEmail === null && (
         <p role='status' className='text-sm text-muted-foreground'>
           {translate('missingWorkEmail')}

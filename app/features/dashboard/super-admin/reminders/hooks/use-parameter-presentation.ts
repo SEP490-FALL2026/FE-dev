@@ -31,28 +31,30 @@ export function useParameterPresentation() {
         : isKnownParameterKey(key)
           ? translate(`parameters.definitions.${OPERATING_PARAMETER_LABELS[key]}.name`)
           : translate(`parameters.additionalDefinitions.${key}.name`, {
-              defaultValue: translate('parameters.unknownName')
+              defaultValue: label ?? translate('parameters.unknownName')
             }),
-    description: (key: string) =>
+    description: (key: string, description?: string) =>
       isKnownParameterKey(key)
         ? translate(`parameters.definitions.${OPERATING_PARAMETER_LABELS[key]}.description`)
         : translate(`parameters.additionalDefinitions.${key}.description`, {
-            defaultValue: translate('parameters.unknownDescription')
+            defaultValue: description ?? translate('parameters.unknownDescription')
           }),
     group: (group: string, label?: string) =>
       i18n.resolvedLanguage === 'vi' && label
         ? label
-        : translate(`parameters.groups.${group}`, { defaultValue: translate('parameters.contract.ungrouped') }),
+        : translate(`parameters.groups.${group}`, {
+            defaultValue: label ?? translate('parameters.contract.ungrouped')
+          }),
     unit: (value: string, label?: string) =>
       i18n.resolvedLanguage === 'vi' && label
         ? label
         : isKnownUnit(value)
           ? translate(`parameters.units.${unitLabels[value]}`)
-          : translate('parameters.unknownUnit'),
+          : (label ?? translate('parameters.unknownUnit')),
     option: (value: string, labels?: Record<string, string>) =>
       i18n.resolvedLanguage === 'vi' && labels?.[value]
         ? labels[value]
-        : translate(`parameters.options.${value}`, { defaultValue: translate('unknown') }),
+        : translate(`parameters.options.${value}`, { defaultValue: labels?.[value] ?? translate('unknown') }),
     value: (value: unknown) =>
       Array.isArray(value) && value.every((entry) => typeof entry === 'number')
         ? value.map(formatNumber).join(', ')

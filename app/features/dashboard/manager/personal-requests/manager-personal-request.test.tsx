@@ -30,7 +30,7 @@ function mount() {
   return onOpen
 }
 
-it('submits a manager re-request for themselves as a personal request during grace', async () => {
+it('submits an annual K1 re-request for the manager with 12 months during grace', async () => {
   const sent = vi.fn(),
     group = vi.fn()
   server.use(
@@ -57,16 +57,19 @@ it('submits a manager re-request for themselves as a personal request during gra
     })
   )
   const open = mount()
-  await waitFor(() => expect(screen.getByRole('combobox', { name: 'Software plan' })).toHaveTextContent('Standard'))
+  await waitFor(() => expect(screen.getByRole('combobox', { name: 'Software plan' })).toHaveValue('Standard'))
   fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'Continue in my new department' } })
+  fireEvent.change(screen.getByLabelText('Term of use (months)'), { target: { value: '12' } })
   fireEvent.click(screen.getByRole('button', { name: 'Review request' }))
   await screen.findByText('Requesting again during your transfer grace period')
   fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
-  await waitFor(() => expect(sent).toHaveBeenCalledWith({ planId, businessReason: 'Continue in my new department' }))
+  await waitFor(() =>
+    expect(sent).toHaveBeenCalledWith({ planId, businessReason: 'Continue in my new department', termMonths: 12 })
+  )
   await waitFor(() => expect(open).toHaveBeenCalledWith(accessRequest.id))
   expect(group).not.toHaveBeenCalled()
 })
-it('requires another preview when the end date changes and respects duplicate refusals', async () => {
+it('requires another preview when the term changes and respects duplicate refusals', async () => {
   const send = vi.fn()
   server.use(
     http.post('*/api/v1/access-requests/preview', () =>
@@ -88,12 +91,13 @@ it('requires another preview when the end date changes and respects duplicate re
     })
   )
   mount()
-  await waitFor(() => expect(screen.getByRole('combobox', { name: 'Software plan' })).toHaveTextContent('Standard'))
+  await waitFor(() => expect(screen.getByRole('combobox', { name: 'Software plan' })).toHaveValue('Standard'))
   fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'Need access' } })
+  fireEvent.change(screen.getByLabelText('Term of use (months)'), { target: { value: '6' } })
   fireEvent.click(screen.getByRole('button', { name: 'Review request' }))
   await screen.findByText('Requesting again during your transfer grace period')
   expect(screen.queryByRole('button', { name: 'Submit' })).not.toBeInTheDocument()
-  fireEvent.change(screen.getByLabelText('Expected end date'), { target: { value: '2026-12-20' } })
+  fireEvent.change(screen.getByLabelText('Term of use (months)'), { target: { value: '3' } })
   expect(screen.queryByText('Requesting again during your transfer grace period')).not.toBeInTheDocument()
   expect(send).not.toHaveBeenCalled()
 })

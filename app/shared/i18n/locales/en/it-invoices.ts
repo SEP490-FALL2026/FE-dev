@@ -1,4 +1,8 @@
 export const itInvoices = {
+  seatPurchase: 'Linked seat purchase',
+  periodInvoice: 'Subscription period invoice',
+  coveredLines: 'Invoice subscription lines',
+  coveredLinesHint: 'Leave unselected when the invoice covers all lines.',
   title: 'Purchase invoices',
   subtitle: 'Submit an invoice after each purchase and follow returned invoices and periods without one.',
   vnd: 'Vietnamese dong',
@@ -66,6 +70,7 @@ export const itInvoices = {
   labels: { NEW_PURCHASE: 'New purchase', PERIOD: 'Paid period', RENEWAL: 'Renewal' },
   matches: { MATCHED: 'Quantity and price match', PRICE_QUANTITY_EXCEPTION: 'Quantity or price needs review' },
   flags: {
+    NO_EXPECTED_AMOUNT: 'No expected amount for comparison',
     OVER_APPROVED: 'The amount exceeds the approval',
     OUTSIDE_TERM: 'The service period is outside the approved term'
   },

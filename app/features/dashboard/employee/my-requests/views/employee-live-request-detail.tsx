@@ -45,10 +45,12 @@ import { RequestRevision } from '~/entities/request/components/request-revision'
 export function EmployeeLiveRequestDetail({
   id,
   employeeId,
+  canRequest = true,
   onBack
 }: {
   id: string
   employeeId?: string
+  canRequest?: boolean
   onBack: () => void
 }) {
   const { t: translate } = useTranslation('employee')
@@ -258,7 +260,8 @@ export function EmployeeLiveRequestDetail({
 
                 <RequestHistoryDisclosure key={id} id={id} />
                 <RequestFlowSummary request={request} />
-                {request.state === ACCESS_REQUEST_STATE.AWAITING_REQUESTER_REVISION &&
+                {canRequest &&
+                  request.state === ACCESS_REQUEST_STATE.AWAITING_REQUESTER_REVISION &&
                   request.requester.employeeId === employeeId && (
                     <RequestRevision
                       request={request}

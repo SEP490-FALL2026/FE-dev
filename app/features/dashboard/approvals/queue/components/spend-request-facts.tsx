@@ -1,3 +1,4 @@
+import { formatDecimalMoney } from '~/shared/lib/format-decimal-money'
 import { AlertTriangle, Clock } from 'lucide-react'
 import { RequestProgressPanel } from '~/entities/request/components/request-progress-panel'
 import { RequestHistoryDisclosure } from '~/entities/request/components/request-history-disclosure'
@@ -108,6 +109,32 @@ export function SpendRequestFacts({ approval, isGroup }: { approval: SpendApprov
           <ApprovalsStat label={translate('legacyEndDate')} value={formatDate(request.expectedEndDate)} />
         )}
       </ApprovalsStatGrid>
+      {approval.vendorChargeUntilRenewal && (
+        <ApprovalsSection title={translate('vendorChargeTitle')}>
+          <ApprovalsStatGrid>
+            <ApprovalsStat
+              label={translate('vendorChargeUntil')}
+              value={formatDate(approval.vendorChargeUntilRenewal.until)}
+            />
+            <ApprovalsStat
+              label={translate('vendorChargeAmount')}
+              value={
+                formatDecimalMoney(approval.vendorChargeUntilRenewal.amount, i18n.language) ?? translate('unavailable')
+              }
+            />
+            <ApprovalsStat
+              label={translate('vendorChargeMode')}
+              value={translate(`vendorChargeModes.${approval.vendorChargeUntilRenewal.mode}`)}
+            />
+            {approval.vendorChargeUntilRenewal.tierStepSeats !== undefined && (
+              <ApprovalsStat
+                label={translate('tierStepSeats')}
+                value={formatNumber(approval.vendorChargeUntilRenewal.tierStepSeats)}
+              />
+            )}
+          </ApprovalsStatGrid>
+        </ApprovalsSection>
+      )}
       {termCost && (
         <ApprovalsSection title={translate('termCostTitle')}>
           <dl className='grid gap-px overflow-hidden rounded-lg border border-border/70 bg-border/70 sm:grid-cols-2 sm:max-lg:[&>*:last-child:nth-child(odd)]:col-span-2 lg:grid-cols-3 lg:[&>*:last-child:nth-child(3n+1)]:col-span-3 lg:[&>*:last-child:nth-child(3n+2)]:col-span-2'>

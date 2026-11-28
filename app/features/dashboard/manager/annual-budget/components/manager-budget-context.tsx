@@ -63,9 +63,15 @@ export function ManagerBudgetContext({ year, context }: { year: number; context:
             baseline.data?.data?.departments.map((department) => (
               <div key={department.departmentId} className='space-y-3 py-3'>
                 <p className='text-sm'>{department.departmentName}</p>
+                <p className='text-right font-mono text-xs text-muted-foreground tabular-nums'>
+                  {translate('baselineRows', {
+                    count: department.software.length,
+                    total: formatNumber(department.softwareTotal)
+                  })}
+                </p>
                 {department.software.map((software) => (
                   <div
-                    key={software.subscriptionId}
+                    key={`${software.subscriptionId}:${software.planId}`}
                     className='flex flex-wrap justify-between gap-3 border-b border-border/40 py-2 text-sm'
                   >
                     <span className='min-w-0 flex-1 truncate' title={`${software.application} · ${software.plan}`}>

@@ -4,7 +4,6 @@ import {
   OTHER_ROW_KEY,
   addDays,
   amountRows,
-  checkCodeCounts,
   dueBuckets,
   soonestDue,
   sumDecimal,
@@ -67,22 +66,5 @@ describe('approvals insights', () => {
       ['C', '300', 1],
       [OTHER_ROW_KEY, '300', 2]
     ])
-  })
-
-  it('counts check codes in a fixed order and keeps unknown or missing codes apart', () => {
-    const items = [
-      spend({ stepId: '1', primaryCode: 'INSUFFICIENT_BUDGET' }),
-      spend({ stepId: '2', primaryCode: 'BUDGET_OK' }),
-      spend({ stepId: '3', primaryCode: 'BUDGET_OK' }),
-      spend({ stepId: '4', primaryCode: null }),
-      spend({ stepId: '5', primaryCode: 'SOMETHING_NEW' as never })
-    ]
-    expect(checkCodeCounts(items)).toEqual({
-      counts: [
-        { code: 'BUDGET_OK', count: 2 },
-        { code: 'INSUFFICIENT_BUDGET', count: 1 }
-      ],
-      unknown: 2
-    })
   })
 })

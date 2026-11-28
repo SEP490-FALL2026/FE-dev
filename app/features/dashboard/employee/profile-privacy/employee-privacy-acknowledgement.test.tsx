@@ -15,6 +15,27 @@ import {
   confirmText,
   employeeProfile
 } from '../../../../../test/fixtures/device-privacy'
+it('shows devices without a collector as not requiring acknowledgement and hides the consent action', async () => {
+  server.use(
+    http.get('*/api/v1/me/devices', () =>
+      HttpResponse.json(
+        pageData([
+          {
+            ...device,
+            acknowledgementState: 'NOT_REQUIRED',
+            canAcknowledge: false,
+            blockedReason: 'COLLECTOR_NOT_INSTALLED'
+          }
+        ])
+      )
+    )
+  )
+  mount()
+  await openDevice()
+  expect(screen.getByText('Acknowledgement not required')).toBeVisible()
+  expect(screen.getByText('This device has no collector installed, so acknowledgement is not required.')).toBeVisible()
+  expect(screen.queryByRole('button', { name: 'Acknowledge monitoring notice' })).not.toBeInTheDocument()
+})
 it('requires explicit consent, sends only the read notice id and blocks double submission until the API confirms', async () => {
   let finish: () => void = () => undefined
   const pending = new Promise<void>((resolve) => {

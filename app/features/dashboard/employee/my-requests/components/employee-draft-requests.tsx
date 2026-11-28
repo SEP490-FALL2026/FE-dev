@@ -24,8 +24,10 @@ import { canSubmitEmployeeDraft } from '../../shared/enums/draft-kind'
 
 import { getMeAccessRequestListQueryKey } from '~/shared/api/generated/operations/me/me-access-request-list'
 export function EmployeeDraftRequests({
-  onSelectTab
+  onSelectTab,
+  canRequest = true
 }: {
+  canRequest?: boolean
   onSelectTab: (tab: EmployeeTabKey, params?: Record<string, string>) => void
 }) {
   const { t: translate } = useTranslation('employee')
@@ -108,12 +110,14 @@ export function EmployeeDraftRequests({
                   <MoreHorizontal aria-hidden strokeWidth={1.5} className='mx-auto size-5' />
                 </summary>
                 <div className='absolute right-0 z-10 grid min-w-44 gap-2 rounded-md border border-border bg-surface p-2 shadow-md'>
-                  <EmployeeButton
-                    disabled={busy || feedback.blocked || !canSubmitEmployeeDraft(draft.kind)}
-                    onClick={() => setAction({ id: draft.id, kind: 'submit' })}
-                  >
-                    {translate('submitDraft')}
-                  </EmployeeButton>
+                  {canRequest && (
+                    <EmployeeButton
+                      disabled={busy || feedback.blocked || !canSubmitEmployeeDraft(draft.kind)}
+                      onClick={() => setAction({ id: draft.id, kind: 'submit' })}
+                    >
+                      {translate('submitDraft')}
+                    </EmployeeButton>
+                  )}
                   <EmployeeButton
                     disabled={busy || feedback.blocked}
                     onClick={() => setAction({ id: draft.id, kind: 'delete' })}
@@ -144,11 +148,11 @@ export function EmployeeDraftRequests({
             <EmployeeButton
               primary
               busy={busy}
-              disabled={feedback.blocked}
+              disabled={feedback.blocked || (action.kind === 'submit' && !canRequest)}
               onClick={() => {
                 if (!busy) {
                   if (action.kind === 'delete') deletion.mutate({ id: action.id })
-                  else submission.mutate({ id: action.id, data: {} })
+                  else if (canRequest) submission.mutate({ id: action.id, data: {} })
                 }
               }}
             >

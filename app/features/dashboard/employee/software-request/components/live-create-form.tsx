@@ -171,13 +171,16 @@ export function LiveCreateForm({
                         type='number'
                         name='extensionMonths'
                         min={1}
-                        max={selectedAssignment?.provisioningType === PROVISIONING_TYPE.K1 ? 9 : 12}
+                        max={12}
                         step={1}
                         defaultValue={1}
                         placeholder={translate('ui.placeholders.extensionMonths')}
                         disabled={!selectedAssignment || renewalLongTerm}
                       />
                     </EmployeeField>
+                    {selectedAssignment?.provisioningType === PROVISIONING_TYPE.K1 && (
+                      <p className='text-xs text-muted-foreground'>{flow('termHintK1')}</p>
+                    )}
                     {(selectedAssignment?.provisioningType === PROVISIONING_TYPE.K2 ||
                       selectedAssignment?.provisioningType === PROVISIONING_TYPE.K5) && (
                       <label className='flex min-h-11 items-center gap-2 text-sm'>

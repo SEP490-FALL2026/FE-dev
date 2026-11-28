@@ -13,8 +13,10 @@ import { EmployeeSoftwareRights } from '../components/employee-software-rights'
 const listIcons = { software: List, expiry: BellRing, returns: Undo2 }
 
 export function EmployeeLiveAccessView({
-  onSelectTab
+  onSelectTab,
+  canRequest = true
 }: {
+  canRequest?: boolean
   onSelectTab: (tab: EmployeeTabKey, params?: Record<string, string>) => void
 }) {
   const { t: translate } = useTranslation('employee')
@@ -27,10 +29,12 @@ export function EmployeeLiveAccessView({
         description={translate('redesign.accessHint')}
         icon={Laptop}
         actions={
-          <EmployeeButton primary onClick={() => onSelectTab('create-request', { mode: 'return' })}>
-            <Undo2 aria-hidden strokeWidth={1.5} className='size-4' />
-            {translate('redesign.returnAction')}
-          </EmployeeButton>
+          canRequest && (
+            <EmployeeButton primary onClick={() => onSelectTab('create-request', { mode: 'return' })}>
+              <Undo2 aria-hidden strokeWidth={1.5} className='size-4' />
+              {translate('redesign.returnAction')}
+            </EmployeeButton>
+          )
         }
       />
       <EmployeeSegmented
@@ -50,8 +54,8 @@ export function EmployeeLiveAccessView({
           })
         }
       />
-      {list === ACCESS_LIST.SOFTWARE && <EmployeeSoftwareRights onSelectTab={onSelectTab} />}
-      {list === ACCESS_LIST.EXPIRY && <EmployeeExpiryReminders onSelectTab={onSelectTab} />}
+      {list === ACCESS_LIST.SOFTWARE && <EmployeeSoftwareRights canRequest={canRequest} onSelectTab={onSelectTab} />}
+      {list === ACCESS_LIST.EXPIRY && <EmployeeExpiryReminders canRequest={canRequest} onSelectTab={onSelectTab} />}
       {list === ACCESS_LIST.RETURNS && <EmployeeAccessReturns onSelectTab={onSelectTab} />}
     </div>
   )

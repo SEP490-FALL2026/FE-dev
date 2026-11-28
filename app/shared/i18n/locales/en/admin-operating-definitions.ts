@@ -1,4 +1,28 @@
 export const operatingDefinitions = {
+  SEAT_PURCHASE_INVOICE_DUE_WORKING_DAYS: {
+    name: 'Seat purchase invoice deadline',
+    description: 'Working days allowed for IT to submit the invoice of a seat purchase.'
+  },
+  SEAT_PURCHASE_LATE_INVOICE_DAYS: {
+    name: 'Late seat purchase invoice deadline',
+    description: 'Calendar days allowed when the vendor invoices later, subject to the purchase invoice obligation.'
+  },
+  SUBSCRIPTION_ADJUSTMENT_DAYS_MONTHLY: {
+    name: 'Monthly subscription adjustment window',
+    description: 'Days before payment when recording a monthly subscription adjustment opens.'
+  },
+  SUBSCRIPTION_ADJUSTMENT_DAYS_ANNUAL: {
+    name: 'Annual subscription adjustment window',
+    description: 'Days before the cancellation deadline when recording an annual subscription adjustment opens.'
+  },
+  SUBSCRIPTION_RED_ALERT_DAYS_ANNUAL: {
+    name: 'Annual subscription red alert',
+    description: 'Days before the cancellation deadline to alert when the adjustment outcome is still missing.'
+  },
+  AI_PROVIDER_MODE: {
+    name: 'AI response provider',
+    description: 'Choose simulated responses or the model service configured for the system.'
+  },
   REQUEST_OPEN_NEW_LIMIT: {
     name: 'Weekly new access request limit',
     description: 'Maximum new access requests naming one person in a calendar week.'

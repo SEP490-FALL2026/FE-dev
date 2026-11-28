@@ -19,6 +19,22 @@ export function ManagerCurrentBudget({ year }: { year: number }) {
               </p>
             </div>
           </div>
+          {budget.effectiveBudget && (
+            <dl className='grid gap-4 border-t border-border/60 pt-4 text-sm sm:grid-cols-2'>
+              <div>
+                <dt className='text-right text-muted-foreground'>{translate('overviewBudget.runningUncommitted')}</dt>
+                <dd className='mt-1 text-right font-mono tabular-nums'>
+                  <ManagerMoney money={budget.runningUncommitted} />
+                </dd>
+              </div>
+              <div>
+                <dt className='text-right text-muted-foreground'>{translate('overviewBudget.remaining')}</dt>
+                <dd className='mt-1 text-right font-mono tabular-nums'>
+                  <ManagerMoney money={budget.remainingWithReserve} />
+                </dd>
+              </div>
+            </dl>
+          )}
         </>
       )}
     </ManagerSection>

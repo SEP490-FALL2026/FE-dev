@@ -9,8 +9,10 @@ import { useMeGet } from '~/shared/api/generated/operations/me/me-get'
 import { LoadingIndicator } from '~/shared/ui/page-loading'
 import { getAuthState, subscribeAuthSession } from '../auth/auth-session'
 import { PolicyAcknowledgementGate } from '~/entities/policy/components/policy-acknowledgement-gate'
+import { canCreatePersonalRequest } from '~/entities/request/personal-request-permission'
 
 import { DashboardHeader } from './components/dashboard-header'
+import { DashboardLed } from './components/dashboard-led'
 import { SharedProfileView } from './components/shared-profile-view'
 import { DashboardSidebar } from './components/dashboard-sidebar'
 import './components/dashboard-shell.css'
@@ -180,6 +182,7 @@ export function DashboardPage({ role }: { role: UserRole }) {
   return (
     <div className='dashboard-shell flex h-screen overflow-hidden'>
       <DashboardSidebar
+        employeeCanRequest={!me.isError && canCreatePersonalRequest(me.data?.data)}
         employeeSelfServiceOnly={false}
         managerSelfService={managerSelfService}
         managerUpcomingBudget={managerSelfService && !!me.data?.data?.upcomingUnits.length}
@@ -234,6 +237,7 @@ export function DashboardPage({ role }: { role: UserRole }) {
           }
           transition={{ duration: 0.25, ease: 'easeOut' }}
         >
+          <DashboardLed />
           <PolicyAcknowledgementGate>
             {tabParam === 'profile' ? (
               <SharedProfileView additionalDetails={isManager ? <ManagerProfileDetails /> : undefined} />

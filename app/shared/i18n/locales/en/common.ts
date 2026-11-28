@@ -1,5 +1,15 @@
 import { notificationMessages } from './notification-messages'
 export const common = {
+  budgetCosts: {
+    runningUncommitted: 'Running uncommitted cost',
+    noPriceRights_one: '{{count}} right has no price and is excluded from cost.',
+    noPriceRights_other: '{{count}} rights have no price and are excluded from cost.',
+    idleCost: 'Idle seat cost',
+    invoiceVariance: 'Invoice variance',
+    deviceLotPurchases: 'Device license lot purchases',
+    replacementKeys: 'Replacement keys',
+    inReview: 'In review: {{amount}}'
+  },
   selfService: {
     refresh: 'Reload and check the result',
     saved: 'Changes saved',

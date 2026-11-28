@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, Boxes, CheckCircle2, MessageSquare } from 'lucide-react'
 import { EmployeePageHeader } from '../../shared/components/employee-page-header'
+import { ISSUE_STATE } from '../enums/issue-status'
 import { useSaasIssueGet } from '~/shared/api/generated/operations/saas-issues/saas-issue-get'
 import { useDashboardFormat } from '../../../dashboard-ui'
 import {
@@ -12,6 +13,7 @@ import {
 
 export function EmployeeIssueDetail({ id, onBack }: { id: string; onBack: () => void }) {
   const { t: translate } = useTranslation('employee')
+  const { t: flow } = useTranslation('requestFlow')
   const { formatDateTime } = useDashboardFormat()
   const query = useSaasIssueGet(id, { query: { enabled: !!id } })
   const issue = !query.isError ? query.data?.data : undefined
@@ -33,6 +35,11 @@ export function EmployeeIssueDetail({ id, onBack }: { id: string; onBack: () => 
             <EmployeeQueryState query={query} empty={!issue} />
             {issue && (
               <div className='space-y-5'>
+                {issue.state === ISSUE_STATE.NEW && !issue.assignedItAdmin && (
+                  <p role='status' className='text-sm text-muted-foreground'>
+                    {flow('awaitingItAdmin')}
+                  </p>
+                )}
                 {/* Spotlight Banner */}
                 <div className='flex items-center gap-3.5 rounded-xl border border-border/60 bg-surface-subtle/50 p-4'>
                   <span

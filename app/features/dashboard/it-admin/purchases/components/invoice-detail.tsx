@@ -1,3 +1,5 @@
+import { useSubscriptionGet } from '~/shared/api/generated/operations/subscriptions'
+import { useLicenseLotGet } from '~/shared/api/generated/operations/license-lots'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePurchaseInvoiceGet } from '~/shared/api/generated/operations/purchase-invoices/purchase-invoice-get'
@@ -23,12 +25,29 @@ export function InvoiceDetail({
   const query = usePurchaseInvoiceGet(id)
   const me = useMeGet()
   const invoice = query.data?.data
+  const subscription = useSubscriptionGet(invoice?.subscriptionId ?? '', {
+    query: { enabled: invoice?.linkKind === 'SUBSCRIPTION' && !!invoice.subscriptionId }
+  })
+  const lot = useLicenseLotGet(invoice?.licenseLotId ?? '', {
+    query: { enabled: invoice?.linkKind === 'LICENSE_LOT' && !!invoice.licenseLotId }
+  })
+  const responsibleId =
+    invoice?.linkKind === 'REQUEST'
+      ? invoice.submittedBy.employeeId
+      : invoice?.linkKind === 'LICENSE_LOT'
+        ? lot.data?.data?.purpose === 'REQUEST'
+          ? invoice.submittedBy.employeeId
+          : lot.data?.data?.responsibleItAdminEmployeeId
+        : subscription.data?.data?.responsibleItAdminEmployeeId
   const [documentId, setDocumentId] = useState('')
   const [resubmitting, setResubmitting] = useState(false)
   const canResubmit =
     invoice?.state === 'RETURNED' &&
     !invoice.resubmittedAsId &&
-    me.data?.data?.employee.id === invoice.submittedBy.employeeId
+    !!responsibleId &&
+    me.data?.data?.employee.id === responsibleId &&
+    !subscription.isFetching &&
+    !lot.isFetching
   if (resubmitting && invoice && canResubmit)
     return (
       <InvoiceEntry
@@ -36,7 +55,12 @@ export function InvoiceDetail({
         link={
           invoice.linkKind === 'REQUEST'
             ? { requestId: invoice.requestId ?? undefined }
-            : { subscriptionId: invoice.subscriptionId ?? undefined }
+            : invoice.linkKind === 'LICENSE_LOT'
+              ? { licenseLotId: invoice.licenseLotId ?? undefined }
+              : {
+                  subscriptionId: invoice.subscriptionId ?? undefined,
+                  ...(invoice.seatPurchaseId ? { seatPurchaseId: invoice.seatPurchaseId } : {})
+                }
         }
         month={invoice.servicePeriodMonth}
         onBack={() => setResubmitting(false)}

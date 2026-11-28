@@ -4,10 +4,10 @@ import { useLicenseAssignmentList } from '~/shared/api/generated/operations/lice
 import { ItEmpty, ItQueryState } from '../shared/components/it-query-state'
 import { ItPagination } from '../shared/components/it-pagination'
 
-export function StockHolders({ subscriptionId }: { subscriptionId: string }) {
+export function StockHolders({ subscriptionId, planId }: { subscriptionId?: string; planId?: string }) {
   const { t } = useTranslation('itAdmin')
   const [page, setPage] = useState(1)
-  const query = useLicenseAssignmentList({ subscriptionId, activeOnly: 'true', page, pageSize: 20 })
+  const query = useLicenseAssignmentList({ subscriptionId, planId, activeOnly: 'true', page, pageSize: 20 })
   return (
     <section className='space-y-3'>
       <h3 className='font-medium'>{t('stock.holders')}</h3>

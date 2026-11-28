@@ -1,4 +1,12 @@
 export const financeSettings = {
+  catalogLots: {
+    title: 'Lô license',
+    purchasedOn: 'Ngày mua',
+    free: 'License trống',
+    assigned: 'License đã dùng',
+    freeValue: 'Giá trị license trống',
+    invoiceActual: 'Giá trị hóa đơn đã ký'
+  },
   kpis: {
     total: 'Ngân sách hiệu lực',
     totalCaption: 'Phiên bản cộng điều chỉnh đã duyệt · {{budgeted}}/{{total}} trung tâm chi phí đã có ngân sách',

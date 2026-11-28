@@ -1,4 +1,6 @@
 export const itProvisioning = {
+  awaitingAssignment: 'Tác vụ đang chờ Super Admin chỉ định IT xử lý.',
+  readOnlyTask: 'Bạn có thể xem tác vụ này. Chỉ IT phụ trách hoặc IT được chỉ định làm thay mới được thao tác.',
   directory: {
     chooseDepartment: 'Chọn phòng ban',
     chooseEmployee: 'Chọn nhân viên để xem yêu cầu đã duyệt.',

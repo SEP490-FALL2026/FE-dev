@@ -1,6 +1,13 @@
 import { itCatalogTerms } from './it-catalog-terms'
 import { itCatalogHelp } from './it-catalog-help'
 export const itCatalog = {
+  monthlyUnitAmount: 'Đơn giá tháng (VND)',
+  ledgerSeatHint: 'Số seat được ghi nhận qua sổ biến động seat, không sửa trực tiếp trên subscription.',
+  lineVersionMissing: 'Chưa thể sửa giá dòng này. Cần tải được phiên bản dữ liệu mới nhất của dòng trước khi lưu.',
+  licenseLots: 'Lô license',
+  addLicenseLot: 'Ghi nhận lô license',
+  workspaceId: 'Workspace',
+  workspaceAuto: 'Tự chọn khi chỉ có một workspace',
   referencePrice: 'Giá tham chiếu (VND, chưa thuế)',
   referencePriceKeyHint: 'Giá cho một khóa; để trống nếu chưa có.',
   referencePriceSeatHint: 'Giá cho một ghế mỗi tháng; để trống nếu chưa có.',
@@ -186,6 +193,7 @@ export const itCatalog = {
   quantity: 'Số ghế đã mua',
   plan: 'Gói',
   keys: {
+    lotLimit: 'Tối đa 200 key mỗi lần nhập.',
     confirmReveal: 'Xác nhận xem khóa',
     revealConfirm: 'Hiển thị khóa bản quyền trên màn hình. Lượt xem này được ghi vào lịch sử truy cập.',
     invalidLine: 'Không nhập được khóa này. Kiểm tra giá trị khóa và thuê bao.',

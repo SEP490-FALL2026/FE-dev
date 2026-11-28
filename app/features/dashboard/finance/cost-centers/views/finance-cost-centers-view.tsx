@@ -1,3 +1,4 @@
+import { BudgetCostBreakdown } from '~/entities/budget/components/budget-cost-breakdown'
 import { useFinanceSearch } from '../../shared/hooks/use-finance-search'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -151,6 +152,7 @@ export function FinanceCostCentersView({
                 activeCenters={activeCenters.data?.data?.pagination.totalItems}
               />
               {summary.company && <CompanyBudgetLines company={summary.company} />}
+              {summary.query.data?.data && <BudgetCostBreakdown summary={summary.query.data.data} />}
               <CostCenterCharts totals={summary.totals} />
             </div>
           )}

@@ -2,6 +2,7 @@ import { employeeRequestExtras } from './employee-request-extras'
 import { employeeRequestAssignment } from './employee-request-assignment'
 import { employeeUi } from './employee-ui'
 export const employee = {
+  requestUnavailable: 'Requests and returns are currently unavailable for this account.',
   unsaved: {
     title: 'Change request type?',
     hint: 'The information entered in this form has not been saved. Changing the request type will discard it.',

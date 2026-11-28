@@ -6,6 +6,7 @@ import { CatalogPurchaseForm } from './catalog-purchase-form'
 import { CatalogSubscriptionEditor } from './catalog-subscription-editor'
 import { CatalogWorkspaceSetup } from './catalog-workspace-setup'
 import { CatalogPlanTerms } from './catalog-plan-terms'
+import { CatalogLicenseLots } from './catalog-license-lots'
 import { CatalogPlanSubscriptions } from './catalog-plan-subscriptions'
 
 export type SetupPlan = Pick<
@@ -41,13 +42,16 @@ export function CatalogPlanSetup({
         </p>
       </header>
       <p className='text-sm text-muted-foreground'>{translate('setup.intro')}</p>
-      {plan.provisioningType !== 'K5' && <CatalogPlanSubscriptions planId={plan.id} onEdit={setSubscriptionId} />}
-      {(plan.provisioningType === 'K1' || plan.provisioningType === 'K2' || plan.provisioningType === 'K4') && (
+      {plan.provisioningType === 'K4' && <CatalogLicenseLots planId={plan.id} />}
+      {plan.provisioningType === 'K2' && <CatalogPlanSubscriptions planId={plan.id} onEdit={setSubscriptionId} />}
+      {(plan.provisioningType === 'K2' || plan.provisioningType === 'K4') && (
         <article className='space-y-2 rounded-lg border border-border bg-surface p-4'>
-          <h2 className='font-semibold'>{translate('setup.subscription')}</h2>
+          <h2 className='font-semibold'>
+            {translate(plan.provisioningType === 'K4' ? 'licenseLots' : 'setup.subscription')}
+          </h2>
           <p className='text-sm text-muted-foreground'>{translate('setup.subscriptionHint')}</p>
           <button type='button' className={itPrimaryClass} onClick={() => setView('subscription')}>
-            {translate('addSubscription')}
+            {translate(plan.provisioningType === 'K4' ? 'addLicenseLot' : 'addSubscription')}
           </button>
         </article>
       )}

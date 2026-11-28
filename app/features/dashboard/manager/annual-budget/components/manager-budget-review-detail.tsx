@@ -107,6 +107,7 @@ export function ManagerBudgetReviewDetail({
                       'spentAfterMonth',
                       'changedAfterSnapshot',
                       'committed',
+                      'priorYearReleased',
                       'pendingSpend',
                       'remaining',
                       'forecast',

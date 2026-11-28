@@ -1,4 +1,6 @@
 ﻿export const itProvisioning = {
+  awaitingAssignment: 'This task is waiting for Super Admin to assign an IT Admin.',
+  readOnlyTask: 'You can view this task. Only its assigned IT Admin or appointed substitute can perform it.',
   directory: {
     chooseDepartment: 'Choose a department',
     chooseEmployee: 'Choose an employee to view approved requests.',

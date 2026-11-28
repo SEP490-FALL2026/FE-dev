@@ -11,12 +11,14 @@ export function EmployeeLiveOverview({
   departmentName,
   jobTitle,
   selfServiceOnly,
+  canRequest = true,
   onSelectTab
 }: {
   name: string
   departmentName?: string
   jobTitle?: string | null
   selfServiceOnly: boolean
+  canRequest?: boolean
   onSelectTab: (tab: EmployeeTabKey, params?: Record<string, string>) => void
 }) {
   const { t: translate } = useTranslation('employee')
@@ -29,7 +31,8 @@ export function EmployeeLiveOverview({
         }
         icon={LayoutDashboard}
         actions={
-          !selfServiceOnly && (
+          !selfServiceOnly &&
+          canRequest && (
             <EmployeeButton primary onClick={() => onSelectTab('create-request')}>
               <Plus aria-hidden strokeWidth={1.5} className='size-4' />
               {translate('create')}

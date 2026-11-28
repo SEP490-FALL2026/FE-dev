@@ -1,6 +1,13 @@
 import { itCatalogTerms } from './it-catalog-terms'
 import { itCatalogHelp } from './it-catalog-help'
 export const itCatalog = {
+  monthlyUnitAmount: 'Monthly unit price (VND)',
+  ledgerSeatHint: 'Seat counts are recorded through the seat ledger.',
+  lineVersionMissing: 'Line prices cannot be edited until the latest line version is available.',
+  licenseLots: 'License lots',
+  addLicenseLot: 'Record license lot',
+  workspaceId: 'Workspace',
+  workspaceAuto: 'Select automatically when only one workspace exists',
   referencePrice: 'Reference price (VND, before tax)',
   referencePriceKeyHint: 'Price per key; leave blank if unknown.',
   referencePriceSeatHint: 'Price per seat per month; leave blank if unknown.',
@@ -187,6 +194,7 @@ export const itCatalog = {
   quantity: 'Purchased seats',
   plan: 'Plan',
   keys: {
+    lotLimit: 'Up to 200 keys per import.',
     confirmReveal: 'Confirm reveal',
     revealConfirm: 'Show this license key on screen. This access is recorded in the audit history.',
     invalidLine: 'This key could not be imported. Check the value and subscription.',

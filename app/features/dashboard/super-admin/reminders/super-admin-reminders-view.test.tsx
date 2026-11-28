@@ -54,7 +54,7 @@ it('sends numeric values, preserves failed drafts and prevents duplicate saves',
         data: {
           items: [
             {
-              key: 'APPROVAL_SLA_WORKING_DAYS',
+              key: 'SEAT_PURCHASE_INVOICE_DUE_WORKING_DAYS',
               value: 3,
               default: 3,
               isDefault: true,
@@ -67,7 +67,7 @@ it('sends numeric values, preserves failed drafts and prevents duplicate saves',
         }
       })
     ),
-    http.put('*/api/v1/operating-parameters/APPROVAL_SLA_WORKING_DAYS', async ({ request }) => {
+    http.put('*/api/v1/operating-parameters/SEAT_PURCHASE_INVOICE_DUE_WORKING_DAYS', async ({ request }) => {
       calls += 1
       received = await request.json()
       await new Promise<void>((resolve) => {
@@ -176,6 +176,7 @@ it('uses the translated parameter name in editing and history and distinguishes 
 })
 
 it('shows labels and groups returned by BE even for new parameter keys', async () => {
+  await setAppLanguage('vi', false)
   server.use(
     http.get('*/api/v1/operating-parameters', () =>
       HttpResponse.json({
@@ -199,11 +200,12 @@ it('shows labels and groups returned by BE even for new parameter keys', async (
   expect(await screen.findByRole('heading', { name: 'Tên mới từ BE' })).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Nhóm từ BE' })).toBeInTheDocument()
   expect(screen.getByText('ngày từ BE')).toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Sửa' }))
   expect(screen.getByRole('dialog')).toHaveTextContent('Tên mới từ BE')
 })
 
 it('uses BE enum labels and sends the selected enum code', async () => {
+  await setAppLanguage('vi', false)
   let received: unknown
   server.use(
     http.get('*/api/v1/operating-parameters', () =>
@@ -233,10 +235,10 @@ it('uses BE enum labels and sends the selected enum code', async () => {
     })
   )
   mountParameters()
-  fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Sửa' }))
   fireEvent.click(screen.getByRole('radio', { name: 'Hằng tuần' }))
   expect(screen.getByRole('radio', { name: 'Hằng tuần' })).toBeChecked()
-  fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Lưu' }))
   await waitFor(() => expect(received).toEqual({ value: 'WEEKLY' }))
 })
 
@@ -260,4 +262,51 @@ it('keeps unsupported constraint kinds read only', async () => {
   mountParameters()
   expect(await screen.findByRole('button', { name: 'Edit' })).toBeDisabled()
   expect(screen.getByText('{"hours":2}')).toBeInTheDocument()
+})
+
+it('labels the AI provider modes and sends the selected contract code', async () => {
+  let received: unknown
+  server.use(
+    http.get('*/api/v1/operating-parameters', () =>
+      HttpResponse.json({
+        success: true,
+        data: {
+          items: [
+            {
+              ...parameters[0],
+              key: 'AI_PROVIDER_MODE',
+              value: 'SIMULATED',
+              default: 'SIMULATED',
+              constraints: { kind: 'enum', options: ['SIMULATED', 'MODEL'] }
+            }
+          ]
+        }
+      })
+    ),
+    http.put('*/api/v1/operating-parameters/AI_PROVIDER_MODE', async ({ request }) => {
+      received = await request.json()
+      return HttpResponse.json({ success: true, data: {} })
+    })
+  )
+  mountParameters()
+  fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
+  expect(screen.getByRole('radio', { name: 'Simulated — not AI' })).toBeChecked()
+  fireEvent.click(screen.getByRole('radio', { name: 'Model service' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+  await waitFor(() => expect(received).toEqual({ value: 'MODEL' }))
+})
+
+it('keeps Finance budget parameters read only for Super Admin', async () => {
+  server.use(
+    http.get('*/api/v1/operating-parameters', () =>
+      HttpResponse.json({
+        success: true,
+        data: {
+          items: [{ ...parameters[0], key: 'BUDGET_FREEZE_MONTH' }]
+        }
+      })
+    )
+  )
+  mountParameters()
+  expect(await screen.findByRole('button', { name: 'Edit' })).toBeDisabled()
 })

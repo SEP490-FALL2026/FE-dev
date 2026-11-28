@@ -1,4 +1,9 @@
 export const itRenewals = {
+  minimumHolder_one: 'Line holding {{count}} seat for the workspace minimum',
+  minimumHolder_other: 'Line holding {{count}} seats for the workspace minimum',
+  minimumEvidenceHint: 'Record the evidence for the vendor minimum seat requirement.',
+  monthlyUnitPrice: 'Monthly unit price (VND)',
+  linePriceOptional: 'Leave blank to retain the current line price.',
   mine: 'Assigned to me',
   opensOn: 'Recording opens on {{date}}. You can review the seat requirements now.',
   target: 'Seats for the next period',
@@ -10,7 +15,7 @@ export const itRenewals = {
   adjustmentPointOn: 'Adjustment opens',
   renewalOn: 'Renewal date',
   adjustmentChanged: 'Seat requirements changed. Review the refreshed figures before submitting again.',
-  recordingForResponsible: 'You are recording this outcome on behalf of the responsible IT Admin.',
+  recordingForResponsible: 'Only the responsible IT Admin can record this outcome.',
   alreadyRecorded: 'An outcome has already been recorded for this period.',
   cancellationRequirements: 'Cancellation requires no needed seats, active rights or open requests.',
   dataExported: 'Business data has been exported',
