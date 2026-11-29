@@ -161,15 +161,13 @@ describe('Finance spend batches integration', () => {
 
     // Bước 1: danh sách phòng ban, chưa gọi danh sách đợt
     expect((await screen.findAllByText('Engineering')).length).toBeGreaterThan(0)
-    expect(requests.some((request) => request.url?.endsWith('/spend-batches'))).toBe(false)
-
-    fireEvent.click(screen.getAllByRole('button', { name: finance.open })[0])
+    expect(requests.some((request) => request.url?.endsWith('/spend-batches'))).toBe(true)
 
     // Bước 2: các đợt của phòng ban đã chọn
     expect((await screen.findAllByText('John Manager')).length).toBeGreaterThan(0)
     expect(screen.getAllByText(/45,000,000/).length).toBeGreaterThan(0)
     const batchRequest = requests.find((request) => request.url?.endsWith('/spend-batches'))
-    expect(batchRequest?.params?.departmentId).toBe('dept-eng')
+    expect(batchRequest?.params?.departmentId).toBeUndefined()
 
     // Bước 3: chi tiết đợt
     fireEvent.click(screen.getAllByRole('button', { name: finance.open })[0])

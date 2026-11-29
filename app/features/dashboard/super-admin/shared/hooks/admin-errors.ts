@@ -1,6 +1,9 @@
 import axios from 'axios'
 
 const contractErrorKeys = {
+  'APPLICATION.RESPONSIBLE_NOT_IT_ADMIN': 'ineligible',
+  'APPLICATION.RESPONSIBILITY_NOT_YOURS': 'forbidden',
+  'IMPORT.FILE_FORMAT_UNSUPPORTED': 'fileInvalid',
   'PERSONNEL.SUCCESSOR_REQUIRED': 'successorRequired',
   'APP_USER.ACCESS_BLOCK_NOT_RELEASABLE': 'activeDepartureBlock',
   'DEPARTMENT.IT_ADMIN_LIMIT_REACHED': 'itAdminLimit',

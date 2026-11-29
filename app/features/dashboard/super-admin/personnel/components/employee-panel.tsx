@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import type { CreateEmployeeBodyDto, UpdateEmployeeBodyDto } from '~/shared/api/generated/model/employees'
+import type { UpdateEmployeeBodyDto } from '~/shared/api/generated/model/employees'
 import { useEmployeeCreate } from '~/shared/api/generated/operations/employees/employee-create'
 import { useEmployeeUpdateOfficialFields } from '~/shared/api/generated/operations/employees/employee-update-official-fields'
 import { getEmployeeListQueryKey } from '~/shared/api/generated/operations/employees/employee-list'
@@ -93,7 +93,7 @@ export function EmployeePanel({
     { name: 'workEmail', type: 'email', maxLength: 254, optional: true, initial: employee?.workEmail ?? '' },
     {
       name: 'employmentType',
-      options: action === 'create' ? employmentTypes.filter((type) => type !== 'INTERN') : employmentTypes,
+      options: employmentTypes,
       initial: employee?.employmentType
     },
     { name: 'hireDate', type: 'date', initial: employee?.hireDate },
@@ -141,7 +141,8 @@ export function EmployeePanel({
             if (pending) return
             setFieldErrors({})
             const fullName = value(values, 'fullName')
-            const employmentType = value(values, 'employmentType') as CreateEmployeeBodyDto['employmentType']
+            const employmentType = employmentTypes.find((type) => type === value(values, 'employmentType'))
+            if (!employmentType) return
             const hireDate = value(values, 'hireDate')
             const workEmail = value(values, 'workEmail')
             const jobTitle = value(values, 'jobTitle')
@@ -171,7 +172,7 @@ export function EmployeePanel({
                   employeeCode: value(values, 'employeeCode'),
                   ...(value(values, 'departmentCode') ? { departmentCode: value(values, 'departmentCode') } : {}),
                   fullName: value(values, 'fullName'),
-                  employmentType: value(values, 'employmentType') as CreateEmployeeBodyDto['employmentType'],
+                  employmentType,
                   hireDate: value(values, 'hireDate'),
                   ...(contractEndDate ? { contractEndDate } : {})
                 }

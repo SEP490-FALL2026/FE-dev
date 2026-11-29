@@ -7,6 +7,8 @@ import {
 } from '~/shared/api/generated/operations/department-software-list/department-software-list'
 import { useItAdminList } from '~/shared/api/generated/operations/it-admins/it-admin-list'
 import { useApplicationResponsibilityTransfer } from '~/shared/api/generated/operations/applications/application-responsibility-transfer'
+import { getApplicationListQueryKey } from '~/shared/api/generated/operations/applications/application-list'
+import { getApplicationGetQueryKey } from '~/shared/api/generated/operations/applications/application-get'
 import { getSuperAdminDashboardGetQueryKey } from '~/shared/api/generated/operations/dashboards/super-admin-dashboard-get'
 import { AdminField, AdminFormDialog } from '../../shared/components/admin-form'
 import { AdminSelect } from '../../shared/components/admin-select'
@@ -38,7 +40,12 @@ export function ResponsibilityTransfer({ onClose }: { onClose: () => void }) {
   )
   const admins = useItAdminList({ page: adminPage, pageSize: 20 })
   const feedback = useAdminMutationFeedback(
-    [getDepartmentSoftwareListQueryKey(departmentId), getSuperAdminDashboardGetQueryKey()],
+    [
+      getDepartmentSoftwareListQueryKey(departmentId),
+      getSuperAdminDashboardGetQueryKey(),
+      getApplicationListQueryKey(),
+      ...(application ? [getApplicationGetQueryKey(application.id)] : [])
+    ],
     onClose
   )
   const mutation = useApplicationResponsibilityTransfer({ mutation: { ...feedback, retry: false } })
@@ -62,7 +69,16 @@ export function ResponsibilityTransfer({ onClose }: { onClose: () => void }) {
       }
       onSubmit={(event) => {
         event.preventDefault()
-        if (!application || !target || mutation.isPending) return
+        if (
+          !application ||
+          !target ||
+          mutation.isPending ||
+          software.isFetching ||
+          admins.isFetching ||
+          software.isError ||
+          admins.isError
+        )
+          return
         mutation.mutate({ id: application.id, data: { toItAdminEmployeeId: target.id } })
       }}
     >

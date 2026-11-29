@@ -17,8 +17,25 @@ import { formatMoney } from '../../shared/finance-money'
 import { formatDay } from '../../shared/finance-date'
 import { CatalogEnumFilter } from './catalog-enum-filter'
 import { CatalogSubscriptionDetail } from './catalog-subscription-detail'
+import { usePlanGet } from '~/shared/api/generated/operations/plans'
+import { CatalogLicenseLots } from './catalog-license-lots'
 
 export function FinanceCatalogSubscriptions({ applicationId, planId }: { applicationId: string; planId?: string }) {
+  const plan = usePlanGet(planId ?? '', { query: { enabled: !!planId } })
+  if (planId)
+    return (
+      <FinanceQueryState query={plan}>
+        {plan.data?.data?.provisioningType === 'K4' ? (
+          <CatalogLicenseLots planId={planId} />
+        ) : (
+          plan.data?.data && <CatalogSubscriptionList applicationId={applicationId} planId={planId} />
+        )}
+      </FinanceQueryState>
+    )
+  return <CatalogSubscriptionList applicationId={applicationId} />
+}
+
+function CatalogSubscriptionList({ applicationId, planId }: { applicationId: string; planId?: string }) {
   const { t: translate, i18n } = useTranslation('financeSettings')
   const [status, setStatus] = useState<SubscriptionListStatus | ''>('')
   const [kind, setKind] = useState<SubscriptionListKind | ''>('')

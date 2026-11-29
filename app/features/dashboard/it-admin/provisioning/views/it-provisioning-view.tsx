@@ -19,7 +19,7 @@ import { ItQueryState, ItEmpty } from '../../shared/components/it-query-state'
 import { ItPagination } from '../../shared/components/it-pagination'
 import { itButtonClass } from '../../shared/components/it-form'
 import { ProvisioningActionDialog } from '../components/provisioning-action-dialog'
-import { taskActions, type TaskAction } from '../task-actions'
+import { canOperateTask, taskActions, type TaskAction } from '../task-actions'
 import { SubscriptionExpiry } from '../components/subscription-expiry'
 import { ProvisioningDirectory } from '../components/provisioning-directory'
 import { ProvisioningInvoiceAction } from '../components/provisioning-invoice-action'
@@ -41,7 +41,7 @@ export function ItProvisioningView({
   const { t: translate } = useTranslation('itProvisioning')
   const { formatDate } = useDashboardFormat()
   const me = useMeGet({ query: { staleTime: 60000 } })
-  const authorized = me.data?.data?.roles.includes('IT_ADMIN') === true
+  const authorized = !me.isError && me.data?.data?.roles.includes('IT_ADMIN') === true
   const actorIds = [me.data?.data?.appUserId ?? '', me.data?.data?.employee.id ?? '']
   const [selectedTask, setSelectedTask] = useState(initialTaskId ?? '')
   const [queue, setQueue] = useState<'tasks' | 'grants' | 'expiry'>(initialQueue)
@@ -65,6 +65,12 @@ export function ItProvisioningView({
   const requestData = requestQuery.data?.data
   const request = requestData && 'request' in requestData ? requestData.request : undefined
   const withdrawn = !requestQuery.isError && !requestQuery.isFetching && !!request?.withdrawal
+  const actions = task
+    ? taskActions(task, authorized ? me.data?.data?.employee.id : undefined, withdrawn).filter(
+        (item) =>
+          (item !== 'claim' || !claimedByMe) && (!['complete', 'failure', 'revocation'].includes(item) || claimedByMe)
+      )
+    : []
   const page = list.data?.data
   function filter(key: keyof ProvisioningTaskListParams, value: string) {
     setParams((previous) => ({ ...previous, [key]: value || undefined, page: 1 }))
@@ -169,7 +175,13 @@ export function ItProvisioningView({
                 </div>
               )}
               {task.kind === 'GRANT' && task.requestId && onSelectTab && (
-                <ProvisioningInvoiceAction requestId={task.requestId} onSelectTab={onSelectTab} />
+                <ProvisioningInvoiceAction
+                  requestId={task.requestId}
+                  subscriptionId={task.subscriptionId}
+                  provisioningType={task.plan?.provisioningType}
+                  planId={task.plan?.planId}
+                  onSelectTab={onSelectTab}
+                />
               )}
               {task.revocation?.paidThroughOn && (
                 <p className='text-sm'>
@@ -177,18 +189,17 @@ export function ItProvisioningView({
                 </p>
               )}
               <div className='flex flex-wrap gap-2'>
-                {taskActions(task, withdrawn)
-                  .filter(
-                    (item) =>
-                      (item !== 'claim' || !claimedByMe) &&
-                      (!['complete', 'failure', 'revocation'].includes(item) || claimedByMe)
-                  )
-                  .map((item) => (
-                    <button key={item} className={itButtonClass} onClick={() => setAction(item)}>
-                      {translate(`actions.${item}`)}
-                    </button>
-                  ))}
+                {actions.map((item) => (
+                  <button key={item} className={itButtonClass} onClick={() => setAction(item)}>
+                    {translate(`actions.${item}`)}
+                  </button>
+                ))}
               </div>
+              {!canOperateTask(task, me.data?.data?.employee.id) && (
+                <p role='status' className='text-sm text-muted-foreground'>
+                  {translate(task.awaitingItAdmin ? 'awaitingAssignment' : 'readOnlyTask')}
+                </p>
+              )}
             </article>
           ) : (
             <ItEmpty />
@@ -288,7 +299,9 @@ export function ItProvisioningView({
           <ProvisioningDirectory onCreated={setSelectedTask} />
         </div>
       )}
-      {task && action && <ProvisioningActionDialog task={task} action={action} onClose={() => setAction(null)} />}
+      {task && action && actions.includes(action) && (
+        <ProvisioningActionDialog task={task} action={action} onClose={() => setAction(null)} />
+      )}
     </section>
   )
 }

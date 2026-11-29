@@ -1,4 +1,6 @@
 export const itProvisioning = {
+  awaitingAssignment: 'Tác vụ đang chờ Super Admin chỉ định IT xử lý.',
+  readOnlyTask: 'Bạn có thể xem tác vụ này. Chỉ IT phụ trách hoặc IT được chỉ định làm thay mới được thao tác.',
   directory: {
     chooseDepartment: 'Chọn phòng ban',
     chooseEmployee: 'Chọn nhân viên để xem yêu cầu đã duyệt.',
@@ -110,7 +112,7 @@ export const itProvisioning = {
   accountEmail: 'Email tài khoản',
   viewInvoice: 'Xem hóa đơn mua phần mềm',
   accountEmailHint: 'Dùng email công ty. Để trống để sử dụng email công việc của người thụ hưởng.',
-  missingWorkEmail: 'Hồ sơ nhân viên chưa có email công việc. Nhờ Super Admin bổ sung hoặc nhập email công ty khác.',
+  missingWorkEmail: 'Hồ sơ nhân viên chưa có email công việc. Nhờ Super Admin bổ sung trước khi cấp quyền.',
   workEmail: 'Email công việc người thụ hưởng',
   approvedResponsible: 'Dùng nhân viên chịu trách nhiệm đã được duyệt',
   boundaryDecision: 'Quyết định ranh giới',

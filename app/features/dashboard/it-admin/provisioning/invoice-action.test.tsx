@@ -46,3 +46,23 @@ it('does not offer submission when invoice status cannot be checked', async () =
   expect(await screen.findByRole('alert')).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Submit purchase invoice' })).not.toBeInTheDocument()
 })
+
+it.each(['K2', 'K4'])('routes %s invoices through the subscription or license-lot picker', async (provisioningType) => {
+  api.mockResolvedValue({ data: { items: [], pagination: { totalItems: 0 } } })
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <ProvisioningInvoiceAction
+        requestId='request-1'
+        subscriptionId='sub-1'
+        provisioningType={provisioningType}
+        planId='plan-1'
+        onSelectTab={navigate}
+      />
+    </QueryClientProvider>
+  )
+  fireEvent.click(await screen.findByRole('button', { name: 'Submit purchase invoice' }))
+  expect(navigate).toHaveBeenCalledWith(
+    'purchase-invoices',
+    provisioningType === 'K2' ? { subscriptionId: 'sub-1', view: 'new' } : { view: 'new', planId: 'plan-1' }
+  )
+})

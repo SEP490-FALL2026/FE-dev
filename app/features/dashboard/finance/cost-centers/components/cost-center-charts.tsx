@@ -74,9 +74,11 @@ function Legend({
 /** The year budget split into what was spent, what is held and what is left. */
 function UsageChart({ totals, lang }: { totals: BudgetSummaryTotalsItem; lang: string }) {
   const { t: translate } = useTranslation('financeSettings')
+  const { t: common } = useTranslation('common')
   const spent = Math.max(0, Number(totals.spent.amount))
   const held = Math.max(0, Number(totals.committed.amount))
   const pending = Math.max(0, Number(totals.pendingSpend.amount))
+  const running = Math.max(0, Number(totals.runningUncommitted.amount))
   const remainingValue = Number(totals.remaining.amount)
   const remaining = Math.max(0, remainingValue)
   const total = Number(totals.effectiveBudget.total.amount)
@@ -91,6 +93,13 @@ function UsageChart({ totals, lang }: { totals: BudgetSummaryTotalsItem; lang: s
       color: chartSlot(3)
     },
     {
+      key: 'running',
+      label: common('budgetCosts.runningUncommitted'),
+      money: totals.runningUncommitted,
+      value: running,
+      color: chartSlot(4)
+    },
+    {
       key: 'remaining',
       label: translate('kpis.remaining'),
       money: totals.remaining,
@@ -99,8 +108,8 @@ function UsageChart({ totals, lang }: { totals: BudgetSummaryTotalsItem; lang: s
       negative: remainingValue < 0
     }
   ]
-  const scale = Math.max(total, spent + held + pending + remaining)
-  const row = { name: 'budget', spent, held, pending, remaining }
+  const scale = Math.max(total, spent + held + pending + running + remaining)
+  const row = { name: 'budget', spent, held, pending, running, remaining }
   return (
     <Card title={translate('charts.usage')} hint={translate('charts.usageHint')}>
       {scale > 0 ? (

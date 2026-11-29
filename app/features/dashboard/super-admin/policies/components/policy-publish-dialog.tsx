@@ -2,19 +2,14 @@
 import { useTranslation } from 'react-i18next'
 import { usePolicyDraftPublish } from '~/shared/api/generated/operations/policies/policy-draft-publish'
 import type { PublishBodyDtoApplicableRolesItem } from '~/shared/api/generated/model/policies'
+import { PolicyApplicableRole } from '../enums/policy-applicable-role'
 import { AdminField, AdminFormDialog, adminInputClass } from '../../shared/components/admin-form'
 import { AdminSelect } from '../../shared/components/admin-select'
 import { useAdminMutationFeedback } from '../../shared/hooks/use-admin-mutation-feedback'
 import { policyWriteKeys } from '../hooks/policy-cache'
 import { usePolicyPresentation } from '../hooks/use-policy-presentation'
 
-const ROLE_OPTIONS: PublishBodyDtoApplicableRolesItem[] = [
-  'EMPLOYEE',
-  'MANAGER',
-  'IT_ADMIN',
-  'FINANCE',
-  'SPENDING_APPROVER'
-]
+const ROLE_OPTIONS = Object.values(PolicyApplicableRole)
 export function PolicyPublishDialog({
   code,
   roles,

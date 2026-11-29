@@ -1,3 +1,5 @@
+import { RenewalLineFields } from './renewal-line-fields'
+import type { SubscriptionRenewalAdjustmentResponseDtoDataAdjustmentLinesItem } from '~/shared/api/generated/model/subscription-renewals'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SubscriptionRenewalProposeBodyDtoNextPeriodBillingCycle as BillingCycle } from '~/shared/api/generated/model/subscription-renewals/subscriptionRenewalProposeBodyDtoNextPeriodBillingCycle'
@@ -6,11 +8,13 @@ import { ItChoiceSelect } from '../../shared/components/it-choice-select'
 export function RenewalPeriodFields({
   quantity,
   renewalOn,
-  annual
+  annual,
+  lines = []
 }: {
   quantity: number
   renewalOn: string
   annual: boolean
+  lines?: SubscriptionRenewalAdjustmentResponseDtoDataAdjustmentLinesItem[]
 }) {
   const { t: translate } = useTranslation('itRenewals')
   const [billingCycle, setBillingCycle] = useState<BillingCycle>(annual ? BillingCycle.ANNUAL : BillingCycle.MONTHLY)
@@ -19,19 +23,22 @@ export function RenewalPeriodFields({
       <input type='hidden' name='billingCycle' value={billingCycle} />{' '}
       <fieldset className='grid gap-4 sm:grid-cols-2 [&>.it-form-field]:row-span-3 [&>.it-form-field]:grid-rows-subgrid'>
         <legend className='mb-3 font-semibold'>{translate('nextPeriod')}</legend>
-        <ItField label={translate('purchasedQuantity')} hint={translate('fieldHints.purchasedQuantity')}>
-          <input
-            name='purchasedQuantity'
-            type='number'
-            required
-            min={0}
-            max={1000000000}
-            step={1}
-            defaultValue={quantity}
-            placeholder={translate('quantityPlaceholder')}
-            className={itInputClass}
-          />
-        </ItField>
+        {lines.length > 0 && <RenewalLineFields lines={lines} />}
+        {!lines.length && (
+          <ItField label={translate('purchasedQuantity')} hint={translate('fieldHints.purchasedQuantity')}>
+            <input
+              name='purchasedQuantity'
+              type='number'
+              required
+              min={0}
+              max={1000000000}
+              step={1}
+              defaultValue={quantity}
+              placeholder={translate('quantityPlaceholder')}
+              className={itInputClass}
+            />
+          </ItField>
+        )}
         <ItChoiceSelect
           label={translate('billingCycle')}
           required
@@ -42,16 +49,18 @@ export function RenewalPeriodFields({
             if (next) setBillingCycle(next)
           }}
         />
-        <ItField label={translate('amount')} hint={translate('fieldHints.amount')}>
-          <input
-            name='amount'
-            required
-            inputMode='numeric'
-            pattern='[0-9]{1,16}'
-            placeholder={translate('amountPlaceholder')}
-            className={itInputClass}
-          />
-        </ItField>
+        {!lines.length && (
+          <ItField label={translate('amount')} hint={translate('fieldHints.amount')}>
+            <input
+              name='amount'
+              required
+              inputMode='numeric'
+              pattern='[0-9]{1,16}'
+              placeholder={translate('amountPlaceholder')}
+              className={itInputClass}
+            />
+          </ItField>
+        )}
         <ItField label={translate('currency')} hint={translate('fieldHints.currency')}>
           <input
             name='currency'

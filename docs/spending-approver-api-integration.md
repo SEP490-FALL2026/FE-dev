@@ -1,5 +1,7 @@
 # Tích hợp Spending Approver — 02/11/2026
 
+> Cập nhật 28/11/2026: xem [đối chiếu contract 472 operation, các luồng đã chuyển và giới hạn kiểm chứng](reviews/2026-11-28-it-finance-spending-contract.md). Các ghi chú triển khai bên dưới là lịch sử.
+
 Nguồn contract: `openapi/openapi.yaml` của workspace, đối chiếu tài liệu `../docs/Figma UI-UX/API-Integration/roles/spending-approver.md` và các reference ngân sách, duyệt chi, yêu cầu nhóm. Orval sinh từ snapshot cục bộ; bổ sung tag `spend-approvals`, `spend-submission`, `notifications`, giữ các tag đã có. Không sửa tay thư mục generated.
 
 | Giao diện         | Operation                                                                                                                     |

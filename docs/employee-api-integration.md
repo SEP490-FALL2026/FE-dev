@@ -1,5 +1,15 @@
 # Employee — tích hợp API và giới hạn contract
 
+## Cập nhật 28/11/2026: contract đợt 1–3 trên các màn hiện có
+
+Client được sinh lại từ Swagger live `/api/docs-json` qua `orval.config.ts` (472 operation); không sửa tay generated.
+Form xin quyền và Request tiếp tục nhận được K1 năm 12 tháng; danh mục requestable chưa trả kỳ cam kết nên preview/submit
+quyết định điều kiện cuối cùng (K1 tháng 1–9, K1 năm đúng 12 và hợp đồng đủ dài). Bổ sung VI/EN cho hai mã từ chối K1 năm,
+`ACCESS_REQUEST.PLAN_BOUND_TO_DEVICE` và `EMPLOYEE.NOT_STARTED`; giữ preview, chống gửi lặp, retry và unknown outcome.
+Chi tiết Request hiển thị `vendorChargeUntilRenewal` khi BE trả, giữ tiền dạng chuỗi thập phân.
+Máy có `NOT_REQUIRED`/`COLLECTOR_NOT_INSTALLED` hiện đúng nhãn và không mở xác nhận thu thập; phiếu SaaS mới chưa có IT hiện
+trạng thái chờ phân công. Chỉ cập nhật chức năng đang có: không thêm màn workspace/lô khóa/phần mềm gắn máy hay phiếu nhiều mục đợt 4.
+
 ## Cập nhật 06/11/2026: Quyền riêng tư và dữ liệu máy công ty
 
 Tab `privacy` và các URL cũ `data-usage`/`data-export` mở `EmployeeLivePrivacy`. Màn này đọc dữ liệu thật thay cho thông báo rỗng cố định:

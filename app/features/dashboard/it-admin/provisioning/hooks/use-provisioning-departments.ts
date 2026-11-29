@@ -1,13 +1,9 @@
-import { queryOptions, useQuery } from '@tanstack/react-query'
+import { queryOptions } from '@tanstack/react-query'
 import {
   departmentTechnicalMemberList,
   getDepartmentTechnicalMemberListQueryKey
 } from '~/shared/api/generated/operations/departments/department-technical-member-list'
-import { useMeGet } from '~/shared/api/generated/operations/me/me-get'
-import {
-  departmentList,
-  getDepartmentListQueryKey
-} from '~/shared/api/generated/operations/departments/department-list'
+import { useItManagedDepartments } from '../../shared/hooks/use-it-managed-departments'
 
 // These endpoints do not all support department filtering. Collect every page
 // before applying the UI scope so later pages and totals remain correct.
@@ -26,17 +22,8 @@ export async function allProvisioningPages<T>(
 }
 
 export function useProvisioningDepartments() {
-  const me = useMeGet({ query: { staleTime: 60000 } })
-  const employeeId = me.data?.data?.employee?.id
-  const authorized = me.data?.data?.roles.includes('IT_ADMIN') === true
-  const departments = useQuery({
-    queryKey: [...getDepartmentListQueryKey(), 'provisioning-responsibility', employeeId],
-    queryFn: async () => {
-      const items = await allProvisioningPages((page) => departmentList({ status: 'ACTIVE', page, pageSize: 100 }))
-      return items.filter((item) => !item.itAdmin?.usable || item.itAdmin.employeeId === employeeId)
-    },
-    enabled: authorized && !!employeeId
-  })
+  const { me, departments } = useItManagedDepartments()
+  const authorized = !me.isError && me.data?.data?.roles.includes('IT_ADMIN') === true
   return { me, departments, authorized }
 }
 

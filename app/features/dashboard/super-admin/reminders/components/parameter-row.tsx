@@ -37,7 +37,9 @@ export function ParameterRow({
             {translate(parameter.isDefault ? 'parameters.usingDefault' : 'parameters.customized')}
           </span>
         </div>
-        <p className='mt-2 text-sm leading-relaxed text-muted-foreground'>{presentation.description(parameter.key)}</p>
+        <p className='mt-2 text-sm leading-relaxed text-muted-foreground'>
+          {presentation.description(parameter.key, parameter.description)}
+        </p>
         <dl className='mt-4 grid max-w-3xl gap-3 text-sm sm:grid-cols-3'>
           <div className='flex min-w-0 items-center justify-between gap-3 rounded-md bg-surface-subtle/70 px-3 py-2.5'>
             <dt className='min-w-0 text-xs leading-relaxed text-muted-foreground'>{translate('parameters.value')}</dt>

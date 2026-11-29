@@ -6,6 +6,14 @@ import { setAppLanguage } from '~/shared/i18n/i18n'
 import { ProvisioningGrantQueue } from './components/provisioning-grant-queue'
 
 vi.mock('~/shared/api/mutator/custom-axios', () => ({ customAxios: vi.fn() }))
+vi.mock('../shared/components/it-directory-lookup', () => ({
+  ItDirectoryLookup: ({ label, value, onSelect }: { label: string; value: string; onSelect: (id: string) => void }) => (
+    <label>
+      {label}
+      <input value={value} onChange={(event) => onSelect(event.target.value)} />
+    </label>
+  )
+}))
 const request = vi.mocked(customAxios)
 const employeeId = '11111111-1111-4111-8111-111111111111'
 let stock: { kind: string; free: number; inRevocation: number } | undefined
@@ -28,15 +36,17 @@ beforeEach(async () => {
             {
               requestId: 'request-1',
               type: 'GRANT',
+              state: 'WAITING',
               stock,
               expectedEndDate: null,
-              beneficiary: { employeeId, fullName: 'Alice' },
+              beneficiary: { employeeId, fullName: 'Alice', workEmail: 'alice@company.example' },
               plan: { planId: 'plan-1', applicationName: 'Workspace', planName: 'Business' }
             }
           ],
           pagination: { page: config.params?.page ?? 1, pageSize: 20, totalItems: 41, totalPages: 3 }
         }
       }
+    if (config.url?.endsWith('/plans/plan-1')) return { data: { provisioningType: 'K5' } }
     return { data: { items: [], pagination: { page: 1, pageSize: 20, totalItems: 0, totalPages: 0 } } }
   })
 })
@@ -51,7 +61,7 @@ function mount() {
 }
 const posts = () => request.mock.calls.filter(([config]) => config.method === 'POST')
 
-it('requires a subscription before granting a K1 personal plan', async () => {
+it('does not require a subscription or purchase confirmation for a K1 personal plan', async () => {
   stock = { kind: 'NONE', free: 0, inRevocation: 0 }
   request.mockImplementation(async (config) => {
     if (config.url?.endsWith('/grant-queue'))
@@ -63,7 +73,7 @@ it('requires a subscription before granting a K1 personal plan', async () => {
               type: 'GRANT',
               state: 'WAITING',
               stock,
-              beneficiary: { employeeId, fullName: 'Alice' },
+              beneficiary: { employeeId, fullName: 'Alice', workEmail: 'alice@company.example' },
               plan: { planId: 'plan-1', applicationName: 'Workspace', planName: 'Personal' }
             }
           ],
@@ -75,8 +85,10 @@ it('requires a subscription before granting a K1 personal plan', async () => {
   })
   mount()
   fireEvent.click(await screen.findByRole('button', { name: 'Start grant' }))
-  expect(await screen.findByText('No subscription is available for this selection.')).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'Confirm' })).toBeDisabled()
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Confirm' })).toBeEnabled())
+  expect(screen.queryByRole('combobox', { name: 'Subscription' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+  expect(request.mock.calls.some(([config]) => config.url?.endsWith('/subscriptions'))).toBe(false)
   expect(posts()).toHaveLength(0)
 })
 
@@ -93,7 +105,7 @@ it('starts a K1 grant without sending purchase information', async () => {
               type: 'GRANT',
               state: 'WAITING',
               stock,
-              beneficiary: { employeeId, fullName: 'Alice' },
+              beneficiary: { employeeId, fullName: 'Alice', workEmail: 'alice@company.example' },
               plan: { planId: 'plan-1', applicationName: 'Workspace', planName: 'Personal' }
             }
           ],
@@ -127,11 +139,12 @@ it('sends the beneficiary filter to the server and returns to the first page', a
   mount()
   await screen.findByText(/Alice/)
   fireEvent.click(screen.getByRole('button', { name: 'Next' }))
-  fireEvent.change(screen.getByLabelText('Beneficiary employee UUID'), { target: { value: employeeId } })
-  fireEvent.click(screen.getByRole('button', { name: 'Apply filter' }))
+  fireEvent.change(screen.getByRole('textbox', { name: 'Person receiving access' }), { target: { value: employeeId } })
   await waitFor(() =>
     expect(request).toHaveBeenCalledWith(
-      expect.objectContaining({ params: { page: 1, pageSize: 20, beneficiaryEmployeeId: employeeId } }),
+      expect.objectContaining({
+        params: { page: 1, pageSize: 20, state: 'WAITING', beneficiaryEmployeeId: employeeId }
+      }),
       undefined
     )
   )
@@ -149,6 +162,7 @@ it('grants an internal plan without requiring a subscription or purchase', async
   stock = { kind: 'NONE', free: 0, inRevocation: 0 }
   mount()
   fireEvent.click(await screen.findByRole('button', { name: 'Start grant' }))
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Confirm' })).toBeEnabled())
   fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
   await waitFor(() => expect(posts()).toHaveLength(1))
   expect(posts()[0][0].data).toEqual({ requestId: 'request-1' })

@@ -6,9 +6,15 @@ import { itButtonClass } from '../../shared/components/it-form'
 
 export function ProvisioningInvoiceAction({
   requestId,
+  subscriptionId,
+  provisioningType,
+  planId,
   onSelectTab
 }: {
   requestId: string
+  subscriptionId?: string | null
+  provisioningType?: string
+  planId?: string
   onSelectTab: (tab: ItAdminTabKey, params?: Record<string, string>) => void
 }) {
   const { t: translate } = useTranslation('itProvisioning')
@@ -23,7 +29,13 @@ export function ProvisioningInvoiceAction({
           onClick={() =>
             onSelectTab(
               'purchase-invoices',
-              invoice ? { invoiceId: invoice.id, view: 'history' } : { requestId, view: 'new' }
+              invoice
+                ? { invoiceId: invoice.id, view: 'history' }
+                : provisioningType === 'K2' && subscriptionId
+                  ? { subscriptionId, view: 'new' }
+                  : provisioningType === 'K4'
+                    ? { view: 'new', ...(planId ? { planId } : {}) }
+                    : { requestId, view: 'new' }
             )
           }
         >

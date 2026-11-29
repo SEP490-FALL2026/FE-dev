@@ -1,4 +1,10 @@
 export const approvalsSpend = {
+  vendorChargeTitle: 'Khoản trả nhà cung cấp đến kỳ gia hạn',
+  vendorChargeUntil: 'Đến ngày',
+  vendorChargeAmount: 'Số tiền',
+  vendorChargeMode: 'Cách tính',
+  vendorChargeModes: { ONE_OFF: 'Một lần', MONTHLY: 'Hàng tháng' },
+  tierStepSeats: 'Số seat theo bậc mua',
   batchSelection: 'Chọn',
   batchPosition: 'Thứ tự',
   batchRoute: 'Tuyến trình chi',
@@ -250,6 +256,9 @@ export const approvalsSpend = {
     unknown: 'Bước này đang chờ một điều kiện hệ thống chưa mô tả.'
   },
   reasons: {
+    COMMITMENT_NOT_HOLDABLE: 'Chưa giữ được cam kết chi; kiểm tra lại ngân sách.',
+    TRANSIENT_FAILURE: 'Lỗi tạm thời, có thể thử lại mục này.',
+    ALREADY_DECIDED: 'Đã có quyết định. Tải lại dữ liệu trước khi tiếp tục.',
     RETURNED_BY_FINANCE: 'Đã trả về từ Tài chính',
     CONFLICT_OF_INTEREST: 'Đã tách khỏi đợt do xung đột lợi ích',
     REQUEST_WITHDRAWN: 'Yêu cầu đã rút',

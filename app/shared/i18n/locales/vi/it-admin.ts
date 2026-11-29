@@ -24,6 +24,7 @@ export const itAdmin = {
   },
   retryIn: 'Thử lại sau {{count}} giây',
   stock: {
+    personalNoPool: 'Quyền cá nhân được quản lý theo từng người, không có kho subscription.',
     catalogHint: 'Xem các gói phần mềm và kho dùng chung. Số liệu được hiển thị khi hệ thống có kho đang hiệu lực.',
     internal: 'Phần mềm nội bộ',
     other: 'Kiểu cấp phát khác',
@@ -177,6 +178,12 @@ export const itAdmin = {
     confirm: 'Bàn giao'
   },
   errors: {
+    notResponsible: 'Chỉ IT đang phụ trách mới được thực hiện. Liên hệ Super Admin nếu cần đổi người phụ trách.',
+    notInCharge: 'Bạn không được phân công xử lý phòng ban của người thụ hưởng.',
+    employeeNotStarted: 'Nhân viên chưa đến ngày bắt đầu làm việc.',
+    seatLedgerRequired: 'Hãy ghi nhận thay đổi seat qua sổ seat.',
+    priceOnLines: 'Hãy cập nhật giá trên dòng subscription tương ứng.',
+    seatPurchaseRequired: 'Chọn đợt mua seat để liên kết hóa đơn.',
     beforeAdjustment: 'Chưa tới điểm điều chỉnh. Kiểm tra ngày mở điều chỉnh của thuê bao.',
     adjustmentChanged: 'Nhu cầu ghế đã thay đổi. Tải lại thông tin điều chỉnh để kiểm tra.',
     cancelNotAllowed: 'Chưa thể hủy vì còn nhu cầu ghế, quyền đang giữ hoặc yêu cầu đang mở.',

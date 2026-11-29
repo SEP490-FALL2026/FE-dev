@@ -67,6 +67,7 @@ export const devicePrivacy = {
     missing: 'This device or registration is no longer available to you.',
     conflict: 'The registration or notice has changed. Review the latest information before confirming again.',
     signature: 'IT must record the signed notice before you can acknowledge it.',
+    noCollector: 'This device has no collector installed, so acknowledgement is not required.',
     ended: 'This registration has ended. Reload your device list.',
     already: 'This notice has already been acknowledged. Review the updated device status.',
     validation: 'The confirmation could not be accepted. Reload and review the current notice.',
@@ -75,6 +76,7 @@ export const devicePrivacy = {
   },
   values: {
     UNACKNOWLEDGED: 'Awaiting acknowledgement',
+    NOT_REQUIRED: 'Acknowledgement not required',
     ACKNOWLEDGED: 'Acknowledged',
     STOPPED: 'Collection stopped',
     ENDED: 'Registration ended',
@@ -100,6 +102,7 @@ export const devicePrivacy = {
     WEEKLY: 'Weekly'
   },
   blocked: {
+    COLLECTOR_NOT_INSTALLED: 'This device has no collector installed, so acknowledgement is not required.',
     SIGNATURE_RECORD_MISSING: 'A signed notice must be recorded first.',
     NOTICE_NOT_PUBLISHED: 'No monitoring notice has been published.',
     REGISTRATION_ENDED: 'This registration has ended.',

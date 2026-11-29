@@ -51,6 +51,7 @@ export const itOptimization = {
   TRANSFER_GRACE: 'Đang trong ân hạn điều chuyển',
   LEAVE_OR_HANDOVER: 'Đang nghỉ hoặc bàn giao',
   NO_DEPARTMENT: 'Chưa được xếp phòng',
+  NOT_IN_CHARGE: 'Bạn không được phân công xử lý phòng ban này.',
   NOT_FOUND: 'Không tìm thấy khuyến nghị',
   details: 'Chi tiết',
   confirm: 'Xác nhận',

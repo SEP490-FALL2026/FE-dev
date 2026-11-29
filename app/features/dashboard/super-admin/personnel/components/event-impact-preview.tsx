@@ -2,28 +2,25 @@ import { CalendarDays, Info, ShieldCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { formatMoney, moneyFromMinor } from '~/shared/lib/money'
 import { useDashboardFormat } from '../../../dashboard-ui'
+import type { DeparturePreviewResponseDtoData } from '~/shared/api/generated/model/offboarding-cases'
+import type { TransferPreviewResponseDtoData } from '~/shared/api/generated/model/department-transfers'
 
-export type EventImpact = {
-  rightsToRevoke: { assignmentId: string; application: { name: string }; plan: { name: string }; revocable: boolean }[]
-  openRequestsToCancel: { requestId: string }[]
-  provisioningInFlight: { requestId: string }[]
-  commitmentToRelease: { currency: string; amountMinor: string }[]
-  responsibilities: { subscriptions: number; applications: number }
-  vendorAdminRoles: string[]
-  headSuccessorRequired: boolean
-  revocationDueOn?: string
-  graceEndsOn?: string
-  graceReminderOn?: string
-}
+export type EventImpact = NonNullable<DeparturePreviewResponseDtoData | TransferPreviewResponseDtoData>
 
 /** A read-only preview; the record mutation remains owned by EmployeeEventForm. */
 export function EventImpactPreview({ impact }: { impact: EventImpact }) {
   const { t: translate, i18n } = useTranslation('adminPersonnel')
   const { formatDate } = useDashboardFormat()
   const dates = [
-    { label: translate('impact.revocationDueOn'), value: impact.revocationDueOn },
-    { label: translate('impact.graceEndsOn'), value: impact.graceEndsOn },
-    { label: translate('impact.graceReminderOn'), value: impact.graceReminderOn }
+    {
+      label: translate('impact.revocationDueOn'),
+      value: 'revocationDueOn' in impact ? impact.revocationDueOn : undefined
+    },
+    { label: translate('impact.graceEndsOn'), value: 'graceEndsOn' in impact ? impact.graceEndsOn : undefined },
+    {
+      label: translate('impact.graceReminderOn'),
+      value: 'graceReminderOn' in impact ? impact.graceReminderOn : undefined
+    }
   ].filter((date): date is { label: string; value: string } => Boolean(date.value))
 
   return (
@@ -44,7 +41,7 @@ export function EventImpactPreview({ impact }: { impact: EventImpact }) {
               <CalendarDays aria-hidden='true' className='mt-0.5 size-5 shrink-0 text-primary-ink' strokeWidth={1.5} />
               <div className='min-w-0 flex-1'>
                 <dt className='text-primary-ink'>{date.label}</dt>
-                <dd className='mt-1 text-right font-mono text-lg font-semibold tabular-nums text-primary-ink'>
+                <dd className='mt-1 font-mono text-lg font-semibold tabular-nums text-primary-ink'>
                   {formatDate(date.value)}
                 </dd>
               </div>
@@ -110,7 +107,7 @@ export function EventImpactPreview({ impact }: { impact: EventImpact }) {
             {impact.commitmentToRelease.length > 0 && (
               <div className='space-y-2'>
                 <dt className='font-semibold text-foreground'>{translate('impact.commitmentReleased')}</dt>
-                <dd className='space-y-1 break-words text-right font-mono font-medium tabular-nums text-foreground'>
+                <dd className='space-y-1 break-words font-mono font-medium tabular-nums text-foreground'>
                   {impact.commitmentToRelease.map((money) => (
                     <div key={money.currency}>
                       {formatMoney(moneyFromMinor(money.amountMinor, money.currency), i18n.language)}

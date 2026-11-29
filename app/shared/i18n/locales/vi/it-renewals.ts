@@ -1,4 +1,9 @@
 export const itRenewals = {
+  minimumHolder_one: 'Dòng giữ {{count}} seat bù mức tối thiểu workspace',
+  minimumHolder_other: 'Dòng giữ {{count}} seat bù mức tối thiểu workspace',
+  minimumEvidenceHint: 'Ghi bằng chứng mức seat tối thiểu của nhà cung cấp.',
+  monthlyUnitPrice: 'Đơn giá tháng (VND)',
+  linePriceOptional: 'Bỏ trống để giữ giá hiện tại của dòng.',
   mine: 'Tôi phụ trách',
   opensOn: 'Có thể ghi kết quả từ ngày {{date}}. Bạn có thể xem trước nhu cầu ghế ngay.',
   target: 'Số ghế kỳ sau',
@@ -10,7 +15,7 @@ export const itRenewals = {
   adjustmentPointOn: 'Ngày mở điều chỉnh',
   renewalOn: 'Ngày gia hạn',
   adjustmentChanged: 'Nhu cầu ghế đã thay đổi. Kiểm tra số liệu vừa tải lại trước khi gửi.',
-  recordingForResponsible: 'Bạn đang ghi kết quả thay IT Admin phụ trách thuê bao.',
+  recordingForResponsible: 'Chỉ IT đang phụ trách subscription mới được ghi nhận kết quả.',
   alreadyRecorded: 'Kỳ này đã được ghi nhận kết quả điều chỉnh.',
   cancellationRequirements: 'Chỉ hủy khi không còn nhu cầu ghế, quyền đang giữ hoặc yêu cầu đang mở.',
   dataExported: 'Đã xuất dữ liệu nghiệp vụ',

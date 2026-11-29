@@ -10,6 +10,9 @@ beforeEach(async () => {
 const notification: NotificationListResponseDtoDataItemsItem = {
   id: 'test-notification',
   code: 'REQUEST_CANCELLED_BENEFICIARY_GONE',
+  title: 'Request cancelled',
+  message: 'The beneficiary transferred to another department.',
+  target: null,
   subject: null,
   params: { reasonKind: 'TRANSFER' },
   createdAt: '2026-11-14T10:00:00Z',

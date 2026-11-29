@@ -160,7 +160,14 @@ export const admin = {
   },
   parameters: {
     additionalDefinitions: operatingDefinitions,
-    options: { ON: 'Đang bật', OFF: 'Đang tắt', DAILY: 'Hằng ngày', WEEKLY: 'Hằng tuần' },
+    options: {
+      SIMULATED: 'Giả lập — không phải AI',
+      MODEL: 'Dịch vụ model',
+      ON: 'Đang bật',
+      OFF: 'Đang tắt',
+      DAILY: 'Hằng ngày',
+      WEEKLY: 'Hằng tuần'
+    },
     groups: {
       WORKFLOW: 'Quy trình',
       BUDGET: 'Ngân sách',

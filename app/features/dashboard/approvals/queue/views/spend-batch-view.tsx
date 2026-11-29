@@ -44,7 +44,6 @@ export function ApprovalBatchView({ itemId, onSelectTab }: ApprovalBatchViewProp
   return (
     <ApprovalsPage
       icon={Layers}
-      eyebrow={translate('queue')}
       title={translate('batch')}
       actions={
         <ApprovalsButton variant='ghost' onClick={() => onSelectTab('queue')}>
@@ -107,10 +106,19 @@ function BatchWorkspace({
           toast.error(translateCommon('errors.ambiguous'), { id: 'approvals-batch' })
           return
         }
-        setSelectedIds([])
+        setSelectedIds(
+          returnedResults
+            .filter((result) => result.outcome === BATCH_RESULT_OUTCOME.RETRYABLE)
+            .map((result) => result.requestId)
+        )
         setFormKey((key) => key + 1)
         checklist.setAll(null)
-        if (returnedResults.some((result) => result.outcome === BATCH_RESULT_OUTCOME.SKIPPED)) {
+        if (
+          returnedResults.some(
+            (result) =>
+              result.outcome === BATCH_RESULT_OUTCOME.SKIPPED || result.outcome === BATCH_RESULT_OUTCOME.RETRYABLE
+          )
+        ) {
           toast.warning(translate('batchPartial'), { id: 'approvals-batch' })
         } else toast.success(translateCommon('saved'), { id: 'approvals-batch' })
       },

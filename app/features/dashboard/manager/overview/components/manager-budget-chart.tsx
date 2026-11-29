@@ -7,6 +7,7 @@ export function ManagerBudgetUsage({
   spent,
   committed,
   pending,
+  runningUncommitted,
   remaining,
   overBudget
 }: {
@@ -14,6 +15,7 @@ export function ManagerBudgetUsage({
   spent: BudgetMoney | null
   committed: BudgetMoney | null
   pending: BudgetMoney | null
+  runningUncommitted: BudgetMoney | null
   remaining: BudgetMoney | null
   overBudget: boolean
 }) {
@@ -24,6 +26,12 @@ export function ManagerBudgetUsage({
     { label: translate('overviewBudget.spent'), money: spent, stroke: 'stroke-primary-ink', dot: 'bg-primary-ink' },
     { label: translate('overviewBudget.committed'), money: committed, stroke: 'stroke-primary', dot: 'bg-primary' },
     { label: translate('overviewBudget.pending'), money: pending, stroke: 'stroke-primary/35', dot: 'bg-primary/35' },
+    {
+      label: translate('overviewBudget.runningUncommitted'),
+      money: runningUncommitted,
+      stroke: 'stroke-warning',
+      dot: 'bg-warning'
+    },
     {
       label: translate('overviewBudget.remaining'),
       money: remaining,
@@ -37,7 +45,8 @@ export function ManagerBudgetUsage({
         rows.map((row) => row.money)
       )
     : null
-  const remainingShare = shares?.[3]
+  const remainingIndex = rows.length - 1
+  const remainingShare = shares?.[remainingIndex]
   const percent = new Intl.NumberFormat(i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN', {
     style: 'percent',
     maximumFractionDigits: 1
@@ -91,14 +100,16 @@ export function ManagerBudgetUsage({
           {rows.map((row, index) => (
             <div
               key={row.label}
-              className={`flex flex-wrap items-baseline justify-between gap-x-5 gap-y-2 py-3.5 first:pt-0 last:pb-0 ${index === 3 ? 'font-semibold' : ''}`}
+              className={`flex flex-wrap items-baseline justify-between gap-x-5 gap-y-2 py-3.5 first:pt-0 last:pb-0 ${index === remainingIndex ? 'font-semibold' : ''}`}
             >
               <dt className='flex min-w-0 items-center gap-2.5 text-sm'>
                 <span aria-hidden='true' className={`size-2.5 shrink-0 rounded-full ${row.dot}`} />
-                <span className={index === 3 ? 'text-foreground' : 'text-muted-foreground'}>{row.label}</span>
+                <span className={index === remainingIndex ? 'text-foreground' : 'text-muted-foreground'}>
+                  {row.label}
+                </span>
               </dt>
               <dd
-                className={`ml-auto min-w-0 break-all text-right font-mono tabular-nums ${index === 3 ? (exceedsBudget ? 'text-lg text-warning-ink' : 'text-lg text-success-ink') : 'text-sm text-foreground'}`}
+                className={`ml-auto min-w-0 break-all text-right font-mono tabular-nums ${index === remainingIndex ? (exceedsBudget ? 'text-lg text-warning-ink' : 'text-lg text-success-ink') : 'text-sm text-foreground'}`}
               >
                 {row.money ? <ManagerMoney money={row.money} /> : translate('overviewBudget.notAvailable')}
               </dd>

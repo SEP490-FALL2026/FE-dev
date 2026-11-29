@@ -1,48 +1,41 @@
-# Super Admin — bản đồ tích hợp API
+# Super Admin — tích hợp API theo docs 28/11/2026
 
-Nguồn contract: `openapi/openapi.yaml`; hướng dẫn nghiệp vụ: `../docs/Figma UI-UX/API-Integration` (tài liệu ghi BE `25d524477406`). Orval đọc export live theo mặc định; sinh lại từ snapshot bằng PowerShell:
+## Contract và phạm vi
 
-```powershell
-$env:ORVAL_OPENAPI_SOURCE = './openapi/openapi.yaml'
-pnpm api:generate
-```
+- Docs API-Integration revision `3809428` mô tả BE `e5d23930` (đợt 1–3 thiết kế lại).
+- Đã đọc rules, kiến trúc, UI guidelines, CODEX và Orval config trước khi sửa.
+- Swagger `https://wdp.novaproj.site/api/docs-json` trả HTTP 200, có 472 operation. Fingerprint operation/schema khớp docs; JSON khớp nguồn đã sinh Orval ở lượt IT/Finance/duyệt chi. Lượt này không sinh lại hoặc sửa tay generated client.
+- Phạm vi là các chức năng đang được mount: tổng quan, phòng ban, tài khoản/trách nhiệm ứng dụng, nhân sự/import/BM-09, chính sách, tham số, vận hành.
 
-## Giao diện và operation
+## Thay đổi trên giao diện hiện có
 
-| Giao diện       | Operation được dùng                                                                                                                                                                                                                   |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tổng quan       | `onboardingChecklistGet`, `superAdminWatchGet`                                                                                                                                                                                        |
-| Tài khoản       | `appUserList`, `appUserGet`, `accountCandidatesList`, `appUserCreate`, `appUserResendInvitation`, `appUserLock`, `appUserUnlock`, `appUserGrantRole`, `appUserRevokeRole`                                                             |
-| Trách nhiệm     | `approvalRoleList`, `approvalRoleSet`, `superAdminTransfer`; đọc lại `meGet` sau chuyển giao                                                                                                                                          |
-| Phòng ban       | `departmentList`, `departmentGet`, `departmentMemberList`, `departmentCreate`, `departmentUpdate`, `departmentDeactivate`, `departmentHeadAssign`, `departmentHeadVacate`, `departmentSuccessorDesignate`, `departmentSuccessorClear` |
-| Dự án           | `projectList`, `projectGet`, `projectCreate`, `projectUpdate`                                                                                                                                                                         |
-| Hồ sơ nhân viên | `employeeCreate`, `employeeUpdateOfficialFields`; đọc thành viên theo phòng, chọn người từ tài khoản hoặc ứng viên chưa có tài khoản                                                                                                  |
-| Import nhân sự  | `employeeImportUpload`, `employeeImportGet`, `employeeImportRowList`, `employeeImportPreviewRefresh`, `employeeImportConfirm`, `employeeImportCancel`                                                                                 |
-| Điều chuyển     | `departmentTransferList`, `departmentTransferRecord`, `departmentTransferReschedule`, `departmentTransferCancel`                                                                                                                      |
-| Nghỉ dài hạn    | `longLeaveList`, `longLeaveStart`, `longLeaveChangeReturnDate`, `longLeaveConfirmReturn`                                                                                                                                              |
-| Nghỉ việc       | `offboardingCaseList`, `offboardingCaseRecord`, `offboardingCaseChangeLastDay`, `offboardingCaseMarkLeft`, `offboardingCaseCancel`                                                                                                    |
-| BM-09           | `personnelNoticeList`, `personnelNoticeGet`, `personnelNoticeRecord`, `personnelNoticeLinkEvent`, `personnelNoticeReject`                                                                                                             |
-| Tham số         | `operatingParameterList`, `operatingParameterSet`, `operatingParameterHistory`                                                                                                                                                        |
-| Cấu hình        | `nonWorkingDateList`, `nonWorkingDateAdd`, `nonWorkingDateRename`, `nonWorkingDateRemove`, `reportingCurrencyGet`, `reportingCurrencySet`, `currencyList`                                                                             |
-| Vận hành        | `controlledWaitList`, `stepCongestionList`, `stepCongestionStepList`, `stepCongestionIncidentList`, `stepCongestionIncidentRecord`                                                                                                    |
-| Audit           | `auditEventList` với bộ lọc tài nguyên, người thực hiện, hành động, thời điểm và phân trang                                                                                                                                           |
+| Luồng                         | Điều chỉnh                                                                                                                                                                                        |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tạo/sửa nhân viên             | Employment type lấy từ enum generated, bao gồm INTERN khi tạo. Validate lựa chọn trước khi gửi; giữ logic STAFF không có hạn hợp đồng và PATCH chỉ gửi field thay đổi.                            |
+| Chi tiết phòng                | Hiện coverage IN_CHARGE/SUBSTITUTE/NONE, IT làm thay và tình trạng IT phụ trách không dùng được trong mục trách nhiệm hiện có.                                                                    |
+| Sửa phòng                     | Nhận itAdminLoad từ departmentUpdate. overLimit không chặn lưu; sau readback/invalidation thì cảnh báo số phòng phụ trách/làm thay. Giữ xử lý partial save và unknown outcome.                    |
+| Bàn giao trách nhiệm ứng dụng | Giữ applicationResponsibilityTransfer, body toItAdminEmployeeId. Chặn gửi khi nguồn đang lỗi/tải; refresh thêm application list/detail sau thành công.                                            |
+| Preview nghỉ việc/điều chuyển | Dùng union DTO generated của hai response; đọc ngày thu hồi/grace theo DTO. Giữ preview rồi xác nhận cùng payload.                                                                                |
+| Chính sách                    | Vai áp dụng lấy từ enum publish generated; không thêm Super Admin vào đối tượng phải xác nhận.                                                                                                    |
+| Tham số                       | Bổ sung VI/EN cho hạn hóa đơn mua seat, cửa sổ điều chỉnh thuê bao và AI_PROVIDER_MODE; SIMULATED nêu rõ giả lập, không phải AI. Metadata BE là fallback cho nhãn/đơn vị/option chưa có bản dịch. |
+| Tham số Finance               | BUDGET_* tiếp tục chỉ đọc với Super Admin; constraints và giá trị PUT theo response BE.                                                                                                           |
+| Lỗi nghiệp vụ                 | Bổ sung mapping lỗi quyền bàn giao ứng dụng và định dạng tệp import; dùng thông báo VI/EN chung.                                                                                                  |
 
-## DTO, status và quyền
+Đã bỏ file settings/audit cũ không còn import hoặc được mount, còn tham chiếu operation/DTO đã bỏ và gây lỗi typecheck. Không thêm tab/settings/audit mới.
 
-- Response có envelope `{ success, message, data }`; component đọc `data`, chấp nhận `null`. Danh sách phân trang dùng `items` và `pagination` do BE trả, không suy số lượng từ một trang.
-- Type/enum nguồn nằm trong `app/shared/api/generated/model/`; file `enums/` của mỗi slice import lại tập mã generated theo từng khái niệm. Không duy trì union demo song song. Mã lạ có nhãn trung tính và không mở thao tác phụ thuộc status.
-- Tài khoản có `status` riêng (`ACTIVE`, `LOCKED`) và `activationState` riêng (`INVITED`, `ACTIVATED`). Vai trực tiếp được cấp/thu hồi thường là `IT_ADMIN`, `FINANCE`, `EMPLOYEE`; `SUPER_ADMIN` chỉ bàn giao qua operation riêng. `MANAGER` và `SPENDING_APPROVER` là vai suy ra, không phải lựa chọn gán vai trực tiếp.
-- Trách nhiệm phê duyệt gồm `SPENDING_APPROVER`, `CONFLICT_SUBSTITUTE`, `FALLBACK_APPROVER`. Picker gửi **employee ID** khi gán trách nhiệm; bàn giao Super Admin gửi **app-user ID**. BE vẫn quyết định điều kiện nhân sự/trách nhiệm cuối cùng.
-- `hrBasis`/`grounds` dùng đúng DTO từng operation, đủ `type`, `reference`, `issuer`, `issuedOn`; không gửi object từ GET làm body PATCH. Trường bỏ trống khác `null`; xóa email/chức danh phải xác nhận bằng lựa chọn riêng.
-- Import xác nhận gửi `previewVersion`, `hrBasis`, `idempotencyKey` và tùy chọn xác nhận tệp trùng. Cùng ý định/payload giữ nguyên key khi thử lại sau lỗi không rõ kết quả; đổi preview hoặc căn cứ tạo ý định khác.
+## Phạm vi chưa có giao diện
 
-## Hành vi và giới hạn
+Không thêm workspace, lô khóa, sổ seat, đổi IT phụ trách thuê bao/workspace/lô, chỉ định IT làm thay, chỉ định việc cho người chưa xếp phòng, thu máy, sửa lần xếp phòng đầu hay bàn giao IT trong sự kiện nhân sự. Docs có API nhưng UI Super Admin hiện tại chưa có thao tác tương ứng.
 
-- Tạo/sửa hồ sơ nhân viên có URL riêng `/dashboard/super-admin/personnel/new` và `/dashboard/super-admin/personnel/correct`, bọc RoleGuard giống dashboard; form dài không đặt trong modal nhỏ. Danh sách và lịch sử ngắn vẫn dùng tab/drawer của slice.
+Không tự tạo workState NOT_STARTED/UNPLACED: enum Swagger là WORKING/ON_LONG_LEAVE/HANDING_OVER/LEFT. contractEndDate có trong write DTO nhưng chưa có trong read DTO; giữ helper kiểm tra ngày tại boundary. Preview chưa khai báo số workspace/lô/máy trong DTO nên không tự suy ra số 0.
 
-- Server state ở TanStack Query; mutation qua shared Axios/auth adapter, không tự retry. Chỉ đóng form/toast thành công sau response BE. Lỗi giữ draft và đọc lại nguồn dữ liệu liên quan; 403 đọc lại `/me`. Retry-After hiển thị countdown và khóa nút gửi trong thời gian chờ.
-- Mã lỗi nghiệp vụ được ánh xạ sang nội dung VI/EN tại `shared/hooks/admin-errors.ts`; mã chưa có mapping rơi vào nhóm lỗi HTTP có chủ đích. Không hiển thị message kỹ thuật BE.
-- Không có GET danh bạ nhân viên toàn cục ở contract này: danh sách theo phòng và picker tài khoản có phân trang; account-candidates có search, không có page. Có thể nhập mã định danh chính thức khi nguồn picker không có người cần chọn.
-- Đã xóa runtime fixtures, bộ enum/translation demo Super Admin và phần auth demo hết dùng. Mock chỉ phục vụ test. Các role khác vẫn còn preview và fixture riêng.
-- Định danh workstation và mô phỏng gửi nhắc của demo cũ đã bỏ; không dựng endpoint cho chức năng chưa có contract. Thao tác thu hồi kỹ thuật khi nghỉ việc thuộc IT Admin.
-- Kiểm thử request bằng MSW không thay thế kiểm thử với tài khoản Super Admin trên BE local. Chưa thực hiện write trên VPS dùng chung.
+## Kiểm chứng
+
+- api:validate: pass với Swagger live.
+- 19 test trọng tâm pass: coverage/cảnh báo tải IT, INTERN, tham số/AI/Finance readonly, trách nhiệm ứng dụng và preview sự kiện nhân sự.
+- Scoped Prettier/ESLint: pass, không lỗi ở các file thay đổi.
+- Typecheck: còn 66 lỗi có sẵn ngoài Super Admin (E2E thiếu Playwright, fixture notification/audit); không phát sinh diagnostic mới. Baseline có 96 lỗi, gồm 30 lỗi Super Admin; sau sửa không còn diagnostic Super Admin.
+- Bộ test toàn role lần cuối: 38 fail / 61 pass (24 file, 99 test), so với lần đầu 43 fail / 50 pass. Các lỗi còn lại chủ yếu thiếu Router hoặc selector native cũ. Không coi toàn role đã pass.
+- Chưa kiểm chứng bằng tài khoản thật hoặc render desktop/mobile; không ghi dữ liệu demo trên VPS dùng chung.
+
+Bằng chứng ở thư mục workspace `../.super-admin-validation/`. Build tạo client/server bundle và qua bundle budget. `pnpm check` toàn repo còn dừng ở Prettier của các file ngoài phạm vi; không format hàng loạt chúng. Hash xác nhận 839 file của các role trước và 7 file rules/config/dependency được giữ nguyên.

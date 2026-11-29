@@ -1,4 +1,12 @@
 export const financeSettings = {
+  catalogLots: {
+    title: 'License lots',
+    purchasedOn: 'Purchased on',
+    free: 'Free licenses',
+    assigned: 'Occupied licenses',
+    freeValue: 'Free license value',
+    invoiceActual: 'Confirmed invoice amount'
+  },
   kpis: {
     total: 'Budget in force',
     totalCaption: 'Version plus approved adjustments · {{budgeted}}/{{total}} cost centers have a budget',

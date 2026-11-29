@@ -1,4 +1,8 @@
 export const itInvoices = {
+  seatPurchase: 'Đợt mua seat liên kết',
+  periodInvoice: 'Hóa đơn kỳ subscription',
+  coveredLines: 'Các dòng trên hóa đơn',
+  coveredLinesHint: 'Để trống nếu hóa đơn bao gồm toàn bộ dòng.',
   title: 'Hóa đơn mua phần mềm',
   subtitle: 'Nộp hóa đơn sau mỗi lần mua, theo dõi hóa đơn bị trả lại và các kỳ chưa có hóa đơn.',
   vnd: 'Đồng Việt Nam',
@@ -65,6 +69,10 @@ export const itInvoices = {
   },
   labels: { NEW_PURCHASE: 'Mua mới', PERIOD: 'Kỳ thanh toán', RENEWAL: 'Gia hạn' },
   matches: { MATCHED: 'Số lượng và đơn giá khớp', PRICE_QUANTITY_EXCEPTION: 'Cần kiểm tra số lượng hoặc đơn giá' },
-  flags: { OVER_APPROVED: 'Số tiền vượt mức đã duyệt', OUTSIDE_TERM: 'Kỳ sử dụng ngoài thời hạn được duyệt' },
+  flags: {
+    NO_EXPECTED_AMOUNT: 'Chưa có số tiền dự kiến để đối chiếu',
+    OVER_APPROVED: 'Số tiền vượt mức đã duyệt',
+    OUTSIDE_TERM: 'Kỳ sử dụng ngoài thời hạn được duyệt'
+  },
   sources: { COMPANY_CARD: 'Thẻ công ty', IT_ADVANCE: 'Quản trị viên tạm ứng' }
 } as const

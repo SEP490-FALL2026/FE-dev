@@ -16,15 +16,17 @@ export const managerOverviewBudget = {
   spent: 'Spent',
   committed: 'Committed',
   pending: 'Pending spending decision',
+  runningUncommitted: 'Running uncommitted cost',
   remaining: 'Remaining, including reserve',
   notAvailable: 'Not available',
   available: 'Budget remaining',
   lessThan: '< {{percent}}',
   noRatio: 'Ratio unavailable',
   overBudget: 'Over budget',
-  usageNote: 'Shares use the effective budget. Remaining funds exclude spent, committed and pending amounts.',
+  usageNote:
+    'Shares use the effective budget. Remaining funds exclude spent, committed, pending and running uncommitted amounts.',
   overBudgetNote:
-    'Spent, committed and pending amounts exceed the effective budget. A negative balance shows the shortfall.',
+    'Spent, committed, pending and running uncommitted amounts exceed the effective budget. A negative balance shows the shortfall.',
   incomparable:
     'Shares are unavailable because figures are missing, use different currencies or do not match the budget total.'
 } as const

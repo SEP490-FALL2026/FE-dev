@@ -21,6 +21,7 @@ export const managerBudgetWorkspace = {
   snapshotHint:
     'The snapshot is retained. Later changes are shown separately. Explanations can be updated until Finance signs, including after the deadline.',
   figures: {
+    priorYearReleased: 'Prior-year commitments released',
     base: 'Effective base at snapshot',
     reserve: 'Reserve at snapshot',
     spent: 'Spent through the month',

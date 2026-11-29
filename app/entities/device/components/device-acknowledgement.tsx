@@ -23,7 +23,10 @@ export function DeviceAcknowledgement({
   // The checked box belongs to the exact version the user read, including after a refetch.
   const [confirmedVersion, setConfirmedVersion] = useState<string>()
   const feedback = useDeviceAcknowledgement(device.deviceId, onClose)
-  const eligible = device.canAcknowledge && Object.values(AcknowledgementState).includes(device.acknowledgementState)
+  const eligible =
+    device.canAcknowledge &&
+    device.acknowledgementState !== AcknowledgementState.NOT_REQUIRED &&
+    Object.values(AcknowledgementState).includes(device.acknowledgementState)
   const blocked =
     !notice ||
     confirmedVersion !== notice.id ||

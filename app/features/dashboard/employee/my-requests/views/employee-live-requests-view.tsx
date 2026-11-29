@@ -7,8 +7,10 @@ import { EmployeeSubmittedRequests } from '../components/employee-submitted-requ
 import { EmployeeDraftRequests } from '../components/employee-draft-requests'
 
 export function EmployeeLiveRequestsView({
-  onSelectTab
+  onSelectTab,
+  canRequest = true
 }: {
+  canRequest?: boolean
   onSelectTab: (tab: EmployeeTabKey, params?: Record<string, string>) => void
 }) {
   const { t: translate } = useTranslation('employee')
@@ -19,14 +21,16 @@ export function EmployeeLiveRequestsView({
         title={translate('myRequests')}
         icon={FileText}
         actions={
-          <EmployeeButton primary onClick={() => onSelectTab('create-request')}>
-            <Plus aria-hidden strokeWidth={1.5} className='size-4' />
-            {translate('create')}
-          </EmployeeButton>
+          canRequest && (
+            <EmployeeButton primary onClick={() => onSelectTab('create-request')}>
+              <Plus aria-hidden strokeWidth={1.5} className='size-4' />
+              {translate('create')}
+            </EmployeeButton>
+          )
         }
       />
       <EmployeeSubmittedRequests onOpen={open} />
-      <EmployeeDraftRequests onSelectTab={onSelectTab} />
+      <EmployeeDraftRequests canRequest={canRequest} onSelectTab={onSelectTab} />
     </div>
   )
 }

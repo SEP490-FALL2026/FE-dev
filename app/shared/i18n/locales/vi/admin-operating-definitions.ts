@@ -1,4 +1,28 @@
 export const operatingDefinitions = {
+  SEAT_PURCHASE_INVOICE_DUE_WORKING_DAYS: {
+    name: 'Hạn nộp hóa đơn mua seat',
+    description: 'Số ngày làm việc để IT nộp hóa đơn của đợt mua seat.'
+  },
+  SEAT_PURCHASE_LATE_INVOICE_DAYS: {
+    name: 'Hạn hóa đơn seat lập sau kỳ',
+    description: 'Số ngày cho hóa đơn lập sau kỳ, áp dụng theo nghĩa vụ hóa đơn của đợt mua.'
+  },
+  SUBSCRIPTION_ADJUSTMENT_DAYS_MONTHLY: {
+    name: 'Điểm điều chỉnh gói tháng',
+    description: 'Số ngày trước ngày thanh toán để mở ghi nhận điều chỉnh gói tháng.'
+  },
+  SUBSCRIPTION_ADJUSTMENT_DAYS_ANNUAL: {
+    name: 'Điểm điều chỉnh gói năm',
+    description: 'Số ngày trước hạn báo hủy để mở ghi nhận điều chỉnh gói năm.'
+  },
+  SUBSCRIPTION_RED_ALERT_DAYS_ANNUAL: {
+    name: 'Cảnh báo đỏ gói năm',
+    description: 'Số ngày trước hạn báo hủy để cảnh báo khi chưa ghi nhận kết quả điều chỉnh.'
+  },
+  AI_PROVIDER_MODE: {
+    name: 'Nguồn trả lời AI',
+    description: 'Chọn dữ liệu giả lập hoặc dịch vụ model theo cấu hình hệ thống.'
+  },
   REQUEST_OPEN_NEW_LIMIT: {
     name: 'Giới hạn yêu cầu cấp mới mỗi tuần',
     description: 'Số yêu cầu cấp mới tối đa có thể nêu tên một người trong một tuần.'

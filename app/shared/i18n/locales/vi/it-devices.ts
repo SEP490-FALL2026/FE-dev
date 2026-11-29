@@ -1,4 +1,14 @@
 export const itDevices = {
+  custody: 'Nơi giữ máy',
+  condition: 'Tình trạng',
+  custodyStates: {
+    IN_STOCK: 'Trong kho',
+    ASSIGNED: 'Đang giao',
+    AWAITING_RETURN: 'Đang chờ thu hồi',
+    RETIRED: 'Đã ngừng dùng',
+    VOIDED: 'Bản ghi đã hủy'
+  },
+  conditions: { USABLE: 'Dùng được', IN_REPAIR: 'Đang sửa', BROKEN: 'Hỏng' },
   stopRequests: 'Yêu cầu dừng thu thập',
   stopRequestedAt: 'Ngày yêu cầu',
   stopDueAt: 'Hạn xử lý',
@@ -32,6 +42,12 @@ export const itDevices = {
   openRegistration: 'Đăng ký hiện tại',
   notAcknowledged: 'Chưa xác nhận',
   partialCoverage: 'Quan sát chưa đầy đủ: số liệu là mức tối thiểu đã ghi nhận.',
+  deviceType: 'Loại thiết bị',
+  deviceTypes: { LAP: 'Laptop', PC: 'Máy tính bàn', OTH: 'Khác' },
+  collectorInstalled: 'Đã cài collector',
+  softwareRemoval: 'Gỡ phần mềm của người giữ cũ',
+  chooseRemoval: 'Chọn kết quả gỡ phần mềm',
+  removalOutcomes: { REMOVED: 'Đã gỡ', NOT_REMOVABLE: 'Không thể gỡ' },
   assetCode: 'Mã tài sản',
   hostname: 'Tên máy',
   os: 'Hệ điều hành',
@@ -130,6 +146,7 @@ export const itDevices = {
     'Tệp đã được khai báo. Thử lại sẽ tiếp tục tải tệp này mà không tạo tệp khác. Nếu chưa rõ kết quả, kiểm tra trạng thái tệp trước khi bắt đầu lại.',
   uncertain: 'Chưa xác định được kết quả khai báo. Kiểm tra sổ tệp trước khi tải bản khác.',
   values: {
+    NO_COLLECTOR: 'Chưa cài collector',
     LOGGED_IN: 'Đã đăng nhập',
     LOGGED_OUT: 'Chưa đăng nhập',
     NOT_SUPPORTED: 'Không hỗ trợ',

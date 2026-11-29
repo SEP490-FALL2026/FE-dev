@@ -1,3 +1,4 @@
+import { getBudgetSummaryQueryKey } from '~/shared/api/generated/operations/budgets'
 import { useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -32,7 +33,10 @@ export function AdjustmentDecisionDialog({
     yearEnded ? adjustmentDecision.REJECT : adjustmentDecision.APPROVE
   )
   const [reason, setReason] = useState('')
-  const feedback = useApprovalsFeedback([getBudgetAdjustmentListQueryKey(), getBudgetTableQueryKey()], onClose)
+  const feedback = useApprovalsFeedback(
+    [getBudgetAdjustmentListQueryKey(), getBudgetTableQueryKey(), getBudgetSummaryQueryKey()],
+    onClose
+  )
   const mutation = useBudgetAdjustmentDecide({
     mutation: {
       onSettled: () => {

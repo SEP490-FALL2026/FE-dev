@@ -13,7 +13,7 @@ it('sends activation fields even when other input is present', () => {
     planId: 'plan',
     kind: 'TERM',
     purchasedQuantity: 10,
-    unitPrice: { amount: '250000', currency: 'VND' },
+    monthlyUnitPrice: { amount: '250000', currency: 'VND' },
     startDate: '2026-11-19',
     billingCycle: 'MONTHLY',
     commitmentTermMonths: 12
@@ -22,4 +22,14 @@ it('sends activation fields even when other input is present', () => {
 
 it('requires a supported subscription kind', () => {
   expect(buildSubscriptionCreate(new FormData(), 'plan')).toBeUndefined()
+})
+
+it('sends the workspace and leaves responsibility to the creator', () => {
+  const form = new FormData()
+  form.set('kind', 'TERM')
+  form.set('workspaceId', 'workspace')
+  form.set('responsibleItAdminEmployeeId', 'someone-else')
+  expect(buildSubscriptionCreate(form, 'plan')).toEqual({ planId: 'plan', kind: 'TERM', workspaceId: 'workspace' })
+  form.set('kind', 'PERPETUAL')
+  expect(buildSubscriptionCreate(form, 'plan')).toBeUndefined()
 })

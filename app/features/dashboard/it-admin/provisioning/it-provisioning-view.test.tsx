@@ -8,6 +8,14 @@ import * as api from '~/shared/api/generated/operations/provisioning-tasks'
 import { useLicenseKeyList } from '~/shared/api/generated/operations/license-keys/license-key-list'
 import { ItProvisioningView } from './views/it-provisioning-view'
 
+vi.mock('~/shared/api/mutator/custom-axios', () => ({
+  customAxios: vi.fn(async (config: { method: string; url: string }) => {
+    if (config.method === 'GET' && config.url.endsWith('/provisioning-tasks/task-1'))
+      return api.provisioningTaskGet('task-1')
+    throw new Error(`Unexpected request: ${config.method} ${config.url}`)
+  })
+}))
+
 vi.mock('~/shared/api/generated/operations/provisioning-tasks', async (original) => ({
   ...(await original<object>()),
   provisioningTaskList: vi.fn(),
@@ -27,7 +35,7 @@ const task: TaskResponseDtoDataTask = {
   channel: 'MANUAL',
   status: 'IN_PROGRESS',
   accountIdentifier: 'employee@example.org',
-  beneficiary: { employeeId: 'employee-1', employeeCode: 'E1', fullName: 'Employee One' },
+  beneficiary: { workEmail: null, employeeId: 'employee-1', employeeCode: 'E1', fullName: 'Employee One' },
   plan: {
     preRevocationNote: null,
     planId: 'plan-1',
@@ -45,12 +53,14 @@ const task: TaskResponseDtoDataTask = {
   notBefore: null,
   claimableNow: true,
   purchase: null,
+  termCutAt: null,
   evidence: null,
   requestId: 'request-1',
   assignmentId: 'assignment-1',
   subscriptionId: null,
   defaultResponsibleEmployeeId: null,
-  inGeneralQueue: false,
+  awaitingItAdmin: false,
+  actingItAdmins: [{ id: 'it-employee', fullName: 'Assigned IT', bySubstitute: false }],
   createdAt: '2026-10-31T00:00:00Z',
   claimedBy: 'it-1',
   claimedAt: null,
@@ -113,6 +123,20 @@ beforeEach(async () => {
   } as Awaited<ReturnType<typeof api.provisioningTaskGet>>)
 })
 describe('Provisioning API integration', () => {
+  it.each([
+    { awaitingItAdmin: true, actingItAdmins: [] },
+    { awaitingItAdmin: false, actingItAdmins: [{ id: 'other-employee', fullName: 'Other IT', bySubstitute: false }] }
+  ])('keeps a task outside the acting scope readable without write actions: %j', async (scope) => {
+    vi.mocked(api.provisioningTaskGet).mockResolvedValue({
+      success: true,
+      message: 'TASK.FOUND',
+      data: { task: { ...task, ...scope, status: 'QUEUED' } }
+    })
+    setup()
+    expect(await screen.findByText('employee@example.org')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Claim task' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Complete grant' })).not.toBeInTheDocument()
+  })
   it('opens the task queue directly from provisioning', async () => {
     setup(true, '')
     fireEvent.click(await screen.findByRole('button', { name: 'Task queue' }))
@@ -168,6 +192,7 @@ describe('Provisioning API integration', () => {
     })
     setup()
     fireEvent.click(await screen.findByRole('button', { name: 'Claim task' }))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Confirm' })).toBeEnabled())
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
     expect(await screen.findByRole('button', { name: 'Complete revocation' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Report failure' })).toBeInTheDocument()
@@ -196,6 +221,7 @@ describe('Provisioning API integration', () => {
     expect(screen.getByRole('button', { name: 'Confirm' })).toBeDisabled()
     fireEvent.click(screen.getByRole('combobox', { name: 'Available license key' }))
     fireEvent.click(screen.getByRole('option', { name: '****-1234' }))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Confirm' })).toBeEnabled())
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
     await waitFor(() =>
       expect(api.provisioningTaskComplete).toHaveBeenCalledWith('task-1', {
@@ -222,6 +248,7 @@ describe('Provisioning API integration', () => {
     fireEvent.change(screen.getByLabelText('Evidence'), { target: { value: 'Key deactivated with provider' } })
     expect(screen.getByRole('button', { name: 'Confirm' })).toBeDisabled()
     fireEvent.change(screen.getByLabelText('Withdrawal reason'), { target: { value: 'Key compromised' } })
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Confirm' })).toBeEnabled())
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
     await waitFor(() =>
       expect(api.provisioningTaskCompleteRevocation).toHaveBeenCalledWith('task-1', {
@@ -266,6 +293,7 @@ describe('Provisioning API integration', () => {
     fireEvent.change(screen.getByLabelText('Note'), {
       target: { value: 'Provider confirms the account was removed earlier' }
     })
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Confirm' })).toBeEnabled())
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
     await waitFor(() =>
       expect(api.provisioningTaskCompleteRevocation).toHaveBeenCalledWith('task-1', {
@@ -298,6 +326,7 @@ describe('Provisioning API integration', () => {
     fireEvent.change(screen.getByLabelText('Evidence'), {
       target: { value: 'https://drive.google.com/file/d/evidence/view' }
     })
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Confirm' })).toBeEnabled())
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
     await waitFor(() =>
       expect(api.provisioningTaskCompleteRevocation).toHaveBeenCalledWith('task-1', {
@@ -331,6 +360,7 @@ describe('Provisioning API integration', () => {
       target: { value: 'https://drive.google.com/file/d/evidence/view' }
     })
     fireEvent.change(screen.getByLabelText('Note'), { target: { value: 'Provider confirmed account was removed' } })
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Confirm' })).toBeEnabled())
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
     await waitFor(() =>
       expect(api.provisioningTaskCompleteRevocation).toHaveBeenCalledWith('task-1', {
@@ -354,6 +384,7 @@ describe('Provisioning API integration', () => {
     setup()
     fireEvent.click(await screen.findByRole('button', { name: 'Complete revocation' }))
     fireEvent.change(screen.getByLabelText('Evidence'), { target: { value: 'Removed from workspace' } })
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Confirm' })).toBeEnabled())
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
     await waitFor(() =>
       expect(api.provisioningTaskCompleteRevocation).toHaveBeenCalledWith('task-1', {
@@ -367,6 +398,7 @@ describe('Provisioning API integration', () => {
     setup()
     fireEvent.click(await screen.findByRole('button', { name: 'Complete grant' }))
     fireEvent.change(screen.getByLabelText('Evidence'), { target: { value: 'Preserve this verified result' } })
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Confirm' })).toBeEnabled())
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
     await waitFor(() => expect(api.provisioningTaskComplete).toHaveBeenCalled())
     expect(screen.getByLabelText('Evidence')).toHaveValue('Preserve this verified result')
@@ -378,6 +410,7 @@ describe('Provisioning API integration', () => {
     expect(await screen.findByText('employee@example.org')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Complete grant' }))
     fireEvent.change(screen.getByLabelText('Evidence'), { target: { value: 'Verified active in provider workspace' } })
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Confirm' })).toBeEnabled())
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
     await waitFor(() =>
       expect(api.provisioningTaskComplete).toHaveBeenCalledWith('task-1', {

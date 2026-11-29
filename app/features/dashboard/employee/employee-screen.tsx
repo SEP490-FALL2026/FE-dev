@@ -17,6 +17,8 @@ import { EmployeeIssueDetail } from './saas-issues/views/employee-issue-detail'
 import { EmployeeButton, EmployeeQueryState } from './shared/components/employee-api-ui'
 import { isEmployeeResourceId } from './shared/employee-identifiers'
 import type { EmployeeTabKey } from './enums'
+import { canCreatePersonalRequest } from '~/entities/request/personal-request-permission'
+import { getParentEmployeeMenuKey } from './employee-nav'
 
 export function EmployeeScreen({
   tab,
@@ -32,7 +34,8 @@ export function EmployeeScreen({
   if (!user || me.isError) return <EmployeeQueryState query={me} empty={!user} />
   const id = searchParams.get('id') ?? ''
   const selfServiceOnly = false
-  const restricted = selfServiceOnly && !['overview', 'profile', 'privacy'].includes(tab)
+  const canRequest = canCreatePersonalRequest(user)
+  const restricted = !canRequest && getParentEmployeeMenuKey(tab) === 'create-request'
   if (!restricted && ['request-detail', 'issue-detail', 'return-detail'].includes(tab) && !isEmployeeResourceId(id))
     return (
       <div className='space-y-4'>
@@ -47,31 +50,35 @@ export function EmployeeScreen({
       </div>
     )
   let content
-  if (restricted || tab === 'overview')
+  if (restricted) content = <p role='status'>{translate('requestUnavailable')}</p>
+  else if (tab === 'overview')
     content = (
       <EmployeeLiveOverview
         name={user.employee.fullName}
         departmentName={user.employee.department?.name}
         jobTitle={user.employee.jobTitle}
         selfServiceOnly={selfServiceOnly}
+        canRequest={canRequest}
         onSelectTab={onSelectTab}
       />
     )
   else if (tab === 'policies') content = <PolicyLibrary />
   else if (tab === 'profile') content = <EmployeeLiveProfile />
   else if (tab === 'privacy' || tab === 'data-export' || tab === 'data-usage') content = <EmployeeLivePrivacy />
-  else if (tab === 'my-requests') content = <EmployeeLiveRequestsView onSelectTab={onSelectTab} />
+  else if (tab === 'my-requests')
+    content = <EmployeeLiveRequestsView canRequest={canRequest} onSelectTab={onSelectTab} />
   else if (tab === 'request-detail')
     content = (
       <EmployeeLiveRequestDetail
         key={id}
         id={id}
         employeeId={user.employee.id}
+        canRequest={canRequest}
         onBack={() => onSelectTab('my-requests')}
       />
     )
   else if (tab === 'my-software' || tab === 'software-detail')
-    content = <EmployeeLiveAccessView onSelectTab={onSelectTab} />
+    content = <EmployeeLiveAccessView canRequest={canRequest} onSelectTab={onSelectTab} />
   else if (tab === 'return-detail')
     content = (
       <EmployeeLiveReturnDetail
@@ -99,7 +106,9 @@ export function EmployeeScreen({
           {translate('selfService')}
         </p>
       )}
-      <PersonnelNotices onRequest={(planId) => onSelectTab('create-request', { mode: 'individual', planId })} />
+      <PersonnelNotices
+        onRequest={canRequest ? (planId) => onSelectTab('create-request', { mode: 'individual', planId }) : undefined}
+      />
       {content}
     </div>
   )

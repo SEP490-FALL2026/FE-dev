@@ -4,7 +4,7 @@ import { ItPageHeader } from '../shared/components/it-page-header'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight, Package } from 'lucide-react'
-import { usePlanList } from '~/shared/api/generated/operations/plans/plan-list'
+import { planList, getPlanListQueryKey } from '~/shared/api/generated/operations/plans/plan-list'
 import {
   getStockSummaryListQueryKey,
   stockSummaryList
@@ -20,7 +20,25 @@ export function ItSharedStockView({ onOpenGrants }: { onOpenGrants?: () => void 
   const { t } = useTranslation('itAdmin')
   const [page, setPage] = useState(1)
   const [selected, setSelected] = useState<PlanPageResponseDtoDataItemsItem>()
-  const plans = usePlanList({ page, pageSize: 20 })
+  const plans = useQuery({
+    queryKey: [...getPlanListQueryKey(), 'shared-stock-plans'],
+    queryFn: async ({ signal }) => {
+      const items = []
+      let page = 1
+      let totalPages = 1
+      while (page <= totalPages) {
+        const response = await planList({ page, pageSize: 100 }, undefined, signal)
+        if (!response.data) throw new Error('Missing stock plan page')
+        items.push(
+          ...response.data.items.filter((plan) => plan.provisioningType === 'K2' || plan.provisioningType === 'K4')
+        )
+        totalPages = response.data.pagination.totalPages
+        page++
+      }
+      return items
+    }
+  })
+  const visiblePlans = plans.data?.slice((page - 1) * 20, page * 20) ?? []
   const stock = useQuery({
     queryKey: [...getStockSummaryListQueryKey(), 'all-plans'],
     queryFn: async () => {
@@ -41,12 +59,7 @@ export function ItSharedStockView({ onOpenGrants }: { onOpenGrants?: () => void 
     return <StockSubscriptions plan={selected} onBack={() => setSelected(undefined)} onOpenGrants={onOpenGrants} />
   return (
     <section className='space-y-6'>
-      <ItPageHeader
-        icon={Boxes}
-        eyebrow={t('stock.eyebrow')}
-        title={t('stock.title')}
-        subtitle={t('stock.catalogHint')}
-      />
+      <ItPageHeader icon={Boxes} title={t('stock.title')} subtitle={t('stock.catalogHint')} />
       <div className='space-y-1'>
         <h2 className='section-accent text-lg font-semibold tracking-tight'>{t('stock.choosePlan')}</h2>
         <p className='text-sm text-muted-foreground'>{t('stock.choosePlanHint')}</p>
@@ -60,9 +73,9 @@ export function ItSharedStockView({ onOpenGrants }: { onOpenGrants?: () => void 
         </div>
       )}
       <ItQueryState query={plans}>
-        {plans.data?.data?.items.length ? (
+        {visiblePlans.length ? (
           <div className='grid gap-4 lg:grid-cols-2'>
-            {plans.data.data.items.map((plan) => {
+            {visiblePlans.map((plan) => {
               const summary = stock.data?.find((item) => item.plan.planId === plan.id)?.stock
               return (
                 <article key={plan.id} className='flex min-w-0 flex-col rounded-lg border border-border bg-surface p-5'>
@@ -75,24 +88,12 @@ export function ItSharedStockView({ onOpenGrants }: { onOpenGrants?: () => void 
                         {plan.applicationName} · {plan.name}
                       </h3>
                       <p className='text-sm text-muted-foreground'>
-                        {t(
-                          plan.provisioningType === 'K2'
-                            ? 'stock.seats'
-                            : plan.provisioningType === 'K4'
-                              ? 'stock.keys'
-                              : plan.provisioningType === 'K1'
-                                ? 'stock.personal'
-                                : plan.provisioningType === 'K5'
-                                  ? 'stock.internal'
-                                  : 'stock.other'
-                        )}
+                        {t(plan.provisioningType === 'K2' ? 'stock.seats' : 'stock.keys')}
                       </p>
                     </div>
                   </div>
                   <div className='mt-4 flex-1 border-t border-border/70 pt-4'>
-                    {plan.provisioningType === 'K5' ? (
-                      <p className='text-sm text-muted-foreground'>{t('stock.internalNoSubscription')}</p>
-                    ) : stock.isPending ? (
+                    {stock.isPending ? (
                       <p role='status' className='text-sm text-muted-foreground'>
                         {t('loading')}
                       </p>
@@ -114,7 +115,11 @@ export function ItSharedStockView({ onOpenGrants }: { onOpenGrants?: () => void 
                                     { label: t('stock.assigned'), value: summary.assigned },
                                     { label: t('stock.withdrawn'), value: summary.withdrawn }
                                   ]
-                                : [{ label: t('stock.accountHolders'), value: summary.holders }]
+                                : [
+                                    { label: t('stock.purchased'), value: summary.purchased },
+                                    { label: t('stock.occupied'), value: summary.occupied },
+                                    { label: t('stock.free'), value: summary.free, highlight: true }
+                                  ]
                           }
                         />
                         {summary.kind === 'KEYS' && (
@@ -123,16 +128,14 @@ export function ItSharedStockView({ onOpenGrants }: { onOpenGrants?: () => void 
                       </>
                     ) : null}
                   </div>
-                  {plan.provisioningType !== 'K5' && (
-                    <button
-                      type='button'
-                      className={`${itButtonClass} mt-4 self-start`}
-                      onClick={() => setSelected(plan)}
-                    >
-                      {t('stock.select')}
-                      <ArrowRight aria-hidden strokeWidth={1.5} className='size-4' />
-                    </button>
-                  )}
+                  <button
+                    type='button'
+                    className={`${itButtonClass} mt-4 self-start`}
+                    onClick={() => setSelected(plan)}
+                  >
+                    {t('stock.select')}
+                    <ArrowRight aria-hidden strokeWidth={1.5} className='size-4' />
+                  </button>
                 </article>
               )
             })}
@@ -141,9 +144,7 @@ export function ItSharedStockView({ onOpenGrants }: { onOpenGrants?: () => void 
           <ItEmpty />
         )}
       </ItQueryState>
-      {plans.data?.data && (
-        <ItPagination page={page} total={plans.data.data.pagination.totalItems} pageSize={20} onChange={setPage} />
-      )}
+      {plans.data && <ItPagination page={page} total={plans.data.length} pageSize={20} onChange={setPage} />}
     </section>
   )
 }

@@ -67,6 +67,7 @@ export const devicePrivacy = {
     missing: 'Thiết bị hoặc đăng ký này không còn trong phạm vi của bạn.',
     conflict: 'Đăng ký hoặc thông báo đã thay đổi. Hãy đọc thông tin mới nhất trước khi xác nhận lại.',
     signature: 'IT cần lưu bản thông báo đã ký trước khi bạn có thể xác nhận.',
+    noCollector: 'Máy này không cài công cụ thu thập nên không cần xác nhận.',
     ended: 'Đăng ký này đã kết thúc. Hãy tải lại danh sách thiết bị.',
     already: 'Thông báo này đã được xác nhận. Hãy xem trạng thái thiết bị vừa cập nhật.',
     validation: 'Không thể tiếp nhận xác nhận. Hãy tải lại và đọc thông báo hiện hành.',
@@ -75,6 +76,7 @@ export const devicePrivacy = {
   },
   values: {
     UNACKNOWLEDGED: 'Chờ xác nhận',
+    NOT_REQUIRED: 'Không cần xác nhận',
     ACKNOWLEDGED: 'Đã xác nhận',
     STOPPED: 'Đã dừng thu thập',
     ENDED: 'Đăng ký đã kết thúc',
@@ -100,6 +102,7 @@ export const devicePrivacy = {
     WEEKLY: 'Theo tuần'
   },
   blocked: {
+    COLLECTOR_NOT_INSTALLED: 'Máy này không cài công cụ thu thập nên không cần xác nhận.',
     SIGNATURE_RECORD_MISSING: 'Cần lưu bản thông báo đã ký trước.',
     NOTICE_NOT_PUBLISHED: 'Chưa có thông báo thu thập được công bố.',
     REGISTRATION_ENDED: 'Đăng ký này đã kết thúc.',

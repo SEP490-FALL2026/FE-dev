@@ -72,4 +72,15 @@ describe('notification target', () => {
     ).toBeUndefined()
     expect(notificationTarget(notification({ operationId: 'unknown', pathParams: { id } }), 'it-admin')).toBeUndefined()
   })
+  it('does not offer links to unmounted Finance or approver workspaces', () => {
+    for (const operationId of ['budgetAdjustmentList', 'subscriptionRenewalGet']) {
+      expect(notificationTarget(notification({ operationId, pathParams: { id } }), 'finance')).toBeUndefined()
+    }
+    for (const operationId of ['budgetAdjustmentList', 'subscriptionDeadlineEventList']) {
+      expect(notificationTarget(notification({ operationId, pathParams: {} }), 'spending-approver')).toBeUndefined()
+    }
+    expect(
+      notificationTarget(notification({ operationId: 'purchaseInvoiceGet', pathParams: { id } }), 'finance')
+    ).toEqual({ tab: 'purchase-invoices', params: { id } })
+  })
 })

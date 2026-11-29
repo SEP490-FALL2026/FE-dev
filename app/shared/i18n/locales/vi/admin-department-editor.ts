@@ -1,5 +1,7 @@
 export const adminDepartmentEditor = {
   editor: {
+    itAdminOverLimit:
+      'Đã lưu. IT này đang phụ trách {{inCharge}} phòng và làm thay {{substitute}} phòng, vượt ngưỡng tải công việc.',
     codePlaceholder: 'Ví dụ: ENG hoặc PEOPLE-OPS',
     namePlaceholder: 'Nhập tên phòng ban',
     functionPlaceholder: 'Mô tả chức năng, nhiệm vụ của phòng ban',
