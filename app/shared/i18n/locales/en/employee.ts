@@ -1,7 +1,9 @@
 import { employeeRequestExtras } from './employee-request-extras'
 import { employeeRequestAssignment } from './employee-request-assignment'
 import { employeeUi } from './employee-ui'
+import { deviceSoftware } from './role-contract-updates'
 export const employee = {
+  deviceSoftware,
   requestUnavailable: 'Requests and returns are currently unavailable for this account.',
   unsaved: {
     title: 'Change request type?',

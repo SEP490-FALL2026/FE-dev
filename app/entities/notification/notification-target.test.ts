@@ -15,6 +15,15 @@ const notification = (target: unknown) =>
   }) as NotificationListResponseDtoDataItemsItem
 
 describe('notification target', () => {
+  it('opens the authorized subscription for Finance without exposing it to request roles', () => {
+    const item = notification({ operationId: 'subscriptionGet', pathParams: { id } })
+    expect(notificationTarget(item, 'finance')).toEqual({ tab: 'saas-cost', params: { id: `subscription:${id}` } })
+    for (const role of ['employee', 'manager', 'spending-approver'] as const)
+      expect(notificationTarget(item, role)).toBeUndefined()
+    expect(
+      notificationTarget(notification({ operationId: 'subscriptionGet', pathParams: { id: '../bad' } }), 'finance')
+    ).toBeUndefined()
+  })
   it('opens an IT provisioning task using the authorized target', () => {
     expect(
       notificationTarget(notification({ operationId: 'provisioningTaskGet', pathParams: { id } }), 'it-admin')

@@ -1,6 +1,13 @@
 import axios from 'axios'
 
 const requestErrors = {
+  'ACCESS_REQUEST.REPLY_NOTE_REQUIRED': 'ticket.replyRequired',
+  'ACCESS_REQUEST.NOT_PRICEABLE': 'ticket.priceRequired',
+  'SPEND.REPLY_NOTE_NOT_IN_BATCH': 'ticket.error',
+  'REQUEST_TICKET.ITEMS_REFUSED': 'ticket.allOrNothing',
+  'REQUEST_TICKET.TOO_MANY_ITEMS': 'ticket.description',
+  'REQUEST_TICKET.NOT_FOUND': 'ticket.loadError',
+  'REQUEST_TICKET.NOT_REQUESTER': 'ticket.error',
   'DEPARTMENT_SOFTWARE.PROPOSAL_ALREADY_OPEN': 'departmentSoftware.duplicate',
   'DEPARTMENT_SOFTWARE.ALREADY_LISTED': 'departmentSoftware.alreadyListed',
   'DEPARTMENT_SOFTWARE.NOT_IN_CATALOG': 'departmentSoftware.notInCatalog',

@@ -66,6 +66,8 @@ function MonitorDetailContent({ requestId }: { requestId: string }) {
     <ApprovalsQueryState query={query}>
       {request && (
         <div className='space-y-6'>
+          <TicketReference reference={request.ticketRef} />
+          <RequestReply reply={request.latestReply} />
           <RequestProgressPanel id={requestId} state={request.state} />
           <ApprovalsStatGrid>
             <ApprovalsStat label={translate('monitor.state')} value={<ApprovalsStatus value={request.state} />} />
@@ -120,3 +122,5 @@ function MonitorDetailContent({ requestId }: { requestId: string }) {
     </ApprovalsQueryState>
   )
 }
+import { TicketReference } from '~/entities/request/tickets/ticket-reference'
+import { RequestReply } from '~/entities/request/tickets/request-reply'

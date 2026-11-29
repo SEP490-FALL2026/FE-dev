@@ -1,4 +1,5 @@
 export const approvalsSpend = {
+  retryFailedItems: 'Thử lại các mục lỗi tạm thời',
   vendorChargeTitle: 'Khoản trả nhà cung cấp đến kỳ gia hạn',
   vendorChargeUntil: 'Đến ngày',
   vendorChargeAmount: 'Số tiền',

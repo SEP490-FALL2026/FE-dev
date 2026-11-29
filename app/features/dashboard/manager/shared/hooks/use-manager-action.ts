@@ -13,6 +13,8 @@ export function useManagerAction<Result, Variables = void>(options: {
   invalidate: readonly QueryKey[]
   onSuccess?: (result: Result) => void
   successMessage?: (result: Result) => string
+  successTone?: (result: Result) => 'success' | 'warning'
+  validateSuccess?: (result: Result) => boolean
   /** Runs after the shared error handling, e.g. to reload a policy checklist that changed version. */
   onError?: (error: unknown) => void
 }) {
@@ -43,7 +45,14 @@ export function useManagerAction<Result, Variables = void>(options: {
     onSuccess: async (result) => {
       setFields([])
       await refresh()
-      toast.success(options.successMessage?.(result) ?? translate('saved'), { id: 'manager-write' })
+      if (options.validateSuccess && !options.validateSuccess(result)) {
+        setUncertain(true)
+        toast.error(flow('ticket.unknown'), { id: 'manager-write' })
+        return
+      }
+      const message = options.successMessage?.(result) ?? translate('saved')
+      if (options.successTone?.(result) === 'warning') toast.warning(message, { id: 'manager-write' })
+      else toast.success(message, { id: 'manager-write' })
       if (active.current) options.onSuccess?.(result)
     },
     onError: async (error) => {

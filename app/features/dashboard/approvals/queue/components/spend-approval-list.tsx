@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { TicketReference } from '~/entities/request/tickets/ticket-reference'
+import { groupTicketRows } from '~/entities/request/tickets/group-ticket-rows'
 import { useTranslation } from 'react-i18next'
 import { useSpendApprovalList } from '~/shared/api/generated/operations/spend-approvals/spend-approval-list'
 import { useDashboardFormat } from '../../../dashboard-ui'
@@ -39,7 +41,7 @@ export function SpendApprovalList({ onOpen }: { onOpen: (requestId: string, batc
   const { formatDate } = useDashboardFormat()
   const query = useSpendApprovalList({ page, pageSize: 20 })
   const today = new Date().toISOString().slice(0, 10)
-  const items = query.data?.data?.items ?? []
+  const items = groupTicketRows(query.data?.data?.items ?? [])
   const term = search.trim().toLocaleLowerCase(i18n.language)
   const filtered = term
     ? items.filter((item) =>
@@ -80,6 +82,7 @@ export function SpendApprovalList({ onOpen }: { onOpen: (requestId: string, batc
                     primary={item.plan?.applicationName ?? item.softwareName ?? translate('software')}
                     detail={item.plan?.planName}
                   />
+                  <TicketReference reference={item.ticketRef} />
                   <div className='flex flex-wrap gap-1'>
                     {item.routing?.mode === SPEND_ROUTING_MODE.ONE_STEP && (
                       <Flag tone='neutral'>{translate('routingOneStep')}</Flag>

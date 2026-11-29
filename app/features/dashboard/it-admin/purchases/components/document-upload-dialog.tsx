@@ -4,6 +4,15 @@ import { ItField, ItFormDialog, itInputClass } from '../../shared/components/it-
 import { ItChoiceSelect } from '../../shared/components/it-choice-select'
 import { useDocumentUpload } from '../hooks/use-document-upload'
 import { DocumentPurpose } from '../enums/document-purpose'
+
+const CONTRACT_DOCUMENT_PURPOSES = [
+  DocumentPurpose.CONTRACT_ATTACHMENT,
+  DocumentPurpose.PURCHASE_DOCUMENT,
+  DocumentPurpose.TAX_PAYMENT_PROOF,
+  DocumentPurpose.SIGNATURE_RECORD,
+  DocumentPurpose.IMPORT_SOURCE
+] as const
+
 export function DocumentUploadDialog({
   contractId,
   onClose,
@@ -59,9 +68,9 @@ export function DocumentUploadDialog({
         hint={translate('help.purpose')}
         value={purpose}
         disabled={operation.started || operation.uncertain}
-        options={Object.values(DocumentPurpose).map((value) => ({ value, label: translate(`values.${value}`) }))}
+        options={CONTRACT_DOCUMENT_PURPOSES.map((value) => ({ value, label: translate(`values.${value}`) }))}
         onChange={(value) => {
-          const next = Object.values(DocumentPurpose).find((item) => item === value)
+          const next = CONTRACT_DOCUMENT_PURPOSES.find((item) => item === value)
           if (next) setPurpose(next)
         }}
       />

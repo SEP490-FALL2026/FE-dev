@@ -19,6 +19,8 @@ import { RequestFlowSummary } from '~/entities/request/components/request-flow-s
 import { RequestHistoryDisclosure } from '~/entities/request/components/request-history-disclosure'
 import { requestTermLabel } from '~/entities/request/term-months'
 import { RequestRevision } from '~/entities/request/components/request-revision'
+import { TicketReference } from '~/entities/request/tickets/ticket-reference'
+import { RequestReply } from '~/entities/request/tickets/request-reply'
 
 export function ManagerLiveRequest({
   id,
@@ -37,7 +39,11 @@ export function ManagerLiveRequest({
   const query = useAccessRequestGet(id)
   const data = !query.isError ? query.data?.data : null
   const request = data && 'request' in data ? data.request : null
-  const mayWithdraw = !!request && request.department.code === departmentCode && isHeadWithdrawalStage(request.state)
+  const mayWithdraw =
+    !!request &&
+    request.department.code === departmentCode &&
+    (isHeadWithdrawalStage(request.state) || request.spend?.stage === 'NOT_SUBMITTED') &&
+    request.requester.employeeId !== employeeId
   const canDecide =
     request?.state === REQUEST_STATE.PENDING &&
     request.needStep.state === NEED_STEP_STATE.PENDING &&
@@ -57,6 +63,12 @@ export function ManagerLiveRequest({
 
   return (
     <div className='space-y-6'>
+      {request && (
+        <>
+          <TicketReference reference={request.ticketRef} />
+          <RequestReply reply={request.latestReply} />
+        </>
+      )}
       {/* Top Header */}
       <div className='flex flex-wrap items-center justify-between gap-4'>
         <div className='flex items-center gap-3'>

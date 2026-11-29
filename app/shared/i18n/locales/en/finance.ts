@@ -113,6 +113,8 @@ export const finance = {
     by: 'Released by',
     at: 'Released at',
     reasons: {
+      MONTH_END: 'Month-end remainder released',
+      YEAR_END_SEAT_MONTHS: 'Prior-year seat-month commitments released',
       REQUEST_CANCELLED: 'Request cancelled',
       REQUEST_WITHDRAWN: 'Request withdrawn',
       GRANT_FAILED: 'Grant failed',
@@ -334,6 +336,8 @@ export const finance = {
     cycleYearPast: 'Only the current year or a later year can have a cycle.',
     cycleDeadlinesInvalid: 'The decision deadline must be on or after the submission deadline.',
     cycleNotDraft: 'Only a draft cycle can be deleted.',
+    cycleNotLocked: 'The submission deadline has not passed. Send the version after the cycle is locked.',
+    cycleReserveOverCeiling: 'The shared-pool reserve must not exceed the annual ceiling.',
     cycleDeadlinePassed:
       'The submission deadline is in the past. Move the deadline before opening or editing the cycle.',
     cycleAlreadyOpen: 'The cycle is already open.',

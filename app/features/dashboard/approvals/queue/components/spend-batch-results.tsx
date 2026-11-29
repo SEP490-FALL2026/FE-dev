@@ -1,17 +1,23 @@
 import { useTranslation } from 'react-i18next'
 import type { BatchDecisionResponseDtoDataResultsItem } from '~/shared/api/generated/model/spend-approvals/batchDecisionResponseDtoDataResultsItem'
 import { ApprovalsTable } from '../../shared/components/approvals-table'
-import { ApprovalsSection, ApprovalsStatus } from '../../shared/components/approvals-ui'
+import { ApprovalsButton, ApprovalsSection, ApprovalsStatus } from '../../shared/components/approvals-ui'
 
 export function SpendBatchResults({
   results,
   positions,
-  onOpen
+  onOpen,
+  onRetry,
+  retryPending,
+  retryDisabled
 }: {
   results: BatchDecisionResponseDtoDataResultsItem[]
   /** Position of each request in the submission; the API result itself carries only the request ID. */
   positions: ReadonlyMap<string, number>
   onOpen: (requestId: string) => void
+  onRetry?: () => void
+  retryPending?: boolean
+  retryDisabled?: boolean
 }) {
   const { t: translate } = useTranslation('approvalsSpend')
   const { t: translateCommon } = useTranslation('approvals')
@@ -46,6 +52,11 @@ export function SpendBatchResults({
           }
         ]}
       />
+      {onRetry && (
+        <ApprovalsButton pending={retryPending} disabled={retryDisabled} onClick={onRetry}>
+          {translate('retryFailedItems')}
+        </ApprovalsButton>
+      )}
     </ApprovalsSection>
   )
 }

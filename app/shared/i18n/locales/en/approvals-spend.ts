@@ -1,4 +1,5 @@
 export const approvalsSpend = {
+  retryFailedItems: 'Retry temporary failures',
   vendorChargeTitle: 'Vendor charge until renewal',
   vendorChargeUntil: 'Until',
   vendorChargeAmount: 'Amount',

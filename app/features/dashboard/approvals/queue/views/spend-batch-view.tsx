@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import type { BatchDecisionBodyDtoDecision } from '~/shared/api/generated/model/spend-approvals/batchDecisionBodyDtoDecision'
+import type { BatchDecisionBodyDto } from '~/shared/api/generated/model/spend-approvals/batchDecisionBodyDto'
 import type { BatchDecisionResponseDtoDataResultsItem } from '~/shared/api/generated/model/spend-approvals/batchDecisionResponseDtoDataResultsItem'
 import { useSpendBatchDecide } from '~/shared/api/generated/operations/spend-approvals/spend-batch-decide'
 import { useSpendBatchGet } from '~/shared/api/generated/operations/spend-submission/spend-batch-get'
@@ -79,6 +80,7 @@ function BatchWorkspace({
   // A new key gives the decision form back empty once a decision went through.
   const [formKey, setFormKey] = useState(0)
   const [results, setResults] = useState<BatchDecisionResponseDtoDataResultsItem[] | null>(null)
+  const [retryDecision, setRetryDecision] = useState<BatchDecisionBodyDto | null>(null)
   const batchQuery = useSpendBatchGet(batchId)
   const itemQuery = useSpendBatchItemList(batchId, { page, pageSize: BATCH_SELECTION_LIMIT })
   const invalidate = () => queryClient.invalidateQueries({ predicate: (query) => isApprovalRelatedKey(query.queryKey) })
@@ -90,7 +92,12 @@ function BatchWorkspace({
       },
       onSuccess: async (response, variables) => {
         const returnedResults = response.data?.results
-        if (returnedResults) setResults(returnedResults)
+        if (returnedResults)
+          setResults((previous) => {
+            const combined = new Map(previous?.map((result) => [result.requestId, result]))
+            for (const result of returnedResults) combined.set(result.requestId, result)
+            return [...combined.values()]
+          })
         await invalidate()
         const sentIds = variables.data.requestIds ?? []
         const returnedIds = new Set(returnedResults?.map((result) => result.requestId))
@@ -103,9 +110,16 @@ function BatchWorkspace({
           (wholeBatch || sentIds.every((requestId) => returnedIds.has(requestId))) &&
           returnedResults.every((result) => Object.values(BATCH_RESULT_OUTCOME).includes(result.outcome))
         if (!complete) {
+          setRetryDecision(null)
           toast.error(translateCommon('errors.ambiguous'), { id: 'approvals-batch' })
           return
         }
+        const retryIds = returnedResults
+          .filter((result) => result.outcome === BATCH_RESULT_OUTCOME.RETRYABLE)
+          .map((result) => result.requestId)
+        setRetryDecision(
+          retryIds.length ? { ...variables.data, ...(wholeBatch ? {} : { requestIds: retryIds }) } : null
+        )
         setSelectedIds(
           returnedResults
             .filter((result) => result.outcome === BATCH_RESULT_OUTCOME.RETRYABLE)
@@ -124,6 +138,7 @@ function BatchWorkspace({
       },
       onError: async (error) => {
         checklist.handleError(error)
+        if (getApprovalsError(error).key === 'versionChanged') setRetryDecision(null)
         if (getApprovalsError(error).key !== 'rateLimit') await invalidate()
         await feedback.onError(error)
       }
@@ -136,6 +151,11 @@ function BatchWorkspace({
     .map((item) => item.requestId)
   const disabled =
     mutation.isPending || itemQuery.isFetching || itemQuery.isError || batchQuery.isFetching || batchQuery.isError
+  const canRetry =
+    retryDecision &&
+    !checklist.query.isFetching &&
+    !checklist.query.isError &&
+    retryDecision.checklist.policyVersionId === checklist.query.data?.data?.policyVersionId
   const batch = batchQuery.data?.data?.batch
   const openRequest = (requestId: string) => onSelectTab('request', { id: requestId })
 
@@ -150,6 +170,8 @@ function BatchWorkspace({
     const checklistPayload = checklist.payload()
     if (!checklistPayload) return
     submissionLocked.current = true
+    setRetryDecision(null)
+    setResults(null)
     mutation.mutate({
       id: batchId,
       data: {
@@ -217,7 +239,24 @@ function BatchWorkspace({
           <ApprovalsEmpty />
         )}
       </ApprovalsQueryState>
-      {results && <SpendBatchResults results={results} positions={positions} onOpen={openRequest} />}
+      {results && (
+        <SpendBatchResults
+          results={results}
+          positions={positions}
+          onOpen={openRequest}
+          retryPending={mutation.isPending}
+          retryDisabled={disabled}
+          onRetry={
+            canRetry
+              ? () => {
+                  if (submissionLocked.current || disabled) return
+                  submissionLocked.current = true
+                  mutation.mutate({ id: batchId, data: retryDecision })
+                }
+              : undefined
+          }
+        />
+      )}
     </div>
   )
 }

@@ -113,6 +113,8 @@ export const finance = {
     by: 'Người giải phóng',
     at: 'Thời điểm giải phóng',
     reasons: {
+      MONTH_END: 'Giải phóng phần dư cuối tháng',
+      YEAR_END_SEAT_MONTHS: 'Giải phóng cam kết seat-tháng năm cũ',
       REQUEST_CANCELLED: 'Yêu cầu bị hủy',
       REQUEST_WITHDRAWN: 'Yêu cầu được rút',
       GRANT_FAILED: 'Cấp quyền thất bại',
@@ -333,6 +335,8 @@ export const finance = {
     cycleYearPast: 'Chỉ tạo được kỳ của năm hiện tại hoặc các năm sau.',
     cycleDeadlinesInvalid: 'Hạn duyệt phải sau hoặc bằng hạn nộp.',
     cycleNotDraft: 'Chỉ xóa được kỳ ở trạng thái Bản nháp.',
+    cycleNotLocked: 'Chưa hết hạn nộp. Hãy gửi phiên bản sau khi kỳ ngân sách khóa.',
+    cycleReserveOverCeiling: 'Dự phòng kho dùng chung không được vượt Trần năm.',
     cycleDeadlinePassed: 'Hạn nộp đã ở quá khứ. Hãy dời hạn nộp trước khi mở kỳ hoặc khi sửa kỳ.',
     cycleAlreadyOpen: 'Kỳ đã được mở.',
     cycleLocked: 'Kỳ đã khóa sau hạn nộp, không sửa hoặc mở lại được.',

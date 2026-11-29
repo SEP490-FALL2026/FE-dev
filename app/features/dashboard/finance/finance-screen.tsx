@@ -1,4 +1,6 @@
 import type { FinanceTabKey } from './enums'
+import { useSearchParams } from 'react-router'
+import { TicketView } from '~/entities/request/tickets/ticket-view'
 import { FinanceAnnualProposalsView } from './annual-budget/views/finance-annual-proposals-view'
 import { FinanceBudgetNegotiationView } from './annual-budget/views/finance-budget-negotiation-view'
 import { FinanceVersionHistoryView } from './annual-budget/views/finance-version-history-view'
@@ -24,6 +26,9 @@ interface FinanceScreenProps {
 }
 
 export function FinanceScreen({ itemId, onSelectTab, tab }: FinanceScreenProps) {
+  const [params] = useSearchParams()
+  const ticketId = params.get('ticketId')
+  if (ticketId) return <TicketView id={ticketId} onOpenRequest={(id) => onSelectTab('request-monitor', { id })} />
   const details = { itemId, onSelectTab }
   switch (tab) {
     case 'overview':
@@ -63,7 +68,7 @@ export function FinanceScreen({ itemId, onSelectTab, tab }: FinanceScreenProps) 
     case 'period-close':
       return <FinanceReviewPeriodsView {...details} />
     case 'saas-cost':
-      return <FinanceCatalogView />
+      return <FinanceCatalogView itemId={itemId} onClose={() => onSelectTab('saas-cost')} />
     default:
       return <FinanceUnavailable onSelectTab={onSelectTab} />
   }

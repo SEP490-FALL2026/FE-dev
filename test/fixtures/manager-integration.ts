@@ -40,6 +40,7 @@ export const managerDashboard: NonNullable<ManagerDashboardResponseDtoData> = {
   }
 }
 export const needItem: NeedQueueResponseDtoDataItemsItem = {
+  ticketRef: null,
   requestId,
   stepId: assignmentId,
   stepKind: 'NEED',

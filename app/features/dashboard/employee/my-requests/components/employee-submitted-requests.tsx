@@ -1,4 +1,6 @@
 import { useTranslation } from 'react-i18next'
+import { TicketReference } from '~/entities/request/tickets/ticket-reference'
+import { groupTicketRows } from '~/entities/request/tickets/group-ticket-rows'
 import { useSearchParams } from 'react-router'
 import { Boxes, Send } from 'lucide-react'
 import { useMeAccessRequestList } from '~/shared/api/generated/operations/me/me-access-request-list'
@@ -41,7 +43,7 @@ export function EmployeeSubmittedRequests({ onOpen }: { onOpen: (id: string) => 
     ...(view ? { view } : {})
   })
   const requestsPage = !requestsQuery.isError ? requestsQuery.data?.data : null
-  const items = requestsPage?.items ?? []
+  const items = groupTicketRows(requestsPage?.items ?? [])
   const filtered = ['requestState', 'requestType', 'requestView'].some((key) => params.has(key))
   const updateFilter = (key: string, value: string) =>
     setParams((previous) => {
@@ -139,6 +141,11 @@ export function EmployeeSubmittedRequests({ onOpen }: { onOpen: (id: string) => 
           />
         }
         columns={[
+          {
+            key: 'ticket',
+            label: translate('requestDetail'),
+            render: (item) => <TicketReference reference={item.ticketRef} />
+          },
           {
             key: 'software',
             label: translate('redesign.application'),

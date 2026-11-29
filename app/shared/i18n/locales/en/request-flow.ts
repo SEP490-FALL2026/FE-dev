@@ -1,6 +1,12 @@
 import { requestPersonnel } from './request-personnel'
+import { requestTickets } from './request-tickets'
 import { requestProgress } from './request-progress'
 export const requestFlow = {
+  ticket: requestTickets,
+  baselinePurchased: 'Purchased seats',
+  baselineAssigned: 'Assigned seats',
+  baselineMonthlyPrice: 'Monthly price per seat',
+  baselineAnnualCost: 'Estimated annual cost',
   progress: requestProgress,
   proposalForm: {
     existing: 'The application already exists; I need another plan',

@@ -20,6 +20,8 @@ const errorKeys: Partial<Record<string, FinanceErrorKey>> = {
   'BUDGET_CYCLE.DEADLINE_PASSED': 'cycleDeadlinePassed',
   'BUDGET_CYCLE.ALREADY_OPEN': 'cycleAlreadyOpen',
   'BUDGET_CYCLE.LOCKED': 'cycleLocked',
+  'BUDGET_CYCLE.NOT_LOCKED': 'cycleNotLocked',
+  'BUDGET_CYCLE.RESERVE_OVER_CEILING': 'cycleReserveOverCeiling',
   'BUDGET.CYCLE_REASON_REQUIRED': 'cycleReasonRequired',
   'BUDGET.CYCLE_NOT_FOUND': 'cycleNotFound',
   'BUDGET.BASE_REASON_REQUIRED': 'baseReasonRequired',

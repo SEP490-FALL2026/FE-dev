@@ -1,4 +1,12 @@
 import { SPEND_QUEUE_STAGE } from '../enums/spend-queue-stage'
+import { TicketReference } from '~/entities/request/tickets/ticket-reference'
+import { groupTicketRows } from '~/entities/request/tickets/group-ticket-rows'
+import { ManagerRequestWithdraw } from '../components/manager-request-withdraw'
+import {
+  ManagerSubmissionResults,
+  snapshotBatchLabels,
+  type SubmittedBatchResult
+} from '../components/manager-submission-results'
 import { BUDGET_OUTCOME } from '../enums/budget-outcome'
 import { useState } from 'react'
 import { Boxes, Files, Send, Users } from 'lucide-react'
@@ -11,8 +19,8 @@ import {
   getSpendQueueListQueryKey
 } from '~/shared/api/generated/operations/spend-submission/spend-queue-list'
 import { spendBatchSubmit } from '~/shared/api/generated/operations/spend-submission/spend-batch-submit'
-import { useSpendBatchGet } from '~/shared/api/generated/operations/spend-submission/spend-batch-get'
-import { useSpendBatchItemList } from '~/shared/api/generated/operations/spend-submission/spend-batch-item-list'
+import { BatchResult } from '../components/manager-batch-result'
+
 import { getAccessRequestGetQueryKey } from '~/shared/api/generated/operations/access-requests/access-request-get'
 import type { QueueResponseDtoDataItemsItem } from '~/shared/api/generated/model/spend-submission/queueResponseDtoDataItemsItem'
 import { ManagerReserveConfirmation } from '../components/manager-reserve-confirmation'
@@ -49,18 +57,28 @@ export function ManagerLiveBatch({
   const [selected, setSelected] = useState<string[]>([])
   const [confirm, setConfirm] = useState(false)
   const [reserveReasons, setReserveReasons] = useState<Record<string, string>>({})
+  const [replyNotes, setReplyNotes] = useState<Record<string, string>>({})
+  const [submittedResults, setSubmittedResults] = useState<SubmittedBatchResult[]>([])
   const [reserving, setReserving] = useState<QueueResponseDtoDataItemsItem | null>(null)
   const requiresReason = (item: QueueResponseDtoDataItemsItem) => item.budgetOutcome === BUDGET_OUTCOME.USES_RESERVE
-  const currentItems = !query.isError ? (query.data?.data?.items ?? []) : []
+  const currentItems = !query.isError ? groupTicketRows(query.data?.data?.items ?? []) : []
   const selectedItems = currentItems.filter((item) => selected.includes(item.requestId))
   const reserveItems = selectedItems.filter(requiresReason)
   // Confirming reserve use inside the batch is step 1.6: one checklist covers every confirmation of the batch.
   const checklist = usePolicyChecklist(POLICY_STEP.RESERVE_CONFIRMATION, confirm && reserveItems.length > 0)
   const reserveReady = !reserveItems.length || (!!checklist.body && !checklist.hasNo)
   const action = useManagerAction({
-    mutationFn: (requestIds: string[]) =>
-      spendBatchSubmit({
+    mutationFn: async (requestIds: string[]) => {
+      const labels = snapshotBatchLabels(selectedItems, (position) => flow('ticket.item', { position }))
+      const response = await spendBatchSubmit({
         requestIds,
+        ...(selectedItems.some((item) => item.replyNoteRequired)
+          ? {
+              replyNotes: selectedItems
+                .filter((item) => item.replyNoteRequired)
+                .map((item) => ({ requestId: item.requestId, note: replyNotes[item.requestId]?.trim() ?? '' }))
+            }
+          : {}),
         ...(reserveItems.length && checklist.body
           ? {
               reserveConfirmations: reserveItems.map((item) => ({
@@ -70,11 +88,36 @@ export function ManagerLiveBatch({
               checklist: checklist.body
             }
           : {})
-      }),
+      })
+      return { ...response, submittedIds: requestIds, labels }
+    },
+    validateSuccess: (result) => {
+      const items = result.data?.results
+      return (
+        !!items &&
+        items.length === result.submittedIds.length &&
+        new Set(items.map((item) => item.requestId)).size === items.length &&
+        result.submittedIds.every((id) => items.some((item) => item.requestId === id))
+      )
+    },
+    successTone: (result) =>
+      result.data?.results.some((item) => item.outcome !== 'SENT_TO_APPROVER') ? 'warning' : 'success',
+    successMessage: (result) =>
+      result.data?.results.some((item) => item.outcome !== 'SENT_TO_APPROVER')
+        ? flow('ticket.partial')
+        : flow('ticket.saved'),
     invalidate: [getSpendQueueListQueryKey(), ...selected.map((id) => getAccessRequestGetQueryKey(id))],
     onSuccess: (result) => {
       setConfirm(false)
-      setSelected([])
+      setSubmittedResults(
+        (result.data?.results ?? []).map((item) => ({
+          ...item,
+          label: result.labels.get(item.requestId) ?? item.requestId
+        }))
+      )
+      setSelected(
+        result.data?.results.filter((item) => item.outcome !== 'SENT_TO_APPROVER').map((item) => item.requestId) ?? []
+      )
       const id = result.data?.batch.id
       if (id)
         setParams((previous) => {
@@ -129,9 +172,19 @@ export function ManagerLiveBatch({
         {!query.isError && (
           <ManagerDataTable
             label={translate('batchQueue')}
-            items={query.data?.data?.items ?? []}
+            items={currentItems}
             rowKey={(item) => item.requestId}
             columns={[
+              {
+                key: 'ticket',
+                label: flow('ticket.title'),
+                render: (item) => <TicketReference reference={item.ticketRef} />
+              },
+              {
+                key: 'withdraw',
+                label: translate('integration.withdraw'),
+                render: (item) => <ManagerRequestWithdraw id={item.requestId} />
+              },
               {
                 key: 'application',
                 label: translate('application'),
@@ -200,7 +253,10 @@ export function ManagerLiveBatch({
                       </p>
                     ))}
                     {item.overBy && <ManagerMoney money={item.overBy} />}
-                    {item.stage === SPEND_QUEUE_STAGE.RESERVE_CONFIRMATION && (
+                    {item.replyNoteRequired && (
+                      <p className='text-xs text-warning-ink'>{flow('ticket.replyBatchHint')}</p>
+                    )}
+                    {item.stage === SPEND_QUEUE_STAGE.RESERVE_CONFIRMATION && !item.replyNoteRequired && (
                       <ManagerButton
                         onClick={(event) => {
                           event.stopPropagation()
@@ -226,6 +282,7 @@ export function ManagerLiveBatch({
           busy={query.isFetching || action.isPending}
         />
         <ManagerActionState action={action} />
+        <ManagerSubmissionResults results={submittedResults} />
       </ManagerSection>
       {reserving && <ManagerReserveConfirmation id={reserving.requestId} onClose={() => setReserving(null)} />}
       {isResourceId(batchId) && (
@@ -263,6 +320,23 @@ export function ManagerLiveBatch({
               <PolicyChecklist checklist={checklist} disabled={action.blocked} blockingNo />
             </div>
           )}
+          {selectedItems
+            .filter((item) => item.replyNoteRequired)
+            .map((item) => (
+              <label key={item.requestId} className='mb-4 grid gap-2 text-sm'>
+                {item.plan?.applicationName ?? item.softwareName} · {flow('ticket.replyLabel')}
+                <textarea
+                  className='min-h-20 rounded-md border border-border bg-background p-3 text-base md:text-sm'
+                  required
+                  maxLength={1000}
+                  value={replyNotes[item.requestId] ?? ''}
+                  disabled={action.blocked}
+                  onChange={(event) =>
+                    setReplyNotes((previous) => ({ ...previous, [item.requestId]: event.target.value }))
+                  }
+                />
+              </label>
+            ))}
           {reserveItems.map((item) => (
             <label key={item.requestId} className='mb-4 grid gap-2 text-sm'>
               {item.plan?.applicationName ?? item.softwareName} · {flow('reserveReason')}
@@ -294,6 +368,7 @@ export function ManagerLiveBatch({
                   (item) =>
                     !item.readyToSubmit ||
                     item.budgetOutcome === BUDGET_OUTCOME.BLOCKED ||
+                    (item.replyNoteRequired && !replyNotes[item.requestId]?.trim()) ||
                     (requiresReason(item) && !reserveReasons[item.requestId]?.trim())
                 )
               }
@@ -307,6 +382,7 @@ export function ManagerLiveBatch({
                     (item) =>
                       item.readyToSubmit &&
                       item.budgetOutcome !== BUDGET_OUTCOME.BLOCKED &&
+                      (!item.replyNoteRequired || replyNotes[item.requestId]?.trim()) &&
                       (!requiresReason(item) || reserveReasons[item.requestId]?.trim())
                   )
                 )
@@ -317,53 +393,6 @@ export function ManagerLiveBatch({
             </ManagerButton>
           </div>
         </Dialog>
-      )}
-    </div>
-  )
-}
-function BatchResult({ id, onOpen }: { id: string; onOpen: (id: string) => void }) {
-  const { t: translate } = useTranslation('manager')
-  const paging = useManagerPage('batchPage')
-  const batch = useSpendBatchGet(id)
-  const items = useSpendBatchItemList(
-    id,
-    { page: paging.page, pageSize: paging.pageSize },
-    { query: { enabled: !!batch.data?.data && !batch.isError } }
-  )
-  return (
-    <div>
-      <ManagerQueryState query={batch} />
-      {!batch.isError && batch.data?.data && (
-        <div className='space-y-4'>
-          <ManagerQueryState query={items} empty={!items.data?.data?.items.length} />
-          {!items.isError && (
-            <div className='space-y-2'>
-              {items.data?.data?.items.map((item) => (
-                <div
-                  key={item.requestId}
-                  className='flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/60 bg-surface p-3.5 transition hover:border-primary/40'
-                >
-                  <div className='flex items-center gap-3'>
-                    <span className='grid size-7 shrink-0 place-items-center rounded-lg bg-surface-subtle font-mono text-xs font-semibold text-muted-foreground'>
-                      #{item.position}
-                    </span>
-                    <p className='text-sm font-medium text-foreground'>
-                      {translate('batchItem', { position: item.position })}
-                    </p>
-                  </div>
-                  <div className='flex items-center gap-2'>
-                    <span className='text-xs text-muted-foreground'>
-                      {translate(`statuses.${item.outcome}`, { defaultValue: translate('unknownStatus') })}
-                    </span>
-                    <ManagerStatus value={item.requestState} />
-                    <ManagerButton onClick={() => onOpen(item.requestId)}>{translate('open')}</ManagerButton>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-          <ManagerPagination pagination={items.data?.data?.pagination} onPage={paging.onPage} busy={items.isFetching} />
-        </div>
       )}
     </div>
   )

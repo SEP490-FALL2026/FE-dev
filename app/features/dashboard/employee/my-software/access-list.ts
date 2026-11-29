@@ -1,5 +1,6 @@
 export const ACCESS_LIST = {
   SOFTWARE: 'software',
+  DEVICE_SOFTWARE: 'device-software',
   EXPIRY: 'expiry',
   RETURNS: 'returns'
 } as const

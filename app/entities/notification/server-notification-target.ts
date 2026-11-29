@@ -74,6 +74,8 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
       break
     case 'finance':
       switch (target.operationId) {
+        case 'subscriptionGet':
+          return id ? { tab: 'saas-cost', params: { id: `subscription:${id}` } } : undefined
         case 'accessRequestGet':
           return detail('request-monitor')
         case 'budgetProposalGet':

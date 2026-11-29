@@ -69,6 +69,19 @@ const explanationFile = {
 /** Side lists a budget view loads; a version has one explanation file unless `versionFiles` is false. */
 export function budgetSideList(config: InternalAxiosRequestConfig, versionFiles = true) {
   const path = config.url?.split('?')[0] ?? ''
+  if (/\/budget-cycles\/\d{4}$/.test(path)) {
+    return apiResponse(config, {
+      year: Number(path.split('/').at(-1)),
+      status: 'LOCKED',
+      annualCeiling: exactMoney,
+      sharedPoolReserve: { amount: '0', currency: exactMoney.currency },
+      available: exactMoney,
+      submissionDeadline: '2026-12-15',
+      decisionDeadline: '2026-12-31',
+      openedAt: '2026-11-01T00:00:00Z',
+      priorities: null
+    })
+  }
   if (!/\/attachments$|\/plans$/.test(path)) return undefined
   const items = versionFiles && /\/budget-versions\/[^/]+\/attachments$/.test(path) ? [explanationFile] : []
   return apiResponse(config, {

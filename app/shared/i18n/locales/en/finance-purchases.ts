@@ -36,6 +36,7 @@ export const financePurchases = {
     discrepancyEmpty: 'No discrepancy cases in this state.'
   },
   errors: {
+    lotAlreadyInvoiced: 'This license lot already has an invoice. Reload the invoice list before continuing.',
     sameDecider: 'You submitted this invoice yourself, so another person must sign it.',
     notSubmitted: 'The invoice is no longer waiting for a decision. The list has been reloaded.',
     alreadyClosed: 'The case is already closed. The list has been reloaded.',
@@ -60,6 +61,8 @@ export const financePurchases = {
     generic: 'The action failed. The data has been reloaded.'
   },
   invoice: {
+    poolExpected: 'Expected shared-pool amount',
+    poolVariance: 'Shared-pool invoice variance',
     title: 'Purchase invoices',
     description: 'Sign the invoices IT Admin submitted to release the money, or return them with a reason.',
     queue: 'Invoices',
@@ -182,7 +185,7 @@ export const financePurchases = {
     quantityRow: 'Quantity',
     unitPriceRow: 'Original unit price',
     vndNote:
-      'A VND difference from the exchange rate or card fees does not open a case. The unit price is compared in the currency on the invoice.',
+      'For K2 invoices, the expected-amount threshold compares the net amount before tax. For exchange-rate or card-fee differences, choose line price review.',
     closedAt: 'Closed at',
     suspectedNote: 'The IT Admin received an account discrepancy to review.',
     mismatchNames: { EXPECTED_AMOUNT: 'Expected amount', QUANTITY: 'Count', UNIT_PRICE: 'Unit price' }
