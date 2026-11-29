@@ -1,4 +1,14 @@
 export const itDevices = {
+  custody: 'Custody',
+  condition: 'Condition',
+  custodyStates: {
+    IN_STOCK: 'In stock',
+    ASSIGNED: 'Assigned',
+    AWAITING_RETURN: 'Awaiting return',
+    RETIRED: 'Retired',
+    VOIDED: 'Voided record'
+  },
+  conditions: { USABLE: 'Usable', IN_REPAIR: 'Under repair', BROKEN: 'Broken' },
   stopRequests: 'Collection stop requests',
   stopRequestedAt: 'Requested',
   stopDueAt: 'Due',

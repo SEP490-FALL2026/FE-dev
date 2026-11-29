@@ -112,7 +112,7 @@ export const itProvisioning = {
   accountEmail: 'Email tài khoản',
   viewInvoice: 'Xem hóa đơn mua phần mềm',
   accountEmailHint: 'Dùng email công ty. Để trống để sử dụng email công việc của người thụ hưởng.',
-  missingWorkEmail: 'Hồ sơ nhân viên chưa có email công việc. Nhờ Super Admin bổ sung hoặc nhập email công ty khác.',
+  missingWorkEmail: 'Hồ sơ nhân viên chưa có email công việc. Nhờ Super Admin bổ sung trước khi cấp quyền.',
   workEmail: 'Email công việc người thụ hưởng',
   approvedResponsible: 'Dùng nhân viên chịu trách nhiệm đã được duyệt',
   boundaryDecision: 'Quyết định ranh giới',

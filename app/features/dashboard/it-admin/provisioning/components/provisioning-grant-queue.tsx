@@ -61,6 +61,7 @@ function GrantDialog({
   })
   const isNoStockPlan = request.stock?.kind === 'NONE'
   const canSubmit =
+    !!request.beneficiary.workEmail?.trim() &&
     decision.allowed &&
     (!needsPurchase || purchaseConfirmed) &&
     (!isNoStockPlan || (plan.isSuccess && !plan.isFetching && !!plan.data?.data?.provisioningType))
@@ -167,7 +168,7 @@ function GrantDialog({
           onChange={(value) => update('subscriptionId', value)}
         />
       )}
-      {request.type !== 'SERVICE_ACCOUNT' && request.beneficiary.workEmail === null && (
+      {!request.beneficiary.workEmail?.trim() && (
         <p role='status' className='text-sm text-muted-foreground'>
           {translate('missingWorkEmail')}
         </p>

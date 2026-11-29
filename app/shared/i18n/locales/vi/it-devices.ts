@@ -1,4 +1,14 @@
 export const itDevices = {
+  custody: 'Nơi giữ máy',
+  condition: 'Tình trạng',
+  custodyStates: {
+    IN_STOCK: 'Trong kho',
+    ASSIGNED: 'Đang giao',
+    AWAITING_RETURN: 'Đang chờ thu hồi',
+    RETIRED: 'Đã ngừng dùng',
+    VOIDED: 'Bản ghi đã hủy'
+  },
+  conditions: { USABLE: 'Dùng được', IN_REPAIR: 'Đang sửa', BROKEN: 'Hỏng' },
   stopRequests: 'Yêu cầu dừng thu thập',
   stopRequestedAt: 'Ngày yêu cầu',
   stopDueAt: 'Hạn xử lý',

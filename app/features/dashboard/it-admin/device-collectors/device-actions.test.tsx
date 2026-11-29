@@ -1,66 +1,57 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { expect, it, vi } from 'vitest'
-import '~/shared/i18n/i18n'
-import i18n from 'i18next'
-import { deviceCreate } from '~/shared/api/generated/operations/devices/device-create'
-import { deviceHolderChange } from '~/shared/api/generated/operations/devices/device-holder-change'
-import { deviceRetire } from '~/shared/api/generated/operations/devices/device-retire'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { beforeEach, expect, it, vi } from 'vitest'
+import { customAxios } from '~/shared/api/mutator/custom-axios'
+import { setAppLanguage } from '~/shared/i18n/i18n'
 import { DeviceCreateDialog, DeviceActionDialog } from './components/device-forms'
+import { deviceRecord, managedDepartment, devicePage, mountDevice, chooseDeviceHolder } from './device-action-fixtures'
 
-vi.mock('~/shared/api/generated/operations/devices/device-create', () => ({ deviceCreate: vi.fn() }))
-vi.mock('~/shared/api/generated/operations/devices/device-holder-change', () => ({ deviceHolderChange: vi.fn() }))
-vi.mock('~/shared/api/generated/operations/devices/device-retire', () => ({ deviceRetire: vi.fn() }))
-const device = { id: 'device-1', registrationId: 'registration-1' }
-function wrapper(children: React.ReactNode) {
-  return render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      {children}
-    </QueryClientProvider>
-  )
-}
-
-it('creates a machine with descriptive fields and a strict body', async () => {
-  await i18n.changeLanguage('en')
-  vi.mocked(deviceCreate).mockResolvedValue({ success: true, message: '', data: null })
-  const close = vi.fn()
-  wrapper(<DeviceCreateDialog onClose={close} />)
-  fireEvent.change(screen.getByLabelText('Asset code'), { target: { value: 'IT-001' } })
-  fireEvent.change(screen.getByLabelText('Hostname'), { target: { value: 'workstation' } })
-  fireEvent.change(screen.getByLabelText('Operating system'), { target: { value: 'Windows' } })
-  fireEvent.change(screen.getByLabelText('Holder employee ID'), {
-    target: { value: '11111111-1111-4111-8111-111111111111' }
-  })
-  expect(screen.getByLabelText('Holder employee ID')).toHaveAccessibleDescription()
-  fireEvent.click(screen.getByRole('button', { name: 'Create device' }))
-  await waitFor(() => expect(close).toHaveBeenCalled())
-  expect(deviceCreate).toHaveBeenCalledWith({
-    assetCode: 'IT-001',
-    hostname: 'workstation',
-    os: 'Windows',
-    holderEmployeeId: '11111111-1111-4111-8111-111111111111'
+vi.mock('~/shared/api/mutator/custom-axios', () => ({ customAxios: vi.fn() }))
+const request = vi.mocked(customAxios)
+beforeEach(async () => {
+  vi.resetAllMocks()
+  await setAppLanguage('en', false)
+  request.mockImplementation(async (config) => {
+    if (config.method === 'POST') return { data: deviceRecord }
+    if (config.url?.endsWith('/me')) return { data: { employee: { id: 'it-1' }, roles: ['IT_ADMIN'] } }
+    if (config.url?.endsWith('/departments')) return devicePage([managedDepartment])
+    if (config.url?.includes('/technical-members'))
+      return devicePage([{ id: 'new-holder', fullName: 'New holder', code: 'E2', employmentStatus: 'WORKING' }])
+    return { data: deviceRecord }
   })
 })
-
-it('changes the holder and retires only through explicit action submission', async () => {
-  await i18n.changeLanguage('en')
-  vi.mocked(deviceHolderChange).mockResolvedValue({ success: true, message: '', data: null })
-  vi.mocked(deviceRetire).mockResolvedValue({ success: true, message: '', data: null })
-  const view = wrapper(<DeviceActionDialog device={device} action='holder' onClose={vi.fn()} />)
-  expect(deviceHolderChange).not.toHaveBeenCalled()
-  fireEvent.change(screen.getByLabelText('Holder employee ID'), {
-    target: { value: '22222222-2222-4222-8222-222222222222' }
+const posts = () => request.mock.calls.filter(([config]) => config.method === 'POST')
+it('creates a typed machine for a managed recipient and leaves the asset code to the server', async () => {
+  mountDevice(<DeviceCreateDialog onClose={vi.fn()} />)
+  expect(screen.queryByLabelText('Asset code')).not.toBeInTheDocument()
+  fireEvent.change(screen.getByLabelText('Hostname'), { target: { value: 'workstation' } })
+  fireEvent.change(screen.getByLabelText('Operating system'), { target: { value: 'Windows' } })
+  await chooseDeviceHolder()
+  fireEvent.click(screen.getByRole('button', { name: 'Create device' }))
+  await waitFor(() => expect(posts()).toHaveLength(1))
+  expect(posts()[0][0].data).toEqual({
+    deviceType: 'LAP',
+    hostname: 'workstation',
+    os: 'Windows',
+    holderEmployeeId: 'new-holder',
+    collectorInstalled: false
   })
-  fireEvent.click(screen.getByRole('button', { name: 'Change holder' }))
-  await waitFor(() =>
-    expect(deviceHolderChange).toHaveBeenCalledWith('device-1', {
-      holderEmployeeId: '22222222-2222-4222-8222-222222222222'
-    })
-  )
+})
+it('changes the holder and retires only after an eligible explicit submission', async () => {
+  const view = mountDevice(<DeviceActionDialog device={deviceRecord} action='holder' onClose={vi.fn()} />)
+  await chooseDeviceHolder()
+  const confirm = screen.getByRole('button', { name: 'Change holder' })
+  await waitFor(() => expect(confirm).toBeEnabled())
+  expect(posts()).toHaveLength(0)
+  fireEvent.click(confirm)
+  await waitFor(() => expect(posts()).toHaveLength(1))
+  expect(posts()[0][0].data).toEqual({ holderEmployeeId: 'new-holder', collectorInstalled: false })
   view.unmount()
-  wrapper(<DeviceActionDialog device={device} action='retire' onClose={vi.fn()} />)
-  expect(deviceRetire).not.toHaveBeenCalled()
+  mountDevice(<DeviceActionDialog device={deviceRecord} action='retire' onClose={vi.fn()} />)
   fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'Hardware replacement' } })
-  fireEvent.click(screen.getByRole('button', { name: 'Retire device' }))
-  await waitFor(() => expect(deviceRetire).toHaveBeenCalledWith('device-1', { reason: 'Hardware replacement' }))
+  const retire = screen.getByRole('button', { name: 'Retire device' })
+  await waitFor(() => expect(retire).toBeEnabled())
+  expect(posts()).toHaveLength(1)
+  fireEvent.click(retire)
+  await waitFor(() => expect(posts()).toHaveLength(2))
+  expect(posts()[1][0].data).toEqual({ reason: 'Hardware replacement' })
 })

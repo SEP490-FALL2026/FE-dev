@@ -12,10 +12,14 @@ import { deviceRetire } from '~/shared/api/generated/operations/devices/device-r
 import { ItField, ItFormDialog, itInputClass } from '../../shared/components/it-form'
 import { ItDirectoryLookup } from '../../shared/components/it-directory-lookup'
 import { useDeviceFeedback } from '../hooks/use-device-feedback'
+import { useDeviceAccess } from '../hooks/use-device-access'
+import { ItQueryState } from '../../shared/components/it-query-state'
 
 export function DeviceCreateDialog({ onClose }: { onClose: () => void }) {
   const { t: translate } = useTranslation('itDevices')
   const { t: translatePlaceholder } = useTranslation('itPlaceholders')
+  const access = useDeviceAccess()
+  const [departmentId, setDepartmentId] = useState('')
   const [draft, setDraft] = useState({
     deviceType: DeviceCreateBodyDtoDeviceType.LAP,
     hostname: '',
@@ -25,6 +29,8 @@ export function DeviceCreateDialog({ onClose }: { onClose: () => void }) {
     collectorInstalled: false
   })
   const feedback = useDeviceFeedback(undefined, undefined, onClose)
+  const canCreate =
+    access.authorized && (!draft.holderEmployeeId || access.managedDepartments.some((item) => item.id === departmentId))
   const mutation = useMutation({
     mutationFn: (body: Parameters<typeof deviceCreate>[0]) => deviceCreate(body),
     retry: false,
@@ -37,10 +43,10 @@ export function DeviceCreateDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       pending={mutation.isPending}
       submitLabel={translate('create')}
-      submitDisabled={!draft.hostname.trim() || !draft.os.trim()}
+      submitDisabled={!canCreate || !draft.hostname.trim() || !draft.os.trim()}
       onSubmit={(event) => {
         event.preventDefault()
-        if (mutation.isPending || !draft.hostname.trim() || !draft.os.trim()) return
+        if (!canCreate || mutation.isPending || !draft.hostname.trim() || !draft.os.trim()) return
         const { handedOverOn, holderEmployeeId, collectorInstalled, ...body } = draft
         mutation.mutate({
           ...body,
@@ -50,6 +56,8 @@ export function DeviceCreateDialog({ onClose }: { onClose: () => void }) {
         })
       }}
     >
+      <ItQueryState query={access.me}>{null}</ItQueryState>
+      {access.authorized && <ItQueryState query={access.departments}>{null}</ItQueryState>}
       <ItField label={translate('deviceType')}>
         <select
           className={itInputClass}
@@ -77,6 +85,8 @@ export function DeviceCreateDialog({ onClose }: { onClose: () => void }) {
         </ItField>
       ))}
       <ItDirectoryLookup
+        departments={access.managedDepartments}
+        onSelectDepartment={setDepartmentId}
         mode='employee'
         label={translate('holderEmployeeId')}
         hint={translate('hints.holderEmployeeId')}
@@ -109,18 +119,24 @@ export function DeviceActionDialog({
   const { t: translate } = useTranslation('itDevices')
   const { t: translatePlaceholder } = useTranslation('itPlaceholders')
   const [value, setValue] = useState('')
+  const [departmentId, setDepartmentId] = useState('')
   const [collectorInstalled, setCollectorInstalled] = useState(false)
   const [removal, setRemoval] = useState<HolderChangeBodyDtoSoftwareRemovalOutcome>()
   const [removalNote, setRemovalNote] = useState('')
-  const detail = useDeviceGet(device.id, { query: { enabled: action === 'holder' } })
+  const detail = useDeviceGet(device.id, { query: { staleTime: 0, refetchOnMount: 'always', retry: false } })
+  const access = useDeviceAccess(detail.data?.data)
   const needsRemoval = !!detail.data?.data?.holder
   const blocked =
-    action === 'holder' &&
-    (!value ||
-      !detail.data?.data ||
-      detail.isError ||
-      detail.isFetching ||
-      (needsRemoval && (!removal || (removal === 'NOT_REMOVABLE' && !removalNote.trim()))))
+    !value ||
+    !detail.data?.data ||
+    detail.isError ||
+    detail.isFetching ||
+    (action === 'retire'
+      ? !access.canRetire
+      : !access.canChangeHolder ||
+        !access.managedDepartments.some((item) => item.id === departmentId) ||
+        value === detail.data.data.holder?.id ||
+        (needsRemoval && (!removal || (removal === 'NOT_REMOVABLE' && !removalNote.trim()))))
   const feedback = useDeviceFeedback(device.id, device.registrationId, onClose)
   const mutation = useMutation({
     mutationFn: async () =>
@@ -149,10 +165,16 @@ export function DeviceActionDialog({
         if (value && !blocked && !mutation.isPending) mutation.mutate()
       }}
     >
+      <ItQueryState query={detail}>{null}</ItQueryState>
+      <ItQueryState query={access.me}>{null}</ItQueryState>
+      {access.authorized && <ItQueryState query={access.departments}>{null}</ItQueryState>}
+      {access.unplaced && <ItQueryState query={access.designation}>{null}</ItQueryState>}
       <p className='text-sm text-muted-foreground'>{translate(`hints.${action}`)}</p>
       {action === 'holder' ? (
         <>
           <ItDirectoryLookup
+            departments={access.managedDepartments}
+            onSelectDepartment={setDepartmentId}
             mode='employee'
             required
             label={translate('holderEmployeeId')}

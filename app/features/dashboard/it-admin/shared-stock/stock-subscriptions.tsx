@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSubscriptionList } from '~/shared/api/generated/operations/subscriptions/subscription-list'
-import { useSubscriptionSeatUsage } from '~/shared/api/generated/operations/subscriptions/subscription-seat-usage'
+import { useSubscriptionGet } from '~/shared/api/generated/operations/subscriptions/subscription-get'
 import type { PlanPageResponseDtoDataItemsItem } from '~/shared/api/generated/model/plans'
 import { CatalogLicenseLots } from '../dept-catalog/components/catalog-license-lots'
 import { ItPagination } from '../shared/components/it-pagination'
@@ -11,15 +11,23 @@ import { useDashboardFormat } from '../../dashboard-ui'
 import { StockHolders } from './stock-holders'
 import { StockMetrics } from './stock-metrics'
 
-function StockSeatUsage({ id }: { id: string }) {
+function StockSeatUsage({ id, planId }: { id: string; planId: string }) {
   const { t } = useTranslation('itAdmin')
-  const query = useSubscriptionSeatUsage(id)
+  const query = useSubscriptionGet(id)
+  const lines = query.data?.data?.lines.filter((line) => line.plan.id === planId && !line.closedOn) ?? []
+  const metrics = lines.length
+    ? {
+        purchased: lines.reduce((sum, line) => sum + line.seatsToday, 0),
+        occupied: lines.reduce((sum, line) => sum + line.assignedToday, 0),
+        free: lines.reduce((sum, line) => sum + line.freeToday, 0)
+      }
+    : null
   return (
     <ItQueryState query={query}>
       <StockMetrics
         items={(['free', 'purchased', 'occupied'] as const).map((key) => ({
           label: t(`stock.${key}`),
-          value: query.data?.data?.[key] ?? null,
+          value: metrics?.[key] ?? null,
           highlight: key === 'free'
         }))}
       />
@@ -45,7 +53,7 @@ export function StockSubscriptions({
     { planId: plan.id, page, pageSize: 20 },
     { query: { enabled: plan.provisioningType === 'K2' } }
   )
-  if (plan.provisioningType === 'K4' || plan.provisioningType === 'K1')
+  if (plan.provisioningType === 'K4')
     return (
       <section className='space-y-5'>
         <button type='button' className={itButtonClass} onClick={onBack}>
@@ -54,7 +62,7 @@ export function StockSubscriptions({
         <h1 className='text-2xl font-semibold'>
           {plan.applicationName} · {plan.name}
         </h1>
-        {plan.provisioningType === 'K4' ? <CatalogLicenseLots planId={plan.id} /> : <StockHolders planId={plan.id} />}
+        <CatalogLicenseLots planId={plan.id} />
       </section>
     )
   return (
@@ -85,7 +93,7 @@ export function StockSubscriptions({
               <article key={item.id} className='space-y-4 rounded-lg border border-border bg-surface p-5'>
                 <div className='flex flex-wrap items-start justify-between gap-4 border-b border-border/70 pb-4'>
                   <div className='space-y-1'>
-                    <p className='text-base font-semibold'>{item.planName || plan.name}</p>
+                    <p className='text-base font-semibold'>{plan.name}</p>
                     <p className='text-sm text-muted-foreground'>
                       {t('stock.status')}:{' '}
                       <span className='font-medium text-foreground'>
@@ -111,8 +119,8 @@ export function StockSubscriptions({
                     </button>
                   </div>
                 </div>
-                {plan.provisioningType === 'K2' && <StockSeatUsage id={item.id} />}
-                {holders === item.id && <StockHolders key={item.id} subscriptionId={item.id} />}
+                {plan.provisioningType === 'K2' && <StockSeatUsage id={item.id} planId={plan.id} />}
+                {holders === item.id && <StockHolders key={item.id} subscriptionId={item.id} planId={plan.id} />}
               </article>
             ))}
           </div>
