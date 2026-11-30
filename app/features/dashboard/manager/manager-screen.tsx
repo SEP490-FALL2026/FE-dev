@@ -1,5 +1,5 @@
 import { ManagerGhostSeats } from './ghost-seats/views/manager-ghost-seats'
-import { TicketView } from '~/entities/request/tickets/ticket-view'
+import { ManagerTicketDetail } from './team-requests/views/manager-ticket-detail'
 import { ManagerGhostSeatDetail } from './ghost-seats/views/manager-ghost-seat-detail'
 import { PolicyLibrary } from '~/entities/policy/components/policy-library'
 import { useTranslation } from 'react-i18next'
@@ -69,7 +69,12 @@ export function ManagerScreen({
   const ticketId = params.get('ticketId')
   if (ticketId)
     return (
-      <TicketView id={ticketId} decisionKind='need' onOpenRequest={(id) => onSelectTab('request-approval', { id })} />
+      <ManagerTicketDetail
+        id={ticketId}
+        employeeId={user.employee.id}
+        canDecide={!!user.managerScope}
+        onBack={() => onSelectTab('team-requests')}
+      />
     )
   if (!user.managerScope && !budgetSection && !personalSection && user.upcomingUnits.length)
     return (
@@ -277,7 +282,9 @@ export function ManagerScreen({
       <p>{translate('errors.missing')}</p>
     )
   else if (tab === 'team-requests' || tab === 'my-requests')
-    content = <ManagerRequestLookup history={tab === 'my-requests'} onOpen={openRequest} />
+    content = (
+      <ManagerRequestLookup history={tab === 'my-requests'} onOpen={openRequest} employeeId={user.employee.id} />
+    )
   else if (tab === 'request-approval')
     content = isResourceId(id) ? (
       <ManagerLiveRequest
@@ -288,7 +295,7 @@ export function ManagerScreen({
         onBack={() => onSelectTab('team-requests')}
       />
     ) : (
-      <ManagerRequestLookup onOpen={openRequest} />
+      <ManagerRequestLookup onOpen={openRequest} employeeId={user.employee.id} />
     )
   else if (tab === 'personal-request')
     content = <ManagerPersonalRequest key={params.get('planId') ?? 'new'} onOpen={openRequest} />

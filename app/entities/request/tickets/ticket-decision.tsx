@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import axios from 'axios'
+import { CheckCircle2, Undo2, XCircle } from 'lucide-react'
 import { recordAdminRetryDelay, useAdminRetryDelay } from '~/shared/lib/use-retry-delay'
 import type {
   TicketDecideBodyDto,
@@ -24,11 +25,13 @@ import { requestContractErrorKey } from '../request-contract-errors'
 export function TicketDecision({
   ticket,
   kind,
-  blocked
+  blocked,
+  managerLayout = false
 }: {
   ticket: TicketResponseDtoDataTicket
   kind: TicketDecisionKind
   blocked: boolean
+  managerLayout?: boolean
 }) {
   const { t } = useTranslation('requestFlow')
   const { t: policyText } = useTranslation('policy')
@@ -170,20 +173,40 @@ export function TicketDecision({
               </label>
             ))}
             <PolicyChecklist checklist={checklist} disabled={disabled} />
-            <div className='flex flex-wrap gap-4'>
-              {(['APPROVE', 'REJECT', 'RETURN'] as const).map((value) => (
-                <label key={value} className='flex min-h-11 items-center gap-2 text-sm'>
-                  <input
-                    type='radio'
-                    name={`ticket-decision-${ticket.id}`}
-                    value={value}
-                    checked={decision === value}
-                    disabled={disabled || (value === 'APPROVE' && checklist.hasNo)}
-                    onChange={() => setDecision(value)}
-                  />
-                  {t(`ticket.${value}`)}
-                </label>
-              ))}
+            <div className={managerLayout ? 'grid gap-2 sm:grid-cols-3' : 'flex flex-wrap gap-4'}>
+              {(['APPROVE', 'REJECT', 'RETURN'] as const).map((value) => {
+                const Icon = value === 'APPROVE' ? CheckCircle2 : value === 'REJECT' ? XCircle : Undo2
+                const selected = decision === value
+                const locked = disabled || (value === 'APPROVE' && checklist.hasNo)
+                return (
+                  <label
+                    key={value}
+                    className={
+                      managerLayout
+                        ? `flex min-h-14 cursor-pointer items-center gap-2 rounded-md border p-3.5 text-sm font-semibold transition-colors ${selected ? 'border-primary/50 bg-primary-soft/40 ring-1 ring-primary/30' : 'border-border/70 bg-surface hover:bg-surface-subtle/60'} ${locked ? 'cursor-not-allowed opacity-50' : ''}`
+                        : 'flex min-h-11 items-center gap-2 text-sm'
+                    }
+                  >
+                    <input
+                      type='radio'
+                      name={`ticket-decision-${ticket.id}`}
+                      value={value}
+                      checked={decision === value}
+                      disabled={locked}
+                      onChange={() => setDecision(value)}
+                      className={managerLayout ? 'size-4' : undefined}
+                    />
+                    {managerLayout && (
+                      <Icon
+                        aria-hidden
+                        strokeWidth={1.5}
+                        className={`size-4 ${selected ? 'text-primary-ink' : 'text-muted-foreground'}`}
+                      />
+                    )}
+                    {t(`ticket.${value}`)}
+                  </label>
+                )
+              })}
             </div>
             {decision && decision !== 'APPROVE' && (
               <label className='grid gap-2 text-sm font-medium'>

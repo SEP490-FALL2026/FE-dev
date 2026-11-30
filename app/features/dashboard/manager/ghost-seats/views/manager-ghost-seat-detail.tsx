@@ -4,6 +4,7 @@ import { ScanLine } from 'lucide-react'
 import type { GhostSeatDecisionBodyDto } from '~/shared/api/generated/model'
 import { getMeGetQueryKey, useMeGet } from '~/shared/api/generated/operations/me/me-get'
 import { getGhostSeatQueueListQueryKey } from '~/shared/api/generated/operations/ghost-seats/ghost-seat-queue-list'
+import { getGhostSeatExemptionListQueryKey } from '~/shared/api/generated/operations/ghost-seats/ghost-seat-exemption-list'
 import {
   getGhostSeatRecommendationGetQueryKey,
   useGhostSeatRecommendationGet
@@ -49,7 +50,12 @@ export function ManagerGhostSeatDetail({ id, onBack }: { id: string; onBack: () 
         throw new Error('Decision changed')
       return ghostSeatDecisionCreate(body)
     },
-    invalidate: [getGhostSeatQueueListQueryKey(), getGhostSeatRecommendationGetQueryKey(id), getMeGetQueryKey()],
+    invalidate: [
+      getGhostSeatQueueListQueryKey(),
+      getGhostSeatExemptionListQueryKey(),
+      getGhostSeatRecommendationGetQueryKey(id),
+      getMeGetQueryKey()
+    ],
     onSuccess: onBack,
     successMessage: (result) => {
       const outcome = result.data?.items[0]?.outcome

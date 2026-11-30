@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { TicketForm } from '~/entities/request/tickets/ticket-form'
 import { createPortal } from 'react-dom'
 import { FilePlus2, Repeat, Undo2, UserRound, UsersRound, Lightbulb } from 'lucide-react'
 import { EmployeeSegmented } from '../../shared/components/employee-layout'
@@ -24,23 +23,21 @@ export function EmployeeLiveCreateView({
   onSelectTab: (tab: EmployeeTabKey, params?: Record<string, string>) => void
 }) {
   const { t: translate } = useTranslation('employee')
-  const { t: flow } = useTranslation('requestFlow')
   const [searchParams, setSearchParams] = useSearchParams()
   const location = useLocation()
   const [dirty, setDirty] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [nextMode, setNextMode] = useState<{ mode: RequestMode; planId?: string; ticket?: boolean } | null>(null)
+  const [nextMode, setNextMode] = useState<{ mode: RequestMode; planId?: string } | null>(null)
   const value = searchParams.get('mode')
   const mode: RequestMode =
     value === 'group' || value === 'proposal' || value === 'renewal' || value === 'return' ? value : 'individual'
-  const changeMode = (next: { mode: RequestMode; planId?: string; ticket?: boolean }) => {
+  const changeMode = (next: { mode: RequestMode; planId?: string }) => {
     setDirty(false)
     setNextMode(null)
     setSearchParams({
       tab: 'create-request',
       mode: next.mode,
-      ...(next.planId ? { planId: next.planId } : {}),
-      ...(next.ticket ? { ticket: 'new' } : {})
+      ...(next.planId ? { planId: next.planId } : {})
     })
   }
   const requestMode = (next: { mode: RequestMode; planId?: string }) => {
@@ -55,70 +52,47 @@ export function EmployeeLiveCreateView({
   }
   return (
     <div className='space-y-6'>
-      <EmployeePageHeader
-        title={translate('create')}
-        icon={FilePlus2}
-        actions={
-          <EmployeeButton
-            disabled={busy}
-            onClick={() => {
-              const next = { mode: 'individual' as const, ticket: searchParams.get('ticket') !== 'new' }
-              if (dirty) setNextMode(next)
-              else changeMode(next)
-            }}
-          >
-            {flow(searchParams.get('ticket') === 'new' ? 'ticket.back' : 'ticket.create')}
-          </EmployeeButton>
-        }
-      />
-      {searchParams.get('ticket') === 'new' ? (
-        <TicketForm
-          onBusyChange={setBusy}
-          onDirty={() => setDirty(true)}
-          onCreated={(ticketId) => onSelectTab('my-requests', { ticketId })}
+      <EmployeePageHeader title={translate('create')} icon={FilePlus2} />
+      <>
+        <EmployeeSegmented
+          label={translate('mode')}
+          value={mode}
+          options={REQUEST_MODES.map((option) => ({
+            value: option,
+            label: translate(option),
+            icon: modeIcons[option]
+          }))}
+          disabled={busy}
+          onChange={(option) => requestMode({ mode: option })}
         />
-      ) : (
-        <>
-          <EmployeeSegmented
-            label={translate('mode')}
-            value={mode}
-            options={REQUEST_MODES.map((option) => ({
-              value: option,
-              label: translate(option),
-              icon: modeIcons[option]
-            }))}
-            disabled={busy}
-            onChange={(option) => requestMode({ mode: option })}
-          />
-          <div
-            onChangeCapture={() => setDirty(true)}
-            className='grid items-start gap-5 2xl:grid-cols-[minmax(0,1fr)_300px]'
-          >
-            {mode === 'proposal' ? (
-              <SoftwareProposalForm
-                onCreated={(id) => onSelectTab('request-detail', { id })}
-                onUsePlan={(planId) => requestMode({ mode: 'individual', planId })}
-                onBusyChange={setBusy}
-              />
-            ) : (
-              <LiveCreateForm
-                key={`${mode}:${searchParams.get('assignmentId') ?? ''}:${searchParams.get('planId') ?? ''}`}
-                mode={mode}
-                assignmentId={searchParams.get('assignmentId') ?? ''}
-                initialPlanId={
-                  isEmployeeResourceId(searchParams.get('planId') ?? '') ? (searchParams.get('planId') ?? '') : ''
-                }
-                onSelectTab={onSelectTab}
-                onDirty={() => setDirty(true)}
-                onBusyChange={setBusy}
-              />
-            )}
-            <aside className='hidden min-w-0 2xl:block'>
-              <EmployeeRequestGuide needsPreview={mode === 'individual' || mode === 'group'} group={mode === 'group'} />
-            </aside>
-          </div>
-        </>
-      )}
+        <div
+          onChangeCapture={() => setDirty(true)}
+          className='grid items-start gap-5 2xl:grid-cols-[minmax(0,1fr)_300px]'
+        >
+          {mode === 'proposal' ? (
+            <SoftwareProposalForm
+              onCreated={(id) => onSelectTab('request-detail', { id })}
+              onUsePlan={(planId) => requestMode({ mode: 'individual', planId })}
+              onBusyChange={setBusy}
+            />
+          ) : (
+            <LiveCreateForm
+              key={`${mode}:${searchParams.get('assignmentId') ?? ''}:${searchParams.get('planId') ?? ''}`}
+              mode={mode}
+              assignmentId={searchParams.get('assignmentId') ?? ''}
+              initialPlanId={
+                isEmployeeResourceId(searchParams.get('planId') ?? '') ? (searchParams.get('planId') ?? '') : ''
+              }
+              onSelectTab={onSelectTab}
+              onDirty={() => setDirty(true)}
+              onBusyChange={setBusy}
+            />
+          )}
+          <aside className='hidden min-w-0 2xl:block'>
+            <EmployeeRequestGuide needsPreview={mode === 'individual' || mode === 'group'} group={mode === 'group'} />
+          </aside>
+        </div>
+      </>
       {nextMode &&
         createPortal(
           <Dialog

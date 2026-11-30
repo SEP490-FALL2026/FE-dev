@@ -53,7 +53,7 @@ export function CostCenterDetail({
         </span>
       </div>
 
-      <CostCenterManageActions item={item} />
+      <CostCenterManageActions item={item} onDeactivated={onClose} />
 
       <FinanceSection title={translate('budgetOfYear', { year: year ?? '—' })}>
         <FinanceQueryState query={budgets}>

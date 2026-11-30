@@ -16,6 +16,7 @@ export function TermMonthsField({
   maxMonths,
   inputClassName,
   placeholder,
+  name = 'termMonths',
   onChange
 }: {
   subject: TermSubject | null | undefined
@@ -27,6 +28,7 @@ export function TermMonthsField({
   inputClassName: string
   /** Optional example shown in the empty months field. */
   placeholder?: string
+  name?: string
   onChange?: (months: number | undefined) => void
 }) {
   const { t: translate } = useTranslation('requestFlow')
@@ -46,7 +48,7 @@ export function TermMonthsField({
       <input
         id={id}
         ref={input}
-        name='termMonths'
+        name={name}
         type='number'
         inputMode='numeric'
         min={1}

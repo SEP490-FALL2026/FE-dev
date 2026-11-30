@@ -6,11 +6,13 @@ import type { RequestablePlanPageResponseDtoDataItemsItem } from '~/shared/api/g
 import { SearchableSelect } from '~/shared/ui/searchable-select'
 
 export function TicketPlanPicker({
+  applicationId,
   value,
   onChange,
   disabled,
   invalid
 }: {
+  applicationId: string
   value: RequestablePlanPageResponseDtoDataItemsItem | null
   onChange: (value: RequestablePlanPageResponseDtoDataItemsItem | null) => void
   disabled: boolean
@@ -20,11 +22,12 @@ export function TicketPlanPicker({
   const [search, setSearch] = useState('')
   const deferred = useDeferredValue(search)
   const query = useInfiniteQuery({
-    queryKey: ['requestable-plans', 'ticket-picker', deferred],
+    queryKey: ['requestable-plans', 'ticket-picker', applicationId, deferred],
+    enabled: !!applicationId,
     initialPageParam: 1,
     queryFn: async ({ pageParam, signal }) => {
       const response = await requestablePlanList(
-        { search: deferred || undefined, page: pageParam, pageSize: 30 },
+        { applicationId, search: deferred || undefined, page: pageParam, pageSize: 30 },
         undefined,
         signal
       )
@@ -36,17 +39,18 @@ export function TicketPlanPicker({
   })
   const plans = query.data?.pages.flatMap((page) => page.items).filter((plan) => plan.costsMoney) ?? []
   return (
-    <div className='space-y-2'>
+    <div className='min-w-0 space-y-2'>
+      <p className='text-sm font-medium'>{t('ticket.plan')}</p>
       <SearchableSelect
         aria-label={t('ticket.plan')}
-        placeholder={t('ticket.search')}
+        placeholder={t(applicationId ? 'ticket.search' : 'ticket.applicationFirst')}
         options={plans.map((plan) => ({
           value: plan.id,
-          label: `${plan.application.name} · ${plan.name}`,
+          label: plan.name,
           disabled: !plan.canSubmit
         }))}
         value={value?.id}
-        selectedLabel={value ? `${value.application.name} · ${value.name}` : undefined}
+        selectedLabel={value?.name}
         onChange={(id) => onChange(plans.find((plan) => plan.id === id) ?? null)}
         onSearchChange={setSearch}
         loading={query.isFetching}
@@ -55,7 +59,7 @@ export function TicketPlanPicker({
           if (!query.isFetching) void query.fetchNextPage()
         }}
         emptyText={t('ticket.empty')}
-        disabled={disabled || query.isError}
+        disabled={disabled || !applicationId || query.isError}
         invalid={invalid}
         required
       />

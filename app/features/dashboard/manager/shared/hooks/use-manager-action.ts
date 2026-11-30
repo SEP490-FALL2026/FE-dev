@@ -6,6 +6,7 @@ import { getMeGetQueryOptions } from '~/shared/api/generated/operations/me/me-ge
 import { getManagerError } from './manager-errors'
 import { requestContractErrorKey } from '~/entities/request/request-contract-errors'
 import { policyErrorKey } from '~/entities/policy/policy-errors'
+import { invalidateRequestMutation } from '~/entities/request/request-query-invalidation'
 
 /** Shared UX for generated write operations; each caller owns its affected query keys. */
 export function useManagerAction<Result, Variables = void>(options: {
@@ -38,7 +39,7 @@ export function useManagerAction<Result, Variables = void>(options: {
     const timer = window.setTimeout(() => setRetrySeconds(retrySeconds - 1), 1000)
     return () => window.clearTimeout(timer)
   }, [retrySeconds])
-  const refresh = () => Promise.all(options.invalidate.map((queryKey) => client.invalidateQueries({ queryKey })))
+  const refresh = () => invalidateRequestMutation(client, options.invalidate)
   const action = useMutation({
     mutationFn: options.mutationFn,
     retry: false,

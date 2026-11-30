@@ -90,6 +90,18 @@ export function EmployeeIssueDetail({ id, onBack }: { id: string; onBack: () => 
                 )}
 
                 {/* Issue Details List */}
+                {issue.state === ISSUE_STATE.WAITING_REPORTER && (
+                  <p className='text-sm text-muted-foreground'>{translate('issueFollowUpOutsideApp')}</p>
+                )}
+                {issue.duplicateOf && (
+                  <dl className='space-y-2 border-t border-border/60 pt-4 text-sm'>
+                    <dt className='text-muted-foreground'>{translate('issueDuplicateOf')}</dt>
+                    <dd className='font-mono tabular-nums'>{issue.duplicateOf.code}</dd>
+                    {issue.duplicateReason && (
+                      <dd className='whitespace-pre-wrap [overflow-wrap:anywhere]'>{issue.duplicateReason}</dd>
+                    )}
+                  </dl>
+                )}
                 <dl className='space-y-3 rounded-xl border border-border/60 bg-surface p-4 text-sm'>
                   <div className='flex flex-wrap items-center justify-between gap-2 border-b border-border/40 pb-2.5'>
                     <dt className='text-xs text-muted-foreground'>{translate('category')}</dt>

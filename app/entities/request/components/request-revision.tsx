@@ -16,6 +16,7 @@ import { ACCESS_REQUEST_ROUTING } from '../enums/access-request-routing'
 
 import type { AccessRequestResponseDtoDataRequest } from '~/shared/api/generated/model/access-requests/accessRequestResponseDtoDataRequest'
 import { SPEND_STAGE } from '../enums/spend-stage'
+import { invalidateRequestMutation } from '../request-query-invalidation'
 
 export function RequestRevision({
   id,
@@ -77,14 +78,12 @@ export function RequestRevision({
       })
     },
     onSettled: async () => {
-      await Promise.all(
-        [
-          getAccessRequestGetQueryKey(id),
-          getAccessRequestEventListQueryKey(id),
-          getMeAccessRequestListQueryKey(),
-          getDepartmentAccessRequestListQueryKey(departmentId)
-        ].map((queryKey) => client.invalidateQueries({ queryKey }))
-      )
+      await invalidateRequestMutation(client, [
+        getAccessRequestGetQueryKey(id),
+        getAccessRequestEventListQueryKey(id),
+        getMeAccessRequestListQueryKey(),
+        getDepartmentAccessRequestListQueryKey(departmentId)
+      ])
       locked.current = false
     }
   })

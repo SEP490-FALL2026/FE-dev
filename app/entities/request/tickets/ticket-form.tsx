@@ -10,7 +10,7 @@ import { requestTicketSubmit } from '~/shared/api/generated/operations/request-t
 import { refreshTicket } from './ticket-queries'
 import { requestContractErrorKey } from '../request-contract-errors'
 import { TicketItemFields } from './ticket-item-fields'
-import { ticketButtonClass, ticketPrimaryClass } from './ticket-ui'
+import { ticketButtonClass, ticketInputClass, ticketPrimaryClass } from './ticket-ui'
 
 const emptyItem = (): TicketSubmitBodyDtoItemsItem => ({ planId: '', businessReason: '' })
 
@@ -28,6 +28,8 @@ export function TicketForm({
   const nextKey = useRef(1)
   const lock = useRef(false)
   const [rows, setRows] = useState([{ key: 0, value: emptyItem() }])
+  const [sharedReason, setSharedReason] = useState('')
+  const [appliedReason, setAppliedReason] = useState('')
   const [errors, setErrors] = useState<Record<number, string>>({})
   const [uncertain, setUncertain] = useState(false)
   const retrySeconds = useAdminRetryDelay()
@@ -109,6 +111,37 @@ export function TicketForm({
           mutation.mutate()
         }}
       >
+        <div className='space-y-3 border-b border-border/60 pb-5'>
+          <label className='grid gap-2 text-sm font-medium'>
+            {t('ticket.sharedReason')}
+            <textarea
+              value={sharedReason}
+              maxLength={1000}
+              rows={2}
+              disabled={blocked}
+              className={ticketInputClass}
+              placeholder={t('ticket.sharedReasonPlaceholder')}
+              onChange={(event) => {
+                setSharedReason(event.target.value)
+                onDirty?.()
+              }}
+            />
+          </label>
+          <div className='flex flex-wrap items-center gap-x-4 gap-y-2'>
+            <button
+              type='button'
+              className={ticketButtonClass}
+              disabled={blocked || !sharedReason.trim()}
+              onClick={() => {
+                setAppliedReason(sharedReason)
+                changeRows(rows.map((item) => ({ ...item, value: { ...item.value, businessReason: sharedReason } })))
+              }}
+            >
+              {t('ticket.copyReason')}
+            </button>
+            <p className='text-xs text-muted-foreground'>{t('ticket.sharedReasonHint')}</p>
+          </div>
+        </div>
         <div>
           {rows.map((row, index) => (
             <TicketItemFields
@@ -119,11 +152,6 @@ export function TicketForm({
               error={errors[row.key]}
               onChange={(value) => changeRows(rows.map((item) => (item.key === row.key ? { ...item, value } : item)))}
               onRemove={rows.length > 1 ? () => changeRows(rows.filter((item) => item.key !== row.key)) : undefined}
-              onCopyReason={() =>
-                changeRows(
-                  rows.map((item) => ({ ...item, value: { ...item.value, businessReason: row.value.businessReason } }))
-                )
-              }
             />
           ))}
         </div>
@@ -132,7 +160,12 @@ export function TicketForm({
             type='button'
             className={ticketButtonClass}
             disabled={blocked || rows.length >= 6}
-            onClick={() => changeRows([...rows, { key: nextKey.current++, value: emptyItem() }])}
+            onClick={() =>
+              changeRows([
+                ...rows,
+                { key: nextKey.current++, value: { ...emptyItem(), businessReason: appliedReason } }
+              ])
+            }
           >
             <Plus aria-hidden strokeWidth={1.5} className='size-4' />
             {t('ticket.add')}

@@ -2,11 +2,15 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMutation } from '@tanstack/react-query'
 import { Trash2 } from 'lucide-react'
-import type { RequestablePlanPageResponseDtoDataItemsItem } from '~/shared/api/generated/model/requestable-software'
+import type {
+  RequestableApplicationPageResponseDtoDataItemsItem,
+  RequestablePlanPageResponseDtoDataItemsItem
+} from '~/shared/api/generated/model/requestable-software'
 import type { TicketSubmitBodyDtoItemsItem } from '~/shared/api/generated/model/request-tickets'
 import { accessRequestPreview } from '~/shared/api/generated/operations/access-requests/access-request-preview'
 import { TermMonthsField } from '../components/term-months-field'
 import { TicketPlanPicker } from './ticket-plan-picker'
+import { TicketApplicationPicker } from './ticket-application-picker'
 import { ticketButtonClass, ticketInputClass } from './ticket-ui'
 
 export function TicketItemFields({
@@ -15,8 +19,7 @@ export function TicketItemFields({
   onChange,
   disabled,
   error,
-  onRemove,
-  onCopyReason
+  onRemove
 }: {
   position: number
   value: TicketSubmitBodyDtoItemsItem
@@ -24,9 +27,9 @@ export function TicketItemFields({
   disabled: boolean
   error?: string
   onRemove?: () => void
-  onCopyReason: () => void
 }) {
   const { t } = useTranslation('requestFlow')
+  const [application, setApplication] = useState<RequestableApplicationPageResponseDtoDataItemsItem | null>(null)
   const [plan, setPlan] = useState<RequestablePlanPageResponseDtoDataItemsItem | null>(null)
   const preview = useMutation({
     mutationFn: () =>
@@ -52,16 +55,31 @@ export function TicketItemFields({
           </button>
         )}
       </div>
-      <TicketPlanPicker
-        value={plan}
-        disabled={disabled}
-        invalid={!!error}
-        onChange={(next) => {
-          setPlan(next)
-          preview.reset()
-          onChange({ planId: next?.id ?? '', businessReason: value.businessReason })
-        }}
-      />
+      <div className='grid gap-4 sm:grid-cols-2'>
+        <TicketApplicationPicker
+          value={application}
+          disabled={disabled}
+          onChange={(next) => {
+            if (next?.id === application?.id) return
+            setApplication(next)
+            setPlan(null)
+            preview.reset()
+            onChange({ planId: '', businessReason: value.businessReason })
+          }}
+        />
+        <TicketPlanPicker
+          key={application?.id ?? 'none'}
+          applicationId={application?.id ?? ''}
+          value={plan}
+          disabled={disabled}
+          invalid={!!error}
+          onChange={(next) => {
+            setPlan(next)
+            preview.reset()
+            onChange({ planId: next?.id ?? '', businessReason: value.businessReason })
+          }}
+        />
+      </div>
       <div className='grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(180px,240px)]'>
         <label className='grid gap-2 text-sm font-medium'>
           {t('ticket.reason')}
@@ -87,14 +105,6 @@ export function TicketItemFields({
         />
       </div>
       <div className='flex flex-wrap items-center gap-x-5 gap-y-2'>
-        <button
-          type='button'
-          className='min-h-11 text-sm text-primary-ink underline-offset-4 hover:underline disabled:opacity-50'
-          disabled={!value.businessReason.trim()}
-          onClick={onCopyReason}
-        >
-          {t('ticket.copyReason')}
-        </button>
         <button
           type='button'
           className={ticketButtonClass}

@@ -14,6 +14,7 @@ import { SubscriptionAdjustmentPanel } from '../../subscription-renewals/compone
 import { CatalogFacts } from './catalog-facts'
 import { CatalogSubscriptionLines } from './catalog-subscription-lines'
 import { CatalogMissedAdjustment } from './catalog-missed-adjustment'
+import { FinanceRenewalHistory } from '../../subscription-renewals/components/renewal-history'
 
 /**
  * One subscription, read only. Finance sees the money side (price, quantity, period, tax estimate) and the seats; the
@@ -139,6 +140,7 @@ export function CatalogSubscriptionDetail({
             )}
             <CatalogSubscriptionLines key={subscription.id} lines={subscription.lines} />
             {showsAdjustment && <SubscriptionAdjustmentPanel subscriptionId={subscription.id} />}
+            <FinanceRenewalHistory key={subscription.id} subscriptionId={subscription.id} />
             <CatalogMissedAdjustment subscriptionId={subscription.id} lines={subscription.lines} />
           </>
         )}

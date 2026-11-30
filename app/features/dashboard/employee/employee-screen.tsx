@@ -1,5 +1,4 @@
 import { PolicyLibrary } from '~/entities/policy/components/policy-library'
-import { TicketView } from '~/entities/request/tickets/ticket-view'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 import { useMeGet } from '~/shared/api/generated/operations/me/me-get'
@@ -38,7 +37,16 @@ export function EmployeeScreen({
   const canRequest = canCreatePersonalRequest(user)
   const ticketId = searchParams.get('ticketId')
   if (ticketId)
-    return <TicketView id={ticketId} onOpenRequest={(requestId) => onSelectTab('request-detail', { id: requestId })} />
+    return (
+      <EmployeeLiveRequestDetail
+        key={ticketId}
+        id=''
+        ticketId={ticketId}
+        employeeId={user.employee.id}
+        canRequest={canRequest}
+        onBack={() => onSelectTab('my-requests')}
+      />
+    )
   const restricted = !canRequest && getParentEmployeeMenuKey(tab) === 'create-request'
   if (!restricted && ['request-detail', 'issue-detail', 'return-detail'].includes(tab) && !isEmployeeResourceId(id))
     return (

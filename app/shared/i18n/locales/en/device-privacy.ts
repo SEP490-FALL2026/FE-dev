@@ -1,4 +1,17 @@
 export const devicePrivacy = {
+  stopRequest: {
+    action: 'Request collection stop',
+    hint: 'Ask IT to stop collection on this device. Collection stops after IT completes the request.',
+    pending: 'A collection stop request is awaiting IT.',
+    sent: 'Your request has been sent to IT. Collection has not stopped yet.',
+    uncertain: 'The request outcome is unknown. Check the current device status before trying again.',
+    invalid: {
+      DUPLICATE: 'A collection stop request is already awaiting IT.',
+      ALREADY_STOPPED: 'Collection on this registration has already stopped.',
+      REGISTRATION_ENDED: 'This device registration has ended.',
+      unknown: 'The stop request was not accepted. Review the current device status.'
+    }
+  },
   devices: 'My company devices',
   devicesHint: 'Review the data collected from each company device registered to you.',
   emptyDevices: 'No company devices registered to you',

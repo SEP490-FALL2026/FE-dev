@@ -16,6 +16,7 @@ import { getEmployeeDashboardGetQueryKey } from '~/shared/api/generated/operatio
 import { getManagerDashboardGetQueryKey } from '~/shared/api/generated/operations/dashboards/manager-dashboard-get'
 import { getAccessRequestListQueryKey } from '~/shared/api/generated/operations/access-requests/access-request-list'
 import { getDepartmentAccessRequestListQueryKey } from '~/shared/api/generated/operations/access-requests/department-access-request-list'
+import { invalidateRequestMutation } from '../request-query-invalidation'
 
 export type TicketDecisionKind = 'need' | 'spend'
 
@@ -58,19 +59,17 @@ export function useTicketQueue(ticketId: string, kind?: TicketDecisionKind) {
 }
 
 export async function refreshTicket(client: QueryClient, id: string, requestIds: string[], departmentId?: string) {
-  await Promise.all(
-    [
-      getRequestTicketGetQueryKey(id),
-      getMeAccessRequestListQueryKey(),
-      getNeedDecisionListQueryKey(),
-      getSpendApprovalListQueryKey(),
-      getSpendQueueListQueryKey(),
-      getEmployeeDashboardGetQueryKey(),
-      getManagerDashboardGetQueryKey(),
-      getAccessRequestListQueryKey(),
-      ...(departmentId ? [getDepartmentAccessRequestListQueryKey(departmentId)] : []),
-      ['request-ticket-queue', id],
-      ...requestIds.map((requestId) => getAccessRequestGetQueryKey(requestId))
-    ].map((queryKey) => client.invalidateQueries({ queryKey }))
-  )
+  await invalidateRequestMutation(client, [
+    getRequestTicketGetQueryKey(id),
+    getMeAccessRequestListQueryKey(),
+    getNeedDecisionListQueryKey(),
+    getSpendApprovalListQueryKey(),
+    getSpendQueueListQueryKey(),
+    getEmployeeDashboardGetQueryKey(),
+    getManagerDashboardGetQueryKey(),
+    getAccessRequestListQueryKey(),
+    ...(departmentId ? [getDepartmentAccessRequestListQueryKey(departmentId)] : []),
+    ['request-ticket-queue', id],
+    ...requestIds.map((requestId) => getAccessRequestGetQueryKey(requestId))
+  ])
 }

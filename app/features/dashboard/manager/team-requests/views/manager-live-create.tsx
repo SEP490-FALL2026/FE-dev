@@ -1,17 +1,12 @@
-import { useState } from 'react'
-import { Boxes, FilePlus2 } from 'lucide-react'
-import { ManagerPageHeader } from '../../shared/components/manager-page-header'
+﻿import { useCallback, useRef, useState } from 'react'
+import { FilePlus2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { GroupBodyDto } from '~/shared/api/generated/model/group-requests/groupBodyDto'
-import { groupRequestSubmit } from '~/shared/api/generated/operations/group-requests/group-request-submit'
-import { getSpendQueueListQueryKey } from '~/shared/api/generated/operations/spend-submission/spend-queue-list'
+import { termMonthsPayload } from '~/entities/request/term-months'
 import { Dialog } from '../../../dashboard-ui'
-import { ManagerGroupConfirmation } from '../components/manager-group-confirmation'
-import { useManagerAction } from '../../shared/hooks/use-manager-action'
+import { ManagerPageHeader } from '../../shared/components/manager-page-header'
 import { ManagerPeoplePicker } from '../../shared/components/manager-people-picker'
 import type { ManagerChoice } from '../../shared/components/manager-choice-select'
-import { ManagerCatalogPicker, type ManagerCatalogPlan } from '../../shared/components/manager-catalog-picker'
-import { ManagerRequestSummary } from '../components/manager-request-summary'
 import {
   ManagerActionState,
   ManagerButton,
@@ -20,71 +15,91 @@ import {
   ManagerSection,
   managerInputClass
 } from '../../shared/components/manager-api-ui'
-import { TermMonthsField } from '~/entities/request/components/term-months-field'
-import { readTermMonths, termMonthsPayload } from '~/entities/request/term-months'
+import { ManagerGroupConfirmation } from '../components/manager-group-confirmation'
+import { ManagerGroupSoftwareItem, type GroupSoftwareSelection } from '../components/manager-group-software-item'
+import { useManagerGroupCreate } from '../hooks/use-manager-group-create'
 
 export function ManagerLiveCreate({ onOpen }: { onOpen: (id: string) => void }) {
   const { t: translate } = useTranslation('manager')
+  const formRef = useRef<HTMLFormElement>(null)
+  const nextKey = useRef(1)
   const [people, setPeople] = useState<ManagerChoice[]>([])
-  const [plan, setPlan] = useState<ManagerCatalogPlan | null>(null)
-  const [created, setCreated] = useState<{ id: string; label: string }[]>([])
-  const [pending, setPending] = useState<GroupBodyDto | null>(null)
-  const action = useManagerAction({
-    mutationFn: (body: GroupBodyDto) => groupRequestSubmit(body),
-    invalidate: [getSpendQueueListQueryKey()],
-    onSuccess: (result) => {
-      setCreated(
-        result.data
-          ? [{ id: result.data.request.id, label: plan ? `${plan.application.name} · ${plan.name}` : '' }]
-          : []
-      )
-      setPending(null)
-    }
+  const [rows, setRows] = useState<{ key: number; value: GroupSoftwareSelection }[]>([
+    { key: 0, value: { plan: null } }
+  ])
+  const [pending, setPending] = useState<GroupBodyDto[] | null>(null)
+  const [complete, setComplete] = useState(false)
+  const workflow = useManagerGroupCreate(() => {
+    setPending(null)
+    setComplete(true)
   })
+  const { action, created } = workflow
+  const updateSoftware = useCallback((key: number, value: GroupSoftwareSelection) => {
+    setRows((current) => current.map((row) => (row.key === key ? { ...row, value } : row)))
+  }, [])
+  const ids = rows.flatMap(({ value }) => (value.plan ? [value.plan.id] : []))
+  const duplicate = new Set(ids).size !== ids.length
+  const ready =
+    !duplicate && rows.every(({ value }) => value.plan?.canSubmit) && people.length >= 2 && people.length <= 100
+  const locked = action.blocked || !!pending || created.length > 0
+  const labelFor = (planId: string) => {
+    const plan = rows.find(({ value }) => value.plan?.id === planId)?.value.plan
+    return plan ? `${plan.application.name} · ${plan.name}` : translate('notReported')
+  }
   return (
     <div className='space-y-6'>
       <ManagerPageHeader title={translate('group')} icon={FilePlus2} description={translate('groupHint')} />
       <ManagerSection title={translate('groupDetails')}>
         <ManagerFormErrors fields={action.fields}>
           <form
+            ref={formRef}
             className='space-y-5'
             onSubmit={(event) => {
               event.preventDefault()
-              if (action.blocked || pending || !plan?.canSubmit || people.length < 2 || people.length > 100) return
-              const form = new FormData(event.currentTarget)
-              const planId = plan.id
-              const businessReason = String(form.get('businessReason')).trim()
+              if (locked || !ready) return
+              const businessReason = String(new FormData(event.currentTarget).get('businessReason') ?? '').trim()
               if (!businessReason) return
-              setPending({
-                businessReason,
-                ...termMonthsPayload(readTermMonths(form)),
-                planId,
-                lines: people.map((person) => ({ employeeId: person.value }))
-              })
+              const bodies = rows.flatMap(({ value }) =>
+                value.plan
+                  ? [
+                      {
+                        planId: value.plan.id,
+                        businessReason,
+                        ...termMonthsPayload(value.termMonths),
+                        lines: people.map((person) => ({ employeeId: person.value }))
+                      }
+                    ]
+                  : []
+              )
+              setPending(bodies)
             }}
           >
-            <fieldset disabled={action.blocked || !!pending} className='space-y-6'>
+            <fieldset disabled={locked} className='min-w-0 space-y-6'>
               <div className='space-y-4'>
-                <h3 className='section-accent text-sm font-semibold'>{translate('ui.create.softwareStep')}</h3>
-                <ManagerCatalogPicker
-                  value={plan}
-                  onChange={setPlan}
-                  disabled={action.blocked}
-                  invalid={action.fields.includes('planId')}
-                />
-                <TermMonthsField
-                  key={plan?.id ?? 'none'}
-                  subject={plan?.provisioningType}
-                  invalid={action.fields.includes('termMonths')}
-                  inputClassName={managerInputClass}
-                />
+                {rows.map((row, index) => (
+                  <ManagerGroupSoftwareItem
+                    key={row.key}
+                    rowKey={row.key}
+                    position={index + 1}
+                    disabled={locked}
+                    onChange={updateSoftware}
+                    onRemove={
+                      index > 0 ? () => setRows((current) => current.filter((item) => item.key !== row.key)) : undefined
+                    }
+                  />
+                ))}
+                {duplicate && (
+                  <p role='alert' className='text-sm text-danger-ink'>
+                    {translate('groupSoftware.duplicate')}
+                  </p>
+                )}
               </div>
               <div className='space-y-4 border-t border-border/50 pt-5'>
                 <h3 className='section-accent text-sm font-semibold'>{translate('ui.create.peopleStep')}</h3>
                 <ManagerPeoplePicker
                   value={people}
                   onChange={setPeople}
-                  disabled={action.blocked}
+                  disabled={locked}
                   multiple
                   limit={100}
                   invalid={action.fields.some((field) => field.startsWith('lines.'))}
@@ -106,44 +121,41 @@ export function ManagerLiveCreate({ onOpen }: { onOpen: (id: string) => void }) 
             </fieldset>
             <ManagerActionState action={action} />
             <div className='sticky bottom-0 flex justify-end border-t border-border/60 bg-surface py-4 pb-[calc(1rem+env(safe-area-inset-bottom))]'>
-              <ManagerButton
-                primary
-                type='submit'
-                disabled={action.blocked || !!pending || !plan?.canSubmit || people.length < 2 || people.length > 100}
-                busy={action.isPending}
-              >
+              <ManagerButton primary type='submit' disabled={locked || !ready} busy={action.isPending}>
                 {action.retrySeconds ? translate('retryAfter', { seconds: action.retrySeconds }) : translate('submit')}
               </ManagerButton>
             </div>
           </form>
         </ManagerFormErrors>
       </ManagerSection>
-      {!!created.length && (
+      {created.length > 0 && (
         <ManagerSection title={translate('created')}>
-          <div className='space-y-3'>
+          <ul className='divide-y divide-border/60'>
             {created.map((item) => (
-              <div
-                key={item.id}
-                className='flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/60 bg-surface p-4 transition-colors hover:border-primary/40'
-              >
-                <div className='flex items-center gap-3 min-w-0'>
-                  <span
-                    aria-hidden='true'
-                    className='grid size-10 shrink-0 place-items-center rounded-xl border border-primary/20 bg-primary-soft text-primary-ink'
-                  >
-                    <Boxes strokeWidth={1.5} className='size-5' />
-                  </span>
-                  <p className='min-w-0 truncate text-sm font-semibold text-foreground' title={item.label}>
-                    {item.label}
-                  </p>
-                </div>
+              <li key={item.id} className='flex flex-wrap items-center justify-between gap-3 py-3'>
+                <p className='min-w-0 truncate text-sm font-medium' title={labelFor(item.planId)}>
+                  {labelFor(item.planId)}
+                </p>
                 <ManagerButton onClick={() => onOpen(item.id)}>{translate('open')}</ManagerButton>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
+          {complete && (
+            <ManagerButton
+              onClick={() => {
+                workflow.clear()
+                setComplete(false)
+                setRows([{ key: nextKey.current++, value: { plan: null } }])
+                setPeople([])
+                formRef.current?.reset()
+              }}
+            >
+              {translate('groupSoftware.another')}
+            </ManagerButton>
+          )}
         </ManagerSection>
       )}
-      {pending && plan && (
+      {pending?.[0] && (
         <Dialog
           presentation='sheet'
           title={translate('groupDetails')}
@@ -152,22 +164,20 @@ export function ManagerLiveCreate({ onOpen }: { onOpen: (id: string) => void }) 
             if (!action.isPending) setPending(null)
           }}
         >
-          <div className='space-y-4'>
-            <ManagerRequestSummary
-              plan={{ value: plan.id, label: plan.name, description: plan.application.name }}
-              people={people}
-            />
-            <ManagerGroupConfirmation
-              body={pending}
-              people={people}
-              blocked={action.blocked}
-              busy={action.isPending}
-              onCancel={() => setPending(null)}
-              onConfirm={() => {
-                if (!action.blocked) action.mutate(pending)
-              }}
-            />
-          </div>
+          <ManagerGroupConfirmation
+            body={pending[0]}
+            additionalBodies={pending.slice(1)}
+            labels={pending.map((body) => labelFor(body.planId))}
+            people={people}
+            blocked={action.blocked}
+            busy={action.isPending}
+            retrySeconds={action.retrySeconds}
+            onCancel={() => setPending(null)}
+            onConfirm={() => {
+              if (!action.blocked) action.mutate(pending)
+            }}
+          />
+          <ManagerActionState action={action} />
         </Dialog>
       )}
     </div>
