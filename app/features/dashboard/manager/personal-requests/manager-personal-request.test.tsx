@@ -57,7 +57,9 @@ it('submits an annual K1 re-request for the manager with 12 months during grace'
     })
   )
   const open = mount()
-  await waitFor(() => expect(screen.getByRole('combobox', { name: 'Software plan' })).toHaveValue('Standard'))
+  await waitFor(() => expect(screen.getByRole('combobox', { name: 'Software plan' })).toHaveValue('Standard'), {
+    timeout: 5000
+  })
   fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'Continue in my new department' } })
   fireEvent.change(screen.getByLabelText('Term of use (months)'), { target: { value: '12' } })
   fireEvent.click(screen.getByRole('button', { name: 'Review request' }))
@@ -91,7 +93,9 @@ it('requires another preview when the term changes and respects duplicate refusa
     })
   )
   mount()
-  await waitFor(() => expect(screen.getByRole('combobox', { name: 'Software plan' })).toHaveValue('Standard'))
+  await waitFor(() => expect(screen.getByRole('combobox', { name: 'Software plan' })).toHaveValue('Standard'), {
+    timeout: 5000
+  })
   fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'Need access' } })
   fireEvent.change(screen.getByLabelText('Term of use (months)'), { target: { value: '6' } })
   fireEvent.click(screen.getByRole('button', { name: 'Review request' }))

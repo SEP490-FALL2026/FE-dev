@@ -32,8 +32,11 @@ export function ApprovalQueueView({
         <>
           <ApprovalsSection title={translate('layout.requestsTitle')} description={translate('pageScope')}>
             <SpendApprovalList
-              onOpen={(requestId, batchId) =>
-                onSelectTab('request', batchId ? { id: requestId, batch: batchId } : { id: requestId })
+              onOpen={(requestId, batchId, ticketId) =>
+                onSelectTab(
+                  'request',
+                  ticketId ? { ticketId } : batchId ? { id: requestId, batch: batchId } : { id: requestId }
+                )
               }
             />
           </ApprovalsSection>

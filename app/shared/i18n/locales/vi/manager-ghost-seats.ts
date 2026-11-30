@@ -1,4 +1,8 @@
 export const managerGhost = {
+  exemptions: 'Danh sách miễn trừ',
+  exemptionCreated: 'Ngày ghi nhận',
+  exemptionEnded: 'Ngày kết thúc',
+  exemptionNotEnded: 'Chưa kết thúc',
   previousDecision: 'Quyết định trước đó',
   outcomes: {
     KEPT: 'Đã giữ suất.',

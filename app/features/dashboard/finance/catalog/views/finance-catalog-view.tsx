@@ -22,8 +22,10 @@ import { CatalogEnumFilter } from '../components/catalog-enum-filter'
 import { CatalogContracts } from '../components/catalog-contracts'
 import { CatalogWorkspaces } from '../components/catalog-workspaces'
 import { CatalogSubscriptionDetail } from '../components/catalog-subscription-detail'
+import { FinanceRenewalHistory } from '../../subscription-renewals/components/renewal-history'
+import { FinanceRenewalDeadlineEvents } from '../../subscription-renewals/components/renewal-deadline-events'
 
-type CatalogPart = 'applications' | 'contracts' | 'workspaces'
+type CatalogPart = 'applications' | 'contracts' | 'workspaces' | 'renewals'
 
 export function FinanceCatalogView({ itemId, onClose }: { itemId?: string; onClose?: () => void }) {
   const { t: translate } = useTranslation('financeSettings')
@@ -62,18 +64,29 @@ export function FinanceCatalogView({ itemId, onClose }: { itemId?: string; onClo
   return (
     <FinancePage title={translate('catalog')} description={translate('catalogDescription')}>
       <div role='group' aria-label={translate('catalogDetail.parts')} className='flex flex-wrap gap-2'>
-        {(['applications', 'contracts', 'workspaces'] as const).map((value) => (
+        {(['applications', 'contracts', 'workspaces', 'renewals'] as const).map((value) => (
           <FinanceButton
             key={value}
             variant={part === value ? 'primary' : 'secondary'}
             aria-pressed={part === value}
             onClick={() => setPart(value)}
           >
-            {translate(value === 'workspaces' ? 'catalogW3.workspaces' : `catalogDetail.partLabels.${value}`)}
+            {translate(
+              value === 'renewals'
+                ? 'renewalHistory.tab'
+                : value === 'workspaces'
+                  ? 'catalogW3.workspaces'
+                  : `catalogDetail.partLabels.${value}`
+            )}
           </FinanceButton>
         ))}
       </div>
-      {part === 'workspaces' ? (
+      {part === 'renewals' ? (
+        <>
+          <FinanceRenewalHistory />
+          <FinanceRenewalDeadlineEvents />
+        </>
+      ) : part === 'workspaces' ? (
         <CatalogWorkspaces />
       ) : part === 'contracts' ? (
         <CatalogContracts />

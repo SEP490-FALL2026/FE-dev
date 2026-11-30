@@ -1,4 +1,17 @@
 export const devicePrivacy = {
+  stopRequest: {
+    action: 'Yêu cầu dừng thu thập',
+    hint: 'Gửi yêu cầu để IT dừng thu thập trên máy này. Việc thu thập dừng sau khi IT hoàn tất xử lý.',
+    pending: 'Yêu cầu dừng thu thập đang chờ IT xử lý.',
+    sent: 'Đã gửi yêu cầu tới IT. Việc thu thập chưa dừng.',
+    uncertain: 'Chưa xác định được kết quả gửi. Kiểm tra trạng thái máy trước khi thử lại.',
+    invalid: {
+      DUPLICATE: 'Đã có yêu cầu dừng thu thập đang chờ IT xử lý.',
+      ALREADY_STOPPED: 'Lần đăng ký máy này đã dừng thu thập.',
+      REGISTRATION_ENDED: 'Lần đăng ký máy này đã kết thúc.',
+      unknown: 'Yêu cầu dừng chưa được chấp nhận. Kiểm tra lại trạng thái máy.'
+    }
+  },
   devices: 'Máy công ty của tôi',
   devicesHint: 'Xem dữ liệu được thu thập từ từng máy công ty đã đăng ký cho bạn.',
   emptyDevices: 'Chưa có máy công ty đăng ký cho bạn',

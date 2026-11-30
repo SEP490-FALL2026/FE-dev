@@ -5,14 +5,22 @@ import { ManagerPageHeader } from '../../shared/components/manager-page-header'
 import { ManagerNeedQueue } from '../components/manager-need-queue'
 import { SpendQueueAiSummary } from '~/features/dashboard/approvals/queue/components/spend-queue-ai-summary'
 
-export function ManagerRequestLookup({ history, onOpen }: { history?: boolean; onOpen: (id: string) => void }) {
+export function ManagerRequestLookup({
+  history,
+  onOpen,
+  employeeId
+}: {
+  history?: boolean
+  onOpen: (id: string) => void
+  employeeId?: string
+}) {
   const { t: translate } = useTranslation('manager')
   return (
     <div className='space-y-5'>
       <ManagerPageHeader title={translate('requests')} icon={ClipboardCheck} />
       {!history && (
         <>
-          <ManagerNeedQueue onOpen={onOpen} />
+          <ManagerNeedQueue onOpen={onOpen} employeeId={employeeId} />
           <SpendQueueAiSummary onOpen={onOpen} />
         </>
       )}

@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { getMeGetQueryOptions } from '~/shared/api/generated/operations/me/me-get'
 import { getEmployeeError } from './employee-errors'
 import { requestContractErrorKey } from '~/entities/request/request-contract-errors'
+import { invalidateRequestMutation } from '~/entities/request/request-query-invalidation'
 
 /** Mutation feedback only; each slice owns its generated operations and invalidation scope. */
 export function useEmployeeFeedback(queryKeys: readonly QueryKey[]) {
@@ -26,7 +27,7 @@ export function useEmployeeFeedback(queryKeys: readonly QueryKey[]) {
     const timer = window.setTimeout(() => setRetrySeconds(retrySeconds - 1), 1000)
     return () => window.clearTimeout(timer)
   }, [retrySeconds])
-  const invalidate = () => Promise.all(queryKeys.map((queryKey) => queryClient.invalidateQueries({ queryKey })))
+  const invalidate = () => invalidateRequestMutation(queryClient, queryKeys)
   const handleError = async (error: unknown, writing: boolean) => {
     const failure = getEmployeeError(error)
     const key = !writing && failure.key === 'unknownOutcome' ? 'unavailable' : failure.key

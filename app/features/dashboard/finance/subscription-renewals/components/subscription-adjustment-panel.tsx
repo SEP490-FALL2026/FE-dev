@@ -2,6 +2,9 @@ import { useTranslation } from 'react-i18next'
 import { FinanceQueryState, FinanceSection, FinanceStat, FinanceStatGrid } from '../../shared/components/finance-ui'
 import { formatDay } from '../../shared/finance-date'
 import { errorStatus, useSubscriptionAdjustment } from '../subscription-adjustment-api'
+import { useState } from 'react'
+import { FinanceButton } from '../../shared/components/finance-ui'
+import { FinanceRenewalDetail } from './renewal-detail'
 
 /** Finance reads the generated adjustment contract; only documented non-renewable states are empty. */
 export function SubscriptionAdjustmentPanel({ subscriptionId }: { subscriptionId: string }) {
@@ -10,6 +13,7 @@ export function SubscriptionAdjustmentPanel({ subscriptionId }: { subscriptionId
   const status = errorStatus(query.error)
   const day = (value: string | null | undefined) => formatDay(value, i18n.language)
   const title = translate('renewals.adjustment.title')
+  const [showRecorded, setShowRecorded] = useState(false)
 
   const code = (query.error as { response?: { data?: { error?: { code?: string } } } } | null)?.response?.data?.error
     ?.code
@@ -92,6 +96,13 @@ export function SubscriptionAdjustmentPanel({ subscriptionId }: { subscriptionId
                 </div>
               ))}
             </dl>
+            <FinanceStatGrid columns={3}>
+              <FinanceStat
+                label={translate('renewalHistory.minimum')}
+                value={adjustment.minimumSeatsTotal ?? translate('unavailable')}
+              />
+              <FinanceStat emphasis label={translate('renewalHistory.shortfall')} value={adjustment.shortfall} />
+            </FinanceStatGrid>
             {!!adjustment.lines?.length && (
               <dl className='grid gap-3 sm:grid-cols-2'>
                 {adjustment.lines.map((line) => (
@@ -106,9 +117,14 @@ export function SubscriptionAdjustmentPanel({ subscriptionId }: { subscriptionId
               </dl>
             )}
             {adjustment.recordedRenewalId && (
-              <p role='note' className='text-sm text-muted-foreground'>
-                {translate('renewals.adjustment.recorded')}
-              </p>
+              <div className='space-y-4'>
+                <FinanceButton aria-expanded={showRecorded} onClick={() => setShowRecorded(!showRecorded)}>
+                  {translate('renewalHistory.openRecorded')}
+                </FinanceButton>
+                {showRecorded && (
+                  <FinanceRenewalDetail key={adjustment.recordedRenewalId} id={adjustment.recordedRenewalId} />
+                )}
+              </div>
             )}
           </div>
         )}

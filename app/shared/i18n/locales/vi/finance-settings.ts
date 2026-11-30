@@ -1,5 +1,7 @@
 import { catalogW3 } from './role-contract-updates'
+import { financeRenewalHistory } from './finance-renewal-history'
 export const financeSettings = {
+  renewalHistory: financeRenewalHistory,
   catalogW3,
   catalogLots: {
     title: 'Lô license',
@@ -141,6 +143,10 @@ export const financeSettings = {
   select: 'Chọn',
   unavailable: 'Chưa có',
   costCenterActions: {
+    deactivate: 'Ngừng hoạt động Cost Center',
+    deactivateTitle: 'Ngừng hoạt động {{code}}',
+    deactivateHint:
+      'Ngừng hoạt động {{code}} · {{name}}? Phòng sẽ cần thiết lập lại cấu hình tài chính. Lịch sử đã có vẫn được giữ.',
     create: 'Thêm trung tâm chi phí',
     createTitle: 'Thêm trung tâm chi phí',
     createSubmit: 'Thêm',

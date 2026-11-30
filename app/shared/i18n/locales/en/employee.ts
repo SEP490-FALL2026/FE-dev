@@ -2,7 +2,24 @@ import { employeeRequestExtras } from './employee-request-extras'
 import { employeeRequestAssignment } from './employee-request-assignment'
 import { employeeUi } from './employee-ui'
 import { deviceSoftware } from './role-contract-updates'
+import { employeeRequestBundle } from './employee-request-bundle'
 export const employee = {
+  requestPaging: {
+    range: '{{from}}–{{to}} of {{total}} requests',
+    pageSize: 'Requests per page',
+    perPage: '{{count}} requests / page',
+    goTo: 'Go to page {{page}}'
+  },
+  multipleSoftware: {
+    reasonHint: 'This business reason applies to all software in the request.',
+    add: 'Add software',
+    item: 'Software {{position}}',
+    remove: 'Remove software {{position}}',
+    removeButton: 'Remove',
+    duplicate: 'This plan is already selected. Choose another plan or remove the duplicate.',
+    sent: '{{count}} software request(s) have been sent. Continuing will only send the remaining requests.'
+  },
+  requestBundle: employeeRequestBundle,
   deviceSoftware,
   requestUnavailable: 'Requests and returns are currently unavailable for this account.',
   unsaved: {
@@ -135,7 +152,7 @@ export const employee = {
     quickRequests: 'Continue a request',
     quickRequestsHint: 'Review saved drafts or track submitted requests.',
     quickIssues: 'Get help with software',
-    quickIssuesHint: 'Report an issue and follow replies from the support team.',
+    quickIssuesHint: 'Report an issue and track its status and resolution.',
     account: 'Your account',
     openHandovers: 'Open data handovers',
     savedDrafts: 'Saved request drafts',
@@ -346,6 +363,8 @@ export const employee = {
   notificationFallback: 'There is an update related to your work',
   issues: 'Software issues',
   issueDetail: 'Issue details',
+  issueDuplicateOf: 'Original issue',
+  issueFollowUpOutsideApp: 'IT needs more information. Any follow-up takes place outside this application.',
   reportIssue: 'Report issue',
   issueHint:
     'Report issues only for software access assigned to you. Do not enter passwords, license keys or sensitive data.',
@@ -458,7 +477,7 @@ export const employee = {
     AWAITING_REVOCATION: 'Awaiting revocation',
     NEW: 'New',
     IN_PROGRESS: 'In progress',
-    WAITING_REPORTER: 'Awaiting your reply',
+    WAITING_REPORTER: 'Awaiting additional information',
     WAITING_PROVIDER: 'Awaiting provider',
     RESOLVED: 'Resolved',
     CLOSED: 'Closed',

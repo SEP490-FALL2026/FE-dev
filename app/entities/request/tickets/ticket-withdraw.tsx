@@ -41,7 +41,8 @@ export function TicketWithdraw({ ticket, blocked }: { ticket: TicketResponseDtoD
       await refreshTicket(
         client,
         ticket.id,
-        ticket.items.map((item) => item.requestId)
+        ticket.items.map((item) => item.requestId),
+        ticket.department.id
       )
     },
     onError: async (error) => {
@@ -50,7 +51,8 @@ export function TicketWithdraw({ ticket, blocked }: { ticket: TicketResponseDtoD
       await refreshTicket(
         client,
         ticket.id,
-        ticket.items.map((item) => item.requestId)
+        ticket.items.map((item) => item.requestId),
+        ticket.department.id
       )
     },
     onSettled: () => {

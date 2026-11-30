@@ -7,6 +7,28 @@ import { managerIntegration } from './manager-integration'
 import { managerRequestForm } from './manager-request-form'
 import { managerBudgetForm } from './manager-budget-form'
 export const manager = {
+  needSelection: {
+    selectPage: 'Select requests on this page',
+    selected: '{{count}} selected',
+    clear: 'Clear selection',
+    open: 'Review selected requests',
+    select: 'Select {{name}} requested by {{person}}',
+    title: 'Review {{count}} requests',
+    hint: 'The checklist and decision apply to every selected request. Group requests apply the decision to all pending beneficiaries assigned to you.',
+    commonDecision: 'Decision for the selected requests',
+    saved: 'Finished processing selected requests'
+  },
+  groupSoftware: {
+    add: 'Add software',
+    item: 'Software {{position}}',
+    remove: 'Remove software {{position}}',
+    removeButton: 'Remove',
+    duplicate: 'This plan is already selected. Choose another plan or remove the duplicate.',
+    sharedReason: 'One business reason applies to every software request for this group.',
+    partial: '{{count}} requests have been sent. Continuing only sends the remaining software requests.',
+    continue: 'Continue with remaining software',
+    another: 'Create another group request'
+  },
   overdue: 'Overdue',
   ui: managerUi,
   policies: 'Policies',
@@ -16,7 +38,7 @@ export const manager = {
   overviewBudget: managerOverviewBudget,
   renewal: managerRenewals,
   renewals: managerRenewals.title,
-  groupMinimum: 'Select 2 to 10 different people',
+  groupMinimum: 'Select 2 to 100 different people',
   budgetForm: managerBudgetForm,
   requestForm: managerRequestForm,
   integration: managerIntegration,
@@ -187,7 +209,7 @@ export const manager = {
   dropEmployees: 'Employee IDs to remove (one per line)',
   participants: 'Participants',
   groupIncomplete: 'Load all participant pages before submitting decisions for the pending members.',
-  groupHint: 'Grant a team or Business plan to 2–10 people in your department, which can include you.',
+  groupHint: 'Request software for 2–100 employees in your department. Use a personal request for your own access.',
   group: 'Team plan request',
   groupDetails: 'Group request details',
   createGroupRequest: 'Create group request',
@@ -349,7 +371,7 @@ export const manager = {
     cycleNotOpen: 'The budget cycle of this year is not open yet.',
     cycleLocked: 'The budget cycle is locked because the submission deadline has passed.',
     costCenterRequired: 'You are responsible for more than one Cost Center this year; choose the one to work on.',
-    groupMinimum: 'A group request requires 2 to 10 different people.',
+    groupMinimum: 'A group request requires 2 to 100 different people.',
     renewalStale: 'This proposal has changed. IT must submit a new proposal before confirmation.',
     renewalAcknowledge: 'Acknowledge cancellation while people are still using this subscription.',
     budgetAttachments:

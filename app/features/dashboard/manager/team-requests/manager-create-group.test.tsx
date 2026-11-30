@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import { MemoryRouter } from 'react-router'
@@ -11,6 +11,7 @@ import { managerRequest } from '../../../../../test/fixtures/manager-api'
 import { catalogPlanDetails, chooseCatalogPlan } from '../../../../../test/fixtures/employee-catalog'
 import { managerCatalogHandlers, managerReadHandlers } from '../../../../../test/fixtures/manager-integration'
 import { ManagerLiveCreate } from './views/manager-live-create'
+import { useManagerGroupCreate } from './hooks/use-manager-group-create'
 
 const checked = vi.fn()
 const submitted = vi.fn()
@@ -50,8 +51,12 @@ const server = setupServer(
     })
   }),
   http.post('*/api/v1/group-requests', async ({ request }) => {
-    submitted(await request.json())
-    return HttpResponse.json({ success: true, data: { request: managerRequest } })
+    const body = (await request.json()) as GroupBodyDto
+    submitted(body)
+    return HttpResponse.json({
+      success: true,
+      data: { request: { ...managerRequest, id: body.planId === planId ? managerRequest.id : body.planId } }
+    })
   })
 )
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
@@ -117,5 +122,22 @@ it('blocks confirmation when the server refuses the term', async () => {
     'The term must be a whole number of months: monthly K1 plans use 1 to 9, annual K1 plans exactly 12; other plans use 1 to 12.'
   )
   expect(within(dialog).getByRole('button', { name: 'Confirm' })).toBeDisabled()
+  expect(submitted).not.toHaveBeenCalled()
+})
+
+it('does not offer adding a second plan to a group request', async () => {
+  await mount()
+  expect(screen.queryByRole('button', { name: 'Add software' })).not.toBeInTheDocument()
+  expect(screen.getAllByRole('combobox', { name: 'Software plan' })).toHaveLength(1)
+})
+
+it('rejects multiple group bodies before making an API call', async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const hook = renderHook(() => useManagerGroupCreate(vi.fn()), {
+    wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  })
+  const body: GroupBodyDto = { planId, businessReason: 'Design work', lines: [{ employeeId }, { employeeId: planId }] }
+  act(() => hook.result.current.action.mutate([body, { ...body, planId: employeeId }]))
+  await waitFor(() => expect(hook.result.current.action.isError).toBe(true))
   expect(submitted).not.toHaveBeenCalled()
 })

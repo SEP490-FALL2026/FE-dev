@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 import { isResourceId } from '../manager-identifiers'
@@ -7,7 +7,7 @@ import { useRequestablePlanGet } from '~/shared/api/generated/operations/request
 import type { RequestablePlanResponseDtoData } from '~/shared/api/generated/model/requestable-software/requestablePlanResponseDtoData'
 import type { WorkspaceChoice } from '~/shared/ui/workspace-choice-select'
 import { ManagerQueryState } from './manager-api-ui'
-import { ManagerCatalogApplication } from './manager-catalog-application'
+import { ManagerCatalogApplication, ManagerCatalogKind, type CatalogKind } from './manager-catalog-application'
 import { ManagerCatalogPlans } from './manager-catalog-plans'
 import { isCatalogSensitivity } from '../enums/catalog-sensitivity'
 
@@ -16,19 +16,24 @@ export function ManagerCatalogPicker({
   value,
   onChange,
   disabled,
-  invalid
+  invalid,
+  initialPlanId,
+  heading
 }: {
   value: ManagerCatalogPlan | null
   onChange: (plan: ManagerCatalogPlan | null) => void
   disabled: boolean
   invalid?: boolean
+  initialPlanId?: string
+  heading?: ReactNode
 }) {
   const { t: translate } = useTranslation('employee')
   const { t: managerTranslate } = useTranslation('manager')
   const [chosenApplication, setApplication] = useState<WorkspaceChoice | null>(null)
+  const [kind, setKind] = useState<CatalogKind>('')
   const [params] = useSearchParams()
-  const [selectedId, setSelectedId] = useState(() =>
-    isResourceId(params.get('planId') ?? '') ? (params.get('planId') ?? '') : ''
+  const [selectedId, setSelectedId] = useState(
+    () => initialPlanId ?? (isResourceId(params.get('planId') ?? '') ? (params.get('planId') ?? '') : '')
   )
   const planQuery = useRequestablePlanGet(selectedId, { query: { enabled: !!selectedId } })
   const plan = !planQuery.isError ? planQuery.data?.data : null
@@ -44,8 +49,17 @@ export function ManagerCatalogPicker({
   }, [plan, details, application?.value, onChange])
   return (
     <section aria-label={translate('catalog.selection')} className='space-y-4'>
-      <div className='grid items-start gap-x-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]'>
+      <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
+        {heading}
+        <div className='w-full sm:ml-auto sm:w-64 sm:shrink-0'>
+          <ManagerCatalogKind value={kind} onChange={setKind} disabled={disabled} />
+        </div>
+      </div>
+      <div className='grid items-start gap-x-5 sm:grid-cols-2'>
         <ManagerCatalogApplication
+          key={kind}
+          kind={kind}
+          hideKindFilter
           value={application}
           disabled={disabled}
           onChange={(choice) => {

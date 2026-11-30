@@ -14,7 +14,7 @@ import {
   requestId,
   accessRequest
 } from '../../../../test/fixtures/employee-api'
-import { catalogPlan } from '../../../../test/fixtures/employee-catalog'
+import { catalogApplication, catalogPlan } from '../../../../test/fixtures/employee-catalog'
 import { managerId, managerProfile } from '../../../../test/fixtures/manager-api'
 import { needItem } from '../../../../test/fixtures/manager-integration'
 import { answerChecklist, checklistBody, policyStepHandlers } from '../../../../test/fixtures/policy'
@@ -22,7 +22,7 @@ import { TicketForm } from './ticket-form'
 import { TicketView } from './ticket-view'
 import { TicketDecision } from './ticket-decision'
 import { RequestRevision } from '../components/request-revision'
-import { groupTicketRows } from './group-ticket-rows'
+import { collectTicketRows, groupTicketRows } from './group-ticket-rows'
 
 const ticketId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 const otherRequest = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
@@ -57,6 +57,7 @@ const sent = vi.fn()
 const server = setupServer(
   ...policyStepHandlers,
   http.get('*/api/v1/me', () => HttpResponse.json({ success: true, data: employeeProfile })),
+  http.get('*/api/v1/requestable-applications', () => HttpResponse.json(pageResponse([catalogApplication]))),
   http.get('*/api/v1/requestable-plans', () =>
     HttpResponse.json(pageResponse([{ ...catalogPlan, costsMoney: true, canSubmit: true }]))
   ),
@@ -94,8 +95,10 @@ function mount(node: React.ReactNode) {
   )
 }
 async function choosePlan() {
-  fireEvent.focus(screen.getByRole('combobox', { name: 'Software and plan' }))
+  fireEvent.focus(screen.getByRole('combobox', { name: 'Software' }))
   fireEvent.click(await screen.findByRole('option', { name: /Test Software/ }))
+  fireEvent.focus(screen.getByRole('combobox', { name: 'Software plan' }))
+  fireEvent.click(await screen.findByRole('option', { name: 'Standard' }))
   fireEvent.change(screen.getByLabelText(/^Term of use/), { target: { value: '3' } })
 }
 
@@ -108,6 +111,22 @@ it('groups visible items in ticket position while preserving the first group in 
   ]
   expect(groupTicketRows(rows).map((row) => row.id)).toEqual(['b', 'a', 'single'])
   expect(rows.map((row) => row.id)).toEqual(['a', 'single', 'b'])
+})
+
+it('groups ticket rows while retaining separate batches and standalone requests', () => {
+  const ref = (position: number) => ({ id: ticketId, position, itemCount: 3 })
+  const rows = [
+    { id: 'b', batch: 'one', ticketRef: ref(2) },
+    { id: 'single', batch: 'one', ticketRef: null },
+    { id: 'a', batch: 'one', ticketRef: ref(1) },
+    { id: 'c', batch: 'two', ticketRef: ref(3) }
+  ]
+  expect(collectTicketRows(rows, (row) => row.batch).map((group) => group.map((row) => row.id))).toEqual([
+    ['a', 'b'],
+    ['single'],
+    ['c']
+  ])
+  expect(rows.map((row) => row.id)).toEqual(['b', 'single', 'a', 'c'])
 })
 
 it('submits a trimmed item through the generated ticket route and prevents a double send', async () => {
@@ -125,16 +144,78 @@ it('submits a trimmed item through the generated ticket route and prevents a dou
 
 it('allows at most six items and supports copying a reason without submitting', async () => {
   mount(<TicketForm onCreated={vi.fn()} />)
-  fireEvent.change(screen.getByLabelText('Reason for this item'), { target: { value: 'Team project' } })
+  const apply = screen.getByRole('button', { name: 'Use this reason for every item' })
+  expect(apply).toBeDisabled()
+  fireEvent.change(screen.getByLabelText('Shared reason (optional)'), { target: { value: 'Team project' } })
   const add = screen.getByRole('button', { name: 'Add a plan' })
+  fireEvent.click(apply)
   for (let index = 0; index < 5; index++) fireEvent.click(add)
   expect(add).toBeDisabled()
   expect(screen.getAllByLabelText('Reason for this item')).toHaveLength(6)
-  fireEvent.click(screen.getAllByRole('button', { name: 'Use this reason for every item' })[0])
-  expect(screen.getAllByDisplayValue('Team project')).toHaveLength(6)
+  expect(screen.getAllByRole('button', { name: 'Use this reason for every item' })).toHaveLength(1)
+  for (const reason of screen.getAllByLabelText('Reason for this item')) expect(reason).toHaveValue('Team project')
+  fireEvent.change(screen.getAllByLabelText('Reason for this item')[1], { target: { value: 'Individual reason' } })
+  expect(screen.getAllByLabelText('Reason for this item')[0]).toHaveValue('Team project')
+  expect(screen.getAllByLabelText('Reason for this item')[1]).toHaveValue('Individual reason')
+  fireEvent.change(screen.getByLabelText('Shared reason (optional)'), { target: { value: 'Updated project' } })
+  fireEvent.click(apply)
+  for (const reason of screen.getAllByLabelText('Reason for this item')) expect(reason).toHaveValue('Updated project')
   expect(sent).not.toHaveBeenCalled()
   fireEvent.click(screen.getByRole('button', { name: 'Remove item 2' }))
   expect(add).toBeEnabled()
+})
+
+it('loads paid plans only after choosing software and clears the old plan and term when switching software', async () => {
+  const requestedApplications: Array<string | null> = []
+  server.use(
+    http.get('*/api/v1/requestable-applications', () =>
+      HttpResponse.json(
+        pageResponse([
+          catalogApplication,
+          { ...catalogApplication, id: employeeId, name: 'Other software' },
+          { ...catalogApplication, id: requestId, name: 'Free software', costsMoney: false }
+        ])
+      )
+    ),
+    http.get('*/api/v1/requestable-plans', ({ request }) => {
+      const applicationId = new URL(request.url).searchParams.get('applicationId')
+      requestedApplications.push(applicationId)
+      return HttpResponse.json(
+        pageResponse(
+          applicationId === planId
+            ? [catalogPlan]
+            : [
+                {
+                  ...catalogPlan,
+                  id: employeeId,
+                  name: 'Other plan',
+                  application: { ...catalogPlan.application, id: employeeId }
+                },
+                { ...catalogPlan, id: requestId, name: 'Free plan', costsMoney: false }
+              ]
+        )
+      )
+    })
+  )
+  mount(<TicketForm onCreated={vi.fn()} />)
+  expect(screen.getByRole('combobox', { name: 'Software plan' })).toBeDisabled()
+  expect(requestedApplications).toEqual([])
+  await choosePlan()
+  fireEvent.change(screen.getByLabelText('Reason for this item'), { target: { value: 'Keep my work reason' } })
+  expect(screen.getByRole('button', { name: 'Send ticket' })).toBeEnabled()
+  fireEvent.focus(screen.getByRole('combobox', { name: 'Software' }))
+  expect(screen.queryByRole('option', { name: 'Free software' })).not.toBeInTheDocument()
+  fireEvent.click(await screen.findByRole('option', { name: 'Other software' }))
+  expect(screen.getByRole('combobox', { name: 'Software plan' })).toHaveValue('')
+  expect(screen.queryByLabelText(/^Term of use/)).not.toBeInTheDocument()
+  expect(screen.getByLabelText('Reason for this item')).toHaveValue('Keep my work reason')
+  expect(screen.getByRole('button', { name: 'Send ticket' })).toBeDisabled()
+  fireEvent.focus(screen.getByRole('combobox', { name: 'Software plan' }))
+  fireEvent.click(await screen.findByRole('option', { name: 'Other plan' }))
+  expect(screen.getByLabelText(/^Term of use/)).not.toHaveValue('3')
+  expect(requestedApplications).toEqual([planId, employeeId])
+  fireEvent.focus(screen.getByRole('combobox', { name: 'Software plan' }))
+  expect(screen.queryByRole('option', { name: 'Free plan' })).not.toBeInTheDocument()
 })
 
 it('keeps all fields and marks the refused item by its one-based position', async () => {

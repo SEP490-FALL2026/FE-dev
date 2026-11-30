@@ -23,6 +23,7 @@ import { getMeSoftwareRightListQueryKey } from '~/shared/api/generated/operation
 import axios from 'axios'
 import { getMeDepartmentTransferGetQueryKey } from '~/shared/api/generated/operations/me/me-department-transfer-get'
 import { readTermMonths, termMonthsPayload } from '~/entities/request/term-months'
+import { requestTicketSubmit } from '~/shared/api/generated/operations/request-tickets/request-ticket-submit'
 
 export type RequestMode = 'individual' | 'group' | 'proposal' | 'renewal' | 'return'
 export type GroupSelection = {
@@ -49,12 +50,17 @@ export function readRequestFields(form: HTMLFormElement) {
   }
 }
 
-type Fields = ReturnType<typeof readRequestFields>
+export type RequestFields = ReturnType<typeof readRequestFields> & {
+  additionalSoftware?: SubmitBodyDto[]
+  ticketEligible?: boolean
+}
+type Fields = RequestFields
 type PreviewResult = {
   fingerprint: string
   canSubmit: boolean
   preview?: PreviewResponseDtoDataPreview
   groupCheck?: NonNullable<GroupCheckResponseDtoData>
+  additional?: PreviewResult[]
 }
 export function requestPayload(fields: Fields): SubmitBodyDto {
   const { planId, businessReason, termMonths } = fields
@@ -63,11 +69,14 @@ export function requestPayload(fields: Fields): SubmitBodyDto {
 
 export function useLiveRequestForm(
   mode: RequestMode,
-  onCreated: (id: string, returned?: boolean) => void,
+  onCreated: (id: string, returned?: boolean, ticket?: boolean, multiple?: boolean) => void,
   onDraftSaved: () => void
 ) {
   const [renewalWindow, setRenewalWindow] = useState<{ assignmentId: string; opensOn?: string } | null>(null)
   const [members, setMembers] = useState<GroupSelection[]>([])
+  const sent = useRef(new Map<string, string>())
+  const [sentCount, setSentCount] = useState(0)
+  const [itemErrors, setItemErrors] = useState<Record<number, string>>({})
   const submitLock = useRef(false)
   const feedback = useEmployeeFeedback([
     getAccessRequestDraftListQueryKey(),
@@ -87,32 +96,50 @@ export function useLiveRequestForm(
       mode,
       planId: fields.planId,
       termMonths: fields.termMonths ?? null,
+      additionalSoftware: fields.additionalSoftware?.map(({ planId, termMonths }) => ({ planId, termMonths })),
       members: members.map(({ employeeId }) => employeeId)
     })
   const preview = useMutation({
     retry: false,
     mutationFn: async (fields: Fields): Promise<PreviewResult> => {
-      if (mode === 'group') {
-        const response = await groupRequestCheck(groupPayload(fields))
-        const checked = response.data
+      if (mode === 'group' && fields.additionalSoftware?.length) throw new Error('Group requests accept one plan')
+      setItemErrors({})
+      const checkOne = async (item: SubmitBodyDto): Promise<PreviewResult> => {
+        if (sent.current.has(item.planId)) return { fingerprint: fingerprint(fields), canSubmit: true }
+        if (mode === 'group') {
+          const response = await groupRequestCheck(
+            groupPayload({ ...fields, ...item, termMonths: item.termMonths ?? undefined })
+          )
+          const checked = response.data
+          return {
+            fingerprint: fingerprint(fields),
+            canSubmit:
+              !!checked &&
+              checked.plan.eligible === true &&
+              !checked.tooFewLines &&
+              !checked.tooManyLines &&
+              !checked.termRefusal &&
+              checked.lines.length === members.length &&
+              checked.lines.every((line) => line.ok),
+            groupCheck: checked ?? undefined
+          }
+        }
+        const response = await accessRequestPreview({
+          planId: item.planId,
+          ...termMonthsPayload(item.termMonths ?? undefined)
+        })
         return {
           fingerprint: fingerprint(fields),
-          canSubmit:
-            !!checked &&
-            checked.plan.eligible === true &&
-            !checked.tooFewLines &&
-            !checked.tooManyLines &&
-            !checked.termRefusal &&
-            checked.lines.length === members.length &&
-            checked.lines.every((line) => line.ok),
-          groupCheck: checked ?? undefined
+          canSubmit: response.data?.preview.canSubmit === true,
+          preview: response.data?.preview
         }
       }
-      const response = await accessRequestPreview({ planId: fields.planId, ...termMonthsPayload(fields.termMonths) })
+      const results = await Promise.all([requestPayload(fields), ...(fields.additionalSoftware ?? [])].map(checkOne))
       return {
+        ...results[0],
         fingerprint: fingerprint(fields),
-        canSubmit: response.data?.preview.canSubmit === true,
-        preview: response.data?.preview
+        canSubmit: results.every((item) => item.canSubmit),
+        additional: results.slice(1)
       }
     },
     onError: feedback.onReadError
@@ -121,8 +148,10 @@ export function useLiveRequestForm(
   const submit = useMutation({
     retry: false,
     mutationFn: async ({ fields, draft }: { fields: Fields; draft: boolean }) => {
+      if (mode === 'group' && fields.additionalSoftware?.length) throw new Error('Group requests accept one plan')
       const payload = requestPayload(fields)
       if (draft) {
+        if (fields.additionalSoftware?.length) throw new Error('Multiple drafts are not supported')
         if (mode === 'group') await accessRequestDraftSave({ ...groupPayload(fields), kind: DRAFT_KIND.GROUP })
         else await accessRequestDraftSave({ ...payload, kind: DRAFT_KIND.INDIVIDUAL })
         return { draft: true, id: undefined }
@@ -132,8 +161,25 @@ export function useLiveRequestForm(
         (!previewResult?.canSubmit || previewResult.fingerprint !== fingerprint(fields))
       )
         throw new Error('Preview required')
-      if (mode === 'individual') return { id: (await accessRequestSubmit(payload)).data?.request.id }
-      if (mode === 'group') return { id: (await groupRequestSubmit(groupPayload(fields))).data?.request.id }
+      if (mode === 'individual' || mode === 'group') {
+        const items = [payload, ...(fields.additionalSoftware ?? [])]
+        if (items.length > 1 && mode === 'individual' && fields.ticketEligible) {
+          const response = await requestTicketSubmit({ items })
+          return { id: response.data?.ticket.id, ticket: true }
+        }
+        for (const item of items) {
+          if (sent.current.has(item.planId)) continue
+          const response =
+            mode === 'group'
+              ? await groupRequestSubmit(groupPayload({ ...fields, ...item, termMonths: item.termMonths ?? undefined }))
+              : await accessRequestSubmit(item)
+          const id = response.data?.request.id
+          if (!id) return { id: undefined }
+          sent.current.set(item.planId, id)
+          setSentCount(sent.current.size)
+        }
+        return { id: sent.current.get(payload.planId), multiple: items.length > 1 }
+      }
       if (mode === 'proposal') {
         const { softwareName, homepageUrl, purpose, dataDescription, expectedUsers, termMonths } = fields
         return {
@@ -175,9 +221,16 @@ export function useLiveRequestForm(
       await feedback.onSuccess()
       if (!feedback.isActive()) return
       if (result.draft) onDraftSaved()
-      else if (result.id) onCreated(result.id, result.returned)
+      else if (result.id) onCreated(result.id, result.returned, result.ticket, result.multiple)
     },
     onError: (error, variables) => {
+      if (axios.isAxiosError<{ error?: { details?: { items?: { position: number; reason: string }[] } } }>(error)) {
+        setItemErrors(
+          Object.fromEntries(
+            (error.response?.data.error?.details?.items ?? []).map((item) => [item.position, item.reason])
+          )
+        )
+      }
       if (
         axios.isAxiosError<{ error?: { code?: string; details?: { opensOn?: string } } }>(error) &&
         error.response?.data.error?.code === 'RENEWAL_REQUEST.WINDOW_NOT_OPEN'
@@ -201,6 +254,8 @@ export function useLiveRequestForm(
     }
   })
   return {
+    sentCount,
+    itemErrors,
     renewalWindow,
     members,
     setMembers,
