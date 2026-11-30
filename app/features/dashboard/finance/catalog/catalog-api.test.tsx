@@ -17,6 +17,18 @@ beforeEach(async () => {
   await setAppLanguage('en', false)
   apiClient.defaults.adapter = async (config) => {
     requests.push({ url: config.url, method: config.method, params: config.params })
+    if (config.url?.endsWith('/terms') || config.url?.endsWith('/plans/plan')) {
+      return {
+        config,
+        status: 200,
+        statusText: 'OK',
+        headers: new AxiosHeaders(),
+        data: {
+          success: true,
+          data: config.url.endsWith('/terms') ? { terms: null, warnings: [] } : { id: 'plan', provisioningType: 'K2' }
+        }
+      }
+    }
     const items = config.url?.endsWith('/applications')
       ? [{ id: 'app', name: 'Business App', kind: 'SAAS', status: 'APPROVED', vendor: { name: 'Vendor' } }]
       : config.url?.endsWith('/plans')
@@ -26,7 +38,7 @@ beforeEach(async () => {
               name: 'Business Plan',
               applicationId: 'app',
               applicationName: 'Business App',
-              provisioningType: 'K1',
+              provisioningType: 'K2',
               pricingModel: 'PER_SEAT'
             }
           ]
@@ -37,6 +49,10 @@ beforeEach(async () => {
               status: 'DRAFT',
               purchasedQuantity: null,
               unitPrice: null,
+              monthlyUnitPrice: null,
+              missing: [],
+              workspace: null,
+              lineCount: 1,
               billingCycle: null,
               missingFinancialData: true
             }
@@ -74,6 +90,7 @@ it('reads plans and subscriptions for the chosen application without inventing m
   )
   expect((await within(detail).findAllByText(financeSettings.noPrice)).length).toBeGreaterThan(0)
   fireEvent.click(within(detail).getAllByRole('button', { name: finance.open })[0])
+  fireEvent.click(await screen.findByRole('button', { name: financeSettings.catalogDetail.viewSubscriptions }))
   await waitFor(() =>
     expect(
       requests.some(

@@ -1,5 +1,6 @@
 import { useSearchParams } from 'react-router'
 import { SoftwareProposalForm } from '~/entities/request/components/software-proposal-form'
+import { TicketForm } from '~/entities/request/tickets/ticket-form'
 import { useCallback, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -21,7 +22,7 @@ import {
   managerInputClass
 } from '../../shared/components/manager-api-ui'
 import { useManagerAction } from '../../shared/hooks/use-manager-action'
-import { useDashboardFormat } from '../../../dashboard-ui'
+import { Dialog, useDashboardFormat } from '../../../dashboard-ui'
 import { REQUEST_LIMIT_EXEMPTION } from '~/entities/request/enums/request-limit-exemption'
 import { REQUEST_WAITING_REASON } from '~/entities/request/enums/request-waiting-reason'
 import { TermMonthsField } from '~/entities/request/components/term-months-field'
@@ -31,7 +32,19 @@ export function ManagerPersonalRequest({ onOpen }: { onOpen: (id: string) => voi
   const { t } = useTranslation('requestFlow')
   const { t: manager } = useTranslation('manager')
   const { formatDate } = useDashboardFormat()
-  const [, setParams] = useSearchParams()
+  const [params, setParams] = useSearchParams()
+  const [ticketBusy, setTicketBusy] = useState(false)
+  const [ticketDirty, setTicketDirty] = useState(false)
+  const [leavingTicket, setLeavingTicket] = useState(false)
+  const closeTicket = () => {
+    setTicketDirty(false)
+    setLeavingTicket(false)
+    setParams((previous) => {
+      const next = new URLSearchParams(previous)
+      next.delete('ticket')
+      return next
+    })
+  }
   const [proposalMode, setProposalMode] = useState(false)
   const [plan, setPlan] = useState<ManagerCatalogPlan | null>(null)
   const [reason, setReason] = useState('')
@@ -76,6 +89,47 @@ export function ManagerPersonalRequest({ onOpen }: { onOpen: (id: string) => voi
     onError: () => preview.reset()
   })
   const busy = action.blocked || preview.isPending
+  if (params.get('ticket') === 'new')
+    return (
+      <div className='space-y-4'>
+        <TicketForm
+          onBusyChange={setTicketBusy}
+          onDirty={() => setTicketDirty(true)}
+          onCreated={(ticketId) =>
+            setParams((previous) => {
+              const next = new URLSearchParams(previous)
+              next.delete('ticket')
+              next.set('ticketId', ticketId)
+              return next
+            })
+          }
+        />
+        <ManagerButton
+          disabled={ticketBusy}
+          onClick={() => {
+            if (ticketDirty) setLeavingTicket(true)
+            else closeTicket()
+          }}
+        >
+          {t('ticket.back')}
+        </ManagerButton>
+        {leavingTicket && (
+          <Dialog
+            presentation='sheet'
+            title={t('ticket.unsavedTitle')}
+            hint={t('ticket.unsavedHint')}
+            onClose={() => setLeavingTicket(false)}
+          >
+            <div className='flex justify-end gap-3'>
+              <ManagerButton onClick={() => setLeavingTicket(false)}>{t('ticket.keep')}</ManagerButton>
+              <ManagerButton primary onClick={closeTicket}>
+                {t('ticket.discard')}
+              </ManagerButton>
+            </div>
+          </Dialog>
+        )}
+      </div>
+    )
   if (proposalMode)
     return (
       <div className='space-y-4'>
@@ -95,7 +149,23 @@ export function ManagerPersonalRequest({ onOpen }: { onOpen: (id: string) => voi
     )
   return (
     <div className='space-y-4'>
-      <ManagerButton onClick={() => setProposalMode(true)}>{t('proposalForm.open')}</ManagerButton>
+      <div className='flex flex-wrap gap-3'>
+        <ManagerButton
+          disabled={busy}
+          onClick={() =>
+            setParams((previous) => {
+              const next = new URLSearchParams(previous)
+              next.set('ticket', 'new')
+              return next
+            })
+          }
+        >
+          {t('ticket.create')}
+        </ManagerButton>
+        <ManagerButton disabled={busy} onClick={() => setProposalMode(true)}>
+          {t('proposalForm.open')}
+        </ManagerButton>
+      </div>
       <ManagerSection title={t('departmentSoftware.personalRequest')}>
         <ManagerFormErrors fields={action.fields}>
           <form

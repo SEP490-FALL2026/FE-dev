@@ -41,6 +41,8 @@ import { RequestFlowSummary } from '~/entities/request/components/request-flow-s
 import { RequestHistoryDisclosure } from '~/entities/request/components/request-history-disclosure'
 import { requestTermLabel } from '~/entities/request/term-months'
 import { RequestRevision } from '~/entities/request/components/request-revision'
+import { TicketReference } from '~/entities/request/tickets/ticket-reference'
+import { RequestReply } from '~/entities/request/tickets/request-reply'
 
 export function EmployeeLiveRequestDetail({
   id,
@@ -97,6 +99,12 @@ export function EmployeeLiveRequestDetail({
         }
       />
       {request && <LiveRequestTimings id={id} state={request.state} />}
+      {request && (
+        <>
+          <TicketReference reference={request.ticketRef} />
+          <RequestReply reply={request.latestReply} />
+        </>
+      )}
       <div className='space-y-6'>
         <div className='space-y-6'>
           <EmployeeSection title={translate('redesign.requestSummary')}>

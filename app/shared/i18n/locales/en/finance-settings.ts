@@ -1,4 +1,6 @@
+import { catalogW3 } from './role-contract-updates'
 export const financeSettings = {
+  catalogW3,
   catalogLots: {
     title: 'License lots',
     purchasedOn: 'Purchased on',

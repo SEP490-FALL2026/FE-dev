@@ -1,0 +1,254 @@
+import { useRef, useState } from 'react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
+import axios from 'axios'
+import { recordAdminRetryDelay, useAdminRetryDelay } from '~/shared/lib/use-retry-delay'
+import type {
+  TicketDecideBodyDto,
+  TicketDecideBodyDtoDecision,
+  TicketResponseDtoDataTicket
+} from '~/shared/api/generated/model/request-tickets'
+import { TicketNeedDecisionResponseDtoDataResultsItemOutcome } from '~/shared/api/generated/model/request-tickets'
+import { requestTicketNeedDecide } from '~/shared/api/generated/operations/request-tickets/request-ticket-need-decide'
+import { requestTicketSpendDecide } from '~/shared/api/generated/operations/request-tickets/request-ticket-spend-decide'
+import { usePolicyChecklist } from '~/entities/policy/hooks/use-policy-checklist'
+import { PolicyChecklist, useChecklistNoReason } from '~/entities/policy/components/policy-checklist'
+import { POLICY_STEP } from '~/entities/policy/policy-steps'
+import { isPolicyVersionChanged, policyErrorKey } from '~/entities/policy/policy-errors'
+import { TicketResults, type TicketResult } from './ticket-results'
+import { refreshTicket, useTicketQueue, type TicketDecisionKind } from './ticket-queries'
+import { ticketButtonClass, ticketInputClass, ticketPrimaryClass } from './ticket-ui'
+import { requestContractErrorKey } from '../request-contract-errors'
+
+export function TicketDecision({
+  ticket,
+  kind,
+  blocked
+}: {
+  ticket: TicketResponseDtoDataTicket
+  kind: TicketDecisionKind
+  blocked: boolean
+}) {
+  const { t } = useTranslation('requestFlow')
+  const { t: policyText } = useTranslation('policy')
+  const client = useQueryClient()
+  const retrySeconds = useAdminRetryDelay()
+  const queue = useTicketQueue(ticket.id, kind)
+  const eligible = ticket.items.filter(
+    (item) => queue.data?.includes(item.requestId) && (kind !== 'spend' || item.routingMode === 'ONE_STEP')
+  )
+  const [chosen, setChosen] = useState<string[] | null>(null)
+  const selected = eligible
+    .filter((item) => chosen === null || chosen.includes(item.requestId))
+    .map((item) => item.requestId)
+  const [decision, setDecision] = useState<TicketDecideBodyDtoDecision | ''>('')
+  const [reason, setReason] = useState('')
+  const [results, setResults] = useState<TicketResult[]>([])
+  const [retryBody, setRetryBody] = useState<TicketDecideBodyDto | null>(null)
+  const checklist = usePolicyChecklist(kind === 'need' ? POLICY_STEP.NEED_REVIEW : POLICY_STEP.SPEND_DECISION)
+  const noReason = useChecklistNoReason(checklist)
+  const lock = useRef(false)
+  const mutation = useMutation({
+    retry: false,
+    mutationFn: async (
+      body: TicketDecideBodyDto
+    ): Promise<
+      Awaited<ReturnType<typeof requestTicketNeedDecide>> | Awaited<ReturnType<typeof requestTicketSpendDecide>>
+    > => (kind === 'need' ? requestTicketNeedDecide(ticket.id, body) : requestTicketSpendDecide(ticket.id, body)),
+    onSuccess: async (response, body) => {
+      const items = response.data?.results
+      if (
+        !items ||
+        items.some(
+          (item) => !Object.values(TicketNeedDecisionResponseDtoDataResultsItemOutcome).includes(item.outcome)
+        ) ||
+        items.length !== body.requestIds.length ||
+        new Set(items.map((item) => item.requestId)).size !== body.requestIds.length ||
+        !body.requestIds.every((id) => items.some((item) => item.requestId === id))
+      ) {
+        setRetryBody(body)
+        toast.error(t('ticket.unknown'), { id: 'ticket-decision' })
+      } else {
+        setResults((previous) => {
+          const merged = new Map(previous.map((item) => [item.requestId, item]))
+          items.forEach((item) => merged.set(item.requestId, item))
+          return ticket.items.flatMap((item) => {
+            const result = merged.get(item.requestId)
+            return result ? [result] : []
+          })
+        })
+        const retryIds = items.filter((item) => item.outcome === 'RETRYABLE').map((item) => item.requestId)
+        setRetryBody(retryIds.length ? { ...body, requestIds: retryIds } : null)
+        setChosen(retryIds)
+        const partial = items.some((item) => item.outcome === 'SKIPPED' || item.outcome === 'RETRYABLE')
+        if (partial) toast.warning(t('ticket.partial'), { id: 'ticket-decision' })
+        else toast.success(t('ticket.saved'), { id: 'ticket-decision' })
+      }
+      await refreshTicket(client, ticket.id, body.requestIds, ticket.department.id)
+    },
+    onError: async (error, body) => {
+      recordAdminRetryDelay(client, error)
+      const unknown = axios.isAxiosError(error) && (!error.response || error.response.status >= 500)
+      setRetryBody(unknown ? body : null)
+      if (isPolicyVersionChanged(error)) checklist.reload()
+      const key = policyErrorKey(error)
+      const requestKey = requestContractErrorKey(error)
+      toast.error(key ? policyText(key) : requestKey ? t(requestKey) : t(unknown ? 'ticket.unknown' : 'ticket.error'), {
+        id: 'ticket-decision'
+      })
+      await refreshTicket(client, ticket.id, body.requestIds, ticket.department.id)
+    },
+    onSettled: () => {
+      lock.current = false
+    }
+  })
+  const submit = (body: TicketDecideBodyDto) => {
+    if (!lock.current && !blocked) {
+      lock.current = true
+      mutation.mutate(body)
+    }
+  }
+  const disabled = blocked || mutation.isPending || queue.isFetching || queue.isError || retrySeconds > 0
+  const effectiveReason = reason.trim() || noReason
+  const labels = new Map(
+    ticket.items.map((item) => [item.requestId, `${t('ticket.item', { position: item.position })} · ${item.plan.name}`])
+  )
+  return (
+    <section className='space-y-5 rounded-xl border border-border/60 bg-surface p-4 sm:p-6'>
+      <h2 className='text-lg font-semibold'>{t('ticket.decision')}</h2>
+      {queue.isPending && <p role='status'>{t('ticket.loading')}</p>}
+      {queue.isError && (
+        <p role='alert'>
+          {t('ticket.loadError')}{' '}
+          <button type='button' className={ticketButtonClass} onClick={() => void queue.refetch()}>
+            {t('ticket.retry')}
+          </button>
+        </p>
+      )}
+      {queue.isSuccess && !eligible.length && <p className='text-sm text-muted-foreground'>{t('ticket.noAssigned')}</p>}
+      {eligible.length > 0 && (
+        <form
+          className='space-y-5'
+          onSubmit={(event) => {
+            event.preventDefault()
+            if (
+              !disabled &&
+              decision &&
+              selected.length &&
+              checklist.body &&
+              (decision !== 'APPROVE' || !checklist.hasNo) &&
+              (decision === 'APPROVE' || effectiveReason)
+            )
+              submit({
+                requestIds: selected,
+                decision,
+                ...(decision !== 'APPROVE' ? { reason: effectiveReason } : {}),
+                checklist: checklist.body
+              })
+          }}
+        >
+          <fieldset disabled={disabled || !!retryBody} className='space-y-3'>
+            <legend className='mb-3 text-sm text-muted-foreground'>
+              {t('ticket.selected', { count: selected.length })}
+            </legend>
+            {eligible.map((item) => (
+              <label key={item.requestId} className='flex min-h-11 items-center gap-3 text-sm'>
+                <input
+                  type='checkbox'
+                  aria-label={t('ticket.select', { position: item.position })}
+                  checked={selected.includes(item.requestId)}
+                  onChange={(event) =>
+                    setChosen(
+                      event.target.checked
+                        ? [...selected, item.requestId]
+                        : selected.filter((id) => id !== item.requestId)
+                    )
+                  }
+                />
+                <span>{labels.get(item.requestId)}</span>
+              </label>
+            ))}
+            <PolicyChecklist checklist={checklist} disabled={disabled} />
+            <div className='flex flex-wrap gap-4'>
+              {(['APPROVE', 'REJECT', 'RETURN'] as const).map((value) => (
+                <label key={value} className='flex min-h-11 items-center gap-2 text-sm'>
+                  <input
+                    type='radio'
+                    name={`ticket-decision-${ticket.id}`}
+                    value={value}
+                    checked={decision === value}
+                    disabled={disabled || (value === 'APPROVE' && checklist.hasNo)}
+                    onChange={() => setDecision(value)}
+                  />
+                  {t(`ticket.${value}`)}
+                </label>
+              ))}
+            </div>
+            {decision && decision !== 'APPROVE' && (
+              <label className='grid gap-2 text-sm font-medium'>
+                {t('ticket.decisionReason')}
+                <textarea
+                  required={!noReason}
+                  maxLength={1000}
+                  rows={3}
+                  value={reason}
+                  placeholder={noReason || undefined}
+                  onChange={(event) => setReason(event.target.value)}
+                  className={ticketInputClass}
+                />
+              </label>
+            )}
+          </fieldset>
+          <div className='flex justify-end'>
+            <button
+              className={ticketPrimaryClass}
+              type='submit'
+              disabled={
+                disabled ||
+                !!retryBody ||
+                !selected.length ||
+                !decision ||
+                !checklist.body ||
+                (decision === 'APPROVE' && checklist.hasNo) ||
+                (decision !== 'APPROVE' && !effectiveReason)
+              }
+            >
+              {t(mutation.isPending ? 'ticket.sending' : 'ticket.confirm')}
+            </button>
+          </div>
+        </form>
+      )}
+      {retryBody && (
+        <button
+          type='button'
+          className={ticketButtonClass}
+          disabled={disabled || !checklist.matches(retryBody.checklist)}
+          onClick={() => submit(retryBody)}
+        >
+          {t('ticket.retry')}
+        </button>
+      )}
+      {retryBody &&
+        !checklist.query.isFetching &&
+        !checklist.query.isError &&
+        !checklist.matches(retryBody.checklist) && (
+          <button
+            type='button'
+            className={ticketButtonClass}
+            disabled={disabled}
+            onClick={() => {
+              setRetryBody(null)
+              setChosen(null)
+              setDecision('')
+              setReason('')
+              checklist.reload()
+            }}
+          >
+            {t('ticket.reviewAgain')}
+          </button>
+        )}
+      <TicketResults results={results} labels={labels} />
+    </section>
+  )
+}

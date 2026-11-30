@@ -7,6 +7,7 @@ import { SubscriptionListKind } from '../enums/subscription-kind'
 import { useSubscriptionList } from '~/shared/api/generated/operations/subscriptions'
 import {
   FinancePagination,
+  FinanceEmpty,
   FinanceQueryState,
   FinanceSection,
   FinanceStatus,
@@ -21,11 +22,14 @@ import { usePlanGet } from '~/shared/api/generated/operations/plans'
 import { CatalogLicenseLots } from './catalog-license-lots'
 
 export function FinanceCatalogSubscriptions({ applicationId, planId }: { applicationId: string; planId?: string }) {
+  const { t: translate } = useTranslation('financeSettings')
   const plan = usePlanGet(planId ?? '', { query: { enabled: !!planId } })
   if (planId)
     return (
       <FinanceQueryState query={plan}>
-        {plan.data?.data?.provisioningType === 'K4' ? (
+        {plan.data?.data?.provisioningType === 'K1' ? (
+          <FinanceEmpty message={translate('catalogW3.noK1Subscription')} />
+        ) : plan.data?.data?.provisioningType === 'K4' ? (
           <CatalogLicenseLots planId={planId} />
         ) : (
           plan.data?.data && <CatalogSubscriptionList applicationId={applicationId} planId={planId} />
@@ -105,6 +109,12 @@ function CatalogSubscriptionList({ applicationId, planId }: { applicationId: str
           columns={[
             { key: 'plan', label: translate('plan'), render: (item) => item.planName },
             {
+              key: 'workspace',
+              label: translate('catalogW3.workspace'),
+              render: (item) => item.workspace?.name ?? translate('unavailable')
+            },
+            { key: 'lines', label: translate('catalogW3.lineCount'), numeric: true, render: (item) => item.lineCount },
+            {
               key: 'status',
               label: translate('status'),
               render: (item) => (
@@ -118,11 +128,13 @@ function CatalogSubscriptionList({ applicationId, planId }: { applicationId: str
             },
             {
               key: 'price',
-              label: translate('unitPrice'),
+              label: translate('catalogW3.monthlyPrice'),
               numeric: true,
               render: (item) =>
-                item.unitPrice ? (
-                  formatMoney(item.unitPrice, i18n.language)
+                item.lineCount > 1 ? (
+                  translate('catalogW3.priceOnLines')
+                ) : item.monthlyUnitPrice ? (
+                  formatMoney(item.monthlyUnitPrice, i18n.language)
                 ) : (
                   <span className='font-sans text-muted-foreground'>{translate('noPrice')}</span>
                 )

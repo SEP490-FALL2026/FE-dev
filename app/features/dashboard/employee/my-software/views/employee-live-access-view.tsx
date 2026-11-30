@@ -9,8 +9,9 @@ import { ACCESS_LIST, getAccessList } from '../access-list'
 import { EmployeeAccessReturns } from '../components/employee-access-returns'
 import { EmployeeExpiryReminders } from '../components/employee-expiry-reminders'
 import { EmployeeSoftwareRights } from '../components/employee-software-rights'
+import { EmployeeDeviceSoftware } from '../components/employee-device-software'
 
-const listIcons = { software: List, expiry: BellRing, returns: Undo2 }
+const listIcons = { software: List, 'device-software': Laptop, expiry: BellRing, returns: Undo2 }
 
 export function EmployeeLiveAccessView({
   onSelectTab,
@@ -29,7 +30,8 @@ export function EmployeeLiveAccessView({
         description={translate('redesign.accessHint')}
         icon={Laptop}
         actions={
-          canRequest && (
+          canRequest &&
+          list !== ACCESS_LIST.DEVICE_SOFTWARE && (
             <EmployeeButton primary onClick={() => onSelectTab('create-request', { mode: 'return' })}>
               <Undo2 aria-hidden strokeWidth={1.5} className='size-4' />
               {translate('redesign.returnAction')}
@@ -42,7 +44,7 @@ export function EmployeeLiveAccessView({
         value={list}
         options={Object.values(ACCESS_LIST).map((option) => ({
           value: option,
-          label: translate(`accessLists.${option}`),
+          label: translate(option === ACCESS_LIST.DEVICE_SOFTWARE ? 'deviceSoftware.title' : `accessLists.${option}`),
           icon: listIcons[option]
         }))}
         onChange={(option) =>
@@ -55,6 +57,7 @@ export function EmployeeLiveAccessView({
         }
       />
       {list === ACCESS_LIST.SOFTWARE && <EmployeeSoftwareRights canRequest={canRequest} onSelectTab={onSelectTab} />}
+      {list === ACCESS_LIST.DEVICE_SOFTWARE && <EmployeeDeviceSoftware />}
       {list === ACCESS_LIST.EXPIRY && <EmployeeExpiryReminders canRequest={canRequest} onSelectTab={onSelectTab} />}
       {list === ACCESS_LIST.RETURNS && <EmployeeAccessReturns onSelectTab={onSelectTab} />}
     </div>

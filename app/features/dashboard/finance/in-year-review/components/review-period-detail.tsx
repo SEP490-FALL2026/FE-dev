@@ -18,6 +18,7 @@ import {
 import { formatMoney } from '../../shared/finance-money'
 import { ReviewLineCard } from './review-line-card'
 import { ReviewSignDialog } from './review-sign-dialog'
+import { PoolCostBreakdown } from '~/entities/budget/components/pool-cost-breakdown'
 
 const PAGE_SIZE = 50
 
@@ -133,6 +134,7 @@ export function ReviewPeriodDetail({ id, onBack }: { id: string; onBack: () => v
                       value={period.company.annualCeiling ? money(period.company.annualCeiling) : translate('none')}
                     />
                   </FinanceStatGrid>
+                  {period.company.sharedPoolLines && <PoolCostBreakdown pool={period.company.sharedPoolLines} />}
                 </FinanceSection>
               )}
               {period.company?.sharedPoolOverReserve && (

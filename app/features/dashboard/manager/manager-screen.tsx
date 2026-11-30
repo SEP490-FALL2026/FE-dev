@@ -1,4 +1,5 @@
 import { ManagerGhostSeats } from './ghost-seats/views/manager-ghost-seats'
+import { TicketView } from '~/entities/request/tickets/ticket-view'
 import { ManagerGhostSeatDetail } from './ghost-seats/views/manager-ghost-seat-detail'
 import { PolicyLibrary } from '~/entities/policy/components/policy-library'
 import { useTranslation } from 'react-i18next'
@@ -65,6 +66,11 @@ export function ManagerScreen({
   })
   if (!user) return <ManagerQueryState query={me} empty={!user} syncPermissions={false} />
   if (!user.roles.includes('MANAGER')) return <p role='alert'>{translate('errors.forbidden')}</p>
+  const ticketId = params.get('ticketId')
+  if (ticketId)
+    return (
+      <TicketView id={ticketId} decisionKind='need' onOpenRequest={(id) => onSelectTab('request-approval', { id })} />
+    )
   if (!user.managerScope && !budgetSection && !personalSection && user.upcomingUnits.length)
     return (
       <Navigate

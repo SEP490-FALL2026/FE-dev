@@ -1,6 +1,8 @@
 import { notificationMessages } from './notification-messages'
+import { budgetCostLabels } from './role-contract-updates'
 export const common = {
   budgetCosts: {
+    ...budgetCostLabels,
     runningUncommitted: 'Running uncommitted cost',
     noPriceRights_one: '{{count}} right has no price and is excluded from cost.',
     noPriceRights_other: '{{count}} rights have no price and are excluded from cost.',

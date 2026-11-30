@@ -1,4 +1,6 @@
 import { Boxes, ClockAlert, Filter } from 'lucide-react'
+import { TicketReference } from '~/entities/request/tickets/ticket-reference'
+import { groupTicketRows } from '~/entities/request/tickets/group-ticket-rows'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 import { useNeedDecisionList } from '~/shared/api/generated/operations/need-decisions/need-decision-list'
@@ -62,13 +64,18 @@ export function ManagerNeedQueue({ onOpen }: { onOpen: (id: string) => void }) {
       </div>
       <ManagerDataTable
         label={translate('needQueue')}
-        items={data?.items ?? []}
+        items={groupTicketRows(data?.items ?? [])}
         rowKey={(row) => row.stepId}
         onOpen={(row) => onOpen(row.requestId)}
         emptyState={
           <ManagerQueryState query={query} empty={!data?.items.length} emptyTitle={translate('integration.noNeed')} />
         }
         columns={[
+          {
+            key: 'ticket',
+            label: translate('requests'),
+            render: (row) => <TicketReference reference={row.ticketRef} />
+          },
           {
             key: 'software',
             label: translate('application'),

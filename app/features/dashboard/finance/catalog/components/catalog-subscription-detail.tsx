@@ -12,6 +12,8 @@ import { formatDay } from '../../shared/finance-date'
 import { formatMoney } from '../../shared/finance-money'
 import { SubscriptionAdjustmentPanel } from '../../subscription-renewals/components/subscription-adjustment-panel'
 import { CatalogFacts } from './catalog-facts'
+import { CatalogSubscriptionLines } from './catalog-subscription-lines'
+import { CatalogMissedAdjustment } from './catalog-missed-adjustment'
 
 /**
  * One subscription, read only. Finance sees the money side (price, quantity, period, tax estimate) and the seats; the
@@ -47,7 +49,14 @@ export function CatalogSubscriptionDetail({
           <>
             <FinanceStatGrid>
               <FinanceStat label={translate('status')} value={<FinanceStatus value={subscription.status} />} />
-              <FinanceStat label={translate('unitPrice')} value={money(subscription.unitPrice)} />
+              <FinanceStat
+                label={translate('catalogW3.monthlyPrice')}
+                value={
+                  subscription.lines.length > 1
+                    ? translate('catalogW3.priceOnLines')
+                    : money(subscription.monthlyUnitPrice)
+                }
+              />
               <FinanceStat label={translate('purchasedQuantity')} value={subscription.purchasedQuantity ?? none} />
             </FinanceStatGrid>
             {subscription.missing.length > 0 && (
@@ -63,6 +72,13 @@ export function CatalogSubscriptionDetail({
               <CatalogFacts
                 rows={[
                   [translate('vendor'), subscription.vendor?.name ?? none],
+                  [translate('catalogW3.workspace'), subscription.workspace?.name ?? none],
+                  [
+                    translate('catalogW3.seatCounting'),
+                    translate(`catalogW3.counting.${subscription.seatCounting}`, { defaultValue: none })
+                  ],
+                  [translate('catalogW3.minimumTotal'), subscription.minimumSeatsTotal ?? none],
+                  [translate('catalogW3.invoicedLater'), yesNo(subscription.invoicedLater)],
                   [translate('kind'), translate(`enum.${subscription.kind}`, { defaultValue: subscription.kind })],
                   [
                     translate('billingCycle'),
@@ -121,7 +137,9 @@ export function CatalogSubscriptionDetail({
                 <p className='text-xs text-muted-foreground'>{translate('estimateHint')}</p>
               </FinanceSection>
             )}
+            <CatalogSubscriptionLines key={subscription.id} lines={subscription.lines} />
             {showsAdjustment && <SubscriptionAdjustmentPanel subscriptionId={subscription.id} />}
+            <CatalogMissedAdjustment subscriptionId={subscription.id} lines={subscription.lines} />
           </>
         )}
       </FinanceQueryState>

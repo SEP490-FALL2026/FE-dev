@@ -1,6 +1,12 @@
 import { requestPersonnel } from './request-personnel'
+import { requestTickets } from './request-tickets'
 import { requestProgress } from './request-progress'
 export const requestFlow = {
+  ticket: requestTickets,
+  baselinePurchased: 'Seat đã mua',
+  baselineAssigned: 'Seat đã gán',
+  baselineMonthlyPrice: 'Giá tháng mỗi seat',
+  baselineAnnualCost: 'Chi phí năm dự kiến',
   progress: requestProgress,
   proposalForm: {
     existing: 'Ứng dụng đã có, tôi cần xin thêm gói khác',

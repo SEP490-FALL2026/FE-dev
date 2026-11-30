@@ -1,5 +1,8 @@
 // Copy from the documented in-app notification catalogue.
+import { notificationMessagesW3 } from './notification-messages-w3'
+
 export const notificationMessages = {
+  ...notificationMessagesW3,
   REQUEST_SUBMITTED: {
     title: 'Đã gửi yêu cầu',
     body: 'WAITING_NEED_DECISION: "Yêu cầu {{requestId}} đã được gửi và đang chờ người duyệt nhu cầu." · WAITING_CONTROLLED: "Yêu cầu {{requestId}} đã được gửi nhưng hiện chưa có người duyệt nhu cầu. Quản trị viên đã được báo để thiết lập; bạn không cần làm thêm gì." · CONFIRMED: "Yêu cầu {{requestId}} đã được gửi và nhu cầu được xác nhận ngay khi gửi."'

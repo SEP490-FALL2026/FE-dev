@@ -1,4 +1,6 @@
 import { useTranslation } from 'react-i18next'
+import { TicketReference } from '~/entities/request/tickets/ticket-reference'
+import { groupTicketRows } from '~/entities/request/tickets/group-ticket-rows'
 import type { BatchItemListResponseDtoDataItemsItem } from '~/shared/api/generated/model/spend-submission/batchItemListResponseDtoDataItemsItem'
 import { ApprovalsTable } from '../../shared/components/approvals-table'
 import { ApprovalsStatus } from '../../shared/components/approvals-ui'
@@ -33,10 +35,15 @@ export function SpendBatchItems({
   const { t: translateCommon } = useTranslation('approvals')
   return (
     <ApprovalsTable
-      items={items}
+      items={groupTicketRows(items)}
       rowKey={(item) => item.requestId}
       onOpen={(item) => onOpen(item.requestId)}
       columns={[
+        {
+          key: 'ticket',
+          label: translate('requestInfo'),
+          render: (item) => <TicketReference reference={item.ticketRef} />
+        },
         {
           key: 'select',
           label: translate('batchSelection'),

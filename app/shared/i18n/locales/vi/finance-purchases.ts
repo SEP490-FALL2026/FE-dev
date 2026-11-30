@@ -38,6 +38,7 @@ export const financePurchases: Translation<typeof english> = {
     discrepancyEmpty: 'Không có hồ sơ sai lệch nào ở trạng thái này.'
   },
   errors: {
+    lotAlreadyInvoiced: 'Lô khóa này đã có hóa đơn. Hãy tải lại danh sách hóa đơn trước khi tiếp tục.',
     sameDecider: 'Bạn là người nộp hóa đơn này nên phải có người khác ký.',
     notSubmitted: 'Hóa đơn không còn chờ quyết định. Danh sách đã được tải lại.',
     alreadyClosed: 'Hồ sơ đã đóng. Danh sách đã được tải lại.',
@@ -62,6 +63,8 @@ export const financePurchases: Translation<typeof english> = {
     generic: 'Thao tác không thành công. Dữ liệu đã được tải lại.'
   },
   invoice: {
+    poolExpected: 'Số tiền kỳ vọng của kho',
+    poolVariance: 'Chênh lệch hóa đơn kho',
     title: 'Hóa đơn mua',
     description: 'Ký xác nhận xuất tiền cho hóa đơn IT Admin đã nộp, hoặc trả lại kèm lý do.',
     queue: 'Hóa đơn',
@@ -179,7 +182,8 @@ export const financePurchases: Translation<typeof english> = {
     expectedSubscription: 'Số đã mua',
     quantityRow: 'Số lượng',
     unitPriceRow: 'Đơn giá gốc',
-    vndNote: 'Chênh VND do tỷ giá hoặc phí thẻ không mở hồ sơ. Đơn giá so theo tiền tệ ghi trên hóa đơn.',
+    vndNote:
+      'Hóa đơn K2 so ngưỡng lệch trên tiền hàng chưa thuế. Nếu lệch do tỷ giá hoặc phí thẻ, chọn rà soát giá tháng của dòng.',
     closedAt: 'Đóng lúc',
     suspectedNote: 'IT Admin đã nhận sai lệch tài khoản để rà soát.',
     mismatchNames: { EXPECTED_AMOUNT: 'Số tiền dự kiến', QUANTITY: 'Số lượng', UNIT_PRICE: 'Đơn giá' }

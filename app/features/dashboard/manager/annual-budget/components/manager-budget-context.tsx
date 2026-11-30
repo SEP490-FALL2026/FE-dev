@@ -72,13 +72,41 @@ export function ManagerBudgetContext({ year, context }: { year: number; context:
                 {department.software.map((software) => (
                   <div
                     key={`${software.subscriptionId}:${software.planId}`}
-                    className='flex flex-wrap justify-between gap-3 border-b border-border/40 py-2 text-sm'
+                    className='space-y-3 border-b border-border/40 py-3 text-sm'
                   >
-                    <span className='min-w-0 flex-1 truncate' title={`${software.application} · ${software.plan}`}>
+                    <p className='truncate font-medium' title={`${software.application} · ${software.plan}`}>
                       {software.application} · {software.plan}
-                    </span>
-                    <span className='font-mono tabular-nums'>{formatNumber(software.seatsAssigned)}</span>
-                    <ManagerMoney money={software.estimatedAnnualCost} />
+                    </p>
+                    <dl className='grid grid-cols-2 gap-4 sm:grid-cols-4'>
+                      <div>
+                        <dt className='text-right text-xs text-muted-foreground'>{translate('baselinePurchased')}</dt>
+                        <dd className='mt-1 text-right font-mono tabular-nums'>
+                          {software.seatsPurchased == null
+                            ? manager('notReported')
+                            : formatNumber(software.seatsPurchased)}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className='text-right text-xs text-muted-foreground'>{translate('baselineAssigned')}</dt>
+                        <dd className='mt-1 text-right font-mono tabular-nums'>
+                          {formatNumber(software.seatsAssigned)}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className='text-right text-xs text-muted-foreground'>
+                          {translate('baselineMonthlyPrice')}
+                        </dt>
+                        <dd className='mt-1 text-right font-mono tabular-nums'>
+                          <ManagerMoney money={software.monthlyUnitPrice} />
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className='text-right text-xs text-muted-foreground'>{translate('baselineAnnualCost')}</dt>
+                        <dd className='mt-1 text-right font-mono tabular-nums'>
+                          <ManagerMoney money={software.estimatedAnnualCost} />
+                        </dd>
+                      </div>
+                    </dl>
                   </div>
                 ))}
               </div>

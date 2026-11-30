@@ -7,6 +7,7 @@ import { getFinanceError } from '../../shared/finance-errors'
 import { recordFinanceRetry } from '../../shared/hooks/use-finance-retry'
 
 type PurchaseErrorKey =
+  | 'lotAlreadyInvoiced'
   | 'sameDecider'
   | 'notSubmitted'
   | 'alreadyClosed'
@@ -28,6 +29,7 @@ type PurchaseErrorKey =
   | 'oopAmountInvalid'
 
 const purchaseErrorKeys: Partial<Record<string, PurchaseErrorKey>> = {
+  'PURCHASE_INVOICE.LOT_ALREADY_INVOICED': 'lotAlreadyInvoiced',
   'PURCHASE_INVOICE.SAME_PERSON': 'sameDecider',
   'PURCHASE_INVOICE.NOT_SUBMITTED': 'notSubmitted',
   'PURCHASE_INVOICE.DOCUMENT_INVALID': 'documentInvalid',

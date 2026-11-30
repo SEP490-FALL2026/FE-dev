@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { resources } from './resources'
+import { namespaceLoaders } from './namespace-loaders'
 
 describe('translation resources', () => {
   it('organizes both locales into matching shared, auth and business namespaces', () => {
@@ -40,8 +41,10 @@ describe('translation resources', () => {
       'theme'
     ]
 
-    expect(Object.keys(resources.vi).sort()).toEqual(expectedNamespaces)
-    expect(Object.keys(resources.en).sort()).toEqual(expectedNamespaces)
+    expect(Object.keys(resources.vi).sort()).toEqual(Object.keys(namespaceLoaders.vi).sort())
+    expect(Object.keys(resources.en).sort()).toEqual(Object.keys(namespaceLoaders.en).sort())
+    expect(Object.keys(resources.vi)).toEqual(expect.arrayContaining(expectedNamespaces))
+    expect(Object.keys(resources.en)).toEqual(expect.arrayContaining(expectedNamespaces))
     expect(resources.vi).toHaveProperty('landing.lifecycle.purchased')
     expect(resources.en).toHaveProperty('landing.lifecycle.purchased')
     expect(resources.vi).toHaveProperty('auth.roles.spending-approver.label')
@@ -86,7 +89,10 @@ describe('translation resources', () => {
       'manager',
       'requestFlow'
     ] as const) {
-      expect(keys(resources.en[namespace]).sort(), namespace).toEqual(keys(resources.vi[namespace]).sort())
+      // English needs one/other while Vietnamese can use one unsuffixed message for every count.
+      const semanticKeys = (value: Record<string, unknown>) =>
+        [...new Set(keys(value).map((key) => key.replace(/_(zero|one|two|few|many|other)$/, '')))].sort()
+      expect(semanticKeys(resources.en[namespace]), namespace).toEqual(semanticKeys(resources.vi[namespace]))
     }
   })
 })

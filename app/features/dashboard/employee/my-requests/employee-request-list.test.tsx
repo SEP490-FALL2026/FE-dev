@@ -19,6 +19,7 @@ import { catalogPlanDetails } from '../../../../../test/fixtures/employee-catalo
 import { EmployeeLiveRequestsView } from './views/employee-live-requests-view'
 
 const item: MyRequestsPageResponseDtoDataItemsItem = {
+  ticketRef: null,
   id: requestId,
   type: 'GRANT',
   routing: { mode: 'VIA_HEAD', oneStepReason: null },
@@ -78,6 +79,10 @@ function mount(url = '/?tab=my-requests') {
 function section(name: string) {
   return within(screen.getByRole('heading', { name, level: 2 }).closest('section')!)
 }
+async function pickFilter(container: ReturnType<typeof within>, label: string, option: string) {
+  fireEvent.focus(container.getByRole('combobox', { name: label }))
+  fireEvent.click(await screen.findByRole('option', { name: option }))
+}
 
 describe('Employee submitted request list', () => {
   it('lists submitted requests before drafts, loads actual rows and opens the selected request', async () => {
@@ -118,12 +123,12 @@ describe('Employee submitted request list', () => {
     fireEvent.click(list.getByRole('button', { name: 'Next' }))
     expect(await list.findByText('Server page 4')).toBeInTheDocument()
     expect(list.getByRole('button', { name: 'Next' })).toBeDisabled()
-    fireEvent.change(list.getByLabelText('Status'), { target: { value: 'COMPLETED' } })
+    await pickFilter(list, 'Status', 'Completed')
     expect(await list.findByText('Server page 1')).toBeInTheDocument()
     await waitFor(() => expect(reads.at(-1)?.get('state')).toBe('COMPLETED'))
-    fireEvent.change(list.getByLabelText('Request type'), { target: { value: 'GROUP_GRANT' } })
+    await pickFilter(list, 'Request type', 'Group access')
     await waitFor(() => expect(reads.at(-1)?.get('type')).toBe('GROUP_GRANT'))
-    fireEvent.change(list.getByLabelText('Processing'), { target: { value: 'ended' } })
+    await pickFilter(list, 'Processing', 'Ended')
     await waitFor(() => expect(reads.at(-1)?.get('view')).toBe('ended'))
     expect(reads.at(-1)?.get('state')).toBe('COMPLETED')
     expect(reads.at(-1)?.get('page')).toBe('1')
@@ -178,7 +183,7 @@ describe('Employee submitted request list', () => {
     expect(await list.findByText('No requests match these filters')).toBeInTheDocument()
     expect(read).toHaveBeenCalledWith('involvement=ALL&page=1&pageSize=20')
     expect(list.getByRole('table', { name: 'Submitted requests' })).toBeInTheDocument()
-    expect(list.getByLabelText('Status')).toHaveValue('')
+    expect(list.getByLabelText('Status')).toHaveValue('All statuses')
     fireEvent.click(list.getByRole('button', { name: 'Clear filters' }))
     expect(await list.findByText('No submitted requests')).toBeInTheDocument()
   })
