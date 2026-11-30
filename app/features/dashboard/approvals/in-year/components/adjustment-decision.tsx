@@ -12,6 +12,7 @@ import { useApprovalsFeedback } from '../../shared/hooks/use-approvals-feedback'
 import { formatMoney } from '../../shared/approvals-money'
 import { useDashboardFormat } from '../../../dashboard-ui'
 import { adjustmentDecision, type AdjustmentDecision } from '../enums/in-year'
+import { useApprovalsRetry } from '../../shared/hooks/use-approvals-retry'
 
 type Center = AdjustmentListResponseDtoDataItemsItem['from']
 
@@ -24,6 +25,8 @@ export function AdjustmentDecisionDialog({
   onClose: () => void
 }) {
   const { t: translate, i18n } = useTranslation('approvalsBudget')
+  const { t: translateApprovals } = useTranslation('approvals')
+  const retrySeconds = useApprovalsRetry()
   const queryClient = useQueryClient()
   const { formatDateTime } = useDashboardFormat()
   const submissionLocked = useRef(false)
@@ -42,24 +45,26 @@ export function AdjustmentDecisionDialog({
       onSettled: () => {
         submissionLocked.current = false
       },
-      onSuccess: async () => {
+      onSuccess: async (response) => {
         await queryClient.invalidateQueries({
           predicate: ({ queryKey }) =>
             queryKey.some((part) => typeof part === 'string' && /\/(budget-versions|budget-cycles)(\/|$)/.test(part))
         })
-        await feedback.onSuccess()
+        await feedback.onSuccess(response)
       },
       onError: feedback.onError
     }
   })
   const rejecting = decision === adjustmentDecision.REJECT
-  const blocked = rejecting && !reason.trim()
+  const blocked = (rejecting && !reason.trim()) || retrySeconds > 0
   const centerName = (center: Center) => (center ? `${center.code} · ${center.name}` : translate('inYear.none'))
   return (
     <AdminFormDialog
       title={translate('inYear.decisionTitle')}
       pending={mutation.isPending}
-      submitLabel={translate('confirmDecision')}
+      submitLabel={
+        retrySeconds ? translateApprovals('retryAfter', { seconds: retrySeconds }) : translate('confirmDecision')
+      }
       submitDisabled={blocked}
       onClose={onClose}
       onSubmit={(event) => {

@@ -1,4 +1,4 @@
-﻿import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { describe, expect, it, vi } from 'vitest'
 import { setAppLanguage } from '~/shared/i18n/i18n'
@@ -14,6 +14,7 @@ describe('Expiry provisioning queue', () => {
     await setAppLanguage('en', false)
     vi.mocked(api.assignmentExpiryQueueList).mockResolvedValue({
       success: true,
+      messageText: null,
       message: 'EXPIRY.LISTED',
       data: {
         items: [
@@ -43,6 +44,7 @@ describe('Expiry provisioning queue', () => {
     })
     vi.mocked(api.assignmentExpiryStartRevocation).mockResolvedValue({
       success: true,
+      messageText: null,
       message: 'REVOCATION.STARTED',
       data: null
     })

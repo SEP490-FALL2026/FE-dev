@@ -7,5 +7,9 @@ export const employeeRequestBundle = {
   incomplete: 'Some items could not be loaded. Reload to calculate the complete total.',
   mixedCurrencies: 'The items use different currencies, so a combined total is unavailable.',
   unpriced: 'Some items do not have an estimate yet. The total will be available when all items are priced.',
-  itemUnavailable: 'This software request is unavailable'
+  itemUnavailable: 'This software request is unavailable',
+  progressMixed: 'Software items are at different stages. See each item?s status below.',
+  progressUnavailable: 'Progress for all software items could not be loaded. Please try again.',
+  mixedStates: 'Different statuses',
+  stateUnavailable: 'Status unavailable'
 } as const

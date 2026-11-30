@@ -166,19 +166,31 @@ function UsageChart({ totals, lang }: { totals: BudgetSummaryTotalsItem; lang: s
 /** The budget split into the base figure and the reserve. */
 function StructureChart({ totals, lang }: { totals: BudgetSummaryTotalsItem; lang: string }) {
   const { t: translate } = useTranslation('financeSettings')
-  const base = Math.max(0, Number(totals.base.amount))
-  const reserve = Math.max(0, Number(totals.reserve.amount))
+  const base = Math.max(0, Number(totals.effectiveBudget.base.amount))
+  const reserve = Math.max(0, Number(totals.effectiveBudget.reserve.amount))
   const sum = base + reserve
   const parts: Part[] = [
-    { key: 'base', label: translate('kpis.base'), money: totals.base, value: base, color: chartSlot(0) },
-    { key: 'reserve', label: translate('kpis.reserve'), money: totals.reserve, value: reserve, color: chartSlot(3) }
+    {
+      key: 'base',
+      label: translate('kpis.base'),
+      money: totals.effectiveBudget.base,
+      value: base,
+      color: chartSlot(0)
+    },
+    {
+      key: 'reserve',
+      label: translate('kpis.reserve'),
+      money: totals.effectiveBudget.reserve,
+      value: reserve,
+      color: chartSlot(3)
+    }
   ]
   const percent = new Intl.NumberFormat(lang, { style: 'percent', maximumFractionDigits: 1 })
   // The centre shows only the share; the name and the full amount sit under the ring and follow the pointer.
   const [highlighted, setHighlighted] = useState<string>()
   const active = parts.find((part) => part.key === highlighted)
   const shownLabel = active ? active.label : translate('kpis.total')
-  const shownMoney = active ? active.money : totals.total
+  const shownMoney = active ? active.money : totals.effectiveBudget.total
   const shownShare = active && sum > 0 ? active.value / sum : 1
   return (
     <Card title={translate('charts.structure')} hint={translate('charts.structureHint')}>

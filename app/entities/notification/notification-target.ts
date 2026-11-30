@@ -23,7 +23,7 @@ export function notificationTarget(
       if (uuid(departmentId)) destination.params.departmentId = departmentId
     }
     return destination
-  } else if (role !== 'employee' && role !== 'manager') return
+  } else if (!['employee', 'manager', 'finance', 'spending-approver'].includes(role)) return
   const { subject, params, code } = notification
   const id = uuid(subject?.id) ? subject.id : undefined
   const manager = role === 'manager'
@@ -44,6 +44,7 @@ export function notificationTarget(
       }
     }
   }
+  if (role !== 'employee' && role !== 'manager') return
   if (id && subject?.type === SUBJECT.ACCESS_REQUEST)
     return { tab: manager ? 'request-approval' : 'request-detail', params: { id } }
   if (id && subject?.type === SUBJECT.RETURN_REQUEST) return { tab: 'return-detail', params: { id } }

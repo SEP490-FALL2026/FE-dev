@@ -4,8 +4,12 @@ export const managerBudgetWorkspace = {
     annual: 'Ngân sách năm',
     reviews: 'Rà soát ngân sách',
     charges: 'Chi phí seat-tháng',
-    adjustments: 'Điều chỉnh'
+    adjustments: 'Điều chỉnh',
+    commitments: 'Cam kết dài hạn'
   },
+  commitmentsHint: 'Các khoản cam kết của năm đã chọn còn đang giữ. Chỉ đọc số liệu thuộc phòng bạn quản lý.',
+  commitmentHeld: 'Còn giữ',
+  commitmentInvoiced: 'Đã ghi hóa đơn',
   currentOnly: 'Số liệu trong năm dành cho phòng ban bạn đang quản lý. Hãy chọn phòng ban đó để tiếp tục.',
   unavailable: 'Không có dữ liệu ngân sách phù hợp với phòng ban và năm đã chọn.',
   reviewHint: 'Xem số liệu đã chốt và giải trình các dòng Finance yêu cầu.',

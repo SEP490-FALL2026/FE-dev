@@ -179,6 +179,11 @@ export const approvalsBudget = {
     carriedOver: 'Carried into next year'
   },
   inYear: {
+    adjustments: 'Adjustments',
+    adjustmentsNote: 'Decide the adjustments proposed by Finance. Approved adjustments change the effective budget.',
+    status: 'Status',
+    allStates: 'All statuses',
+    proposedAt: 'Proposed on',
     adjustmentTitle: 'Budget adjustment',
     adjustmentAlreadyDecided: 'Adjustment already decided: {{state}}',
     backToAdjustments: 'Back to adjustments',
@@ -207,11 +212,11 @@ export const approvalsBudget = {
     recordedOn: 'Recorded on',
     priorYearReleased: 'Prior-year commitment released',
     kinds: { SUPPLEMENT: 'Supplement', TRANSFER: 'Transfer', RETURN: 'Return', CEILING_REDUCTION: 'Ceiling reduction' },
-    states: { APPROVED: 'Approved', REJECTED: 'Rejected' },
+    states: { PENDING: 'Pending decision', APPROVED: 'Approved', REJECTED: 'Rejected' },
     transferReasons: { COST_CENTER_CHANGE: 'Cost Center change' },
     deadlineKinds: { AUTO_RENEWAL_INCIDENT: 'Automatic renewal incident', EXPIRY_MARKED: 'Marked expired' },
     title: 'In-year budget',
-    description: 'View in-year budget review periods.',
+    description: 'Decide budget adjustments and review budget periods and renewal incidents.',
     periods: 'Review periods',
     periodsNote: 'Finance closes each month and signs the quarterly review. This view is read-only.',
     periodDescription:

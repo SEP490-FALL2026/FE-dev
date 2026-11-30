@@ -1,4 +1,10 @@
 export const finance = {
+  policies: 'Thư viện chính sách',
+  budgetAdjustments: 'Điều chỉnh ngân sách',
+  seatCharges: 'Chi phí seat-tháng',
+  outOfProcess: 'Chi ngoài quy trình',
+  vendorTax: 'Hồ sơ thuế nhà cung cấp',
+  budgetParameters: 'Tham số ngân sách',
   budgetCycles: 'Kỳ lập ngân sách',
   requestMonitor: 'Theo dõi yêu cầu',
   purchaseInvoices: 'Hóa đơn mua',
@@ -8,6 +14,7 @@ export const finance = {
     selectPlaceholder: 'Chọn một giá trị (gõ để tìm)'
   },
   areas: {
+    policies: 'Chính sách',
     overview: 'Tổng quan',
     budget: 'Trung tâm chi phí & Ngân sách',
     planning: 'Lập ngân sách năm',

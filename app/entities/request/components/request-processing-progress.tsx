@@ -3,15 +3,17 @@ import { useTranslation } from 'react-i18next'
 import type { RequestTimingsResponseDtoDataTimings } from '~/shared/api/generated/model/access-requests/requestTimingsResponseDtoDataTimings'
 import { useWorkspaceFormat } from '~/shared/hooks/use-workspace-format'
 import type { AccessRequestState } from '../enums/access-request-state'
-import { requestProcessingSteps } from '../request-processing-progress'
+import { requestProcessingSteps, type RequestProgressKind } from '../request-processing-progress'
 
 /** Shared Employee/Manager presentation; each role retains ownership of its query and errors. */
 export function RequestProcessingProgress({
   timings,
-  state
+  state,
+  hideTimestamps = []
 }: {
   timings: RequestTimingsResponseDtoDataTimings
   state?: AccessRequestState
+  hideTimestamps?: RequestProgressKind[]
 }) {
   const { t, i18n } = useTranslation('requestFlow')
   const { formatDate, formatDateTime, formatNumber } = useWorkspaceFormat()
@@ -80,24 +82,26 @@ export function RequestProcessingProgress({
               >
                 {t(`progress.phases.${step.phase}`)}
               </p>
-              <div className='pt-1 @min-[48rem]:mt-1 @min-[48rem]:border-t @min-[48rem]:border-border/40 @min-[48rem]:pt-3'>
-                <span className='sr-only'>{timestampLabel}: </span>
-                <time
-                  dateTime={timestamp}
-                  title={fullTiming}
-                  className='inline-grid gap-0.5 text-right font-mono text-xs leading-5 tabular-nums'
-                >
-                  <span className='whitespace-nowrap text-foreground'>{formatDate(timestamp)}</span>
-                  <span className='whitespace-nowrap text-muted-foreground'>
-                    {timeFormat.format(new Date(timestamp))}
-                  </span>
-                </time>
-                {step.endedAt && step.endedAt !== step.startedAt && (
-                  <span className='sr-only'>
-                    {t('progress.startedAt')}: <time dateTime={step.startedAt}>{formatDateTime(step.startedAt)}</time>
-                  </span>
-                )}
-              </div>
+              {!hideTimestamps.includes(step.kind) && (
+                <div className='pt-1 @min-[48rem]:mt-1 @min-[48rem]:border-t @min-[48rem]:border-border/40 @min-[48rem]:pt-3'>
+                  <span className='sr-only'>{timestampLabel}: </span>
+                  <time
+                    dateTime={timestamp}
+                    title={fullTiming}
+                    className='inline-grid gap-0.5 text-right font-mono text-xs leading-5 tabular-nums'
+                  >
+                    <span className='whitespace-nowrap text-foreground'>{formatDate(timestamp)}</span>
+                    <span className='whitespace-nowrap text-muted-foreground'>
+                      {timeFormat.format(new Date(timestamp))}
+                    </span>
+                  </time>
+                  {step.endedAt && step.endedAt !== step.startedAt && (
+                    <span className='sr-only'>
+                      {t('progress.startedAt')}: <time dateTime={step.startedAt}>{formatDateTime(step.startedAt)}</time>
+                    </span>
+                  )}
+                </div>
+              )}
             </li>
           )
         })}

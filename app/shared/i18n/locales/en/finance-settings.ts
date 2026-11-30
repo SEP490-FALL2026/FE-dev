@@ -14,9 +14,9 @@ export const financeSettings = {
   kpis: {
     total: 'Budget in force',
     totalCaption: 'Version plus approved adjustments · {{budgeted}}/{{total}} cost centers have a budget',
-    base: 'Base (version)',
-    baseCaption: 'Department base figures, before adjustments',
-    reserve: 'Reserve (version)',
+    base: 'Base in force',
+    baseCaption: 'Department base figures including approved adjustments',
+    reserve: 'Reserve in force',
     reserveCaption: 'Department reserves; adjustments never change this',
     pending: 'Awaiting spend approval',
     pendingCaption: 'Requests waiting for the Spending Approver',
@@ -54,7 +54,7 @@ export const financeSettings = {
     usage: 'Budget usage',
     usageHint: 'The budget in force split into spent, held commitments, awaiting spend approval and what is left.',
     structure: 'Budget structure',
-    structureHint: 'The base and the reserve within the version figures.',
+    structureHint: 'The base and reserve of the budget in force, including approved adjustments.',
     overBudget: 'Spending and commitments are over the total budget.',
     empty: 'There is no budget figure to chart yet.'
   },

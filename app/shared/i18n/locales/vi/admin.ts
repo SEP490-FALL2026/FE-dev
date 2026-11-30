@@ -189,6 +189,8 @@ export const admin = {
     unit: 'Đơn vị',
     history: 'Lịch sử',
     edit: 'Cập nhật tham số',
+    reason: 'Lý do thay đổi',
+    reasonHint: 'Bắt buộc, 1–500 ký tự sau khi bỏ khoảng trắng hai đầu.',
     numericArray: 'Nhập các số cách nhau bằng dấu phẩy.',
     invalid: 'Nhập giá trị đúng kiểu dữ liệu của tham số.',
     olderHistory: 'Phản hồi này chưa bao gồm các thay đổi cũ hơn.',

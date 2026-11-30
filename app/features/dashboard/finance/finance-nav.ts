@@ -8,13 +8,14 @@ import {
   Layers,
   LineChart,
   ReceiptText,
+  ScrollText,
   Store
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { FINANCE_TAB_KEYS, type FinanceTabKey } from './enums'
 export { FINANCE_TAB_KEYS, type FinanceTabKey }
 
-export type FinanceAreaKey = 'budget' | 'catalog' | 'close' | 'overview' | 'planning' | 'spend'
+export type FinanceAreaKey = 'budget' | 'catalog' | 'close' | 'overview' | 'planning' | 'spend' | 'policies'
 export type FinanceTranslationKey =
   | 'overview'
   | 'costCenters'
@@ -29,6 +30,12 @@ export type FinanceTranslationKey =
   | 'invoiceDiscrepancies'
   | 'catalog'
   | 'periodClose'
+  | 'budgetAdjustments'
+  | 'seatCharges'
+  | 'outOfProcess'
+  | 'vendorTax'
+  | 'budgetParameters'
+  | 'policies'
 
 export interface FinanceTab {
   key: FinanceTabKey
@@ -46,7 +53,12 @@ export const financeAreas: readonly FinanceArea[] = [
   {
     key: 'budget',
     icon: Landmark,
-    tabs: [{ key: 'cost-centers', icon: Building2, translationKey: 'costCenters' }]
+    tabs: [
+      { key: 'cost-centers', icon: Building2, translationKey: 'costCenters' },
+      { key: 'budget-adjustments', icon: Landmark, translationKey: 'budgetAdjustments' },
+      { key: 'seat-charges', icon: Layers, translationKey: 'seatCharges' },
+      { key: 'budget-parameters', icon: Landmark, translationKey: 'budgetParameters' }
+    ]
   },
   {
     key: 'planning',
@@ -65,18 +77,27 @@ export const financeAreas: readonly FinanceArea[] = [
       { key: 'commitments', icon: ReceiptText, translationKey: 'commitments' },
       { key: 'request-monitor', icon: Layers, translationKey: 'requestMonitor' },
       { key: 'purchase-invoices', icon: FileInput, translationKey: 'purchaseInvoices' },
-      { key: 'invoice-discrepancies', icon: Layers, translationKey: 'invoiceDiscrepancies' }
+      { key: 'invoice-discrepancies', icon: Layers, translationKey: 'invoiceDiscrepancies' },
+      { key: 'out-of-process', icon: ReceiptText, translationKey: 'outOfProcess' }
     ]
   },
   {
     key: 'catalog',
     icon: Store,
-    tabs: [{ key: 'saas-cost', icon: Store, translationKey: 'catalog' }]
+    tabs: [
+      { key: 'saas-cost', icon: Store, translationKey: 'catalog' },
+      { key: 'vendor-tax', icon: Store, translationKey: 'vendorTax' }
+    ]
   },
   {
     key: 'close',
     icon: FileText,
     tabs: [{ key: 'period-close', icon: CalendarRange, translationKey: 'periodClose' }]
+  },
+  {
+    key: 'policies',
+    icon: ScrollText,
+    tabs: [{ key: 'policies', icon: ScrollText, translationKey: 'policies' }]
   }
 ]
 

@@ -14,6 +14,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { formatDecimalMoney } from '~/shared/lib/format-decimal-money'
 import { getManagerError } from '../hooks/manager-errors'
+import { localizedErrorMessage } from '~/shared/api/localized-messages'
 import { getMeGetQueryOptions } from '~/shared/api/generated/operations/me/me-get'
 import { ManagerEmptyState } from './manager-empty-state'
 
@@ -128,7 +129,7 @@ export function ManagerQueryState({
     const failure = getManagerError(query.error)
     return (
       <div role='alert' className='space-y-3 py-4'>
-        <p>{translate(`errors.${failure.key}`)}</p>
+        <p>{localizedErrorMessage(query.error) ?? translate(`errors.${failure.key}`)}</p>
         <ManagerButton busy={query.isFetching} onClick={() => void query.refetch()}>
           {translate('retry')}
         </ManagerButton>

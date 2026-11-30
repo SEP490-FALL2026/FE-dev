@@ -1,4 +1,5 @@
 import type { ApprovalTabKey } from './enums'
+import { PolicyLibrary } from '~/entities/policy/components/policy-library'
 import { useSearchParams } from 'react-router'
 import { TicketView } from '~/entities/request/tickets/ticket-view'
 import { ApprovalAnnualBudgetView } from './annual-budget/views/approval-annual-budget-view'
@@ -40,5 +41,7 @@ export function ApprovalScreen({ itemId, onSelectTab, tab }: ApprovalScreenProps
       return <ApprovalMonitorView itemId={itemId} onSelectTab={onSelectTab} />
     case 'version-history':
       return <ApprovalVersionHistoryView itemId={itemId} onSelectTab={onSelectTab} />
+    case 'policies':
+      return <PolicyLibrary />
   }
 }

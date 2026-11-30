@@ -2,6 +2,7 @@ import { useQueryClient, type QueryKey } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { localizedErrorMessage, localizedSuccessMessage } from '~/shared/api/localized-messages'
 import { getMeGetQueryOptions } from '~/shared/api/generated/operations/me/me-get'
 import { getFinanceError } from '../../shared/finance-errors'
 import { recordFinanceRetry } from '../../shared/hooks/use-finance-retry'
@@ -72,9 +73,9 @@ export function usePurchasesFeedback(queryKeys: readonly QueryKey[], onSuccess?:
   const { t: translate } = useTranslation('financePurchases')
   const invalidate = () => Promise.all(queryKeys.map((queryKey) => queryClient.invalidateQueries({ queryKey })))
   return {
-    onSuccess: async () => {
+    onSuccess: async (result?: unknown) => {
       await invalidate()
-      toast.success(translateFinance('saved'), { id: 'finance-write' })
+      toast.success(localizedSuccessMessage(result) ?? translateFinance('saved'), { id: 'finance-write' })
       onSuccess?.()
     },
     onError: async (error: unknown) => {
@@ -86,9 +87,10 @@ export function usePurchasesFeedback(queryKeys: readonly QueryKey[], onSuccess?:
       }
       const specific = purchaseErrorKey(purchaseErrorCode(error))
       toast.error(
-        specific
-          ? translate(`errors.${specific}`)
-          : translateFinance(`errors.${failure.ambiguous ? 'ambiguous' : failure.key}`),
+        (failure.ambiguous ? undefined : localizedErrorMessage(error)) ??
+          (specific
+            ? translate(`errors.${specific}`)
+            : translateFinance(`errors.${failure.ambiguous ? 'ambiguous' : failure.key}`)),
         { id: 'finance-write' }
       )
     }

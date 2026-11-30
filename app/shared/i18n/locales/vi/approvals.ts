@@ -20,6 +20,7 @@ export const approvals = {
   next: 'Trang sau',
   requestId: 'Mã tra cứu: {{value}}',
   nav: {
+    policies: 'Thư viện chính sách',
     overview: 'Tổng quan',
     queue: 'Hàng chờ duyệt',
     annualBudget: 'Duyệt ngân sách năm',

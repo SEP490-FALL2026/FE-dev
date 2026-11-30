@@ -33,7 +33,7 @@ export function useReviewPeriodActions(periodId?: string, onClosed?: (periodId: 
     close: useBudgetReviewPeriodClose({
       mutation: {
         onSuccess: async (response) => {
-          await listFeedback.onSuccess()
+          await listFeedback.onSuccess(response)
           const id = response.data?.id
           if (id) onClosed?.(id)
         },

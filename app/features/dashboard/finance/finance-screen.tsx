@@ -1,4 +1,5 @@
 import type { FinanceTabKey } from './enums'
+import { PolicyLibrary } from '~/entities/policy/components/policy-library'
 import { useSearchParams } from 'react-router'
 import { TicketView } from '~/entities/request/tickets/ticket-view'
 import { FinanceAnnualProposalsView } from './annual-budget/views/finance-annual-proposals-view'
@@ -17,6 +18,11 @@ import { FinanceCatalogView } from './catalog/views/finance-catalog-view'
 import { FinanceOverviewView } from './overview/views/finance-overview-view'
 import { FinanceReviewPeriodsView } from './in-year-review/views/finance-review-periods-view'
 import { FinanceUnavailable } from './shared/components/finance-unavailable'
+import { FinanceAdjustmentsView } from './in-year-review/views/finance-adjustments-view'
+import { FinanceSeatChargesView } from './in-year-review/views/finance-seat-charges-view'
+import { FinanceOutOfProcessView } from './reconciliation/views/finance-out-of-process-view'
+import { FinanceVendorTaxView } from './vendor-tax/views/finance-vendor-tax-view'
+import { FinanceBudgetParametersView } from './budget-parameters/views/finance-budget-parameters-view'
 
 interface FinanceScreenProps {
   formatCurrency?: (value: number) => string
@@ -26,7 +32,7 @@ interface FinanceScreenProps {
 }
 
 export function FinanceScreen({ itemId, onSelectTab, tab }: FinanceScreenProps) {
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
   const ticketId = params.get('ticketId')
   if (ticketId) return <TicketView id={ticketId} onOpenRequest={(id) => onSelectTab('request-monitor', { id })} />
   const details = { itemId, onSelectTab }
@@ -67,8 +73,36 @@ export function FinanceScreen({ itemId, onSelectTab, tab }: FinanceScreenProps) 
       return <FinanceCommitmentReleaseView itemId={itemId} onSelectTab={onSelectTab} />
     case 'period-close':
       return <FinanceReviewPeriodsView {...details} />
+    case 'budget-adjustments':
+      return <FinanceAdjustmentsView />
+    case 'seat-charges':
+      return <FinanceSeatChargesView />
+    case 'out-of-process':
+      return <FinanceOutOfProcessView />
+    case 'vendor-tax':
+      return <FinanceVendorTaxView key={itemId ?? tab} itemId={itemId} />
+    case 'budget-parameters':
+      return <FinanceBudgetParametersView />
+    case 'policies':
+      return <PolicyLibrary />
     case 'saas-cost':
-      return <FinanceCatalogView itemId={itemId} onClose={() => onSelectTab('saas-cost')} />
+      return (
+        <FinanceCatalogView
+          itemId={itemId}
+          onClose={() => onSelectTab('saas-cost')}
+          view={(['applications', 'contracts', 'workspaces', 'renewals'] as const).find(
+            (value) => params.get('catalogView') === value
+          )}
+          onViewChange={(view) =>
+            setParams((previous) => {
+              const next = new URLSearchParams(previous)
+              next.set('catalogView', view)
+              next.delete('id')
+              return next
+            })
+          }
+        />
+      )
     default:
       return <FinanceUnavailable onSelectTab={onSelectTab} />
   }

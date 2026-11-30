@@ -51,7 +51,7 @@ export function BudgetVersionDetail({ itemId, onSelectTab }: BudgetViewProps & {
     mutation: {
       onError: feedback.onError,
       onSuccess: async (result) => {
-        await feedback.onSuccess()
+        await feedback.onSuccess(result)
         if (result.data?.version) onSelectTab?.('budget-negotiation', { id: result.data.version.id })
       }
     }

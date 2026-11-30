@@ -88,13 +88,18 @@ it('sends numeric values, preserves failed drafts and prevents duplicate saves',
   )
   fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
   fireEvent.change(screen.getByLabelText('Current value'), { target: { value: '7' } })
+  expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
+  fireEvent.change(screen.getByLabelText('Reason for the change'), {
+    target: { value: '  Updated operational policy  ' }
+  })
   fireEvent.click(screen.getByRole('button', { name: 'Save' }))
   await waitFor(() => expect(calls).toBe(1))
   expect(screen.getByRole('button', { name: 'Saving…' })).toBeDisabled()
-  expect(received).toEqual({ value: 7 })
+  expect(received).toEqual({ value: 7, reason: 'Updated operational policy' })
   release?.()
   await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled())
   expect(screen.getByLabelText('Current value')).toHaveValue(7)
+  expect(screen.getByLabelText('Reason for the change')).toHaveValue('  Updated operational policy  ')
   expect(calls).toBe(1)
 })
 
@@ -238,8 +243,9 @@ it('uses BE enum labels and sends the selected enum code', async () => {
   fireEvent.click(await screen.findByRole('button', { name: 'Sửa' }))
   fireEvent.click(screen.getByRole('radio', { name: 'Hằng tuần' }))
   expect(screen.getByRole('radio', { name: 'Hằng tuần' })).toBeChecked()
+  fireEvent.change(screen.getByLabelText('Lý do thay đổi'), { target: { value: 'Theo lịch vận hành đã duyệt' } })
   fireEvent.click(screen.getByRole('button', { name: 'Lưu' }))
-  await waitFor(() => expect(received).toEqual({ value: 'WEEKLY' }))
+  await waitFor(() => expect(received).toEqual({ value: 'WEEKLY', reason: 'Theo lịch vận hành đã duyệt' }))
 })
 
 it('keeps unsupported constraint kinds read only', async () => {
@@ -292,8 +298,11 @@ it('labels the AI provider modes and sends the selected contract code', async ()
   fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
   expect(screen.getByRole('radio', { name: 'Simulated — not AI' })).toBeChecked()
   fireEvent.click(screen.getByRole('radio', { name: 'Model service' }))
+  fireEvent.change(screen.getByLabelText('Reason for the change'), {
+    target: { value: 'Approved provider configuration' }
+  })
   fireEvent.click(screen.getByRole('button', { name: 'Save' }))
-  await waitFor(() => expect(received).toEqual({ value: 'MODEL' }))
+  await waitFor(() => expect(received).toEqual({ value: 'MODEL', reason: 'Approved provider configuration' }))
 })
 
 it('keeps Finance budget parameters read only for Super Admin', async () => {

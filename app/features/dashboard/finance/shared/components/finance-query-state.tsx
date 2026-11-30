@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { getMeGetQueryOptions } from '~/shared/api/generated/operations/me/me-get'
 import { getFinanceError } from '../finance-errors'
+import { localizedErrorMessage } from '~/shared/api/localized-messages'
 import { recordFinanceRetry, useFinanceRetry } from '../hooks/use-finance-retry'
 import { FinanceSkeleton, type FinanceSkeletonShape } from './finance-skeleton'
 
@@ -33,7 +34,7 @@ export function FinanceQueryState({
     const failure = getFinanceError(query.error)
     return (
       <div role='alert' className='space-y-3 rounded-xl border border-danger/25 bg-danger/5 p-6'>
-        <p className='text-sm'>{translate(`errors.${failure.key}`)}</p>
+        <p className='text-sm'>{localizedErrorMessage(query.error) ?? translate(`errors.${failure.key}`)}</p>
         {failure.key !== 'forbidden' && (
           <button
             type='button'

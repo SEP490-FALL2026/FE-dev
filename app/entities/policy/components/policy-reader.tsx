@@ -7,12 +7,16 @@ import { getPolicyListQueryKey } from '~/shared/api/generated/operations/policie
 import { policyAcknowledgementCreate } from '~/shared/api/generated/operations/policies/policy-acknowledgement-create'
 import { useApiWrite } from '~/shared/api/use-api-write'
 import { PolicyContent } from './policy-content'
+import { PolicyDownload } from './policy-download'
+import { localizedErrorMessage } from '~/shared/api/localized-messages'
+import { policyErrorCode } from '../policy-errors'
 
 export function PolicyReader({ code, version }: { code: string; version?: number }) {
   const { t } = useTranslation('policy')
   const query = usePolicyGet(code, version ? { version } : undefined)
   const policy = !query.isError ? query.data?.data : null
   const [consentedVersion, setConsentedVersion] = useState<number>()
+  const [downloadError, setDownloadError] = useState<unknown>(null)
   const action = useApiWrite({
     successMessage: t('gate.acknowledged'),
     mutationFn: async (seenVersion: number) => {
@@ -28,11 +32,18 @@ export function PolicyReader({ code, version }: { code: string; version?: number
       void query.refetch()
     }
   })
-  if (!policy)
+  if (!policy || downloadError) {
+    const error = downloadError ?? query.error
+    const unavailable = ['POLICY.NOT_PUBLISHED', 'POLICY.NOT_FOUND', 'POLICY.VERSION_NOT_FOUND'].includes(
+      policyErrorCode(error) ?? ''
+    )
     return (
-      <div className='space-y-3' role={query.isError ? 'alert' : 'status'}>
-        <p>{t(query.isPending ? 'gate.loading' : 'gate.loadError')}</p>
-        {!query.isPending && (
+      <div className='space-y-3' role={query.isError || downloadError ? 'alert' : 'status'}>
+        <p>
+          {localizedErrorMessage(error) ??
+            t(query.isPending ? 'gate.loading' : unavailable ? 'download.unavailable' : 'gate.loadError')}
+        </p>
+        {!query.isPending && !unavailable && (
           <button
             type='button'
             className='min-h-11 rounded-md border border-border px-4 text-sm'
@@ -44,6 +55,7 @@ export function PolicyReader({ code, version }: { code: string; version?: number
         )}
       </div>
     )
+  }
   const needsAcknowledgement = policy.isCurrent && policy.myAcknowledgement === POLICY_ACKNOWLEDGEMENT.PENDING
   return (
     <article className='space-y-6 rounded-lg border border-border/60 bg-surface p-5 sm:p-6'>
@@ -55,6 +67,12 @@ export function PolicyReader({ code, version }: { code: string; version?: number
         <p className='text-sm text-muted-foreground'>
           {policy.isCurrent ? t('library.current') : t('library.historical')}
         </p>
+        <PolicyDownload
+          key={`${policy.code}:${policy.versionNumber}`}
+          code={policy.code}
+          version={policy.versionNumber}
+          onUnavailable={setDownloadError}
+        />
       </header>
       <PolicyContent policy={policy} />
       {needsAcknowledgement && (

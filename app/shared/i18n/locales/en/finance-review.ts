@@ -124,6 +124,7 @@ export const financeReview = {
     withoutCostCenter: 'Of which without a Cost Center'
   },
   adjustments: {
+    verificationRequired: 'Check the adjustment list first',
     title: 'Budget adjustments',
     description:
       'Ask the Spending Approver to add, move, return or lower budget during the year. An adjustment can only be made once the cycle of the year is locked.',
@@ -162,6 +163,8 @@ export const financeReview = {
     cycleNotLockedOn: 'An adjustment can be made from the day after the submission deadline ({{date}}).'
   },
   parameters: {
+    reason: 'Reason for the change',
+    reasonHint: 'Explain the change in 1–500 characters.',
     items: {
       BUDGET_RESERVE_DEFAULT_PERCENT: {
         label: 'Default reserve of the annual budget',
@@ -188,6 +191,8 @@ export const financeReview = {
     editTitle: 'Change {{label}}',
     save: 'Save value',
     history: 'History',
+    changedBy: 'Changed by (account ID)',
+    notRecorded: 'Not recorded',
     historyEmpty: 'No change yet.',
     historyMore: 'Older values exist and are not shown.',
     range: 'Between {{min}} and {{max}}',
