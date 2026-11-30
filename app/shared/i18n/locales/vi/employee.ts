@@ -1,7 +1,33 @@
 import { employeeRequestExtras } from './employee-request-extras'
 import { employeeRequestAssignment } from './employee-request-assignment'
 import { employeeUi } from './employee-ui'
+import { deviceSoftware } from './role-contract-updates'
+import { employeeRequestBundle } from './employee-request-bundle'
 export const employee = {
+  requestPaging: {
+    range: '{{from}}–{{to}} trong {{total}} yêu cầu',
+    pageSize: 'Số yêu cầu mỗi trang',
+    perPage: '{{count}} yêu cầu / trang',
+    goTo: 'Đến trang {{page}}'
+  },
+  multipleSoftware: {
+    reasonHint: 'Lý do này áp dụng chung cho toàn bộ phần mềm trong yêu cầu.',
+    add: 'Thêm phần mềm',
+    item: 'Phần mềm {{position}}',
+    remove: 'Bỏ phần mềm {{position}}',
+    removeButton: 'Bỏ',
+    duplicate: 'Gói này đã được chọn. Hãy chọn gói khác hoặc bỏ mục trùng.',
+    sent: 'Đã gửi {{count}} yêu cầu phần mềm. Khi tiếp tục, chỉ các yêu cầu còn lại được gửi.'
+  },
+  requestBundle: employeeRequestBundle,
+  deviceSoftware,
+  requestUnavailable: 'Chức năng gửi yêu cầu và hoàn trả hiện chưa khả dụng cho tài khoản này.',
+  unsaved: {
+    title: 'Đổi loại yêu cầu?',
+    hint: 'Nội dung trong biểu mẫu chưa được lưu. Đổi loại yêu cầu sẽ xóa nội dung đang nhập.',
+    keep: 'Tiếp tục nhập',
+    discard: 'Bỏ nội dung và chuyển'
+  },
   policies: 'Chính sách',
   estimatedBudgetYear: 'Năm ngân sách tạm tính',
   extensionMonths: 'Số tháng gia hạn',
@@ -122,7 +148,7 @@ export const employee = {
     quickRequests: 'Tiếp tục xử lý yêu cầu',
     quickRequestsHint: 'Xem bản nháp đã lưu hoặc theo dõi yêu cầu đã gửi.',
     quickIssues: 'Hỗ trợ sử dụng phần mềm',
-    quickIssuesHint: 'Báo sự cố và theo dõi trao đổi với bộ phận hỗ trợ.',
+    quickIssuesHint: 'Báo sự cố và theo dõi trạng thái, kết quả xử lý.',
     account: 'Tài khoản của bạn',
     openHandovers: 'Việc bàn giao dữ liệu đang mở',
     savedDrafts: 'Bản nháp yêu cầu đã lưu',
@@ -227,6 +253,7 @@ export const employee = {
     returns: 'Yêu cầu hoàn trả'
   },
   softwareRights: {
+    actionsFor: 'Thao tác với {{name}}',
     view: 'Thời hạn quyền sử dụng',
     views: { current: 'Hiện tại và sắp có hiệu lực', ended: 'Đã kết thúc' },
     total: '{{count}} quyền sử dụng',
@@ -330,6 +357,8 @@ export const employee = {
   notificationFallback: 'Có cập nhật liên quan đến công việc của bạn',
   issues: 'Báo lỗi phần mềm',
   issueDetail: 'Chi tiết báo lỗi',
+  issueDuplicateOf: 'Phiếu báo lỗi gốc',
+  issueFollowUpOutsideApp: 'IT cần thêm thông tin. Việc trao đổi bổ sung được thực hiện ngoài ứng dụng.',
   reportIssue: 'Gửi báo lỗi',
   issueHint:
     'Chỉ báo lỗi quyền phần mềm đang được cấp cho bạn. Không nhập mật khẩu, khóa bản quyền hay dữ liệu nhạy cảm.',
@@ -440,7 +469,7 @@ export const employee = {
     AWAITING_REVOCATION: 'Chờ thu hồi',
     NEW: 'Mới tiếp nhận',
     IN_PROGRESS: 'Đang xử lý',
-    WAITING_REPORTER: 'Chờ bạn phản hồi',
+    WAITING_REPORTER: 'Chờ bổ sung thông tin',
     WAITING_PROVIDER: 'Chờ nhà cung cấp',
     RESOLVED: 'Đã xử lý',
     CLOSED: 'Đã đóng',

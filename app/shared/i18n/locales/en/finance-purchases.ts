@@ -36,6 +36,7 @@ export const financePurchases = {
     discrepancyEmpty: 'No discrepancy cases in this state.'
   },
   errors: {
+    lotAlreadyInvoiced: 'This license lot already has an invoice. Reload the invoice list before continuing.',
     sameDecider: 'You submitted this invoice yourself, so another person must sign it.',
     notSubmitted: 'The invoice is no longer waiting for a decision. The list has been reloaded.',
     alreadyClosed: 'The case is already closed. The list has been reloaded.',
@@ -60,6 +61,8 @@ export const financePurchases = {
     generic: 'The action failed. The data has been reloaded.'
   },
   invoice: {
+    poolExpected: 'Expected shared-pool amount',
+    poolVariance: 'Shared-pool invoice variance',
     title: 'Purchase invoices',
     description: 'Sign the invoices IT Admin submitted to release the money, or return them with a reason.',
     queue: 'Invoices',
@@ -94,9 +97,13 @@ export const financePurchases = {
     empty: 'No invoices in this state.',
     period: 'Period {{index}}/{{count}}',
     states: { SUBMITTED: 'Awaiting signature', CONFIRMED: 'Signed', RETURNED: 'Returned' },
-    labels: { NEW_PURCHASE: 'New purchase', PERIOD: 'Period', RENEWAL: 'Renewal' },
+    labels: { SEAT_PURCHASE: 'Seat purchase', NEW_PURCHASE: 'New purchase', PERIOD: 'Period', RENEWAL: 'Renewal' },
     matches: { MATCHED: 'Matches', PRICE_QUANTITY_EXCEPTION: 'Count or price differs' },
-    flagNames: { OVER_APPROVED: 'Over what was approved', OUTSIDE_TERM: 'Outside the approved term' },
+    flagNames: {
+      NO_EXPECTED_AMOUNT: 'No expected amount',
+      OVER_APPROVED: 'Over what was approved',
+      OUTSIDE_TERM: 'Outside the approved term'
+    },
     sources: { COMPANY_CARD: 'Company card', IT_ADVANCE: 'IT advance' },
     missingTitle: 'Periods without an invoice',
     missingHint:
@@ -115,6 +122,7 @@ export const financePurchases = {
     chargedTo: 'Cost Center charged',
     chargedCostCenter: 'Cost Center of the department that held the right',
     chargedNone: {
+      LICENSE_LOT: 'License lot; costs follow usage rights',
       REQUEST: 'Not allocated to a Cost Center (invoice of a failed grant)',
       SUBSCRIPTION: 'Subscription or shared-pool line; departments only bear seat-months'
     },
@@ -130,12 +138,13 @@ export const financePurchases = {
     signSubmit: 'Sign',
     signBody: 'Books {{spend}} as spend in month {{month}} of the period. This cannot be undone.',
     flagHints: {
+      NO_EXPECTED_AMOUNT: 'No price basis is available. Check the documents before signing.',
       OVER_APPROVED:
         'The amount is above what is left of the commitment or of the seats bought. The flag is for checking only; it does not block signing.',
       OUTSIDE_TERM: 'The month of the period is outside the approved term. Finance usually returns this invoice.'
     },
     sharedPool: 'Shared pool',
-    linkKinds: { REQUEST: 'Request', SUBSCRIPTION: 'Subscription' }
+    linkKinds: { LICENSE_LOT: 'License lot', REQUEST: 'Request', SUBSCRIPTION: 'Subscription' }
   },
   discrepancy: {
     title: 'Invoice discrepancies',
@@ -156,10 +165,13 @@ export const financePurchases = {
     reasonHint: 'Why the case ends this way (1–1000 characters).',
     states: { OPEN: 'Open', CLOSED: 'Closed' },
     outcomes: {
+      EXCHANGE_RATE_LINE_PRICE_UPDATED: 'Line price review for exchange rate',
       EXPLAINED: 'Explained',
       OUT_OF_PROCESS_SUSPECTED: 'Out-of-process spend suspected'
     },
     outcomeHints: {
+      EXCHANGE_RATE_LINE_PRICE_UPDATED:
+        'Asks the responsible IT Admin to review the line monthly price for exchange-rate or card-fee differences.',
       EXPLAINED:
         'There is a reason: extra purchase with grounds, vendor price change, or a vendor mistake already handled.',
       OUT_OF_PROCESS_SUSPECTED:
@@ -173,10 +185,10 @@ export const financePurchases = {
     quantityRow: 'Quantity',
     unitPriceRow: 'Original unit price',
     vndNote:
-      'A VND difference from the exchange rate or card fees does not open a case. The unit price is compared in the currency on the invoice.',
+      'For K2 invoices, the expected-amount threshold compares the net amount before tax. For exchange-rate or card-fee differences, choose line price review.',
     closedAt: 'Closed at',
     suspectedNote: 'The IT Admin received an account discrepancy to review.',
-    mismatchNames: { QUANTITY: 'Count', UNIT_PRICE: 'Unit price' }
+    mismatchNames: { EXPECTED_AMOUNT: 'Expected amount', QUANTITY: 'Count', UNIT_PRICE: 'Unit price' }
   },
   outOfProcess: {
     title: 'Out-of-process spend',

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ArrowLeft, Bug, MessageSquareWarning } from 'lucide-react'
 import { EmployeeFormStep } from '../../shared/components/employee-layout'
 import { EmployeeSelect } from '../../shared/components/employee-select'
@@ -28,6 +28,7 @@ export function EmployeeReportIssue({ onCreated, onBack }: { onCreated: (id: str
   // One large page keeps every assignment searchable in the picker; extra pages stay reachable below it.
   const options = useSaasIssueFormOptions({ page, pageSize: 100 })
   const [assignmentId, setAssignmentId] = useState('')
+  const submitting = useRef(false)
   const [category, setCategory] = useState<SubmitSaasIssueBodyDtoCategory>(ISSUE_CATEGORY.NO_ACCESS)
   const [impact, setImpact] = useState<SubmitSaasIssueBodyDtoImpact>(ISSUE_IMPACT.UNUSABLE)
   const feedback = useEmployeeFeedback([getSaasIssueListQueryKey()])
@@ -42,6 +43,9 @@ export function EmployeeReportIssue({ onCreated, onBack }: { onCreated: (id: str
         }
         await feedback.onSuccess()
         if (feedback.isActive()) onCreated(response.data.id)
+      },
+      onSettled: () => {
+        submitting.current = false
       }
     }
   })
@@ -62,15 +66,27 @@ export function EmployeeReportIssue({ onCreated, onBack }: { onCreated: (id: str
           className='space-y-5'
           onSubmit={(event) => {
             event.preventDefault()
-            if (mutation.isPending || feedback.blocked || !assignmentId) return
+            if (
+              submitting.current ||
+              mutation.isPending ||
+              feedback.blocked ||
+              options.isFetching ||
+              options.isError ||
+              !options.data?.data?.items.some((assignment) => assignment.assignmentId === assignmentId)
+            )
+              return
             const fields = new FormData(event.currentTarget)
+            const description = String(fields.get('description') ?? '').trim()
+            const occurredAt = new Date(String(fields.get('occurredAt') ?? ''))
+            if (!description || Number.isNaN(occurredAt.getTime())) return
+            submitting.current = true
             mutation.mutate({
               data: {
                 assignmentId,
                 category,
                 impact,
-                description: String(fields.get('description')).trim(),
-                occurredAt: new Date(String(fields.get('occurredAt'))).toISOString()
+                description,
+                occurredAt: occurredAt.toISOString()
               }
             })
           }}
@@ -176,7 +192,7 @@ export function EmployeeReportIssue({ onCreated, onBack }: { onCreated: (id: str
                 primary
                 type='submit'
                 busy={mutation.isPending}
-                disabled={!assignmentId || options.isError || feedback.blocked}
+                disabled={!assignmentId || options.isError || options.isFetching || feedback.blocked}
               >
                 {feedback.retrySeconds
                   ? translate('retryAfter', { seconds: feedback.retrySeconds })

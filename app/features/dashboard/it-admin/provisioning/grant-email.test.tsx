@@ -36,14 +36,14 @@ beforeEach(async () => {
   })
 })
 
-async function openGrant() {
+async function openGrant(allowSubmit = true) {
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <ProvisioningGrantQueue onCreated={vi.fn()} />
     </QueryClientProvider>
   )
   fireEvent.click(await screen.findByRole('button', { name: 'Start grant' }))
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Confirm' })).toBeEnabled())
+  if (allowSubmit) await waitFor(() => expect(screen.getByRole('button', { name: 'Confirm' })).toBeEnabled())
 }
 
 it('prefills the beneficiary work email and lets the server use it by default', async () => {
@@ -65,12 +65,14 @@ it('sends an alternative email entered by IT', async () => {
   })
 })
 
-it('warns when the beneficiary has no work email', async () => {
+it('blocks a missing work email even if IT enters another address or submits the form directly', async () => {
   workEmail = null
-  await openGrant()
+  await openGrant(false)
   expect(
-    screen.getByText(
-      'No work email on the employee profile. Ask a Super Admin to add one, or enter another company email.'
-    )
+    screen.getByText('No work email on the employee profile. Ask a Super Admin to add it before granting access.')
   ).toBeInTheDocument()
+  fireEvent.change(screen.getByLabelText('Account email'), { target: { value: 'other@company.example' } })
+  expect(screen.getByRole('button', { name: 'Confirm' })).toBeDisabled()
+  fireEvent.submit(screen.getByRole('button', { name: 'Confirm' }).closest('form')!)
+  expect(request.mock.calls.some(([config]) => config.method === 'POST')).toBe(false)
 })

@@ -13,6 +13,12 @@ const totals: BudgetSummaryTotalsItem = {
   committed: vnd('12600000'),
   spent: vnd('400000'),
   remaining: vnd('819700000'),
+  remainingBase: vnd('743900000'),
+  remainingWithReserve: vnd('819700000'),
+  effectiveBudget: { base: vnd('758000000'), reserve: vnd('75800000'), total: vnd('833800000'), adjustment: vnd('0') },
+  pendingSpend: vnd('1100000'),
+  runningUncommitted: vnd('0'),
+  noPriceRightCount: 0,
   costCenterCount: 8,
   overBudgetCount: 0
 }

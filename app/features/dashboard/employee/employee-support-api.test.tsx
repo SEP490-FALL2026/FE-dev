@@ -166,7 +166,8 @@ describe('Employee support and group contracts', () => {
     )
     const created = vi.fn()
     mount(<EmployeeReportIssue onCreated={created} onBack={vi.fn()} />, '/?tab=report-issue')
-    fireEvent.click(await screen.findByRole('radio', { name: 'Test Software · Standard' }))
+    fireEvent.click(await screen.findByRole('combobox', { name: /assignment/i }))
+    fireEvent.click(await screen.findByRole('option', { name: /Test Software/ }))
     fireEvent.change(screen.getByLabelText('Occurred at'), { target: { value: '2026-10-31T09:00' } })
     fireEvent.change(screen.getByLabelText('Description'), { target: { value: 'Cannot sign in' } })
     fireEvent.click(screen.getByRole('button', { name: 'Report issue' }))
@@ -174,25 +175,24 @@ describe('Employee support and group contracts', () => {
     expect(screen.getByRole('button', { name: 'Report issue' })).toBeDisabled()
     expect(created).not.toHaveBeenCalled()
   })
-  it('posts an issue reply once and refreshes the conversation only after confirmation', async () => {
-    const posted = vi.fn()
-    let entriesReads = 0
+  it('shows issue resolution as read only without loading a conversation', async () => {
+    const entries = vi.fn()
     server.use(
-      http.get('*/api/v1/saas-issues/:id', () => HttpResponse.json({ success: true, data: softwareIssue })),
+      http.get('*/api/v1/saas-issues/:id', () =>
+        HttpResponse.json({
+          success: true,
+          data: { ...softwareIssue, state: 'RESOLVED', resolution: 'Access restored' }
+        })
+      ),
       http.get('*/api/v1/saas-issues/:id/entries', () => {
-        entriesReads++
+        entries()
         return HttpResponse.json(pageResponse())
-      }),
-      http.post('*/api/v1/saas-issues/:id/messages', async ({ request }) => {
-        posted(await request.json())
-        return HttpResponse.json({ success: true, data: softwareIssue })
       })
     )
     mount(<EmployeeIssueDetail id={requestId} onBack={vi.fn()} />, '/?tab=issue-detail')
-    fireEvent.change(await screen.findByLabelText('Message'), { target: { value: 'Still unable to access' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Send reply' }))
-    await waitFor(() => expect(posted).toHaveBeenCalledWith({ body: 'Still unable to access' }))
-    await waitFor(() => expect(entriesReads).toBeGreaterThan(1))
-    expect(screen.getByLabelText('Message')).toHaveValue('')
+    expect(await screen.findByText('Access restored')).toBeVisible()
+    expect(screen.queryByRole('textbox', { name: 'Message' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /reply|reopen/i })).not.toBeInTheDocument()
+    expect(entries).not.toHaveBeenCalled()
   })
 })

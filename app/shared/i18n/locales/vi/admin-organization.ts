@@ -1,6 +1,10 @@
 import { adminDepartmentEditor } from './admin-department-editor'
 
 export const adminOrganization = {
+  itCoverage: 'Phân công xử lý IT hiện tại',
+  itSubstitute: 'IT được chỉ định làm thay',
+  itAdminUnavailable: 'IT phụ trách hiện không dùng được.',
+  coverageStates: { IN_CHARGE: 'IT phụ trách xử lý', SUBSTITUTE: 'IT làm thay xử lý', NONE: 'Chưa có IT xử lý' },
   ...adminDepartmentEditor,
   title: 'Cơ cấu tổ chức',
   subtitle: 'Quản lý phòng ban và trưởng phòng.',

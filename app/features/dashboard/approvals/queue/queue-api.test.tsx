@@ -113,6 +113,35 @@ it('keeps the queue compact and carries the batch into the request detail', asyn
   expect(onSelectTab).toHaveBeenCalledWith('request', { id: item.requestId, batch: batchId })
 })
 
+it('groups one-step items from a ticket and opens the ticket', async () => {
+  const ticketId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+  const onSelectTab = vi.fn()
+  const entries = [
+    { ...item, ticketRef: { id: ticketId, position: 1, itemCount: 2 }, routing: { mode: 'ONE_STEP' } },
+    {
+      ...item,
+      requestId: 'another-request',
+      stepId: 'step-2',
+      ticketRef: { id: ticketId, position: 2, itemCount: 2 },
+      routing: { mode: 'ONE_STEP' },
+      plan: { ...item.plan, applicationName: 'Second app' }
+    }
+  ]
+  setup(
+    async (config) => ({
+      config,
+      status: 200,
+      statusText: 'OK',
+      headers: {},
+      data: { success: true, data: { items: entries, pagination: { ...pagination, totalItems: 2, totalPages: 1 } } }
+    }),
+    onSelectTab
+  )
+  expect((await screen.findAllByText('Live application, Second app')).length).toBeGreaterThan(0)
+  fireEvent.click(screen.getAllByRole('button', { name: 'View details' })[0])
+  expect(onSelectTab).toHaveBeenCalledWith('request', { ticketId })
+})
+
 const needItem = {
   requestId: '12345678-1234-4234-8234-123456789012',
   stepId: 'need-step',

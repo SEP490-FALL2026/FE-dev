@@ -17,7 +17,7 @@ export function ManagerBudgetContext({ year, context }: { year: number; context:
     <ManagerSection title={translate('budgetCycle')}>
       <ManagerQueryState query={query} empty={!budget} emptyTitle={manager('budgetWorkspace.unavailable')} />
       {budget && (
-        <dl className='grid gap-4 text-sm sm:grid-cols-4'>
+        <dl className='grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2 xl:grid-cols-4'>
           <div>
             <dt className='text-xs text-muted-foreground'>{translate('budgetCycle')}</dt>
             <dd>
@@ -31,18 +31,18 @@ export function ManagerBudgetContext({ year, context }: { year: number; context:
           {cycle && (
             <>
               <div>
-                <dt className='text-xs text-muted-foreground'>{translate('submissionDue')}</dt>
+                <dt className='text-right text-xs text-muted-foreground'>{translate('submissionDue')}</dt>
                 <dd className='text-right font-mono tabular-nums'>{formatDate(cycle.submissionDeadline)}</dd>
               </div>
               <div>
-                <dt className='text-xs text-muted-foreground'>{translate('approvalDue')}</dt>
+                <dt className='text-right text-xs text-muted-foreground'>{translate('approvalDue')}</dt>
                 <dd className='text-right font-mono tabular-nums'>{formatDate(cycle.decisionDeadline)}</dd>
               </div>
             </>
           )}
           {budget.effectiveBudget && (
             <div>
-              <dt className='text-xs text-muted-foreground'>{translate('effectiveBudget')}</dt>
+              <dt className='text-right text-xs text-muted-foreground'>{translate('effectiveBudget')}</dt>
               <dd className='text-right font-mono tabular-nums'>
                 <ManagerMoney money={budget.effectiveBudget.total} />
               </dd>
@@ -63,16 +63,50 @@ export function ManagerBudgetContext({ year, context }: { year: number; context:
             baseline.data?.data?.departments.map((department) => (
               <div key={department.departmentId} className='space-y-3 py-3'>
                 <p className='text-sm'>{department.departmentName}</p>
+                <p className='text-right font-mono text-xs text-muted-foreground tabular-nums'>
+                  {translate('baselineRows', {
+                    count: department.software.length,
+                    total: formatNumber(department.softwareTotal)
+                  })}
+                </p>
                 {department.software.map((software) => (
                   <div
-                    key={software.subscriptionId}
-                    className='flex flex-wrap justify-between gap-3 border-b border-border/40 py-2 text-sm'
+                    key={`${software.subscriptionId}:${software.planId}`}
+                    className='space-y-3 border-b border-border/40 py-3 text-sm'
                   >
-                    <span className='min-w-0 flex-1 truncate' title={`${software.application} · ${software.plan}`}>
+                    <p className='truncate font-medium' title={`${software.application} · ${software.plan}`}>
                       {software.application} · {software.plan}
-                    </span>
-                    <span className='font-mono tabular-nums'>{formatNumber(software.seatsAssigned)}</span>
-                    <ManagerMoney money={software.estimatedAnnualCost} />
+                    </p>
+                    <dl className='grid grid-cols-2 gap-4 sm:grid-cols-4'>
+                      <div>
+                        <dt className='text-right text-xs text-muted-foreground'>{translate('baselinePurchased')}</dt>
+                        <dd className='mt-1 text-right font-mono tabular-nums'>
+                          {software.seatsPurchased == null
+                            ? manager('notReported')
+                            : formatNumber(software.seatsPurchased)}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className='text-right text-xs text-muted-foreground'>{translate('baselineAssigned')}</dt>
+                        <dd className='mt-1 text-right font-mono tabular-nums'>
+                          {formatNumber(software.seatsAssigned)}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className='text-right text-xs text-muted-foreground'>
+                          {translate('baselineMonthlyPrice')}
+                        </dt>
+                        <dd className='mt-1 text-right font-mono tabular-nums'>
+                          <ManagerMoney money={software.monthlyUnitPrice} />
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className='text-right text-xs text-muted-foreground'>{translate('baselineAnnualCost')}</dt>
+                        <dd className='mt-1 text-right font-mono tabular-nums'>
+                          <ManagerMoney money={software.estimatedAnnualCost} />
+                        </dd>
+                      </div>
+                    </dl>
                   </div>
                 ))}
               </div>

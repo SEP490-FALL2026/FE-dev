@@ -1,5 +1,13 @@
 import { requestPersonnel } from './request-personnel'
+import { requestTickets } from './request-tickets'
+import { requestProgress } from './request-progress'
 export const requestFlow = {
+  ticket: requestTickets,
+  baselinePurchased: 'Seat đã mua',
+  baselineAssigned: 'Seat đã gán',
+  baselineMonthlyPrice: 'Giá tháng mỗi seat',
+  baselineAnnualCost: 'Chi phí năm dự kiến',
+  progress: requestProgress,
   proposalForm: {
     existing: 'Ứng dụng đã có, tôi cần xin thêm gói khác',
     search: 'Tìm ứng dụng',
@@ -61,15 +69,23 @@ export const requestFlow = {
   longTerm: 'Dùng lâu dài',
   termHint: 'Nhập từ 1 đến {{max}} tháng, hoặc chọn dùng lâu dài (chỉ dành cho nhân viên chính thức).',
   termHintRequired: 'Bắt buộc, từ 1 đến {{max}} tháng.',
+  termHintK1: 'Gói K1 tháng: từ 1 đến 9 tháng. Gói K1 năm: đúng 12 tháng; hợp đồng nhân sự phải còn đủ 12 tháng.',
+  planBoundToDevice: 'Phần mềm này đi theo máy công ty. Hãy liên hệ IT Admin để được hỗ trợ.',
+  employeeNotStarted: 'Nhân viên chưa tới ngày bắt đầu làm việc nên chưa thể thực hiện thao tác này.',
+  vendorChargeUntilRenewal: 'Nhà cung cấp thu tới {{date}} (ước tính)',
+  baselineRows: 'Hiển thị {{count}} / {{total}} dòng thuê bao và gói',
+  awaitingItAdmin: 'Đang chờ Super Admin phân công IT Admin phụ trách.',
   monthsValue: '{{count}} tháng',
   termRefusal: {
     TERM_REQUIRED: 'Vui lòng nhập thời gian sử dụng (số tháng).',
     TERM_MONTHS_OUT_OF_RANGE:
-      'Thời gian sử dụng phải là số tháng nguyên: 1 đến 9 với gói mua theo tháng, 1 đến 12 với các gói còn lại.',
+      'Thời gian sử dụng phải là số tháng nguyên: K1 tháng từ 1 đến 9, K1 năm đúng 12; các gói còn lại từ 1 đến 12.',
     TERM_NOT_ASKED: 'Gói này mua một lần nên không cần nhập thời gian sử dụng.',
     TERM_LONG_TERM_NOT_ALLOWED:
       'Nhà thầu, cộng tác viên hoặc thực tập sinh chỉ được cấp quyền theo số tháng. Vui lòng nhập số tháng sử dụng.',
-    TERM_CONTRACT_ENDED: 'Hợp đồng của người này đã kết thúc nên không thể cấp quyền.'
+    TERM_CONTRACT_ENDED: 'Hợp đồng của người này đã kết thúc nên không thể cấp quyền.',
+    K1_ANNUAL_TERM_FIXED: 'Gói K1 năm yêu cầu thời gian sử dụng đúng 12 tháng.',
+    K1_ANNUAL_CONTRACT_TOO_SHORT: 'Hợp đồng nhân sự còn dưới 12 tháng nên không thể xin gói K1 năm.'
   },
   termCutAt: 'Quyền kết thúc sớm ngày {{date}} vì hợp đồng nhân sự hết hạn.',
   supplementTermNotReduced: 'Thời gian sử dụng mới phải ngắn hơn thời gian hiện tại.',
@@ -94,6 +110,7 @@ export const requestFlow = {
   TWO_STEP: 'Duyệt nhu cầu và duyệt chi',
   unknown: 'Chưa có thông tin',
   timeline: 'Lịch sử yêu cầu',
+  businessReason: 'Lý do nghiệp vụ',
   noEvents: 'Chưa có sự kiện',
   retry: 'Thử lại',
   loading: 'Đang tải…',

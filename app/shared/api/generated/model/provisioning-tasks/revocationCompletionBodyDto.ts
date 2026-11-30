@@ -11,6 +11,11 @@ import type { RevocationCompletionBodyDtoK1Checklist } from './revocationComplet
 import type { RevocationCompletionBodyDtoKeyDisposition } from './revocationCompletionBodyDtoKeyDisposition'
 
 export interface RevocationCompletionBodyDto {
+  /**
+   * At most 3 uploaded evidence files with purpose PROVISIONING_EVIDENCE. Optional; text evidence rules are unchanged.
+   * @maxItems 20
+   */
+  evidenceDocumentIds?: string[]
   completion: RevocationCompletionBodyDtoCompletion
   /** @maxLength 2000 */
   evidence?: string

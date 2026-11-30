@@ -7,35 +7,77 @@ import type { ManagerChoice } from '../../shared/components/manager-choice-selec
 
 export function ManagerGroupConfirmation({
   body,
+  additionalBodies = [],
+  labels = [],
   people,
   blocked,
   busy,
+  retrySeconds = 0,
   onConfirm,
   onCancel
 }: {
   body: GroupBodyDto
+  additionalBodies?: readonly GroupBodyDto[]
+  labels?: readonly string[]
   people: readonly ManagerChoice[]
   blocked: boolean
   busy: boolean
+  retrySeconds?: number
   onConfirm: () => void
   onCancel: () => void
 }) {
   const { t: translate } = useTranslation('manager')
-  const { t: flow } = useTranslation('requestFlow')
-  const { t: employeeTranslate } = useTranslation('employee')
+  const bodies = [body, ...additionalBodies]
   const query = useQuery({
-    queryKey: ['manager-group-check', body],
-    queryFn: ({ signal }) => groupRequestCheck(body, undefined, signal),
+    queryKey: ['manager-group-check', bodies],
+    queryFn: ({ signal }) => Promise.all(bodies.map((item) => groupRequestCheck(item, undefined, signal))),
     retry: false
   })
-  const check = !query.isError ? query.data?.data : null
+  const checks = !query.isError ? query.data?.map((response) => response.data) : undefined
   const eligible =
-    check?.plan.eligible === true &&
-    !check.tooManyLines &&
-    !check.tooFewLines &&
-    !check.termRefusal &&
-    check.lines.length === body.lines.length &&
-    check.lines.every((line) => line.ok === true && body.lines.some((person) => person.employeeId === line.employeeId))
+    checks?.length === bodies.length &&
+    checks.every(
+      (check, index) =>
+        check?.plan.eligible === true &&
+        !check.tooManyLines &&
+        !check.tooFewLines &&
+        !check.termRefusal &&
+        check.lines.length === bodies[index].lines.length &&
+        check.lines.every(
+          (line) => line.ok === true && bodies[index].lines.some((person) => person.employeeId === line.employeeId)
+        )
+    )
+  return (
+    <div className='space-y-4'>
+      <ManagerQueryState query={query} />
+      {checks?.map(
+        (check, index) =>
+          check && <ManagerGroupCheck key={bodies[index].planId} check={check} people={people} label={labels[index]} />
+      )}
+      <div className='flex flex-wrap justify-end gap-3'>
+        <ManagerButton disabled={busy} onClick={onCancel}>
+          {translate('cancel')}
+        </ManagerButton>
+        <ManagerButton primary busy={busy} disabled={blocked || !eligible || query.isFetching} onClick={onConfirm}>
+          {retrySeconds ? translate('retryAfter', { seconds: retrySeconds }) : translate('confirm')}
+        </ManagerButton>
+      </div>
+    </div>
+  )
+}
+
+function ManagerGroupCheck({
+  check,
+  people,
+  label
+}: {
+  check: NonNullable<Awaited<ReturnType<typeof groupRequestCheck>>['data']>
+  people: readonly ManagerChoice[]
+  label?: string
+}) {
+  const { t: translate } = useTranslation('manager')
+  const { t: flow } = useTranslation('requestFlow')
+  const { t: employeeTranslate } = useTranslation('employee')
   const failures = new Map<string | null, ManagerChoice[]>()
   for (const line of check?.lines ?? []) {
     if (line.ok) continue
@@ -47,7 +89,7 @@ export function ManagerGroupConfirmation({
   }
   return (
     <div className='space-y-4'>
-      <ManagerQueryState query={query} />
+      {label && <h3 className='font-medium'>{label}</h3>}
       {check && (
         <>
           <ManagerMoney money={check.pricing.amount} />
@@ -87,14 +129,6 @@ export function ManagerGroupConfirmation({
           ))}
         </>
       )}
-      <div className='flex flex-wrap justify-end gap-3'>
-        <ManagerButton disabled={busy} onClick={onCancel}>
-          {translate('cancel')}
-        </ManagerButton>
-        <ManagerButton primary busy={busy} disabled={blocked || !eligible || query.isFetching} onClick={onConfirm}>
-          {translate('confirm')}
-        </ManagerButton>
-      </div>
     </div>
   )
 }

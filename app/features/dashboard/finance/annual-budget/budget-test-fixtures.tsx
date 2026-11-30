@@ -3,7 +3,6 @@ import { render } from '@testing-library/react'
 import { AxiosHeaders, type InternalAxiosRequestConfig } from 'axios'
 import type { ReactNode } from 'react'
 import type { VersionResponseDtoDataVersion } from '~/shared/api/generated/model/budget-versions/versionResponseDtoDataVersion'
-import type { VersionLinePageResponseDtoDataItemsItem } from '~/shared/api/generated/model/budget-versions/versionLinePageResponseDtoDataItemsItem'
 import { i18n, setAppLanguage } from '~/shared/i18n/i18n'
 import { financeBudget } from '~/shared/i18n/locales/en/finance-budget'
 
@@ -25,7 +24,10 @@ export const apiVersion: VersionResponseDtoDataVersion = {
   reserveReason: null,
   defaultReserve: { amount: '900719925474099.325', currency: 'USD' },
   total: exactMoney,
-  quarters: null,
+  carriedOverNextYear: { amount: '0', currency: 'USD' },
+  belowCarriedOver: false,
+  carriedOverShortfall: { amount: '0', currency: 'USD' },
+  noProposalSubmitted: false,
   reason: null,
   decision: null,
   createdBy: null,
@@ -35,7 +37,7 @@ export const apiVersion: VersionResponseDtoDataVersion = {
   neverCurrent: false,
   expiredAt: null
 }
-export const apiLine: VersionLinePageResponseDtoDataItemsItem = {
+export const apiLine = {
   position: 1,
   proposalPosition: 1,
   description: 'API plan line',
@@ -67,6 +69,19 @@ const explanationFile = {
 /** Side lists a budget view loads; a version has one explanation file unless `versionFiles` is false. */
 export function budgetSideList(config: InternalAxiosRequestConfig, versionFiles = true) {
   const path = config.url?.split('?')[0] ?? ''
+  if (/\/budget-cycles\/\d{4}$/.test(path)) {
+    return apiResponse(config, {
+      year: Number(path.split('/').at(-1)),
+      status: 'LOCKED',
+      annualCeiling: exactMoney,
+      sharedPoolReserve: { amount: '0', currency: exactMoney.currency },
+      available: exactMoney,
+      submissionDeadline: '2026-12-15',
+      decisionDeadline: '2026-12-31',
+      openedAt: '2026-11-01T00:00:00Z',
+      priorities: null
+    })
+  }
   if (!/\/attachments$|\/plans$/.test(path)) return undefined
   const items = versionFiles && /\/budget-versions\/[^/]+\/attachments$/.test(path) ? [explanationFile] : []
   return apiResponse(config, {

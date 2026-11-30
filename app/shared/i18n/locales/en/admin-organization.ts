@@ -1,6 +1,14 @@
 import { adminDepartmentEditor } from './admin-department-editor'
 
 export const adminOrganization = {
+  itCoverage: 'Current IT coverage',
+  itSubstitute: 'Appointed substitute IT Admin',
+  itAdminUnavailable: 'The responsible IT Admin is currently unavailable.',
+  coverageStates: {
+    IN_CHARGE: 'Handled by the responsible IT Admin',
+    SUBSTITUTE: 'Handled by the appointed substitute',
+    NONE: 'No IT Admin available'
+  },
   ...adminDepartmentEditor,
   title: 'Organization',
   subtitle: 'Manage departments and leadership.',

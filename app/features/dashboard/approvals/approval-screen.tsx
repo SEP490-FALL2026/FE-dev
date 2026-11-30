@@ -1,4 +1,6 @@
 import type { ApprovalTabKey } from './enums'
+import { useSearchParams } from 'react-router'
+import { TicketView } from '~/entities/request/tickets/ticket-view'
 import { ApprovalAnnualBudgetView } from './annual-budget/views/approval-annual-budget-view'
 import { ApprovalMonitorView } from './monitor/views/approval-monitor-view'
 import { ApprovalInYearView } from './in-year/views/approval-in-year-view'
@@ -17,6 +19,10 @@ interface ApprovalScreenProps {
 }
 
 export function ApprovalScreen({ itemId, onSelectTab, tab }: ApprovalScreenProps) {
+  const [params] = useSearchParams()
+  const ticketId = params.get('ticketId')
+  if (ticketId)
+    return <TicketView id={ticketId} decisionKind='spend' onOpenRequest={(id) => onSelectTab('request', { id })} />
   switch (tab) {
     case 'overview':
       return <ApprovalsOverviewView onSelectTab={onSelectTab} />

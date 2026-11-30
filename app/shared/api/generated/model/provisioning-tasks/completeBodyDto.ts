@@ -8,6 +8,11 @@
 import type { CompleteBodyDtoK1Checklist } from './completeBodyDtoK1Checklist'
 
 export interface CompleteBodyDto {
+  /**
+   * At most 3 uploaded evidence files with purpose PROVISIONING_EVIDENCE. Optional; the evidence note remains required.
+   * @maxItems 20
+   */
+  evidenceDocumentIds?: string[]
   /** @maxLength 2000 */
   evidence?: string
   licenseKeyId?: string

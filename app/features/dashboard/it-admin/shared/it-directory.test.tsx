@@ -37,7 +37,7 @@ it('lazily selects an active department then a working technical member by real 
   const select = vi.fn()
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <ItDirectoryLookup mode='employee' onSelect={select} />
+      <ItDirectoryLookup value='' mode='employee' onSelect={select} />
     </QueryClientProvider>
   )
   expect(calls).toEqual([])

@@ -9,20 +9,54 @@ import { CATALOG_KIND } from '../enums/catalog-kind'
 
 const PAGE_SIZE = 20
 const MAX_PAGE_SIZE = 100
+export type CatalogKind = '' | (typeof CATALOG_KIND)[keyof typeof CATALOG_KIND]
+
+export function ManagerCatalogKind({
+  value,
+  onChange,
+  disabled
+}: {
+  value: CatalogKind
+  onChange: (value: CatalogKind) => void
+  disabled: boolean
+}) {
+  const { t: translate } = useTranslation('employee')
+  const { t: manager } = useTranslation('manager')
+  return (
+    <ManagerField label={translate('catalog.kind')}>
+      <ManagerSelect
+        aria-label={translate('catalog.kind')}
+        value={value}
+        disabled={disabled}
+        placeholder={manager('ui.placeholders.kind')}
+        options={[
+          { value: '', label: translate('catalog.allKinds') },
+          ...enumOptions(Object.values(CATALOG_KIND), (option) => translate(`catalog.kinds.${option}`))
+        ]}
+        onChange={(next) => onChange(Object.values(CATALOG_KIND).find((option) => option === next) ?? '')}
+      />
+    </ManagerField>
+  )
+}
 
 /** Requestable application picker: server search by name/vendor, optional kind filter, "load more" grows the page. */
 export function ManagerCatalogApplication({
   value,
   onChange,
-  disabled
+  disabled,
+  kind: controlledKind,
+  hideKindFilter = false
 }: {
   value: WorkspaceChoice | null
   onChange: (choice: WorkspaceChoice) => void
   disabled: boolean
+  kind?: CatalogKind
+  hideKindFilter?: boolean
 }) {
   const { t: translate } = useTranslation('employee')
   const { t: manager } = useTranslation('manager')
-  const [kind, setKind] = useState<'' | (typeof CATALOG_KIND)[keyof typeof CATALOG_KIND]>('')
+  const [localKind, setKind] = useState<CatalogKind>('')
+  const kind = controlledKind ?? localKind
   const [search, setSearch] = useState('')
   const [pageSize, setPageSize] = useState(PAGE_SIZE)
   const debounced = useDebouncedValue(search, 300)
@@ -33,9 +67,10 @@ export function ManagerCatalogApplication({
   const items = !query.isError ? (query.data?.data?.items ?? []) : []
   const pagination = !query.isError ? query.data?.data?.pagination : undefined
   return (
-    <div className='grid min-w-0 gap-x-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,12rem)]'>
+    <div className={hideKindFilter ? 'min-w-0' : 'grid min-w-0 gap-x-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,12rem)]'}>
       <ManagerField label={translate('catalog.application')}>
         <ManagerSelect
+          aria-label={translate('catalog.application')}
           value={value?.value ?? ''}
           selectedLabel={value?.label}
           required
@@ -61,21 +96,16 @@ export function ManagerCatalogApplication({
           }}
         />
       </ManagerField>
-      <ManagerField label={translate('catalog.kind')}>
-        <ManagerSelect
+      {!hideKindFilter && (
+        <ManagerCatalogKind
           value={kind}
           disabled={disabled}
-          placeholder={manager('ui.placeholders.kind')}
-          options={[
-            { value: '', label: translate('catalog.allKinds') },
-            ...enumOptions(Object.values(CATALOG_KIND), (option) => translate(`catalog.kinds.${option}`))
-          ]}
           onChange={(next) => {
-            setKind(Object.values(CATALOG_KIND).find((option) => option === next) ?? '')
+            setKind(next)
             setPageSize(PAGE_SIZE)
           }}
         />
-      </ManagerField>
+      )}
     </div>
   )
 }

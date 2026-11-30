@@ -6,6 +6,8 @@ import { useBudgetVersionGet } from '~/shared/api/generated/operations/budget-ve
 import { useBudgetVersionUpdate } from '~/shared/api/generated/operations/budget-versions/budget-version-update'
 import { useBudgetVersionSend } from '~/shared/api/generated/operations/budget-versions/budget-version-send'
 import { useBudgetVersionCreate } from '~/shared/api/generated/operations/budget-versions/budget-version-create'
+import { useBudgetCycleGet } from '~/shared/api/generated/operations/budget-cycles/budget-cycle-get'
+import { CycleResponseDtoDataStatus } from '~/shared/api/generated/model/budget-cycles'
 import { AdminFormDialog as FinanceFormDialog } from '~/shared/ui/form-dialog'
 import {
   FinanceButton,
@@ -27,8 +29,14 @@ import { BudgetAttachments, attachmentPageSize } from './budget-attachments'
 
 export function BudgetVersionDetail({ itemId, onSelectTab }: BudgetViewProps & { itemId: string }) {
   const { t: translate, i18n } = useTranslation('financeBudget')
+  const { t: financeTranslate } = useTranslation('finance')
   const query = useBudgetVersionGet(itemId)
   const version = query.data?.data?.version
+  const cycleQuery = useBudgetCycleGet(version?.year ?? 0, {
+    query: { enabled: Boolean(version && canEditVersion(version.state)) }
+  })
+  const cycleLocked = cycleQuery.data?.data?.status === CycleResponseDtoDataStatus.LOCKED
+  const canSend = cycleLocked && !cycleQuery.isFetching && !cycleQuery.isError
   // Same params as the attachment list below, so both share one cached request.
   const attachmentsQuery = useBudgetVersionAttachmentList(itemId, { page: 1, pageSize: attachmentPageSize })
   const hasExplanationFile =
@@ -216,17 +224,27 @@ export function BudgetVersionDetail({ itemId, onSelectTab }: BudgetViewProps & {
               </dl>
             )}
             <div className='flex flex-wrap gap-2 border-t border-border/60 pt-4'>
+              {canEditVersion(version.state) && cycleQuery.isError && (
+                <FinanceQueryState query={cycleQuery}>{null}</FinanceQueryState>
+              )}
+              {canEditVersion(version.state) && cycleQuery.isSuccess && !cycleLocked && (
+                <p role='status' className='w-full text-sm text-muted-foreground'>
+                  {financeTranslate('errors.cycleNotLocked')}
+                </p>
+              )}
               {canEditVersion(version.state) && !version.detachedAt && (
                 <>
-                  <FinanceButton
-                    variant='primary'
-                    disabled={!hasExplanationFile}
-                    title={hasExplanationFile ? undefined : translate('attachments.explanationRequired')}
-                    onClick={() => setDialog('send')}
-                  >
-                    <Send aria-hidden className='size-4' strokeWidth={1.5} />
-                    {translate('actions.send')}
-                  </FinanceButton>
+                  {canSend && (
+                    <FinanceButton
+                      variant='primary'
+                      disabled={!hasExplanationFile || !canSend || query.isFetching || query.isError}
+                      title={hasExplanationFile ? undefined : translate('attachments.explanationRequired')}
+                      onClick={() => setDialog('send')}
+                    >
+                      <Send aria-hidden className='size-4' strokeWidth={1.5} />
+                      {translate('actions.send')}
+                    </FinanceButton>
+                  )}
                   <FinanceButton onClick={() => setDialog('edit')}>
                     <Pencil aria-hidden className='size-4' strokeWidth={1.5} />
                     {translate('actions.edit')}
@@ -268,6 +286,7 @@ export function BudgetVersionDetail({ itemId, onSelectTab }: BudgetViewProps & {
           title={translate('actions.send')}
           pending={sendMutation.isPending}
           submitDisabled={
+            !canSend ||
             query.isError ||
             query.isFetching ||
             !version ||
@@ -279,6 +298,7 @@ export function BudgetVersionDetail({ itemId, onSelectTab }: BudgetViewProps & {
           submitLabel={translate('actions.confirmSend')}
           onSubmit={(event) => {
             event.preventDefault()
+            if (!canSend || sendMutation.isPending) return
             sendMutation.mutate({ id: itemId })
           }}
         >

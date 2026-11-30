@@ -29,7 +29,9 @@ export function ParameterInput({
             *
           </span>
         </legend>
-        <p className='text-xs text-muted-foreground'>{presentation.description(parameter.key)}</p>
+        <p className='text-xs text-muted-foreground'>
+          {presentation.description(parameter.key, parameter.description)}
+        </p>
         <div className='flex flex-wrap gap-2'>
           {constraints.options.map((option) => (
             <label

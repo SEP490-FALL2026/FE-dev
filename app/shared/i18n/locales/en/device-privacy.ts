@@ -1,4 +1,17 @@
 export const devicePrivacy = {
+  stopRequest: {
+    action: 'Request collection stop',
+    hint: 'Ask IT to stop collection on this device. Collection stops after IT completes the request.',
+    pending: 'A collection stop request is awaiting IT.',
+    sent: 'Your request has been sent to IT. Collection has not stopped yet.',
+    uncertain: 'The request outcome is unknown. Check the current device status before trying again.',
+    invalid: {
+      DUPLICATE: 'A collection stop request is already awaiting IT.',
+      ALREADY_STOPPED: 'Collection on this registration has already stopped.',
+      REGISTRATION_ENDED: 'This device registration has ended.',
+      unknown: 'The stop request was not accepted. Review the current device status.'
+    }
+  },
   devices: 'My company devices',
   devicesHint: 'Review the data collected from each company device registered to you.',
   emptyDevices: 'No company devices registered to you',
@@ -67,6 +80,7 @@ export const devicePrivacy = {
     missing: 'This device or registration is no longer available to you.',
     conflict: 'The registration or notice has changed. Review the latest information before confirming again.',
     signature: 'IT must record the signed notice before you can acknowledge it.',
+    noCollector: 'This device has no collector installed, so acknowledgement is not required.',
     ended: 'This registration has ended. Reload your device list.',
     already: 'This notice has already been acknowledged. Review the updated device status.',
     validation: 'The confirmation could not be accepted. Reload and review the current notice.',
@@ -75,6 +89,7 @@ export const devicePrivacy = {
   },
   values: {
     UNACKNOWLEDGED: 'Awaiting acknowledgement',
+    NOT_REQUIRED: 'Acknowledgement not required',
     ACKNOWLEDGED: 'Acknowledged',
     STOPPED: 'Collection stopped',
     ENDED: 'Registration ended',
@@ -100,6 +115,7 @@ export const devicePrivacy = {
     WEEKLY: 'Weekly'
   },
   blocked: {
+    COLLECTOR_NOT_INSTALLED: 'This device has no collector installed, so acknowledgement is not required.',
     SIGNATURE_RECORD_MISSING: 'A signed notice must be recorded first.',
     NOTICE_NOT_PUBLISHED: 'No monitoring notice has been published.',
     REGISTRATION_ENDED: 'This registration has ended.',

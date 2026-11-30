@@ -7,6 +7,11 @@
  */
 
 export interface AccessCutBodyDto {
+  /**
+   * At most 3 uploaded evidence files with purpose ACCESS_CUT_EVIDENCE. Optional; the evidence note remains required.
+   * @maxItems 20
+   */
+  evidenceDocumentIds?: string[]
   /** A calendar date as YYYY-MM-DD; it must exist (2026-02-30 is refused). */
   accessCutOn: string
   /** @maxLength 2000 */

@@ -48,7 +48,7 @@ export function AdjustmentCreateDialog({ onClose }: { onClose: () => void }) {
   const [costChange, setCostChange] = useState(false)
   const [deadline, setDeadline] = useState<string | null>(null)
   const cycleQuery = useBudgetCycleGet(Number(year), { query: { enabled: /^\d{4}$/.test(year), retry: false } })
-  const { create } = useAdjustmentActions(onClose)
+  const { create } = useAdjustmentActions(Number(year), onClose)
   // A supplement and a ceiling reduction are capped by the part of the ceiling nobody holds yet.
   const needsUnallocated =
     kind === CreateAdjustmentBodyDtoKind.SUPPLEMENT || kind === CreateAdjustmentBodyDtoKind.CEILING_REDUCTION
@@ -60,7 +60,7 @@ export function AdjustmentCreateDialog({ onClose }: { onClose: () => void }) {
   const shape = adjustmentShape[kind]
   const yearNumber = Number(year)
   const yearValid = Number.isInteger(yearNumber) && yearNumber >= MIN_YEAR && yearNumber <= MAX_YEAR
-  const amountValid = isDecimal(amount) && Number(amount) > 0
+  const amountValid = isDecimal(amount) && /[1-9]/.test(amount)
   const sameCostCenter = shape.from && shape.to && Boolean(fromId) && fromId === toId
   // BE only takes an adjustment once the cycle of the year is locked; a year with no cycle is left to the API.
   const cycle = cycleQuery.data?.data

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -16,6 +16,7 @@ import { ACCESS_REQUEST_ROUTING } from '../enums/access-request-routing'
 
 import type { AccessRequestResponseDtoDataRequest } from '~/shared/api/generated/model/access-requests/accessRequestResponseDtoDataRequest'
 import { SPEND_STAGE } from '../enums/spend-stage'
+import { invalidateRequestMutation } from '../request-query-invalidation'
 
 export function RequestRevision({
   id,
@@ -29,11 +30,17 @@ export function RequestRevision({
   departmentId: string
   /** Current "Thời gian dùng" of the request; a supplement may only shorten it. */
   termMonths?: number | null
-  request?: Pick<AccessRequestResponseDtoDataRequest, 'routing' | 'spend' | 'needDecision' | 'plan'>
+  request?: Pick<AccessRequestResponseDtoDataRequest, 'routing' | 'spend' | 'needDecision' | 'plan'> &
+    Partial<Pick<AccessRequestResponseDtoDataRequest, 'latestReply'>>
 }) {
   const { t } = useTranslation('requestFlow')
   const client = useQueryClient()
   const [editing, setEditing] = useState(false)
+  const [replyNote, setReplyNote] = useState('')
+  const [serverRequiresReply, setServerRequiresReply] = useState(false)
+  const replyHintId = useId()
+  // The requester view has no replyNoteRequired flag. Let the server distinguish a human return from a system block.
+  const replyRequired = serverRequiresReply
   const [uncertain, setUncertain] = useState(false)
   const [retrySeconds, setRetrySeconds] = useState(0)
   useEffect(() => {
@@ -48,15 +55,18 @@ export function RequestRevision({
   const mutation = useMutation({
     retry: false,
     mutationFn: async (body?: SupplementBodyDto) => {
-      if (!body) return accessRequestResubmit(id)
+      if (!body) return accessRequestResubmit(id, replyNote.trim() ? { replyNote: replyNote.trim() } : undefined)
       if (!canSupplement) throw new Error('Supplement not allowed')
       return accessRequestSupplementAdd(id, body)
     },
     onSuccess: () => {
       setEditing(false)
+      setReplyNote('')
       toast.success(t('saved'), { id: 'request-revision' })
     },
     onError: (error) => {
+      if (axios.isAxiosError(error) && error.response?.data?.error?.code === 'ACCESS_REQUEST.REPLY_NOTE_REQUIRED')
+        setServerRequiresReply(true)
       const unknown = axios.isAxiosError(error) && (!error.response || error.response.status >= 500)
       if (unknown) setUncertain(true)
       if (axios.isAxiosError(error) && error.response?.status === 429) {
@@ -68,19 +78,18 @@ export function RequestRevision({
       })
     },
     onSettled: async () => {
-      await Promise.all(
-        [
-          getAccessRequestGetQueryKey(id),
-          getAccessRequestEventListQueryKey(id),
-          getMeAccessRequestListQueryKey(),
-          getDepartmentAccessRequestListQueryKey(departmentId)
-        ].map((queryKey) => client.invalidateQueries({ queryKey }))
-      )
+      await invalidateRequestMutation(client, [
+        getAccessRequestGetQueryKey(id),
+        getAccessRequestEventListQueryKey(id),
+        getMeAccessRequestListQueryKey(),
+        getDepartmentAccessRequestListQueryKey(departmentId)
+      ])
       locked.current = false
     }
   })
   const submit = (form?: SupplementBodyDto) => {
     if (!locked.current && !uncertain && !retrySeconds) {
+      if (!form && replyRequired && !replyNote.trim()) return
       locked.current = true
       mutation.mutate(form)
     }
@@ -105,6 +114,26 @@ export function RequestRevision({
         </p>
       )}
       {!canSupplement && <p className='text-sm text-muted-foreground'>{t('resubmitOnlyHint')}</p>}
+      {
+        <label className='grid gap-2 text-sm font-medium'>
+          {t('ticket.replyLabel')}
+          <textarea
+            aria-label={t('ticket.replyLabel')}
+            aria-describedby={replyHintId}
+            aria-required={replyRequired}
+            required={replyRequired}
+            value={replyNote}
+            onChange={(event) => setReplyNote(event.target.value)}
+            maxLength={1000}
+            rows={3}
+            disabled={mutation.isPending || uncertain || retrySeconds > 0}
+            className='min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-base md:text-sm'
+          />
+          <span id={replyHintId} className='text-xs font-normal text-muted-foreground'>
+            {t('ticket.replyHint')}
+          </span>
+        </label>
+      }
       {canSupplement && editing && (
         <RequestSupplementForm
           id={id}
@@ -128,7 +157,9 @@ export function RequestRevision({
         <button
           className={`${buttonClass} bg-primary text-primary-foreground`}
           aria-busy={mutation.isPending}
-          disabled={mutation.isPending || uncertain || editing || !!retrySeconds}
+          disabled={
+            mutation.isPending || uncertain || editing || !!retrySeconds || (replyRequired && !replyNote.trim())
+          }
           onClick={() => submit()}
         >
           {t('resubmit')}

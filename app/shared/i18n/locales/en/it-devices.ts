@@ -1,4 +1,14 @@
 export const itDevices = {
+  custody: 'Custody',
+  condition: 'Condition',
+  custodyStates: {
+    IN_STOCK: 'In stock',
+    ASSIGNED: 'Assigned',
+    AWAITING_RETURN: 'Awaiting return',
+    RETIRED: 'Retired',
+    VOIDED: 'Voided record'
+  },
+  conditions: { USABLE: 'Usable', IN_REPAIR: 'Under repair', BROKEN: 'Broken' },
   stopRequests: 'Collection stop requests',
   stopRequestedAt: 'Requested',
   stopDueAt: 'Due',
@@ -32,6 +42,12 @@ export const itDevices = {
   openRegistration: 'Current registration',
   notAcknowledged: 'Not acknowledged',
   partialCoverage: 'Partial observation: these counts are a lower bound.',
+  deviceType: 'Device type',
+  deviceTypes: { LAP: 'Laptop', PC: 'Desktop', OTH: 'Other' },
+  collectorInstalled: 'Collector installed',
+  softwareRemoval: 'Previous holder software removal',
+  chooseRemoval: 'Choose the removal outcome',
+  removalOutcomes: { REMOVED: 'Removed', NOT_REMOVABLE: 'Cannot remove' },
   assetCode: 'Asset code',
   hostname: 'Hostname',
   os: 'Operating system',
@@ -130,6 +146,7 @@ export const itDevices = {
     'A document has been declared. Retry continues this upload without declaring another file. If the outcome is uncertain, read the document status before starting again.',
   uncertain: 'The declaration outcome is unknown. Check the document registry before starting another upload.',
   values: {
+    NO_COLLECTOR: 'No collector installed',
     LOGGED_IN: 'Logged in',
     LOGGED_OUT: 'Logged out',
     NOT_SUPPORTED: 'Not supported',

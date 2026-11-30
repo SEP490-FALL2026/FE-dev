@@ -1,3 +1,5 @@
+export * from './provisioning-task-evidence-file-list'
+export * from './provisioning-task-evidence-file-link'
 export * from './provisioning-task-grant'
 export * from './provisioning-task-list'
 export * from './provisioning-task-get'

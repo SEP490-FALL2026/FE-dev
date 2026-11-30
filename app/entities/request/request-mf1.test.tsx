@@ -6,9 +6,11 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vite
 import { setAppLanguage } from '~/shared/i18n/i18n'
 import { RequestRevision } from './components/request-revision'
 import { RequestFlowSummary } from './components/request-flow-summary'
-import { accessRequest, employeeId, requestId } from '../../../test/fixtures/employee-api'
+import { accessRequest, employeeId, planId, requestId } from '../../../test/fixtures/employee-api'
+import { catalogPlanDetails, employeeCatalogHandlers } from '../../../test/fixtures/employee-catalog'
+import { getRequestablePlanGetQueryKey } from '~/shared/api/generated/operations/requestable-software/requestable-plan-get'
 
-const server = setupServer()
+const server = setupServer(...employeeCatalogHandlers)
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
 afterAll(() => server.close())
 afterEach(() => server.resetHandlers())
@@ -16,7 +18,7 @@ beforeEach(async () => {
   await setAppLanguage('en', false)
 })
 
-it('revises a returned request using only the changed date and reason, then allows resubmission', async () => {
+it('revises a returned request using only the shorter term and reason, then allows resubmission', async () => {
   const supplement = vi.fn()
   const resubmit = vi.fn()
   server.use(
@@ -31,19 +33,32 @@ it('revises a returned request using only the changed date and reason, then allo
   )
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <RequestRevision id={requestId} departmentId={employeeId} group={false} maxEndDate='2027-06-30' />
+      <RequestRevision
+        id={requestId}
+        departmentId={employeeId}
+        group={false}
+        termMonths={6}
+        request={{
+          ...accessRequest,
+          routing: { mode: 'ONE_STEP', oneStepReason: 'REQUESTER_IS_HEAD' },
+          spend: {
+            stage: 'RETURNED_TO_REQUESTER',
+            blockedReasons: [],
+            overBy: null,
+            refusalReason: null
+          }
+        }}
+      />
     </QueryClientProvider>
   )
   fireEvent.click(screen.getByRole('button', { name: 'Revise returned request' }))
   expect(screen.getByRole('button', { name: 'Save changes' })).toBeDisabled()
-  fireEvent.change(screen.getByLabelText('Expected end date'), { target: { value: '2027-03-31' } })
+  fireEvent.change(await screen.findByLabelText(/^Term of use/), { target: { value: '3' } })
   fireEvent.change(screen.getByLabelText('Reason for the change'), { target: { value: 'Shorter project' } })
   const save = screen.getByRole('button', { name: 'Save changes' })
   fireEvent.click(save)
   fireEvent.click(save)
-  await waitFor(() =>
-    expect(supplement).toHaveBeenCalledExactlyOnceWith({ expectedEndDate: '2027-03-31', reason: 'Shorter project' })
-  )
+  await waitFor(() => expect(supplement).toHaveBeenCalledExactlyOnceWith({ termMonths: 3, reason: 'Shorter project' }))
   await screen.findByRole('button', { name: 'Revise returned request' })
   fireEvent.click(screen.getByRole('button', { name: 'Resubmit request' }))
   await waitFor(() => expect(resubmit).toHaveBeenCalledExactlyOnceWith(''))
@@ -68,7 +83,36 @@ it('blocks further writes after an ambiguous resubmission instead of automatical
   expect(submitted).toHaveBeenCalledOnce()
 })
 
-it('shows one-step routing and blocking reasons without exposing budget amounts to the requester', () => {
+it('does not offer shortening an annual K1 request during supplementation', async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
+  client.setQueryData(getRequestablePlanGetQueryKey(planId), { success: true, data: catalogPlanDetails })
+  render(
+    <QueryClientProvider client={client}>
+      <RequestRevision
+        id={requestId}
+        departmentId={employeeId}
+        group={false}
+        termMonths={12}
+        request={{
+          ...accessRequest,
+          routing: { mode: 'ONE_STEP', oneStepReason: 'REQUESTER_IS_HEAD' },
+          spend: {
+            stage: 'RETURNED_TO_REQUESTER',
+            blockedReasons: [],
+            overBy: null,
+            refusalReason: null
+          }
+        }}
+      />
+    </QueryClientProvider>
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Revise returned request' }))
+  expect(await screen.findByLabelText('Reason for the change')).toBeInTheDocument()
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Save changes' })).toBeDisabled())
+  expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument()
+})
+
+it('shows spending blocking reasons without exposing budget balances to the requester', () => {
   render(
     <RequestFlowSummary
       request={{
@@ -83,7 +127,6 @@ it('shows one-step routing and blocking reasons without exposing budget amounts 
       }}
     />
   )
-  expect(screen.getByText('One step')).toBeInTheDocument()
   expect(screen.getByText('Exceeds the available reserve')).toBeInTheDocument()
   expect(screen.queryByText(/123456789/)).not.toBeInTheDocument()
 })

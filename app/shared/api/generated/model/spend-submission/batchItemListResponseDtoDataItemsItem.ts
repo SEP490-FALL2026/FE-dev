@@ -9,6 +9,7 @@ import type { BatchItemListResponseDtoDataItemsItemLeftReason } from './batchIte
 import type { BatchItemListResponseDtoDataItemsItemOutcome } from './batchItemListResponseDtoDataItemsItemOutcome'
 import type { BatchItemListResponseDtoDataItemsItemRequestState } from './batchItemListResponseDtoDataItemsItemRequestState'
 import type { BatchItemListResponseDtoDataItemsItemStopReason } from './batchItemListResponseDtoDataItemsItemStopReason'
+import type { BatchItemListResponseDtoDataItemsItemTicketRef } from './batchItemListResponseDtoDataItemsItemTicketRef'
 
 export type BatchItemListResponseDtoDataItemsItem = {
   requestId: string
@@ -29,4 +30,6 @@ export type BatchItemListResponseDtoDataItemsItem = {
   /** @nullable */
   leftAt: string | null
   requestState: BatchItemListResponseDtoDataItemsItemRequestState
+  /** @nullable */
+  ticketRef: BatchItemListResponseDtoDataItemsItemTicketRef
 }

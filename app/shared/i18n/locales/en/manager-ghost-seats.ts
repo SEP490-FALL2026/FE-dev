@@ -1,4 +1,8 @@
 export const managerGhost = {
+  exemptions: 'Recorded exemptions',
+  exemptionCreated: 'Recorded on',
+  exemptionEnded: 'Ended on',
+  exemptionNotEnded: 'Not ended',
   previousDecision: 'Previous decision',
   outcomes: {
     KEPT: 'Seat kept.',

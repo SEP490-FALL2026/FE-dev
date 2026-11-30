@@ -32,16 +32,18 @@ beforeEach(async () => {
           items: [
             {
               requestId: 'request-1',
-              type: 'GRANT',
+              type: 'GROUP_GRANT',
+              state: 'WAITING',
               stock: { ...stock },
               expectedEndDate: null,
-              beneficiary: { employeeId: 'employee-1', fullName: 'Employee' },
+              beneficiary: { employeeId: 'employee-1', fullName: 'Employee', workEmail: 'employee@company.example' },
               plan: { planId: 'plan-1', applicationName: 'Workspace', planName: 'Business' }
             }
           ],
           pagination
         }
       }
+    if (config.url?.endsWith('/plans/plan-1')) return { data: { provisioningType: 'K5' } }
     return { data: { items: [], pagination: { ...pagination, totalItems: 0 } } }
   })
 })
@@ -62,6 +64,7 @@ it.each(['SEATS', 'KEYS'])('requires explicit purchase confirmation for an empty
   await open()
   expect(screen.getByRole('button', { name: 'Confirm' })).toBeDisabled()
   fireEvent.click(screen.getByRole('checkbox', { name: 'Purchase one seat or key because the pool is empty' }))
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Confirm' })).toBeEnabled())
   fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
   await waitFor(() => expect(posts()).toHaveLength(1))
   expect(posts()[0][0].data).toEqual({ requestId: 'request-1', beneficiaryEmployeeId: 'employee-1', purchase: {} })
@@ -75,6 +78,7 @@ it('requires a trimmed reason when rights are being revoked', async () => {
   fireEvent.change(screen.getByLabelText('Purchase reason'), {
     target: { value: '  Cannot wait for the departing team  ' }
   })
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Confirm' })).toBeEnabled())
   fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
   await waitFor(() => expect(posts()).toHaveLength(1))
   expect(posts()[0][0].data.purchase).toEqual({ reason: 'Cannot wait for the departing team' })
@@ -86,6 +90,7 @@ it.each([
   stock = value
   await open()
   expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Confirm' })).toBeEnabled())
   fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
   await waitFor(() => expect(posts()).toHaveLength(1))
   expect(posts()[0][0].data).toEqual({ requestId: 'request-1', beneficiaryEmployeeId: 'employee-1' })
@@ -94,10 +99,12 @@ it('refreshes stock after a refused purchase and drops purchase from the next co
   rejectPurchase = true
   await open()
   fireEvent.click(screen.getByRole('checkbox'))
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Confirm' })).toBeEnabled())
   fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
   await waitFor(() => expect(posts()).toHaveLength(1))
   await waitFor(() => expect(screen.queryByRole('checkbox')).not.toBeInTheDocument())
   rejectPurchase = false
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Confirm' })).toBeEnabled())
   fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
   await waitFor(() => expect(posts()).toHaveLength(2))
   expect(posts()[1][0].data).not.toHaveProperty('purchase')

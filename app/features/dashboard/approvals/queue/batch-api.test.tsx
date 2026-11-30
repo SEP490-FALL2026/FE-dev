@@ -1,5 +1,6 @@
+import { approvals } from '~/shared/i18n/locales/en/approvals'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { AxiosError, AxiosHeaders, type InternalAxiosRequestConfig } from 'axios'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { toast } from 'sonner'
@@ -16,6 +17,9 @@ const originalAdapter = apiClient.defaults.adapter
 const clients: QueryClient[] = []
 const calls: InternalAxiosRequestConfig[] = []
 let failMutation = false
+let failureCode = 'VALIDATION_ERROR'
+let policyVersion = 'policy-1'
+let returnedOutcome = 'SKIPPED'
 let financeState = 'AWAITING_FINANCE_REVIEW'
 const batch = {
   id: batchId,
@@ -68,6 +72,9 @@ function setup() {
 beforeEach(async () => {
   calls.length = 0
   failMutation = false
+  failureCode = 'VALIDATION_ERROR'
+  policyVersion = 'policy-1'
+  returnedOutcome = 'SKIPPED'
   financeState = 'AWAITING_FINANCE_REVIEW'
   await setAppLanguage('en', false)
   apiClient.defaults.adapter = async (config) => {
@@ -79,7 +86,7 @@ beforeEach(async () => {
           status: 422,
           statusText: 'Invalid',
           headers: new AxiosHeaders(),
-          data: { error: { code: 'VALIDATION_ERROR' } }
+          data: { error: { code: failureCode } }
         })
       return {
         config,
@@ -91,12 +98,32 @@ beforeEach(async () => {
           data: {
             results: [
               { requestId: firstRequestId, outcome: 'APPROVED', reason: null },
-              { requestId: skippedRequestId, outcome: 'SKIPPED', reason: 'OVERRIDE_REQUIRED' }
-            ]
+              {
+                requestId: skippedRequestId,
+                outcome: returnedOutcome,
+                reason: returnedOutcome === 'RETRYABLE' ? 'TRANSIENT_FAILURE' : 'ALREADY_DECIDED'
+              }
+            ].filter((result) => {
+              const requestIds: string[] | undefined = JSON.parse(config.data).requestIds
+              return !requestIds || requestIds.includes(result.requestId)
+            })
           }
         }
       }
     }
+    if (config.url?.includes('/policies/'))
+      return {
+        config,
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        data: {
+          data: {
+            policyVersionId: policyVersion,
+            step: { checklist: [{ code: 'review', text: 'Review supporting evidence', check: 'PERSON' }] }
+          }
+        }
+      }
     const data = config.url?.endsWith('/items')
       ? {
           items: items.map((item) =>
@@ -134,44 +161,111 @@ describe('Spending Approver batch API', () => {
     expect(await screen.findByText('0 requests selected')).toBeInTheDocument()
   })
 
-  it('sends a strict decision and reports partial skips without a success toast', async () => {
+  it.each(['SKIPPED', 'RETRYABLE'])('reports partial %s results without a success toast', async (outcome) => {
+    returnedOutcome = outcome
     const warning = vi.spyOn(toast, 'warning')
     const success = vi.spyOn(toast, 'success')
     setup()
     await screen.findByText('Batch sender')
     fireEvent.click(screen.getAllByRole('checkbox', { name: 'Select request #1' })[0])
     fireEvent.click(screen.getAllByRole('checkbox', { name: 'Select request #2' })[0])
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm submission decision' }))
+    fireEvent.click(screen.getByRole('checkbox', { name: approvals.checklist.agreeAll }))
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }))
     await waitFor(() => expect(calls.some((config) => config.method === 'post')).toBe(true))
     expect(JSON.parse(calls.find((config) => config.method === 'post')?.data)).toEqual({
       decision: 'APPROVE',
-      requestIds: [firstRequestId, skippedRequestId]
+      requestIds: [firstRequestId, skippedRequestId],
+      checklist: { policyVersionId: 'policy-1', answers: [{ itemCode: 'review', answer: 'YES' }] }
     })
-    expect(await screen.findAllByText('Insufficient budget must be corrected before approval')).not.toHaveLength(0)
+    expect(
+      await screen.findAllByText(
+        outcome === 'RETRYABLE' ? 'Temporary failure. Retry this item.' : 'Already decided. Reload before continuing.'
+      )
+    ).not.toHaveLength(0)
     await waitFor(() => expect(warning).toHaveBeenCalledOnce())
     expect(success).not.toHaveBeenCalled()
-    expect(screen.getByRole('button', { name: 'Confirm submission decision' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled()
+    if (outcome === 'RETRYABLE') expect(screen.getAllByRole('checkbox', { name: 'Select request #2' })[0]).toBeChecked()
+  })
+
+  it('retries only temporary failures with the original decision and checklist, without deciding successful items twice', async () => {
+    returnedOutcome = 'RETRYABLE'
+    setup()
+    await screen.findByText('Batch sender')
+    fireEvent.click(screen.getAllByRole('checkbox', { name: 'Select request #1' })[0])
+    fireEvent.click(screen.getAllByRole('checkbox', { name: 'Select request #2' })[0])
+    fireEvent.click(screen.getByRole('checkbox', { name: approvals.checklist.agreeAll }))
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }))
+    const retry = await screen.findByRole('button', { name: 'Retry temporary failures' })
+    await waitFor(() => expect(retry).toBeEnabled())
+    returnedOutcome = 'APPROVED'
+    fireEvent.click(retry)
+    fireEvent.click(retry)
+    await waitFor(() => expect(calls.filter((config) => config.method === 'post')).toHaveLength(2))
+    const [original, repeated] = calls
+      .filter((config) => config.method === 'post')
+      .map((config) => JSON.parse(config.data))
+    expect(repeated).toEqual({ ...original, requestIds: [skippedRequestId] })
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Retry temporary failures' })).not.toBeInTheDocument()
+    )
+    const results = screen.getByRole('heading', { name: 'Submission results' }).closest('section')!
+    expect(within(results).getAllByText('#1').length).toBeGreaterThan(0)
+    expect(within(results).getAllByText('#2').length).toBeGreaterThan(0)
+    expect(within(results).queryByText('Temporary failure. Retry this item.')).not.toBeInTheDocument()
+  })
+
+  it('requires a fresh checklist after the policy changes while retrying a temporary failure', async () => {
+    returnedOutcome = 'RETRYABLE'
+    setup()
+    await screen.findByText('Batch sender')
+    fireEvent.click(screen.getAllByRole('checkbox', { name: 'Select request #2' })[0])
+    fireEvent.click(screen.getByRole('checkbox', { name: approvals.checklist.agreeAll }))
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }))
+    const retry = await screen.findByRole('button', { name: 'Retry temporary failures' })
+    await waitFor(() => expect(retry).toBeEnabled())
+    failMutation = true
+    failureCode = 'POLICY.VERSION_CHANGED'
+    policyVersion = 'policy-2'
+    fireEvent.click(retry)
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Retry temporary failures' })).not.toBeInTheDocument()
+    )
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled())
+    failMutation = false
+    fireEvent.click(screen.getByRole('checkbox', { name: approvals.checklist.agreeAll }))
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }))
+    await waitFor(() => expect(calls.filter((config) => config.method === 'post')).toHaveLength(3))
+    const latest = calls.filter((config) => config.method === 'post').at(-1)
+    expect(JSON.parse(latest?.data).checklist.policyVersionId).toBe('policy-2')
   })
 
   it('requires a rejection reason and keeps the draft after an API refusal', async () => {
     setup()
     await screen.findByText('Batch sender')
     fireEvent.click(screen.getAllByRole('checkbox', { name: 'Select request #1' })[0])
-    fireEvent.click(screen.getByRole('combobox', { name: 'Decision' }))
-    fireEvent.click(screen.getByRole('option', { name: 'Reject' }))
-    const submit = screen.getByRole('button', { name: 'Confirm submission decision' })
+    fireEvent.click(screen.getByRole('checkbox', { name: approvals.checklist.agreeAll }))
+    fireEvent.click(screen.getByRole('button', { name: approvals.checklist.show }))
+    fireEvent.click(screen.getByRole('radio', { name: 'No' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Reject' }))
+    const submit = screen.getByRole('button', { name: 'Confirm rejection' })
     expect(submit).toBeDisabled()
-    fireEvent.change(screen.getByLabelText('Reason for rejection'), { target: { value: 'Insufficient business need' } })
+    fireEvent.change(screen.getByRole('textbox', { name: new RegExp(approvals.decline.reason) }), {
+      target: { value: 'Insufficient business need' }
+    })
     failMutation = true
     fireEvent.click(submit)
     await waitFor(() => expect(calls.some((config) => config.method === 'post')).toBe(true))
     expect(JSON.parse(calls.find((config) => config.method === 'post')?.data)).toEqual({
       decision: 'REJECT',
       requestIds: [firstRequestId],
-      reason: 'Insufficient business need'
+      reason: 'Insufficient business need',
+      checklist: { policyVersionId: 'policy-1', answers: [{ itemCode: 'review', answer: 'NO' }] }
     })
     await waitFor(() => expect(submit).not.toBeDisabled())
-    expect(screen.getByLabelText('Reason for rejection')).toHaveValue('Insufficient business need')
+    expect(screen.getByRole('textbox', { name: new RegExp(approvals.decline.reason) })).toHaveValue(
+      'Insufficient business need'
+    )
   })
 
   it('matches generated API keys with relative or absolute base URL prefixes', () => {

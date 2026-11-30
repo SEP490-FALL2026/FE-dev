@@ -11,6 +11,7 @@ import type { RenewalResponseDtoDataRequestCancellation } from './renewalRespons
 import type { RenewalResponseDtoDataRequestCost } from './renewalResponseDtoDataRequestCost'
 import type { RenewalResponseDtoDataRequestCostCenter } from './renewalResponseDtoDataRequestCostCenter'
 import type { RenewalResponseDtoDataRequestDepartment } from './renewalResponseDtoDataRequestDepartment'
+import type { RenewalResponseDtoDataRequestLatestReply } from './renewalResponseDtoDataRequestLatestReply'
 import type { RenewalResponseDtoDataRequestLimitExemption } from './renewalResponseDtoDataRequestLimitExemption'
 import type { RenewalResponseDtoDataRequestNeedDecision } from './renewalResponseDtoDataRequestNeedDecision'
 import type { RenewalResponseDtoDataRequestNeedStep } from './renewalResponseDtoDataRequestNeedStep'
@@ -24,7 +25,9 @@ import type { RenewalResponseDtoDataRequestRouting } from './renewalResponseDtoD
 import type { RenewalResponseDtoDataRequestServiceAccount } from './renewalResponseDtoDataRequestServiceAccount'
 import type { RenewalResponseDtoDataRequestSpend } from './renewalResponseDtoDataRequestSpend'
 import type { RenewalResponseDtoDataRequestState } from './renewalResponseDtoDataRequestState'
+import type { RenewalResponseDtoDataRequestTicketRef } from './renewalResponseDtoDataRequestTicketRef'
 import type { RenewalResponseDtoDataRequestType } from './renewalResponseDtoDataRequestType'
+import type { RenewalResponseDtoDataRequestVendorChargeUntilRenewal } from './renewalResponseDtoDataRequestVendorChargeUntilRenewal'
 import type { RenewalResponseDtoDataRequestWithdrawal } from './renewalResponseDtoDataRequestWithdrawal'
 
 export type RenewalResponseDtoDataRequest = {
@@ -75,8 +78,13 @@ export type RenewalResponseDtoDataRequest = {
   pricing: RenewalResponseDtoDataRequestPricing
   /** @nullable */
   cost: RenewalResponseDtoDataRequestCost
+  vendorChargeUntilRenewal?: RenewalResponseDtoDataRequestVendorChargeUntilRenewal
   policy: RenewalResponseDtoDataRequestPolicy
   submittedAt: string
+  /** @nullable */
+  ticketRef: RenewalResponseDtoDataRequestTicketRef
+  /** @nullable */
+  latestReply: RenewalResponseDtoDataRequestLatestReply
   needStep: RenewalResponseDtoDataRequestNeedStep
   /** @nullable */
   needDecision: RenewalResponseDtoDataRequestNeedDecision

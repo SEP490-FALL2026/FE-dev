@@ -175,7 +175,8 @@ function CloseDialog({ id, onClose }: { id: string; onClose: () => void }) {
   const close = useInvoiceDiscrepancyClose({ mutation: feedback })
   const differenceValid =
     isDecimal(difference) &&
-    (outcome === InvoiceDiscrepancyClosureBodyDtoOutcome.EXPLAINED ? Number(difference) >= 0 : Number(difference) > 0)
+    !difference.startsWith('-') &&
+    (outcome !== InvoiceDiscrepancyClosureBodyDtoOutcome.OUT_OF_PROCESS_SUSPECTED || /[1-9]/.test(difference))
   const valid = Boolean(reason.trim()) && differenceValid
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()

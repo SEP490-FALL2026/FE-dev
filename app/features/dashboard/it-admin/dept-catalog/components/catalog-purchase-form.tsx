@@ -1,14 +1,13 @@
 import { CatalogProvisioningType } from '../enums/provisioning-type'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { MoneyInput } from '~/shared/ui/money-input'
+import { itMoneyPattern } from '../../shared/components/it-money-pattern'
 import { DeclareSubscriptionBodyDtoKind } from '~/shared/api/generated/model/subscriptions/declareSubscriptionBodyDtoKind'
 import { usePlanCreate } from '~/shared/api/generated/operations/plans/plan-create'
 import { getPlanListQueryKey } from '~/shared/api/generated/operations/plans/plan-list'
 import { useSubscriptionCreate } from '~/shared/api/generated/operations/subscriptions/subscription-create'
-import {
-  getSubscriptionListQueryKey,
-  useSubscriptionList
-} from '~/shared/api/generated/operations/subscriptions/subscription-list'
+import { getSubscriptionListQueryKey } from '~/shared/api/generated/operations/subscriptions/subscription-list'
 import { ItField, ItFormDialog, itInputClass } from '../../shared/components/it-form'
 import { useItMutationFeedback } from '../../shared/hooks/use-it-mutation-feedback'
 import { usePlanGet } from '~/shared/api/generated/operations/plans/plan-get'
@@ -16,7 +15,8 @@ import { CatalogPlanRules, readPlanRules } from './catalog-plan-rules'
 import type { PlanResponseDtoData } from '~/shared/api/generated/model/plans'
 import { buildSubscriptionCreate } from '../subscription-create'
 import { SubscriptionExtraFields } from './subscription-extra-fields'
-import { CatalogSubscriptionEditor } from './catalog-subscription-editor'
+import { useLicenseLotCreate, getLicenseLotListQueryKey } from '~/shared/api/generated/operations/license-lots'
+import { usePurchaseWorkspaces } from '../hooks/use-purchase-workspaces'
 import { CatalogWorkspaceSetup } from './catalog-workspace-setup'
 export function CatalogPurchaseForm({
   mode,
@@ -35,20 +35,34 @@ export function CatalogPurchaseForm({
   onPlanCreated?: (plan: NonNullable<PlanResponseDtoData>) => void
   onSubscriptionCreated?: (id: string) => void
 }) {
-  const { t: translate } = useTranslation('itCatalog')
+  const { t: translate, i18n } = useTranslation('itCatalog')
+  const [unitAmount, setUnitAmount] = useState('')
   const [selectedType, setSelectedType] = useState('')
   const [kind, setKind] = useState('')
   const [invalidTerms, setInvalidTerms] = useState(false)
   const [workspaceOpen, setWorkspaceOpen] = useState(false)
   const selectedPlan = usePlanGet(planId ?? '', { query: { enabled: mode === 'subscription' && !!planId } })
-  const existing = useSubscriptionList(
-    { planId, page: 1, pageSize: 1 },
-    { query: { enabled: mode === 'subscription' && !!planId, staleTime: 0 } }
-  )
-  const sharedPool = ['K1', 'K2', 'K4'].includes(selectedPlan.data?.data?.provisioningType ?? '')
+  const sharedPool = ['K2', 'K4'].includes(selectedPlan.data?.data?.provisioningType ?? '')
   const planType = selectedPlan.data?.data?.provisioningType
   const workspaceRequired = planType === 'K2' || (planType === 'K4' && selectedPlan.data?.data?.hasAdminConsole)
-  const feedback = useItMutationFeedback([getPlanListQueryKey(), getSubscriptionListQueryKey()])
+  const { workspaces, ready: workspacesReady } = usePurchaseWorkspaces(
+    applicationId,
+    mode === 'subscription' && !!workspaceRequired
+  )
+  const feedback = useItMutationFeedback([
+    getPlanListQueryKey(),
+    getSubscriptionListQueryKey(),
+    getLicenseLotListQueryKey()
+  ])
+  const lot = useLicenseLotCreate({
+    mutation: {
+      ...feedback,
+      onSuccess: async () => {
+        await feedback.onSuccess()
+        onClose()
+      }
+    }
+  })
   const plan = usePlanCreate({
     mutation: {
       ...feedback,
@@ -69,28 +83,26 @@ export function CatalogPurchaseForm({
       }
     }
   })
-  if (mode === 'subscription' && existing.data?.data?.items[0])
-    return <CatalogSubscriptionEditor id={existing.data.data.items[0].id} onClose={onClose} />
   return (
     <>
       <ItFormDialog
         wide
-        title={translate(mode === 'plan' ? 'addPlan' : 'addSubscription')}
-        pending={plan.isPending || subscription.isPending}
+        title={translate(mode === 'plan' ? 'addPlan' : planType === 'K4' ? 'addLicenseLot' : 'addSubscription')}
+        pending={plan.isPending || subscription.isPending || lot.isPending}
         submitDisabled={
           mode === 'subscription' &&
-          (existing.isFetching ||
-            existing.isError ||
-            !existing.data?.data ||
-            selectedPlan.isFetching ||
+          (selectedPlan.isFetching ||
             selectedPlan.isError ||
             !selectedPlan.data?.data ||
-            !sharedPool)
+            !sharedPool ||
+            !workspacesReady ||
+            selectedPlan.data.data.keyBinding === 'DEVICE_BUNDLED')
         }
         submitLabel={translate('save')}
         onClose={onClose}
         onSubmit={(event) => {
           event.preventDefault()
+          if (plan.isPending || subscription.isPending || lot.isPending) return
           const values = new FormData(event.currentTarget)
           if (mode === 'plan') {
             const provisioningType = Object.values(CatalogProvisioningType).find(
@@ -108,6 +120,20 @@ export function CatalogPurchaseForm({
                 }
               })
           } else if (planId) {
+            if (!sharedPool || !workspacesReady || selectedPlan.data?.data?.keyBinding === 'DEVICE_BUNDLED') return
+            if (planType === 'K4') {
+              lot.mutate({
+                data: {
+                  planId,
+                  purchasedOn: String(values.get('startDate') ?? ''),
+                  licenseCount: Number(values.get('quantity')),
+                  unitPrice: { amount: unitAmount, currency: 'VND' },
+                  purpose: 'STOCK',
+                  ...(values.get('workspaceId') ? { workspaceId: String(values.get('workspaceId')) } : {})
+                }
+              })
+              return
+            }
             const data = buildSubscriptionCreate(values, planId)
             if (data?.billingCycle === 'ANNUAL' && data.commitmentTermMonths === 1) {
               setInvalidTerms(true)
@@ -170,6 +196,18 @@ export function CatalogPurchaseForm({
                 </button>
               </div>
             )}
+            {workspaceRequired && (
+              <ItField label={translate('workspaceId')}>
+                <select name='workspaceId' className={itInputClass} required={(workspaces.data?.length ?? 0) > 1}>
+                  <option value=''>{translate('workspaceAuto')}</option>
+                  {workspaces.data?.map((workspace) => (
+                    <option key={workspace.id} value={workspace.id}>
+                      {workspace.name}
+                    </option>
+                  ))}
+                </select>
+              </ItField>
+            )}
             <fieldset>
               <legend>
                 {translate('subscriptionKind')}{' '}
@@ -189,13 +227,33 @@ export function CatalogPurchaseForm({
             </fieldset>
             <div className='grid gap-4 sm:grid-cols-2'>
               <ItField label={translate('quantity')} hint={translate('help.quantity')}>
-                <input name='quantity' type='number' min={0} max={1000000000} step={1} className={itInputClass} />
+                <input
+                  name='quantity'
+                  required={planType === 'K4'}
+                  type='number'
+                  min={planType === 'K4' ? 1 : 0}
+                  max={planType === 'K4' ? 10000 : 1000000000}
+                  step={1}
+                  className={itInputClass}
+                />
               </ItField>
-              <ItField label={translate('unitAmount')} hint={translate('help.unitAmount')}>
-                <input name='amount' inputMode='numeric' pattern='[0-9]{1,16}' className={itInputClass} />
+              <ItField
+                label={translate(planType === 'K4' ? 'unitAmount' : 'monthlyUnitAmount')}
+                hint={translate('help.unitAmount')}
+              >
+                <MoneyInput
+                  required={planType === 'K4'}
+                  inputMode='numeric'
+                  pattern={itMoneyPattern(i18n.resolvedLanguage, false)}
+                  maxLength={16}
+                  value={unitAmount}
+                  onValueChange={setUnitAmount}
+                  className={itInputClass}
+                />
               </ItField>
+              <input type='hidden' name='amount' value={unitAmount} />
               <ItField label={translate('startDate')} hint={translate('help.startDate')}>
-                <input name='startDate' type='date' className={itInputClass} />
+                <input name='startDate' required={planType === 'K4'} type='date' className={itInputClass} />
               </ItField>
             </div>
             {kind === 'TERM' && (

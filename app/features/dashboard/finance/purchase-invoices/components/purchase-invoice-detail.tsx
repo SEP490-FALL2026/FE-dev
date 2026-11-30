@@ -48,7 +48,7 @@ export function PurchaseInvoiceDetail({ id, onBack, onOpenInvoice, onOpenRequest
   const dateTime = (value: string) => new Date(value).toLocaleString(i18n.language)
   const money = (value: { amount: string; currency: string } | null) =>
     value ? formatMoney(value, i18n.language) : translate('none')
-  const awaiting = invoice?.state === 'SUBMITTED'
+  const awaiting = query.isSuccess && !query.isFetching && invoice?.state === 'SUBMITTED'
   const chargedCostCenter = invoice?.chargedCostCenterId
     ? costCenters.data?.data?.items.find((item) => item.id === invoice.chargedCostCenterId)
     : null
@@ -126,6 +126,12 @@ export function PurchaseInvoiceDetail({ id, onBack, onOpenInvoice, onOpenRequest
                   <FinanceStat label={translate('invoice.deductibleTax')} value={money(invoice.deductibleTax)} />
                   <FinanceStat label={translate('invoice.nonDeductibleTax')} value={money(invoice.nonDeductibleTax)} />
                 </FinanceStatGrid>
+                {(invoice.poolExpected != null || invoice.poolVariance != null) && (
+                  <FinanceStatGrid>
+                    <FinanceStat label={translate('invoice.poolExpected')} value={money(invoice.poolExpected)} />
+                    <FinanceStat label={translate('invoice.poolVariance')} value={money(invoice.poolVariance)} />
+                  </FinanceStatGrid>
+                )}
               </FinanceSection>
               <FinanceSection title={translate('ui.invoiceInfo')}>
                 <dl className='grid gap-x-8 gap-y-3 rounded-xl border border-border/70 bg-surface p-4 text-sm sm:grid-cols-2 sm:p-5'>

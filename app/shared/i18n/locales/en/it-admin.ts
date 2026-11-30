@@ -48,6 +48,7 @@ export const itAdmin = {
   },
   title: 'IT operations',
   stock: {
+    personalNoPool: 'Personal rights are managed per person without a subscription pool.',
     catalogHint:
       'Browse software plans and their shared stock. Availability is shown when the server has an active stock record.',
     internal: 'Internal software',
@@ -180,6 +181,13 @@ export const itAdmin = {
     confirm: 'Hand over'
   },
   errors: {
+    notResponsible:
+      'Only the responsible IT Admin can perform this action. Contact Super Admin to change responsibility.',
+    notInCharge: 'You are not assigned to the beneficiary department.',
+    employeeNotStarted: 'The employee has not started work yet.',
+    seatLedgerRequired: 'Record seat changes through the seat ledger.',
+    priceOnLines: 'Update the price on the corresponding subscription line.',
+    seatPurchaseRequired: 'Choose the seat purchase this invoice pays for.',
     beforeAdjustment: 'The adjustment period has not opened yet. Check the opening date.',
     adjustmentChanged: 'Seat requirements changed. Reload the adjustment and review it.',
     cancelNotAllowed: 'Cancellation is blocked by active seats, needed seats or open requests.',

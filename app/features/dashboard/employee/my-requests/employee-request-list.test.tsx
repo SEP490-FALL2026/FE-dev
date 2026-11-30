@@ -19,6 +19,7 @@ import { catalogPlanDetails } from '../../../../../test/fixtures/employee-catalo
 import { EmployeeLiveRequestsView } from './views/employee-live-requests-view'
 
 const item: MyRequestsPageResponseDtoDataItemsItem = {
+  ticketRef: null,
   id: requestId,
   type: 'GRANT',
   routing: { mode: 'VIA_HEAD', oneStepReason: null },
@@ -78,8 +79,112 @@ function mount(url = '/?tab=my-requests') {
 function section(name: string) {
   return within(screen.getByRole('heading', { name, level: 2 }).closest('section')!)
 }
+async function pickFilter(container: ReturnType<typeof within>, label: string, option: string) {
+  fireEvent.focus(container.getByRole('combobox', { name: label }))
+  fireEvent.click(await screen.findByRole('option', { name: option }))
+}
 
 describe('Employee submitted request list', () => {
+  it('shows software from the same ticket in one row and opens its details', async () => {
+    const ticketId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+    server.use(
+      http.get('*/api/v1/me/access-requests', () =>
+        HttpResponse.json(
+          pageResponse([
+            {
+              ...item,
+              ticketRef: { id: ticketId, position: 1, itemCount: 2 },
+              plan: { ...plan, applicationName: 'Alpha' }
+            },
+            {
+              ...item,
+              id: employeeId,
+              ticketRef: { id: ticketId, position: 2, itemCount: 2 },
+              plan: { ...plan, applicationName: 'Beta' }
+            }
+          ])
+        )
+      )
+    )
+    const navigate = mount()
+    const list = section('Submitted requests')
+    expect(await list.findByText('Alpha, Beta')).toBeInTheDocument()
+    fireEvent.click(list.getByRole('button', { name: 'View details' }))
+    expect(navigate).toHaveBeenCalledWith('request-detail', { id: requestId })
+  })
+  it('keeps the current pagination visible and disables navigation while the next page loads', async () => {
+    let releaseNextPage = () => {}
+    const gate = new Promise<void>((resolve) => {
+      releaseNextPage = resolve
+    })
+    server.use(
+      http.get('*/api/v1/me/access-requests', async ({ request }) => {
+        const page = Number(new URL(request.url).searchParams.get('page'))
+        if (page === 2) await gate
+        return HttpResponse.json({
+          success: true,
+          data: { items: [item], pagination: { page, pageSize: 10, totalItems: 20, totalPages: 2 } }
+        })
+      })
+    )
+    mount()
+    const list = section('Submitted requests')
+    await list.findByText('1–10 of 20 requests')
+    fireEvent.click(list.getByRole('button', { name: 'Next' }))
+    await waitFor(() =>
+      expect(list.getByRole('navigation', { name: 'Pagination' })).toHaveAttribute('aria-busy', 'true')
+    )
+    expect(list.getByRole('button', { name: 'Next' })).toBeDisabled()
+    expect(list.getByText('1–10 of 20 requests')).toBeVisible()
+    releaseNextPage()
+    expect(await list.findByText('11–20 of 20 requests')).toBeVisible()
+  })
+
+  it('shows pagination on one page and disables both boundaries', async () => {
+    mount()
+    const list = section('Submitted requests')
+    expect(await list.findByText('1–1 of 1 requests')).toBeVisible()
+    expect(list.getByRole('button', { name: 'Previous' })).toBeDisabled()
+    expect(list.getByRole('button', { name: 'Next' })).toBeDisabled()
+    expect(list.getByRole('button', { name: 'Go to page 1' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('changes the server page size and jumps to a numbered page while preserving filters and draft pagination', async () => {
+    const reads: URLSearchParams[] = []
+    server.use(
+      http.get('*/api/v1/me/access-requests', ({ request }) => {
+        const query = new URL(request.url).searchParams
+        reads.push(query)
+        const page = Number(query.get('page'))
+        const pageSize = Number(query.get('pageSize'))
+        return HttpResponse.json({
+          success: true,
+          data: {
+            items: [{ ...item, softwareName: `Request page ${page}`, plan: null }],
+            pagination: { page, pageSize, totalItems: 101, totalPages: Math.ceil(101 / pageSize) }
+          }
+        })
+      })
+    )
+    mount('/?tab=my-requests&page=3&pageSize=10&requestState=PENDING&involvement=FOR_ME&draftsPage=2')
+    const list = section('Submitted requests')
+    await list.findByText('21–30 of 101 requests')
+    await pickFilter(list, 'Requests per page', '50 requests / page')
+    expect(await list.findByText('1–50 of 101 requests')).toBeVisible()
+    expect(reads.at(-1)?.get('page')).toBe('1')
+    expect(reads.at(-1)?.get('pageSize')).toBe('50')
+    expect(reads.at(-1)?.get('state')).toBe('PENDING')
+    expect(reads.at(-1)?.get('involvement')).toBe('FOR_ME')
+    expect(screen.getByTestId('route').textContent).toContain('draftsPage=2')
+    fireEvent.click(list.getByRole('button', { name: 'Go to page 3' }))
+    expect(await list.findByText('101–101 of 101 requests')).toBeVisible()
+    expect(list.getByRole('button', { name: 'Next' })).toBeDisabled()
+    await pickFilter(list, 'Status', 'Completed')
+    await waitFor(() => expect(reads.at(-1)?.get('state')).toBe('COMPLETED'))
+    expect(reads.at(-1)?.get('page')).toBe('1')
+    expect(reads.at(-1)?.get('pageSize')).toBe('50')
+  })
+
   it('lists submitted requests before drafts, loads actual rows and opens the selected request', async () => {
     const navigate = mount()
     expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([
@@ -106,7 +211,7 @@ describe('Employee submitted request list', () => {
           ...pageResponse([{ ...item, plan: { ...plan, applicationName: `Server page ${current}` } }], current, 4),
           data: {
             items: [{ ...item, plan: { ...plan, applicationName: `Server page ${current}` } }],
-            pagination: { page: current, pageSize: 20, totalItems: 61, totalPages: 4 }
+            pagination: { page: current, pageSize: 10, totalItems: 31, totalPages: 4 }
           }
         })
       })
@@ -114,20 +219,20 @@ describe('Employee submitted request list', () => {
     mount('/?tab=my-requests&page=3&draftsPage=2')
     const list = section('Submitted requests')
     expect(await list.findByText('Server page 3')).toBeInTheDocument()
-    expect(list.getByText('61 requests')).toBeInTheDocument()
+    expect(list.getByText('31 requests')).toBeInTheDocument()
     fireEvent.click(list.getByRole('button', { name: 'Next' }))
     expect(await list.findByText('Server page 4')).toBeInTheDocument()
     expect(list.getByRole('button', { name: 'Next' })).toBeDisabled()
-    fireEvent.change(list.getByLabelText('Status'), { target: { value: 'COMPLETED' } })
+    await pickFilter(list, 'Status', 'Completed')
     expect(await list.findByText('Server page 1')).toBeInTheDocument()
     await waitFor(() => expect(reads.at(-1)?.get('state')).toBe('COMPLETED'))
-    fireEvent.change(list.getByLabelText('Request type'), { target: { value: 'GROUP_GRANT' } })
+    await pickFilter(list, 'Request type', 'Group access')
     await waitFor(() => expect(reads.at(-1)?.get('type')).toBe('GROUP_GRANT'))
-    fireEvent.change(list.getByLabelText('Processing'), { target: { value: 'ended' } })
+    await pickFilter(list, 'Processing', 'Ended')
     await waitFor(() => expect(reads.at(-1)?.get('view')).toBe('ended'))
     expect(reads.at(-1)?.get('state')).toBe('COMPLETED')
     expect(reads.at(-1)?.get('page')).toBe('1')
-    expect(reads.every((query) => query.get('pageSize') === '20')).toBe(true)
+    expect(reads.every((query) => query.get('pageSize') === '10')).toBe(true)
     expect(screen.getByTestId('route').textContent).toContain('draftsPage=2')
     expect(screen.getByTestId('route').textContent).not.toMatch(/(?:\?|&)page=/)
     fireEvent.click(list.getByRole('button', { name: 'Clear filters' }))
@@ -176,9 +281,9 @@ describe('Employee submitted request list', () => {
     mount('/?tab=my-requests&requestState=made-up&requestType=ADMIN&requestView=all&page=-1')
     const list = section('Submitted requests')
     expect(await list.findByText('No requests match these filters')).toBeInTheDocument()
-    expect(read).toHaveBeenCalledWith('involvement=ALL&page=1&pageSize=20')
+    expect(read).toHaveBeenCalledWith('involvement=ALL&page=1&pageSize=10')
     expect(list.getByRole('table', { name: 'Submitted requests' })).toBeInTheDocument()
-    expect(list.getByLabelText('Status')).toHaveValue('')
+    expect(list.getByLabelText('Status')).toHaveValue('All statuses')
     fireEvent.click(list.getByRole('button', { name: 'Clear filters' }))
     expect(await list.findByText('No submitted requests')).toBeInTheDocument()
   })

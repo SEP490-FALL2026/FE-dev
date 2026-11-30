@@ -31,7 +31,7 @@ import type { ErrorType } from '../../../mutator/custom-axios'
  * @summary List the license keys of a K4 purchase, masked
  */
 export const licenseKeyList = (
-  params: LicenseKeyListParams,
+  params?: LicenseKeyListParams,
   options?: SecondParameter<typeof customAxios>,
   signal?: AbortSignal
 ) => {
@@ -49,7 +49,7 @@ export const getLicenseKeyListQueryOptions = <
   TData = Awaited<ReturnType<typeof licenseKeyList>>,
   TError = ErrorType<ErrorEnvelopeDto>
 >(
-  params: LicenseKeyListParams,
+  params?: LicenseKeyListParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof licenseKeyList>>, TError, TData>>
     request?: SecondParameter<typeof customAxios>
@@ -76,7 +76,7 @@ export function useLicenseKeyList<
   TData = Awaited<ReturnType<typeof licenseKeyList>>,
   TError = ErrorType<ErrorEnvelopeDto>
 >(
-  params: LicenseKeyListParams,
+  params: undefined | LicenseKeyListParams,
   options: {
     query: Partial<UseQueryOptions<Awaited<ReturnType<typeof licenseKeyList>>, TError, TData>> &
       Pick<
@@ -95,7 +95,7 @@ export function useLicenseKeyList<
   TData = Awaited<ReturnType<typeof licenseKeyList>>,
   TError = ErrorType<ErrorEnvelopeDto>
 >(
-  params: LicenseKeyListParams,
+  params?: LicenseKeyListParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof licenseKeyList>>, TError, TData>> &
       Pick<
@@ -114,7 +114,7 @@ export function useLicenseKeyList<
   TData = Awaited<ReturnType<typeof licenseKeyList>>,
   TError = ErrorType<ErrorEnvelopeDto>
 >(
-  params: LicenseKeyListParams,
+  params?: LicenseKeyListParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof licenseKeyList>>, TError, TData>>
     request?: SecondParameter<typeof customAxios>
@@ -129,7 +129,7 @@ export function useLicenseKeyList<
   TData = Awaited<ReturnType<typeof licenseKeyList>>,
   TError = ErrorType<ErrorEnvelopeDto>
 >(
-  params: LicenseKeyListParams,
+  params?: LicenseKeyListParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof licenseKeyList>>, TError, TData>>
     request?: SecondParameter<typeof customAxios>

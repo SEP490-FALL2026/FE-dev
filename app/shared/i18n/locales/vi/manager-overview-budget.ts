@@ -16,13 +16,16 @@ export const managerOverviewBudget = {
   spent: 'Đã chi',
   committed: 'Đã cam kết',
   pending: 'Chờ quyết chi',
+  runningUncommitted: 'Chi phí đang chạy không cam kết',
   remaining: 'Còn lại, gồm dự phòng',
   notAvailable: 'Chưa có dữ liệu',
   available: 'Ngân sách còn lại',
   lessThan: '< {{percent}}',
   noRatio: 'Chưa có tỷ lệ',
   overBudget: 'Vượt ngân sách',
-  usageNote: 'Tỷ lệ tính trên ngân sách hiệu lực. Phần còn lại đã trừ đã chi, đã cam kết và chờ quyết chi.',
-  overBudgetNote: 'Tổng đã chi, đã cam kết và chờ quyết chi đã vượt ngân sách hiệu lực. Số âm là phần còn thiếu.',
+  usageNote:
+    'Tỷ lệ tính trên ngân sách hiệu lực. Phần còn lại đã trừ đã chi, đã cam kết, chờ quyết chi và chi phí đang chạy không cam kết.',
+  overBudgetNote:
+    'Tổng đã chi, đã cam kết, chờ quyết chi và chi phí đang chạy không cam kết đã vượt ngân sách hiệu lực. Số âm là phần còn thiếu.',
   incomparable: 'Chưa thể hiển thị tỷ lệ vì số liệu thiếu, khác đơn vị tiền tệ hoặc chưa khớp tổng ngân sách.'
 } as const

@@ -11,6 +11,7 @@ import type { AccessRequestResponseDtoDataRequestCancellation } from './accessRe
 import type { AccessRequestResponseDtoDataRequestCost } from './accessRequestResponseDtoDataRequestCost'
 import type { AccessRequestResponseDtoDataRequestCostCenter } from './accessRequestResponseDtoDataRequestCostCenter'
 import type { AccessRequestResponseDtoDataRequestDepartment } from './accessRequestResponseDtoDataRequestDepartment'
+import type { AccessRequestResponseDtoDataRequestLatestReply } from './accessRequestResponseDtoDataRequestLatestReply'
 import type { AccessRequestResponseDtoDataRequestLimitExemption } from './accessRequestResponseDtoDataRequestLimitExemption'
 import type { AccessRequestResponseDtoDataRequestNeedDecision } from './accessRequestResponseDtoDataRequestNeedDecision'
 import type { AccessRequestResponseDtoDataRequestNeedStep } from './accessRequestResponseDtoDataRequestNeedStep'
@@ -24,7 +25,9 @@ import type { AccessRequestResponseDtoDataRequestRouting } from './accessRequest
 import type { AccessRequestResponseDtoDataRequestServiceAccount } from './accessRequestResponseDtoDataRequestServiceAccount'
 import type { AccessRequestResponseDtoDataRequestSpend } from './accessRequestResponseDtoDataRequestSpend'
 import type { AccessRequestResponseDtoDataRequestState } from './accessRequestResponseDtoDataRequestState'
+import type { AccessRequestResponseDtoDataRequestTicketRef } from './accessRequestResponseDtoDataRequestTicketRef'
 import type { AccessRequestResponseDtoDataRequestType } from './accessRequestResponseDtoDataRequestType'
+import type { AccessRequestResponseDtoDataRequestVendorChargeUntilRenewal } from './accessRequestResponseDtoDataRequestVendorChargeUntilRenewal'
 import type { AccessRequestResponseDtoDataRequestWithdrawal } from './accessRequestResponseDtoDataRequestWithdrawal'
 
 export type AccessRequestResponseDtoDataRequest = {
@@ -75,8 +78,13 @@ export type AccessRequestResponseDtoDataRequest = {
   pricing: AccessRequestResponseDtoDataRequestPricing
   /** @nullable */
   cost: AccessRequestResponseDtoDataRequestCost
+  vendorChargeUntilRenewal?: AccessRequestResponseDtoDataRequestVendorChargeUntilRenewal
   policy: AccessRequestResponseDtoDataRequestPolicy
   submittedAt: string
+  /** @nullable */
+  ticketRef: AccessRequestResponseDtoDataRequestTicketRef
+  /** @nullable */
+  latestReply: AccessRequestResponseDtoDataRequestLatestReply
   needStep: AccessRequestResponseDtoDataRequestNeedStep
   /** @nullable */
   needDecision: AccessRequestResponseDtoDataRequestNeedDecision

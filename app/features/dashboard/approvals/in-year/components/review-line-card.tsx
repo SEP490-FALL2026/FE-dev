@@ -59,6 +59,7 @@ export function ReviewLineCard({ line }: { line: Line }) {
         <Figure label={translate('inYear.spent')} value={money(line.spent)} />
         <Figure label={translate('inYear.spentAfterMonth')} value={money(line.spentAfterMonth)} />
         <Figure label={translate('inYear.committed')} value={money(line.committed)} />
+        <Figure label={translate('inYear.priorYearReleased')} value={money(line.priorYearReleased)} />
         <Figure label={translate('inYear.pendingSpend')} value={money(line.pendingSpend)} />
         <Figure
           label={translate('inYear.remaining')}

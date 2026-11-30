@@ -52,6 +52,7 @@ const roleIcons: Record<UserRole, LucideIcon> = {
 }
 
 export interface DashboardSidebarProps {
+  employeeCanRequest?: boolean
   employeeSelfServiceOnly?: boolean
   managerSelfService?: boolean
   managerUpcomingBudget?: boolean
@@ -79,6 +80,7 @@ export interface DashboardSidebarProps {
 }
 
 export function DashboardSidebar({
+  employeeCanRequest = true,
   employeeSelfServiceOnly = false,
   managerSelfService = false,
   managerUpcomingBudget = false,
@@ -179,6 +181,7 @@ export function DashboardSidebar({
                 </li>
               )}
               {employeeMenuItems
+                .filter((item) => employeeCanRequest || item.directTabKey !== 'create-request')
                 .filter((item) => !employeeSelfServiceOnly || ['overview', 'handovers', 'privacy'].includes(item.key))
                 .map((item) => {
                   const isCurrent =

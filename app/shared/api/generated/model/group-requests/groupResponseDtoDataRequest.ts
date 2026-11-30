@@ -11,6 +11,7 @@ import type { GroupResponseDtoDataRequestCancellation } from './groupResponseDto
 import type { GroupResponseDtoDataRequestCost } from './groupResponseDtoDataRequestCost'
 import type { GroupResponseDtoDataRequestCostCenter } from './groupResponseDtoDataRequestCostCenter'
 import type { GroupResponseDtoDataRequestDepartment } from './groupResponseDtoDataRequestDepartment'
+import type { GroupResponseDtoDataRequestLatestReply } from './groupResponseDtoDataRequestLatestReply'
 import type { GroupResponseDtoDataRequestLimitExemption } from './groupResponseDtoDataRequestLimitExemption'
 import type { GroupResponseDtoDataRequestNeedDecision } from './groupResponseDtoDataRequestNeedDecision'
 import type { GroupResponseDtoDataRequestNeedStep } from './groupResponseDtoDataRequestNeedStep'
@@ -24,7 +25,9 @@ import type { GroupResponseDtoDataRequestRouting } from './groupResponseDtoDataR
 import type { GroupResponseDtoDataRequestServiceAccount } from './groupResponseDtoDataRequestServiceAccount'
 import type { GroupResponseDtoDataRequestSpend } from './groupResponseDtoDataRequestSpend'
 import type { GroupResponseDtoDataRequestState } from './groupResponseDtoDataRequestState'
+import type { GroupResponseDtoDataRequestTicketRef } from './groupResponseDtoDataRequestTicketRef'
 import type { GroupResponseDtoDataRequestType } from './groupResponseDtoDataRequestType'
+import type { GroupResponseDtoDataRequestVendorChargeUntilRenewal } from './groupResponseDtoDataRequestVendorChargeUntilRenewal'
 import type { GroupResponseDtoDataRequestWithdrawal } from './groupResponseDtoDataRequestWithdrawal'
 
 export type GroupResponseDtoDataRequest = {
@@ -75,8 +78,13 @@ export type GroupResponseDtoDataRequest = {
   pricing: GroupResponseDtoDataRequestPricing
   /** @nullable */
   cost: GroupResponseDtoDataRequestCost
+  vendorChargeUntilRenewal?: GroupResponseDtoDataRequestVendorChargeUntilRenewal
   policy: GroupResponseDtoDataRequestPolicy
   submittedAt: string
+  /** @nullable */
+  ticketRef: GroupResponseDtoDataRequestTicketRef
+  /** @nullable */
+  latestReply: GroupResponseDtoDataRequestLatestReply
   needStep: GroupResponseDtoDataRequestNeedStep
   /** @nullable */
   needDecision: GroupResponseDtoDataRequestNeedDecision

@@ -12,6 +12,7 @@ import { isMonitoringNoticeNotPublished } from '../device-privacy-errors'
 import { MonitoringNoticeContent } from './monitoring-notice-content'
 import { MyDeviceUsage } from './my-device-usage'
 import { MyDeviceToolStatus } from './my-device-tool-status'
+import { MyDeviceStopRequest } from './my-device-stop-request'
 
 /** Holder self-service, shared by Employee and IT; never calls privileged device routes. */
 export function MyDevicePrivacy() {
@@ -120,6 +121,9 @@ export function MyDevicePrivacy() {
                     render: (item) => (
                       <>
                         <DeviceValue value={item.acknowledgementState} />
+                        {item.stopRequestPending && (
+                          <p className='text-xs text-muted-foreground'>{translate('stopRequest.pending')}</p>
+                        )}
                         {item.acknowledgedVersionNumber !== null && (
                           <p className='text-xs text-muted-foreground'>
                             {translate('acknowledgedVersion', { version: item.acknowledgedVersionNumber })}
@@ -145,18 +149,25 @@ export function MyDevicePrivacy() {
               </p>
               <div className='flex flex-wrap items-center gap-3 text-sm'>
                 <DeviceValue value={device.acknowledgementState} />
-                <DeviceButton
-                  disabled={!knownState || !device.canAcknowledge || query.isFetching}
-                  onClick={() => setAcknowledging(true)}
-                >
-                  {translate('acknowledge')}
-                </DeviceButton>
+                {device.acknowledgementState !== AcknowledgementState.NOT_REQUIRED && (
+                  <DeviceButton
+                    disabled={!knownState || !device.canAcknowledge || query.isFetching}
+                    onClick={() => setAcknowledging(true)}
+                  >
+                    {translate('acknowledge')}
+                  </DeviceButton>
+                )}
               </div>
               {device.blockedReason && (
                 <p className='text-sm text-muted-foreground'>
                   <DeviceValue value={device.blockedReason} blocked />
                 </p>
               )}
+              <MyDeviceStopRequest
+                key={`stop:${device.registrationId}`}
+                device={device}
+                refreshing={query.isFetching}
+              />
               <div
                 role='group'
                 aria-label={translate('device')}

@@ -6,11 +6,13 @@ export function buildSubscriptionUpdate(
 ): UpdateSubscriptionBodyDto {
   const result: UpdateSubscriptionBodyDto = {}
   const read = (name: string) => String(form.get(name) ?? '').trim()
-  const quantity = read('quantity')
-  if (quantity && Number(quantity) !== existing.purchasedQuantity) result.purchasedQuantity = Number(quantity)
   const amount = read('amount')
-  if (amount && (amount !== existing.unitPrice?.amount || existing.unitPrice.currency !== 'VND'))
-    result.unitPrice = { amount, currency: 'VND' }
+  if (
+    !existing.lines.length &&
+    amount &&
+    (amount !== existing.monthlyUnitPrice?.amount || existing.monthlyUnitPrice?.currency !== 'VND')
+  )
+    result.monthlyUnitPrice = { amount, currency: 'VND' }
   const cycle = read('billingCycle')
   if (cycle && cycle !== existing.billingCycle && (cycle === 'MONTHLY' || cycle === 'ANNUAL'))
     result.billingCycle = cycle
@@ -26,7 +28,7 @@ export function buildSubscriptionUpdate(
     result.noticeDeadline = read('noticeDeadline') || null
   const days = read('noticePeriodDays') ? Number(read('noticePeriodDays')) : null
   if (form.has('noticePeriodDays') && days !== existing.noticePeriodDays) result.noticePeriodDays = days
-  for (const key of ['autoRenew', 'allowsMidTermReduction', 'isPrimaryForPlan'] as const) {
+  for (const key of ['autoRenew', 'allowsMidTermReduction'] as const) {
     if (form.has(`${key}Present`) && form.has(key) !== existing[key]) result[key] = form.has(key)
   }
   const originalAmount = read('originalAmount')
@@ -40,8 +42,5 @@ export function buildSubscriptionUpdate(
   }
   const minimum = read('vendorMinimumSeats') ? Number(read('vendorMinimumSeats')) : null
   if (form.has('vendorMinimumSeats') && minimum !== existing.vendorMinimumSeats) result.vendorMinimumSeats = minimum
-  const responsible = read('responsibleItAdminEmployeeId')
-  if (responsible && responsible !== existing.responsibleItAdminEmployeeId)
-    result.responsibleItAdminEmployeeId = responsible
   return Object.keys(result).length ? { ...result, expectedUpdatedAt: existing.updatedAt } : result
 }

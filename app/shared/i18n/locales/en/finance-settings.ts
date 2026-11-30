@@ -1,4 +1,16 @@
+import { catalogW3 } from './role-contract-updates'
+import { financeRenewalHistory } from './finance-renewal-history'
 export const financeSettings = {
+  renewalHistory: financeRenewalHistory,
+  catalogW3,
+  catalogLots: {
+    title: 'License lots',
+    purchasedOn: 'Purchased on',
+    free: 'Free licenses',
+    assigned: 'Occupied licenses',
+    freeValue: 'Free license value',
+    invoiceActual: 'Confirmed invoice amount'
+  },
   kpis: {
     total: 'Budget in force',
     totalCaption: 'Version plus approved adjustments · {{budgeted}}/{{total}} cost centers have a budget',
@@ -131,6 +143,10 @@ export const financeSettings = {
   select: 'Select',
   unavailable: 'Unavailable',
   costCenterActions: {
+    deactivate: 'Deactivate cost center',
+    deactivateTitle: 'Deactivate {{code}}',
+    deactivateHint:
+      'Deactivate {{code}} · {{name}}? Its department will need financial setup again. Existing history remains available.',
     create: 'Add cost center',
     createTitle: 'Add cost center',
     createSubmit: 'Add',

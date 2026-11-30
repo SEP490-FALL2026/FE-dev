@@ -1,4 +1,6 @@
 ﻿export const itProvisioning = {
+  awaitingAssignment: 'This task is waiting for Super Admin to assign an IT Admin.',
+  readOnlyTask: 'You can view this task. Only its assigned IT Admin or appointed substitute can perform it.',
   directory: {
     chooseDepartment: 'Choose a department',
     chooseEmployee: 'Choose an employee to view approved requests.',
@@ -111,8 +113,7 @@
   accountEmail: 'Account email',
   viewInvoice: 'View purchase invoice',
   accountEmailHint: 'Use a company email. Leave blank to use the beneficiary’s work email.',
-  missingWorkEmail:
-    'No work email on the employee profile. Ask a Super Admin to add one, or enter another company email.',
+  missingWorkEmail: 'No work email on the employee profile. Ask a Super Admin to add it before granting access.',
   workEmail: 'Beneficiary work email',
   approvedResponsible: 'Use the approved responsible employee',
   boundaryDecision: 'Boundary decision',

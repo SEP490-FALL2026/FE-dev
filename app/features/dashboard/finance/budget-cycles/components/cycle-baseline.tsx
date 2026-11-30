@@ -114,7 +114,7 @@ export function CycleBaseline({ baseline }: { baseline: Baseline }) {
                           </thead>
                           <tbody>
                             {department.software.map((item) => (
-                              <tr key={item.subscriptionId}>
+                              <tr key={`${item.subscriptionId}-${item.planId}`}>
                                 <td className='py-1'>
                                   {item.application} · {item.plan}
                                   {item.suggestRenewal && (

@@ -1,5 +1,7 @@
 export const adminDepartmentEditor = {
   editor: {
+    itAdminOverLimit:
+      'Saved. This IT Admin handles {{inCharge}} departments and substitutes for {{substitute}}, exceeding the workload threshold.',
     codePlaceholder: 'e.g. ENG or PEOPLE-OPS',
     namePlaceholder: 'Enter the department name',
     functionPlaceholder: 'Describe the department’s responsibilities',

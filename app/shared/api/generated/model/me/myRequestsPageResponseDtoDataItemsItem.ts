@@ -15,6 +15,7 @@ import type { MyRequestsPageResponseDtoDataItemsItemPlan } from './myRequestsPag
 import type { MyRequestsPageResponseDtoDataItemsItemRouting } from './myRequestsPageResponseDtoDataItemsItemRouting'
 import type { MyRequestsPageResponseDtoDataItemsItemSpend } from './myRequestsPageResponseDtoDataItemsItemSpend'
 import type { MyRequestsPageResponseDtoDataItemsItemState } from './myRequestsPageResponseDtoDataItemsItemState'
+import type { MyRequestsPageResponseDtoDataItemsItemTicketRef } from './myRequestsPageResponseDtoDataItemsItemTicketRef'
 import type { MyRequestsPageResponseDtoDataItemsItemType } from './myRequestsPageResponseDtoDataItemsItemType'
 import type { MyRequestsPageResponseDtoDataItemsItemWithdrawal } from './myRequestsPageResponseDtoDataItemsItemWithdrawal'
 
@@ -57,4 +58,6 @@ export type MyRequestsPageResponseDtoDataItemsItem = {
   involvement: MyRequestsPageResponseDtoDataItemsItemInvolvement
   /** @nullable */
   myLine: MyRequestsPageResponseDtoDataItemsItemMyLine
+  /** @nullable */
+  ticketRef: MyRequestsPageResponseDtoDataItemsItemTicketRef
 }

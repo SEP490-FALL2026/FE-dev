@@ -9,7 +9,7 @@ const buttonClass =
   'inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-border/70 bg-surface px-3 text-sm font-medium transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50'
 
 /** Self-service personnel notices, shared by the Employee and Manager workspaces. */
-export function PersonnelNotices({ onRequest }: { onRequest: (planId: string) => void }) {
+export function PersonnelNotices({ onRequest }: { onRequest?: (planId: string) => void }) {
   const { t } = useTranslation('requestFlow')
   const { formatDate } = useWorkspaceFormat()
   const transfer = useMeDepartmentTransferGet({
@@ -110,17 +110,19 @@ export function PersonnelNotices({ onRequest }: { onRequest: (planId: string) =>
                   ) : right.state === TRANSFER_RIGHT_STATE.REVOKING ? (
                     <span className='text-sm text-primary-ink'>{t('personnel.revoking')}</span>
                   ) : right.state === TRANSFER_RIGHT_STATE.HELD ? (
-                    <button
-                      type='button'
-                      className={buttonClass}
-                      aria-label={t('personnel.requestPlan', {
-                        name: `${right.application.name} · ${right.plan.name}`
-                      })}
-                      onClick={() => onRequest(right.plan.id)}
-                    >
-                      {t('personnel.request')}
-                      <ArrowUpRight aria-hidden strokeWidth={1.5} className='size-4' />
-                    </button>
+                    onRequest && (
+                      <button
+                        type='button'
+                        className={buttonClass}
+                        aria-label={t('personnel.requestPlan', {
+                          name: `${right.application.name} · ${right.plan.name}`
+                        })}
+                        onClick={() => onRequest(right.plan.id)}
+                      >
+                        {t('personnel.request')}
+                        <ArrowUpRight aria-hidden strokeWidth={1.5} className='size-4' />
+                      </button>
+                    )
                   ) : (
                     <span className='text-sm'>{t('unknown')}</span>
                   )}

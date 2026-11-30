@@ -7,8 +7,10 @@ import { useEmployeePage } from '../../shared/hooks/use-employee-page'
 import type { EmployeeTabKey } from '../../enums'
 import { useAssignmentExpiryReminderList } from '~/shared/api/generated/operations/assignment-expiry/assignment-expiry-reminder-list'
 export function EmployeeExpiryReminders({
-  onSelectTab
+  onSelectTab,
+  canRequest = true
 }: {
+  canRequest?: boolean
   onSelectTab: (tab: EmployeeTabKey, params?: Record<string, string>) => void
 }) {
   const { t: translate } = useTranslation('employee')
@@ -55,7 +57,11 @@ export function EmployeeExpiryReminders({
             }
           ]}
           actionLabel={translate('renewal')}
-          onOpen={(item) => onSelectTab('create-request', { mode: 'renewal', assignmentId: item.assignmentId })}
+          onOpen={
+            canRequest
+              ? (item) => onSelectTab('create-request', { mode: 'renewal', assignmentId: item.assignmentId })
+              : undefined
+          }
         />
       )}
       <EmployeePagination

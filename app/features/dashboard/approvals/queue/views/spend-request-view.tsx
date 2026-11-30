@@ -31,7 +31,6 @@ export function ApprovalRequestView({
   return (
     <ApprovalsPage
       icon={FileCheck2}
-      eyebrow={translate('queue')}
       title={translate('detail')}
       actions={
         <>
@@ -91,6 +90,7 @@ function SpendRequestContent({ requestId }: { requestId: string }) {
             {approval.request.plan?.applicationName ?? approval.request.softwareName ?? translate('software')}
           </h2>
           <SpendRequestFacts approval={approval} isGroup={isGroup} />
+          <RequestTicketContext requestId={requestId} />
           {requestKind.failure && <ApprovalsQueryState query={requestKind.failure}>{null}</ApprovalsQueryState>}
           <ApprovalsQueryState query={checkQuery}>
             <ApprovalsQueryState query={yearsQuery}>
@@ -112,3 +112,4 @@ function SpendRequestContent({ requestId }: { requestId: string }) {
     </ApprovalsQueryState>
   )
 }
+import { RequestTicketContext } from '~/entities/request/tickets/request-ticket-context'

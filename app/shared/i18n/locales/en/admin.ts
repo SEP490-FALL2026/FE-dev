@@ -156,7 +156,14 @@ export const admin = {
   },
   parameters: {
     additionalDefinitions: operatingDefinitions,
-    options: { ON: 'Enabled', OFF: 'Disabled', DAILY: 'Every day', WEEKLY: 'Every week' },
+    options: {
+      SIMULATED: 'Simulated — not AI',
+      MODEL: 'Model service',
+      ON: 'Enabled',
+      OFF: 'Disabled',
+      DAILY: 'Every day',
+      WEEKLY: 'Every week'
+    },
     groups: {
       WORKFLOW: 'Workflow',
       BUDGET: 'Budget',

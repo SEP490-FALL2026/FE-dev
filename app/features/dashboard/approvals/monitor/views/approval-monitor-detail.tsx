@@ -7,6 +7,8 @@ import { useDashboardFormat } from '../../../dashboard-ui'
 import { formatMoney } from '../../shared/approvals-money'
 import { useRequestTermText } from '../../shared/hooks/use-request-term-text'
 import { requestTerm } from '~/entities/request/request-term'
+import { RequestProgressPanel } from '~/entities/request/components/request-progress-panel'
+import { RequestHistoryDisclosure } from '~/entities/request/components/request-history-disclosure'
 import { ApprovalsQueryState } from '../../shared/components/approvals-query-state'
 import {
   ApprovalsButton,
@@ -26,7 +28,6 @@ export function ApprovalMonitorDetail({ requestId, onBack }: { requestId?: strin
   return (
     <ApprovalsPage
       icon={FileSearch}
-      eyebrow={translate('monitor.title')}
       title={translate('monitor.detailTitle')}
       actions={
         <ApprovalsButton variant='ghost' onClick={onBack}>
@@ -65,6 +66,9 @@ function MonitorDetailContent({ requestId }: { requestId: string }) {
     <ApprovalsQueryState query={query}>
       {request && (
         <div className='space-y-6'>
+          <TicketReference reference={request.ticketRef} />
+          <RequestReply reply={request.latestReply} />
+          <RequestProgressPanel id={requestId} state={request.state} />
           <ApprovalsStatGrid>
             <ApprovalsStat label={translate('monitor.state')} value={<ApprovalsStatus value={request.state} />} />
             <ApprovalsStat
@@ -104,6 +108,7 @@ function MonitorDetailContent({ requestId }: { requestId: string }) {
                 <dd className='text-sm whitespace-pre-wrap'>{request.businessReason}</dd>
               </div>
             </dl>
+            <RequestHistoryDisclosure key={requestId} id={requestId} />
           </ApprovalsSection>
           {request.spend?.refusalReason && (
             <ApprovalsSection title={translate('monitor.refusalReason')}>
@@ -117,3 +122,5 @@ function MonitorDetailContent({ requestId }: { requestId: string }) {
     </ApprovalsQueryState>
   )
 }
+import { TicketReference } from '~/entities/request/tickets/ticket-reference'
+import { RequestReply } from '~/entities/request/tickets/request-reply'

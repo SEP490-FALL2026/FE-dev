@@ -1,7 +1,7 @@
 import { ManagerGhostSeats } from './ghost-seats/views/manager-ghost-seats'
+import { ManagerTicketDetail } from './team-requests/views/manager-ticket-detail'
 import { ManagerGhostSeatDetail } from './ghost-seats/views/manager-ghost-seat-detail'
 import { PolicyLibrary } from '~/entities/policy/components/policy-library'
-import { ManagerSubscriptionRenewals } from './subscription-renewals/views/manager-subscription-renewals'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useLocation, useParams, useSearchParams } from 'react-router'
 import { Boxes, Plus, UsersRound } from 'lucide-react'
@@ -66,6 +66,16 @@ export function ManagerScreen({
   })
   if (!user) return <ManagerQueryState query={me} empty={!user} syncPermissions={false} />
   if (!user.roles.includes('MANAGER')) return <p role='alert'>{translate('errors.forbidden')}</p>
+  const ticketId = params.get('ticketId')
+  if (ticketId)
+    return (
+      <ManagerTicketDetail
+        id={ticketId}
+        employeeId={user.employee.id}
+        canDecide={!!user.managerScope}
+        onBack={() => onSelectTab('team-requests')}
+      />
+    )
   if (!user.managerScope && !budgetSection && !personalSection && user.upcomingUnits.length)
     return (
       <Navigate
@@ -272,7 +282,9 @@ export function ManagerScreen({
       <p>{translate('errors.missing')}</p>
     )
   else if (tab === 'team-requests' || tab === 'my-requests')
-    content = <ManagerRequestLookup history={tab === 'my-requests'} onOpen={openRequest} />
+    content = (
+      <ManagerRequestLookup history={tab === 'my-requests'} onOpen={openRequest} employeeId={user.employee.id} />
+    )
   else if (tab === 'request-approval')
     content = isResourceId(id) ? (
       <ManagerLiveRequest
@@ -283,7 +295,7 @@ export function ManagerScreen({
         onBack={() => onSelectTab('team-requests')}
       />
     ) : (
-      <ManagerRequestLookup onOpen={openRequest} />
+      <ManagerRequestLookup onOpen={openRequest} employeeId={user.employee.id} />
     )
   else if (tab === 'personal-request')
     content = <ManagerPersonalRequest key={params.get('planId') ?? 'new'} onOpen={openRequest} />
@@ -295,7 +307,7 @@ export function ManagerScreen({
         onCreateGroup={() => onSelectTab('create-employee-request', { scope: 'team' })}
       />
     )
-  else if (tab === 'subscription-renewals') content = <ManagerSubscriptionRenewals />
+  else if (tab === 'subscription-renewals') content = <Navigate replace to='/dashboard/manager?tab=team-software' />
   else if (tab === 'ghost-seat-review')
     content = <ManagerGhostSeats onOpen={(id) => onSelectTab('ghost-seat-detail', { id })} />
   else if (tab === 'ghost-seat-detail')

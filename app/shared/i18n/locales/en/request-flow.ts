@@ -1,5 +1,13 @@
 import { requestPersonnel } from './request-personnel'
+import { requestTickets } from './request-tickets'
+import { requestProgress } from './request-progress'
 export const requestFlow = {
+  ticket: requestTickets,
+  baselinePurchased: 'Purchased seats',
+  baselineAssigned: 'Assigned seats',
+  baselineMonthlyPrice: 'Monthly price per seat',
+  baselineAnnualCost: 'Estimated annual cost',
+  progress: requestProgress,
   proposalForm: {
     existing: 'The application already exists; I need another plan',
     search: 'Find an application',
@@ -62,15 +70,25 @@ export const requestFlow = {
   longTerm: 'Long-term use',
   termHint: 'Enter 1 to {{max}} months, or select long-term use (permanent employees only).',
   termHintRequired: 'Required, from 1 to {{max}} months.',
+  termHintK1:
+    'Monthly K1 plans: 1 to 9 months. Annual K1 plans: exactly 12 months, with at least 12 months left on the employment contract.',
+  planBoundToDevice: 'This software is tied to a company device. Contact IT Admin for help.',
+  employeeNotStarted: 'The employee has not started work yet, so this action is unavailable.',
+  vendorChargeUntilRenewal: 'Vendor charges until {{date}} (estimate)',
+  baselineRows: 'Showing {{count}} / {{total}} subscription and plan rows',
+  awaitingItAdmin: 'Waiting for Super Admin to assign an IT Admin in charge.',
   monthsValue: '{{count}} months',
   termRefusal: {
     TERM_REQUIRED: 'Enter the term of use in months.',
     TERM_MONTHS_OUT_OF_RANGE:
-      'The term must be a whole number of months: 1 to 9 for monthly plans, 1 to 12 for other plans.',
+      'The term must be a whole number of months: monthly K1 plans use 1 to 9, annual K1 plans exactly 12; other plans use 1 to 12.',
     TERM_NOT_ASKED: 'This plan is a one-time purchase, so no term is needed.',
     TERM_LONG_TERM_NOT_ALLOWED:
       'Contractors, collaborators and interns can only be granted access for a number of months.',
-    TERM_CONTRACT_ENDED: 'This person’s contract has ended, so access cannot be granted.'
+    TERM_CONTRACT_ENDED: 'This person’s contract has ended, so access cannot be granted.',
+    K1_ANNUAL_TERM_FIXED: 'Annual K1 plans require a term of exactly 12 months.',
+    K1_ANNUAL_CONTRACT_TOO_SHORT:
+      'The employment contract has less than 12 months left, so an annual K1 plan cannot be requested.'
   },
   termCutAt: 'Access ends early on {{date}} because the employment contract ends.',
   supplementTermNotReduced: 'The new term must be shorter than the current one.',
@@ -97,6 +115,7 @@ export const requestFlow = {
   TWO_STEP: 'Department review and spending approval',
   unknown: 'Not available',
   timeline: 'Request history',
+  businessReason: 'Business reason',
   noEvents: 'No events recorded',
   retry: 'Retry',
   loading: 'Loading…',

@@ -20,6 +20,7 @@ export const managerBudgetWorkspace = {
   snapshotHint:
     'Ảnh chụp được giữ nguyên. Các thay đổi sau khi chốt được hiển thị riêng. Có thể cập nhật giải trình tới khi Finance ký, kể cả sau hạn giải trình.',
   figures: {
+    priorYearReleased: 'Cam kết năm trước đã giải phóng',
     base: 'Cơ sở hiệu lực khi chốt',
     reserve: 'Dự phòng khi chốt',
     spent: 'Thực chi tới hết tháng',

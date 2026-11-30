@@ -38,6 +38,7 @@ export const financePurchases: Translation<typeof english> = {
     discrepancyEmpty: 'Không có hồ sơ sai lệch nào ở trạng thái này.'
   },
   errors: {
+    lotAlreadyInvoiced: 'Lô khóa này đã có hóa đơn. Hãy tải lại danh sách hóa đơn trước khi tiếp tục.',
     sameDecider: 'Bạn là người nộp hóa đơn này nên phải có người khác ký.',
     notSubmitted: 'Hóa đơn không còn chờ quyết định. Danh sách đã được tải lại.',
     alreadyClosed: 'Hồ sơ đã đóng. Danh sách đã được tải lại.',
@@ -62,6 +63,8 @@ export const financePurchases: Translation<typeof english> = {
     generic: 'Thao tác không thành công. Dữ liệu đã được tải lại.'
   },
   invoice: {
+    poolExpected: 'Số tiền kỳ vọng của kho',
+    poolVariance: 'Chênh lệch hóa đơn kho',
     title: 'Hóa đơn mua',
     description: 'Ký xác nhận xuất tiền cho hóa đơn IT Admin đã nộp, hoặc trả lại kèm lý do.',
     queue: 'Hóa đơn',
@@ -95,9 +98,13 @@ export const financePurchases: Translation<typeof english> = {
     empty: 'Không có hóa đơn nào ở trạng thái này.',
     period: 'Kỳ {{index}}/{{count}}',
     states: { SUBMITTED: 'Chờ ký', CONFIRMED: 'Đã ký', RETURNED: 'Đã trả lại' },
-    labels: { NEW_PURCHASE: 'Mua mới', PERIOD: 'Theo kỳ', RENEWAL: 'Gia hạn' },
+    labels: { SEAT_PURCHASE: 'Mua thêm seat', NEW_PURCHASE: 'Mua mới', PERIOD: 'Theo kỳ', RENEWAL: 'Gia hạn' },
     matches: { MATCHED: 'Khớp', PRICE_QUANTITY_EXCEPTION: 'Lệch số lượng hoặc đơn giá' },
-    flagNames: { OVER_APPROVED: 'Vượt số đã duyệt', OUTSIDE_TERM: 'Ngoài thời hạn đã duyệt' },
+    flagNames: {
+      NO_EXPECTED_AMOUNT: 'Chưa có số tiền dự kiến để đối chiếu',
+      OVER_APPROVED: 'Vượt số đã duyệt',
+      OUTSIDE_TERM: 'Ngoài thời hạn đã duyệt'
+    },
     sources: { COMPANY_CARD: 'Thẻ công ty', IT_ADVANCE: 'IT ứng trước' },
     missingTitle: 'Kỳ chưa có hóa đơn',
     missingHint: 'Mỗi dòng là một kỳ mua mà IT Admin chưa nộp hóa đơn. Danh sách này không gửi thông báo nhắc.',
@@ -115,6 +122,7 @@ export const financePurchases: Translation<typeof english> = {
     chargedTo: 'Trung tâm chi phí chịu',
     chargedCostCenter: 'Trung tâm chi phí của phòng giữ quyền',
     chargedNone: {
+      LICENSE_LOT: 'Lô license',
       REQUEST: 'Chưa phân bổ trung tâm chi phí (hóa đơn của quyền cấp thất bại)',
       SUBSCRIPTION: 'Dòng thuê bao hoặc kho dùng chung, phòng chỉ chịu suất-tháng'
     },
@@ -130,12 +138,13 @@ export const financePurchases: Translation<typeof english> = {
     signSubmit: 'Ký xác nhận',
     signBody: 'Ghi thực chi {{spend}} vào tháng {{month}} của kỳ. Không hoàn tác được.',
     flagHints: {
+      NO_EXPECTED_AMOUNT: 'Chưa có số tiền dự kiến để đối chiếu',
       OVER_APPROVED:
         'Số tiền lớn hơn phần còn lại của khoản cam kết hoặc số suất đã mua. Cờ chỉ để đối chiếu, không chặn ký.',
       OUTSIDE_TERM: 'Tháng của kỳ nằm ngoài thời hạn đã duyệt. Thường nên trả lại hóa đơn này.'
     },
     sharedPool: 'Kho dùng chung',
-    linkKinds: { REQUEST: 'Yêu cầu', SUBSCRIPTION: 'Thuê bao' }
+    linkKinds: { LICENSE_LOT: 'Lô license', REQUEST: 'Yêu cầu', SUBSCRIPTION: 'Thuê bao' }
   },
   discrepancy: {
     title: 'Sai lệch hóa đơn',
@@ -155,10 +164,13 @@ export const financePurchases: Translation<typeof english> = {
     reasonHint: 'Vì sao hồ sơ kết thúc như vậy (1–1000 ký tự).',
     states: { OPEN: 'Đang mở', CLOSED: 'Đã đóng' },
     outcomes: {
+      EXCHANGE_RATE_LINE_PRICE_UPDATED: 'Rà soát giá dòng do tỷ giá',
       EXPLAINED: 'Đã giải thích',
       OUT_OF_PROCESS_SUSPECTED: 'Nghi chi ngoài quy trình'
     },
     outcomeHints: {
+      EXCHANGE_RATE_LINE_PRICE_UPDATED:
+        'Đề nghị IT phụ trách rà soát giá tháng của dòng subscription do chênh lệch tỷ giá hoặc phí thẻ.',
       EXPLAINED: 'Có lý do: mua thêm có căn cứ, nhà cung cấp đổi giá, hoặc nhà cung cấp tính sai đã xử lý.',
       OUT_OF_PROCESS_SUSPECTED:
         'Có thể có người trả tiền phần mềm ngoài quy trình. IT Admin nhận một sai lệch tài khoản để rà soát.'
@@ -170,10 +182,11 @@ export const financePurchases: Translation<typeof english> = {
     expectedSubscription: 'Số đã mua',
     quantityRow: 'Số lượng',
     unitPriceRow: 'Đơn giá gốc',
-    vndNote: 'Chênh VND do tỷ giá hoặc phí thẻ không mở hồ sơ. Đơn giá so theo tiền tệ ghi trên hóa đơn.',
+    vndNote:
+      'Hóa đơn K2 so ngưỡng lệch trên tiền hàng chưa thuế. Nếu lệch do tỷ giá hoặc phí thẻ, chọn rà soát giá tháng của dòng.',
     closedAt: 'Đóng lúc',
     suspectedNote: 'IT Admin đã nhận sai lệch tài khoản để rà soát.',
-    mismatchNames: { QUANTITY: 'Số lượng', UNIT_PRICE: 'Đơn giá' }
+    mismatchNames: { EXPECTED_AMOUNT: 'Số tiền dự kiến', QUANTITY: 'Số lượng', UNIT_PRICE: 'Đơn giá' }
   },
   outOfProcess: {
     title: 'Chi ngoài quy trình',

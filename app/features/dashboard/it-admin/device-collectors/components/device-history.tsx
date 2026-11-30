@@ -24,6 +24,8 @@ export function DeviceHistory({ device }: { device: NonNullable<DeviceDetailResp
         </h3>
         <dl className='grid gap-5 sm:grid-cols-2'>
           {row('assetCode', device.assetCode)}
+          {row('custody', translate(`custodyStates.${device.custody}`, { defaultValue: translate('unknown') }))}
+          {row('condition', translate(`conditions.${device.condition}`, { defaultValue: translate('unknown') }))}
           {row('hostname', device.hostname)}
           {row('os', device.os)}
           {device.retiredAt && row('retire', formatDate(device.retiredAt))}

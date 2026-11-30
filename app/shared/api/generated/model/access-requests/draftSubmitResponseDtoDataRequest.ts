@@ -11,6 +11,7 @@ import type { DraftSubmitResponseDtoDataRequestCancellation } from './draftSubmi
 import type { DraftSubmitResponseDtoDataRequestCost } from './draftSubmitResponseDtoDataRequestCost'
 import type { DraftSubmitResponseDtoDataRequestCostCenter } from './draftSubmitResponseDtoDataRequestCostCenter'
 import type { DraftSubmitResponseDtoDataRequestDepartment } from './draftSubmitResponseDtoDataRequestDepartment'
+import type { DraftSubmitResponseDtoDataRequestLatestReply } from './draftSubmitResponseDtoDataRequestLatestReply'
 import type { DraftSubmitResponseDtoDataRequestLimitExemption } from './draftSubmitResponseDtoDataRequestLimitExemption'
 import type { DraftSubmitResponseDtoDataRequestNeedDecision } from './draftSubmitResponseDtoDataRequestNeedDecision'
 import type { DraftSubmitResponseDtoDataRequestNeedStep } from './draftSubmitResponseDtoDataRequestNeedStep'
@@ -24,7 +25,9 @@ import type { DraftSubmitResponseDtoDataRequestRouting } from './draftSubmitResp
 import type { DraftSubmitResponseDtoDataRequestServiceAccount } from './draftSubmitResponseDtoDataRequestServiceAccount'
 import type { DraftSubmitResponseDtoDataRequestSpend } from './draftSubmitResponseDtoDataRequestSpend'
 import type { DraftSubmitResponseDtoDataRequestState } from './draftSubmitResponseDtoDataRequestState'
+import type { DraftSubmitResponseDtoDataRequestTicketRef } from './draftSubmitResponseDtoDataRequestTicketRef'
 import type { DraftSubmitResponseDtoDataRequestType } from './draftSubmitResponseDtoDataRequestType'
+import type { DraftSubmitResponseDtoDataRequestVendorChargeUntilRenewal } from './draftSubmitResponseDtoDataRequestVendorChargeUntilRenewal'
 import type { DraftSubmitResponseDtoDataRequestWithdrawal } from './draftSubmitResponseDtoDataRequestWithdrawal'
 
 export type DraftSubmitResponseDtoDataRequest = {
@@ -75,8 +78,13 @@ export type DraftSubmitResponseDtoDataRequest = {
   pricing: DraftSubmitResponseDtoDataRequestPricing
   /** @nullable */
   cost: DraftSubmitResponseDtoDataRequestCost
+  vendorChargeUntilRenewal?: DraftSubmitResponseDtoDataRequestVendorChargeUntilRenewal
   policy: DraftSubmitResponseDtoDataRequestPolicy
   submittedAt: string
+  /** @nullable */
+  ticketRef: DraftSubmitResponseDtoDataRequestTicketRef
+  /** @nullable */
+  latestReply: DraftSubmitResponseDtoDataRequestLatestReply
   needStep: DraftSubmitResponseDtoDataRequestNeedStep
   /** @nullable */
   needDecision: DraftSubmitResponseDtoDataRequestNeedDecision

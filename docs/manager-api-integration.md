@@ -1,5 +1,16 @@
 # Manager — tích hợp API ngày 31/10/2026
 
+## Cập nhật 28/11/2026: contract đợt 1–3 trên các màn hiện có
+
+Client được sinh lại từ Swagger live `/api/docs-json` qua `orval.config.ts` (472 operation); không sửa tay generated.
+Tổng quan/ngân sách hiện hành dùng `runningUncommitted` và số còn lại do BE trả; biểu đồ tính tỷ lệ bằng số thập phân chính xác,
+không mặc định dữ liệu thiếu thành 0. Baseline dùng khóa `(subscriptionId, planId)`, hiện số hàng đã tải trên `softwareTotal`.
+Chi tiết rà soát có `priorYearReleased`. Request cá nhân dùng K1 năm 12 tháng và mã lỗi mới như Employee; hồ sơ Request đọc thêm
+`vendorChargeUntilRenewal`. Menu gia hạn thuê bao đã bỏ vì Manager không được đọc hồ sơ này; bookmark cũ chuyển về công cụ phòng
+và không gọi `subscriptionRenewal*`. Dọn component dòng BM-10/ZBB không còn consumer và DTO, giữ form tổng tiền + tệp hiện có.
+Không thêm chức năng workspace/lô khóa, thao tác IT/Finance hay Request nhiều mục đợt 4.
+Docs API nhắc `noPriceRightCount` nhưng schema `budgetMine` live chưa trả field này; không tự suy số đếm thay BE.
+
 ## Cập nhật 02/11/2026 — Gộp nội dung trùng
 
 - **Tổng quan:** chỉ giữ một cụm thẻ chỉ số từ dashboard; bỏ hai thẻ đếm chờ đề nghị chi/điều chuyển ở khối công việc cũ. Bảng chờ trình vẫn có tổng số từ BE và lối xem đầy đủ. Thẻ bàn giao mở đặt cạnh bảng trên desktop, xuống hàng trên màn nhỏ; vẫn lấy `mine`/`OPEN`, giữ loading/error/retry và không biến lỗi thành 0. Không còn gọi danh sách điều chuyển chỉ để dựng lại thẻ đếm. Nút gửi yêu cầu thay chỉ nằm ở hero; tên phòng chỉ nằm tại một vùng nhận diện phòng.

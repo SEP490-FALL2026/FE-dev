@@ -241,6 +241,20 @@ export type AccessRequestOrDraftResponseDtoData =
            */
           months: number | null
         } | null
+        vendorChargeUntilRenewal?: {
+          /** A calendar date as YYYY-MM-DD. */
+          until: string
+          amount: {
+            amount: string
+            currency: string
+          }
+          mode: 'ONE_OFF' | 'MONTHLY'
+          /**
+           * @maximum 9007199254740991
+           * @exclusiveMinimum 0
+           */
+          tierStepSeats?: number
+        }
         policy: {
           /**
            * @maximum 9007199254740991
@@ -255,6 +269,30 @@ export type AccessRequestOrDraftResponseDtoData =
           slaWorkingDays: number
         }
         submittedAt: string
+        /** @nullable */
+        ticketRef: {
+          id: string
+          /**
+           * @minimum 1
+           * @maximum 6
+           */
+          position: number
+          /**
+           * @minimum 1
+           * @maximum 6
+           */
+          itemCount: number
+        } | null
+        /** @nullable */
+        latestReply: {
+          kind: 'REQUESTER_RESUBMISSION' | 'HEAD_RESUBMISSION'
+          note: string
+          author: {
+            id: string
+            name: string
+          }
+          createdAt: string
+        } | null
         needStep: {
           id: string
           state: 'PENDING' | 'WAITING' | 'APPROVED' | 'REJECTED' | 'CLOSED' | 'NOT_REQUIRED'

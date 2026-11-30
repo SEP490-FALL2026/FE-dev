@@ -1,4 +1,7 @@
+import { formatDecimalMoney } from '~/shared/lib/format-decimal-money'
 import { AlertTriangle, Clock } from 'lucide-react'
+import { RequestProgressPanel } from '~/entities/request/components/request-progress-panel'
+import { RequestHistoryDisclosure } from '~/entities/request/components/request-history-disclosure'
 import { useTranslation } from 'react-i18next'
 import type { spendApprovalGet } from '~/shared/api/generated/operations/spend-approvals/spend-approval-get'
 import {
@@ -52,6 +55,7 @@ export function SpendRequestFacts({ approval, isGroup }: { approval: SpendApprov
   const headlineCost = cost?.totalPayable ?? cost?.estimatedCost ?? null
   return (
     <div className='space-y-6'>
+      <RequestProgressPanel id={approval.requestId} state={request.state} />
       <div className='flex flex-wrap items-center gap-3'>
         <ApprovalsStatus value={step.state} />
       </div>
@@ -105,6 +109,32 @@ export function SpendRequestFacts({ approval, isGroup }: { approval: SpendApprov
           <ApprovalsStat label={translate('legacyEndDate')} value={formatDate(request.expectedEndDate)} />
         )}
       </ApprovalsStatGrid>
+      {approval.vendorChargeUntilRenewal && (
+        <ApprovalsSection title={translate('vendorChargeTitle')}>
+          <ApprovalsStatGrid>
+            <ApprovalsStat
+              label={translate('vendorChargeUntil')}
+              value={formatDate(approval.vendorChargeUntilRenewal.until)}
+            />
+            <ApprovalsStat
+              label={translate('vendorChargeAmount')}
+              value={
+                formatDecimalMoney(approval.vendorChargeUntilRenewal.amount, i18n.language) ?? translate('unavailable')
+              }
+            />
+            <ApprovalsStat
+              label={translate('vendorChargeMode')}
+              value={translate(`vendorChargeModes.${approval.vendorChargeUntilRenewal.mode}`)}
+            />
+            {approval.vendorChargeUntilRenewal.tierStepSeats !== undefined && (
+              <ApprovalsStat
+                label={translate('tierStepSeats')}
+                value={formatNumber(approval.vendorChargeUntilRenewal.tierStepSeats)}
+              />
+            )}
+          </ApprovalsStatGrid>
+        </ApprovalsSection>
+      )}
       {termCost && (
         <ApprovalsSection title={translate('termCostTitle')}>
           <dl className='grid gap-px overflow-hidden rounded-lg border border-border/70 bg-border/70 sm:grid-cols-2 sm:max-lg:[&>*:last-child:nth-child(odd)]:col-span-2 lg:grid-cols-3 lg:[&>*:last-child:nth-child(3n+1)]:col-span-3 lg:[&>*:last-child:nth-child(3n+2)]:col-span-2'>
@@ -238,6 +268,7 @@ export function SpendRequestFacts({ approval, isGroup }: { approval: SpendApprov
             <dd className='mt-1 text-sm whitespace-pre-wrap [overflow-wrap:anywhere]'>{request.businessReason}</dd>
           </div>
         </dl>
+        <RequestHistoryDisclosure key={approval.requestId} id={approval.requestId} />
       </ApprovalsSection>
       {cost && (
         <ApprovalsSection title={translate('costs')} actions={<ApprovalsStatus value={cost.label} />}>

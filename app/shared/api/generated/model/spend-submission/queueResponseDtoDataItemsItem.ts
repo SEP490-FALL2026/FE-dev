@@ -13,6 +13,7 @@ import type { QueueResponseDtoDataItemsItemOverBy } from './queueResponseDtoData
 import type { QueueResponseDtoDataItemsItemPlan } from './queueResponseDtoDataItemsItemPlan'
 import type { QueueResponseDtoDataItemsItemRequester } from './queueResponseDtoDataItemsItemRequester'
 import type { QueueResponseDtoDataItemsItemStage } from './queueResponseDtoDataItemsItemStage'
+import type { QueueResponseDtoDataItemsItemTicketRef } from './queueResponseDtoDataItemsItemTicketRef'
 
 export type QueueResponseDtoDataItemsItem = {
   requestId: string
@@ -58,4 +59,7 @@ export type QueueResponseDtoDataItemsItem = {
    * @maximum 9007199254740991
    */
   reminders: number
+  /** @nullable */
+  ticketRef: QueueResponseDtoDataItemsItemTicketRef
+  replyNoteRequired: boolean
 }

@@ -15,6 +15,15 @@ const notification = (target: unknown) =>
   }) as NotificationListResponseDtoDataItemsItem
 
 describe('notification target', () => {
+  it('opens the authorized subscription for Finance without exposing it to request roles', () => {
+    const item = notification({ operationId: 'subscriptionGet', pathParams: { id } })
+    expect(notificationTarget(item, 'finance')).toEqual({ tab: 'saas-cost', params: { id: `subscription:${id}` } })
+    for (const role of ['employee', 'manager', 'spending-approver'] as const)
+      expect(notificationTarget(item, role)).toBeUndefined()
+    expect(
+      notificationTarget(notification({ operationId: 'subscriptionGet', pathParams: { id: '../bad' } }), 'finance')
+    ).toBeUndefined()
+  })
   it('opens an IT provisioning task using the authorized target', () => {
     expect(
       notificationTarget(notification({ operationId: 'provisioningTaskGet', pathParams: { id } }), 'it-admin')
@@ -71,5 +80,16 @@ describe('notification target', () => {
       )
     ).toBeUndefined()
     expect(notificationTarget(notification({ operationId: 'unknown', pathParams: { id } }), 'it-admin')).toBeUndefined()
+  })
+  it('does not offer links to unmounted Finance or approver workspaces', () => {
+    for (const operationId of ['budgetAdjustmentList', 'subscriptionRenewalGet']) {
+      expect(notificationTarget(notification({ operationId, pathParams: { id } }), 'finance')).toBeUndefined()
+    }
+    for (const operationId of ['budgetAdjustmentList', 'subscriptionDeadlineEventList']) {
+      expect(notificationTarget(notification({ operationId, pathParams: {} }), 'spending-approver')).toBeUndefined()
+    }
+    expect(
+      notificationTarget(notification({ operationId: 'purchaseInvoiceGet', pathParams: { id } }), 'finance')
+    ).toEqual({ tab: 'purchase-invoices', params: { id } })
   })
 })

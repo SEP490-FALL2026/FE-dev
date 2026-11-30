@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0
  */
 import type { SubmitBatchBodyDtoChecklist } from './submitBatchBodyDtoChecklist'
+import type { SubmitBatchBodyDtoReplyNotesItem } from './submitBatchBodyDtoReplyNotesItem'
 import type { SubmitBatchBodyDtoReserveConfirmationsItem } from './submitBatchBodyDtoReserveConfirmationsItem'
 
 export interface SubmitBatchBodyDto {
@@ -18,4 +19,6 @@ export interface SubmitBatchBodyDto {
   reserveConfirmations?: SubmitBatchBodyDtoReserveConfirmationsItem[]
   /** The answers to the questions of the policy in force at this step. Every question the person answers needs an answer; a question the system answers is Yes by itself. */
   checklist?: SubmitBatchBodyDtoChecklist
+  /** @maxItems 50 */
+  replyNotes?: SubmitBatchBodyDtoReplyNotesItem[]
 }

@@ -20,10 +20,14 @@ import { FinanceTable } from '../../shared/components/finance-table'
 import { FinanceCatalogDetail } from '../components/finance-catalog-detail'
 import { CatalogEnumFilter } from '../components/catalog-enum-filter'
 import { CatalogContracts } from '../components/catalog-contracts'
+import { CatalogWorkspaces } from '../components/catalog-workspaces'
+import { CatalogSubscriptionDetail } from '../components/catalog-subscription-detail'
+import { FinanceRenewalHistory } from '../../subscription-renewals/components/renewal-history'
+import { FinanceRenewalDeadlineEvents } from '../../subscription-renewals/components/renewal-deadline-events'
 
-type CatalogPart = 'applications' | 'contracts'
+type CatalogPart = 'applications' | 'contracts' | 'workspaces' | 'renewals'
 
-export function FinanceCatalogView() {
+export function FinanceCatalogView({ itemId, onClose }: { itemId?: string; onClose?: () => void }) {
   const { t: translate } = useTranslation('financeSettings')
   const { search, setSearch, debouncedSearch } = useFinanceSearch()
   const [kind, setKind] = useState<ApplicationListKind | ''>('')
@@ -31,13 +35,26 @@ export function FinanceCatalogView() {
   const [page, setPage] = useState(1)
   const [selected, setSelected] = useState<ApplicationPageResponseDtoDataItemsItem | null>(null)
   const [part, setPart] = useState<CatalogPart>('applications')
-  const applications = useApplicationList({
-    search: debouncedSearch || undefined,
-    kind: kind || undefined,
-    status: status || undefined,
-    page,
-    pageSize: 20
-  })
+  const subscriptionId = itemId?.match(/^subscription:([\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})$/i)?.[1]
+  const applications = useApplicationList(
+    {
+      search: debouncedSearch || undefined,
+      kind: kind || undefined,
+      status: status || undefined,
+      page,
+      pageSize: 20
+    },
+    { query: { enabled: !subscriptionId || !onClose } }
+  )
+  if (subscriptionId && onClose)
+    return (
+      <CatalogSubscriptionDetail
+        key={subscriptionId}
+        subscriptionId={subscriptionId}
+        planName={translate('subscriptions')}
+        onClose={onClose}
+      />
+    )
   if (selected)
     return (
       <FinanceDetailPage>
@@ -47,18 +64,31 @@ export function FinanceCatalogView() {
   return (
     <FinancePage title={translate('catalog')} description={translate('catalogDescription')}>
       <div role='group' aria-label={translate('catalogDetail.parts')} className='flex flex-wrap gap-2'>
-        {(['applications', 'contracts'] as const).map((value) => (
+        {(['applications', 'contracts', 'workspaces', 'renewals'] as const).map((value) => (
           <FinanceButton
             key={value}
             variant={part === value ? 'primary' : 'secondary'}
             aria-pressed={part === value}
             onClick={() => setPart(value)}
           >
-            {translate(`catalogDetail.partLabels.${value}`)}
+            {translate(
+              value === 'renewals'
+                ? 'renewalHistory.tab'
+                : value === 'workspaces'
+                  ? 'catalogW3.workspaces'
+                  : `catalogDetail.partLabels.${value}`
+            )}
           </FinanceButton>
         ))}
       </div>
-      {part === 'contracts' ? (
+      {part === 'renewals' ? (
+        <>
+          <FinanceRenewalHistory />
+          <FinanceRenewalDeadlineEvents />
+        </>
+      ) : part === 'workspaces' ? (
+        <CatalogWorkspaces />
+      ) : part === 'contracts' ? (
         <CatalogContracts />
       ) : (
         <>

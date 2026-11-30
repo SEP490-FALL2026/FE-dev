@@ -15,6 +15,7 @@ import type { ApprovalListResponseDtoDataItemsItemPrimaryCode } from './approval
 import type { ApprovalListResponseDtoDataItemsItemRequester } from './approvalListResponseDtoDataItemsItemRequester'
 import type { ApprovalListResponseDtoDataItemsItemRouting } from './approvalListResponseDtoDataItemsItemRouting'
 import type { ApprovalListResponseDtoDataItemsItemStepKind } from './approvalListResponseDtoDataItemsItemStepKind'
+import type { ApprovalListResponseDtoDataItemsItemTicketRef } from './approvalListResponseDtoDataItemsItemTicketRef'
 
 export type ApprovalListResponseDtoDataItemsItem = {
   routing: ApprovalListResponseDtoDataItemsItemRouting
@@ -52,4 +53,6 @@ export type ApprovalListResponseDtoDataItemsItem = {
   nextYearBudget: ApprovalListResponseDtoDataItemsItemNextYearBudget
   /** @nullable */
   batchId: string | null
+  /** @nullable */
+  ticketRef: ApprovalListResponseDtoDataItemsItemTicketRef
 }

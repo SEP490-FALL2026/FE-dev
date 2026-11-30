@@ -17,7 +17,7 @@ import { customAxios } from '../../../mutator/custom-axios'
 import type { ErrorType, BodyType } from '../../../mutator/custom-axios'
 
 /**
- * @summary Register a company machine to a holder
+ * @summary Register a company machine
  */
 export const deviceCreate = (
   deviceCreateBodyDto: BodyType<DeviceCreateBodyDto>,
@@ -74,7 +74,7 @@ export type DeviceCreateMutationBody = BodyType<DeviceCreateBodyDto>
 export type DeviceCreateMutationError = ErrorType<ErrorEnvelopeDto>
 
 /**
- * @summary Register a company machine to a holder
+ * @summary Register a company machine
  */
 export const useDeviceCreate = <TError = ErrorType<ErrorEnvelopeDto>, TContext = unknown>(
   options?: {

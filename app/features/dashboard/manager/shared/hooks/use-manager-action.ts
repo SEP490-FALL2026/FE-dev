@@ -6,6 +6,7 @@ import { getMeGetQueryOptions } from '~/shared/api/generated/operations/me/me-ge
 import { getManagerError } from './manager-errors'
 import { requestContractErrorKey } from '~/entities/request/request-contract-errors'
 import { policyErrorKey } from '~/entities/policy/policy-errors'
+import { invalidateRequestMutation } from '~/entities/request/request-query-invalidation'
 
 /** Shared UX for generated write operations; each caller owns its affected query keys. */
 export function useManagerAction<Result, Variables = void>(options: {
@@ -13,6 +14,8 @@ export function useManagerAction<Result, Variables = void>(options: {
   invalidate: readonly QueryKey[]
   onSuccess?: (result: Result) => void
   successMessage?: (result: Result) => string
+  successTone?: (result: Result) => 'success' | 'warning'
+  validateSuccess?: (result: Result) => boolean
   /** Runs after the shared error handling, e.g. to reload a policy checklist that changed version. */
   onError?: (error: unknown) => void
 }) {
@@ -36,14 +39,21 @@ export function useManagerAction<Result, Variables = void>(options: {
     const timer = window.setTimeout(() => setRetrySeconds(retrySeconds - 1), 1000)
     return () => window.clearTimeout(timer)
   }, [retrySeconds])
-  const refresh = () => Promise.all(options.invalidate.map((queryKey) => client.invalidateQueries({ queryKey })))
+  const refresh = () => invalidateRequestMutation(client, options.invalidate)
   const action = useMutation({
     mutationFn: options.mutationFn,
     retry: false,
     onSuccess: async (result) => {
       setFields([])
       await refresh()
-      toast.success(options.successMessage?.(result) ?? translate('saved'), { id: 'manager-write' })
+      if (options.validateSuccess && !options.validateSuccess(result)) {
+        setUncertain(true)
+        toast.error(flow('ticket.unknown'), { id: 'manager-write' })
+        return
+      }
+      const message = options.successMessage?.(result) ?? translate('saved')
+      if (options.successTone?.(result) === 'warning') toast.warning(message, { id: 'manager-write' })
+      else toast.success(message, { id: 'manager-write' })
       if (active.current) options.onSuccess?.(result)
     },
     onError: async (error) => {

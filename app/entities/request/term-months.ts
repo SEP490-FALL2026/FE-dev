@@ -12,12 +12,13 @@ export interface TermRule {
 }
 
 /**
- * "Thời gian dùng" rules by plan kind (QĐ-111i): K1 1–9 months required; K2, K5 and new software 1–12 months or
+ * K1: 1–9 months for monthly plans, exactly 12 for annual plans. The requestable catalog does not expose
+ * the commitment, so preview validates which rule applies. K2, K5 and new software: 1–12 months or
  * long-term use; K4 is not asked. K3 follows the generic 1–12 rule; the server's preview has the final say.
  */
 export function termRule(subject: TermSubject | null | undefined): TermRule {
   if (!subject || subject === PROVISIONING_TYPE.K4) return { asked: false, required: false, maxMonths: 0 }
-  if (subject === PROVISIONING_TYPE.K1) return { asked: true, required: true, maxMonths: 9 }
+  if (subject === PROVISIONING_TYPE.K1) return { asked: true, required: true, maxMonths: 12 }
   return {
     asked: true,
     required: subject !== PROVISIONING_TYPE.K2 && subject !== PROVISIONING_TYPE.K5 && subject !== 'NEW_SOFTWARE',

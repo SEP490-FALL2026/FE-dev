@@ -91,6 +91,7 @@ export const approvals = {
     WITHIN_LIMIT: 'Within limit',
     OVER_LIMIT: 'Over limit',
     NO_BUDGET: 'No budget',
+    RETRYABLE: 'Needs retry',
     SKIPPED: 'Skipped',
     DECIDED: 'Decided',
     PROPOSED: 'Awaiting decision',
@@ -169,6 +170,7 @@ export const approvals = {
     summary: '{{done}} of {{total}} questions answered'
   },
   errors: {
+    commitmentConflict: 'The commitment could not be held. Review the refreshed budget before deciding again.',
     checklistIncomplete: 'The checklist is incomplete. Answer every question.',
     checklistHasNo: 'An answer is No, so this cannot be approved. Reject or return it instead.',
     versionChanged: 'The policy checklist was updated. Review the new questions and answer again.',

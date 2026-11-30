@@ -1,5 +1,8 @@
+import { notificationMessagesW3 } from './notification-messages-w3'
+
 // Copy from the documented in-app notification catalogue.
 export const notificationMessages = {
+  ...notificationMessagesW3,
   REQUEST_SUBMITTED: {
     title: 'Request sent',
     body: 'WAITING_NEED_DECISION: "Your request {{requestId}} was sent and is waiting for the need approver." · WAITING_CONTROLLED: "Your request {{requestId}} was sent but nobody can approve the need yet. An administrator has been told; nothing more is needed from you." · CONFIRMED: "Your request {{requestId}} was sent and its need was confirmed on sending."'

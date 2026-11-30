@@ -15,6 +15,7 @@ import {
 } from '../../../../../test/fixtures/employee-api'
 import { managerId, managerRequest } from '../../../../../test/fixtures/manager-api'
 import { managerReadHandlers } from '../../../../../test/fixtures/manager-integration'
+import { answerChecklist, checklistBody } from '../../../../../test/fixtures/policy'
 import { ManagerGroupDecisions } from './components/manager-group-decisions'
 
 const first = {
@@ -58,6 +59,7 @@ function mount() {
   )
 }
 async function confirm() {
+  await answerChecklist()
   fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
   fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirm' }))
   await waitFor(() => expect(written).toHaveBeenCalledOnce())
@@ -73,6 +75,7 @@ it('requires an explicit decision and applies one approval to all and only the a
   expect(screen.queryByLabelText('Reason for confirming a term over 12 months')).not.toBeInTheDocument()
   await confirm()
   expect(written).toHaveBeenCalledWith({
+    checklist: checklistBody('1.2'),
     lines: [
       { employeeId, decision: 'APPROVE' },
       { employeeId: planId, decision: 'APPROVE' }
@@ -91,6 +94,7 @@ it('requires one nonempty common reason and omits spend and term confirmation wh
   fireEvent.change(screen.getByLabelText('Reason for rejection'), { target: { value: '  Not needed  ' } })
   await confirm()
   expect(written).toHaveBeenCalledWith({
+    checklist: checklistBody('1.2'),
     lines: [
       { employeeId, decision: 'REJECT', reason: 'Not needed' },
       { employeeId: planId, decision: 'REJECT', reason: 'Not needed' }
@@ -107,6 +111,7 @@ it('allows mixed decisions and discards an inherited rejection reason on the app
   expect(within(alex).queryByLabelText('Reason for rejection')).not.toBeInTheDocument()
   await confirm()
   expect(written).toHaveBeenCalledWith({
+    checklist: checklistBody('1.2'),
     lines: [
       { employeeId, decision: 'APPROVE' },
       { employeeId: planId, decision: 'REJECT', reason: 'Existing tool is sufficient' }
@@ -119,7 +124,7 @@ it('does not offer removed term or allocation controls', async () => {
   expect(screen.queryByLabelText('Outside the annual plan')).not.toBeInTheDocument()
   expect(screen.queryByLabelText('Reason for confirming a term over 12 months')).not.toBeInTheDocument()
   await confirm()
-  expect(Object.keys(written.mock.calls[0][0])).toEqual(['lines'])
+  expect(Object.keys(written.mock.calls[0][0])).toEqual(['lines', 'checklist'])
 })
 it('refuses a partially loaded participant list', async () => {
   server.use(http.get('*/api/v1/access-requests/:id/lines', () => HttpResponse.json(pageResponse(lines, 1, 2))))

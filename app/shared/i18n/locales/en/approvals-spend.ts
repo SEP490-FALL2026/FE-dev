@@ -1,4 +1,11 @@
 export const approvalsSpend = {
+  retryFailedItems: 'Retry temporary failures',
+  vendorChargeTitle: 'Vendor charge until renewal',
+  vendorChargeUntil: 'Until',
+  vendorChargeAmount: 'Amount',
+  vendorChargeMode: 'Charge mode',
+  vendorChargeModes: { ONE_OFF: 'One-off', MONTHLY: 'Monthly' },
+  tierStepSeats: 'Tier-step seats',
   batchSelection: 'Select',
   batchPosition: 'Position',
   batchRoute: 'Submission route',
@@ -255,6 +262,9 @@ export const approvalsSpend = {
     unknown: 'This step is waiting for a condition the system has not described yet.'
   },
   reasons: {
+    COMMITMENT_NOT_HOLDABLE: 'Commitment could not be held. Review the budget.',
+    TRANSIENT_FAILURE: 'Temporary failure. Retry this item.',
+    ALREADY_DECIDED: 'Already decided. Reload before continuing.',
     RETURNED_BY_FINANCE: 'Returned by Finance',
     CONFLICT_OF_INTEREST: 'Removed due to a conflict of interest',
     REQUEST_WITHDRAWN: 'Request withdrawn',

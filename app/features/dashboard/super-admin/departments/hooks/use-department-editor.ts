@@ -2,7 +2,11 @@ import { useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import type { DepartmentResponseDtoData, UpdateDepartmentBodyDto } from '~/shared/api/generated/model'
+import type {
+  DepartmentResponseDtoData,
+  DepartmentUpdateResponseDtoData,
+  UpdateDepartmentBodyDto
+} from '~/shared/api/generated/model'
 import { getMeGetQueryOptions } from '~/shared/api/generated/operations/me/me-get'
 import {
   getDepartmentGetQueryOptions,
@@ -106,6 +110,7 @@ export function useDepartmentEditor(department: Department | undefined, onClose:
     setFieldError(null)
     setInvalidFields(new Set())
     let detailsSaved = false
+    let itAdminLoad: NonNullable<DepartmentUpdateResponseDtoData>['itAdminLoad'] | undefined
     try {
       const patch: UpdateDepartmentBodyDto = {
         ...(draft.name !== original.name ? { name: draft.name } : {}),
@@ -116,6 +121,7 @@ export function useDepartmentEditor(department: Department | undefined, onClose:
       }
       if (Object.keys(patch).length) {
         const response = await update.mutateAsync({ id: original.id, data: patch })
+        itAdminLoad = response.data?.itAdminLoad
         detailsSaved = true
         if (response.data) baseline.current = response.data
         else await readLatest()
@@ -133,7 +139,15 @@ export function useDepartmentEditor(department: Department | undefined, onClose:
       }
       await readLatest()
       await refresh()
-      toast.success(translateAdmin('saved'), { id: 'admin-department-edit' })
+      if (itAdminLoad?.overLimit)
+        toast.warning(
+          translate('editor.itAdminOverLimit', {
+            inCharge: itAdminLoad.inChargeCount,
+            substitute: itAdminLoad.substituteCount
+          }),
+          { id: 'admin-department-edit' }
+        )
+      else toast.success(translateAdmin('saved'), { id: 'admin-department-edit' })
       onClose()
     } catch (error: unknown) {
       recordAdminRetryDelay(queryClient, error)

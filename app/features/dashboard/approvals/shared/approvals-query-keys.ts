@@ -1,5 +1,6 @@
 import { getSpendApprovalListQueryKey } from '~/shared/api/generated/operations/spend-approvals/spend-approval-list'
 import { getBudgetVersionListQueryKey } from '~/shared/api/generated/operations/budget-versions/budget-version-list'
+import { isRequestWorkflowKey, isRequestFinancialKey } from '~/entities/request/request-query-invalidation'
 
 export const approvalsListKeys = [getSpendApprovalListQueryKey(), getBudgetVersionListQueryKey()] as const
 
@@ -7,9 +8,11 @@ export const approvalsListKeys = [getSpendApprovalListQueryKey(), getBudgetVersi
 export function isApprovalRelatedKey(queryKey: readonly unknown[]) {
   const path = queryKey[0]
   return (
-    typeof path === 'string' &&
-    /\/api\/v1\/(access-requests|spend-approvals|spend-batches|budget-versions|budget-commitments|budgets|notifications)(\/|$)/.test(
-      path
-    )
+    isRequestWorkflowKey(queryKey) ||
+    isRequestFinancialKey(queryKey) ||
+    (typeof path === 'string' &&
+      /\/api\/v1\/(access-requests|spend-approvals|spend-batches|budget-versions|budget-commitments|budgets|notifications)(\/|$)/.test(
+        path
+      ))
   )
 }

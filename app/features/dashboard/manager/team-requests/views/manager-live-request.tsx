@@ -1,6 +1,6 @@
 import { ACCESS_REQUEST_ROUTING } from '~/entities/request/enums/access-request-routing'
 import { ACCESS_REQUEST_STATE } from '~/entities/request/enums/access-request-state'
-import { ArrowLeft, Boxes, Building2, Calendar, UserCheck, UserRound } from 'lucide-react'
+import { ArrowLeft, Building2, Calendar, UserCheck, UserRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAccessRequestGet } from '~/shared/api/generated/operations/access-requests/access-request-get'
 import { useDashboardFormat } from '../../../dashboard-ui'
@@ -16,9 +16,11 @@ import { isHeadWithdrawalStage } from '../enums/withdrawal'
 import { ManagerSimilarSeats } from '../components/manager-similar-seats'
 import { useManagerNeedRequirements } from '../hooks/use-manager-need-requirements'
 import { RequestFlowSummary } from '~/entities/request/components/request-flow-summary'
-import { RequestEventTimeline } from '~/entities/request/components/request-event-timeline'
+import { RequestHistoryDisclosure } from '~/entities/request/components/request-history-disclosure'
 import { requestTermLabel } from '~/entities/request/term-months'
 import { RequestRevision } from '~/entities/request/components/request-revision'
+import { TicketReference } from '~/entities/request/tickets/ticket-reference'
+import { RequestReply } from '~/entities/request/tickets/request-reply'
 
 export function ManagerLiveRequest({
   id,
@@ -37,7 +39,11 @@ export function ManagerLiveRequest({
   const query = useAccessRequestGet(id)
   const data = !query.isError ? query.data?.data : null
   const request = data && 'request' in data ? data.request : null
-  const mayWithdraw = !!request && request.department.code === departmentCode && isHeadWithdrawalStage(request.state)
+  const mayWithdraw =
+    !!request &&
+    request.department.code === departmentCode &&
+    (isHeadWithdrawalStage(request.state) || request.spend?.stage === 'NOT_SUBMITTED') &&
+    request.requester.employeeId !== employeeId
   const canDecide =
     request?.state === REQUEST_STATE.PENDING &&
     request.needStep.state === NEED_STEP_STATE.PENDING &&
@@ -57,6 +63,12 @@ export function ManagerLiveRequest({
 
   return (
     <div className='space-y-6'>
+      {request && (
+        <>
+          <TicketReference reference={request.ticketRef} />
+          <RequestReply reply={request.latestReply} />
+        </>
+      )}
       {/* Top Header */}
       <div className='flex flex-wrap items-center justify-between gap-4'>
         <div className='flex items-center gap-3'>
@@ -64,7 +76,7 @@ export function ManagerLiveRequest({
             type='button'
             onClick={onBack}
             aria-label={translate('back')}
-            className='grid size-10 shrink-0 place-items-center rounded-xl border border-border bg-surface text-muted-foreground transition hover:border-primary hover:bg-surface-subtle hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary'
+            className='grid size-11 shrink-0 place-items-center rounded-md border border-border bg-surface text-muted-foreground transition hover:border-primary hover:bg-surface-subtle hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary'
           >
             <ArrowLeft strokeWidth={1.5} className='size-5' />
           </button>
@@ -82,33 +94,18 @@ export function ManagerLiveRequest({
       </div>
 
       <ManagerQueryState query={query} empty={!request} />
+      {request && <ManagerRequestTimings id={id} state={request.state} />}
 
       {request && (
         <div
           className={
-            request.type === REQUEST_TYPE.GROUP_GRANT ? 'space-y-6' : 'grid items-stretch gap-6 lg:grid-cols-2'
+            request.type === REQUEST_TYPE.GROUP_GRANT || !canDecide
+              ? 'space-y-6'
+              : 'grid items-start gap-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(20rem,0.9fr)]'
           }
         >
           {/* Left Column: Request Details Card */}
           <ManagerSection title={translate('requestDetail.requestInfo')}>
-            {/* Software Spotlight Banner */}
-            <div className='flex items-center gap-3.5 rounded-xl border border-border/60 bg-surface-subtle/50 p-4'>
-              <span
-                aria-hidden='true'
-                className='grid size-12 shrink-0 place-items-center rounded-xl border border-primary/20 bg-primary-soft text-primary-ink'
-              >
-                <Boxes strokeWidth={1.5} className='size-6' />
-              </span>
-              <div className='min-w-0'>
-                <h2 className='truncate text-lg font-bold text-foreground' title={softwareTitle}>
-                  {softwareTitle}
-                </h2>
-                <p className='truncate text-xs text-muted-foreground' title={planSubtitle}>
-                  {planSubtitle}
-                </p>
-              </div>
-            </div>
-
             {/* Financial & Scope Metrics Strip */}
             <div className='grid grid-cols-2 gap-3 sm:grid-cols-3'>
               <div className='rounded-xl border border-border/60 bg-surface p-3.5'>
@@ -190,6 +187,7 @@ export function ManagerLiveRequest({
                 <p className='whitespace-pre-wrap [overflow-wrap:anywhere]'>{request.businessReason}</p>
               </dd>
             </div>
+            <RequestHistoryDisclosure key={id} id={id} />
           </ManagerSection>
 
           {/* Right Column: Decision Actions */}
@@ -216,11 +214,11 @@ export function ManagerLiveRequest({
                 <ManagerSimilarSeats id={id} />
               </div>
             </ManagerSection>
-          ) : canDecide ? null : (
+          ) : !canDecide && request.state === REQUEST_STATE.PENDING ? (
             <ManagerSection title={translate('requestDetail.decisionTitle')}>
               <p className='py-4 text-center text-sm text-muted-foreground'>{translate('noPermission')}</p>
             </ManagerSection>
-          )}
+          ) : null}
         </div>
       )}
       {request && (
@@ -240,14 +238,6 @@ export function ManagerLiveRequest({
             request.state === REQUEST_STATE.AWAITING_SPEND_SUBMISSION &&
             request.requester.employeeId !== employeeId && <ManagerSpendCorrections id={id} request={request} />}
         </>
-      )}
-      {request && (
-        <div className='grid items-stretch gap-6 lg:grid-cols-2'>
-          <ManagerRequestTimings id={id} />
-          <ManagerSection title={flow('timeline')}>
-            <RequestEventTimeline id={id} bare />
-          </ManagerSection>
-        </div>
       )}
       {request?.proposal && <ManagerRequestAssessment id={id} />}
     </div>

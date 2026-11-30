@@ -75,6 +75,7 @@ export function ReviewLineCard({ line, dueOn }: { line: Line; dueOn: string | nu
         <Figure label={translate('periods.spentCol')} value={money(line.spent)} />
         <Figure label={translate('periods.spentAfterMonth')} value={money(line.spentAfterMonth)} />
         <Figure label={translate('periods.committed')} value={money(line.committed)} />
+        <Figure label={translate('periods.priorYearReleased')} value={money(line.priorYearReleased)} />
         <Figure label={translate('periods.pendingSpend')} value={money(line.pendingSpend)} />
         <Figure
           label={translate('periods.remaining')}

@@ -6,7 +6,20 @@ import type { TaskResponseDtoDataTask } from '~/shared/api/generated/model'
 
 export type TaskAction =
   'claim' | 'complete' | 'failure' | 'retry' | 'handOff' | 'closeFailed' | 'cancel' | 'revocation' | 'accessCut'
-export function taskActions(task: TaskResponseDtoDataTask, withdrawalRequested = false): TaskAction[] {
+export function canOperateTask(task: TaskResponseDtoDataTask, actorEmployeeId: string | undefined): boolean {
+  return (
+    !!actorEmployeeId &&
+    !task.awaitingItAdmin &&
+    task.actingItAdmins?.some((actor) => actor.id === actorEmployeeId) === true
+  )
+}
+
+export function taskActions(
+  task: TaskResponseDtoDataTask,
+  actorEmployeeId: string | undefined,
+  withdrawalRequested = false
+): TaskAction[] {
+  if (!canOperateTask(task, actorEmployeeId)) return []
   if (task.kind === TaskKind.GRANT && task.status === TaskStatus.FAILED && withdrawalRequested) return ['cancel']
   const actions: TaskAction[] = []
   if (

@@ -1,4 +1,16 @@
+import { catalogW3 } from './role-contract-updates'
+import { financeRenewalHistory } from './finance-renewal-history'
 export const financeSettings = {
+  renewalHistory: financeRenewalHistory,
+  catalogW3,
+  catalogLots: {
+    title: 'Lô license',
+    purchasedOn: 'Ngày mua',
+    free: 'License trống',
+    assigned: 'License đã dùng',
+    freeValue: 'Giá trị license trống',
+    invoiceActual: 'Giá trị hóa đơn đã ký'
+  },
   kpis: {
     total: 'Ngân sách hiệu lực',
     totalCaption: 'Phiên bản cộng điều chỉnh đã duyệt · {{budgeted}}/{{total}} trung tâm chi phí đã có ngân sách',
@@ -131,6 +143,10 @@ export const financeSettings = {
   select: 'Chọn',
   unavailable: 'Chưa có',
   costCenterActions: {
+    deactivate: 'Ngừng hoạt động Cost Center',
+    deactivateTitle: 'Ngừng hoạt động {{code}}',
+    deactivateHint:
+      'Ngừng hoạt động {{code}} · {{name}}? Phòng sẽ cần thiết lập lại cấu hình tài chính. Lịch sử đã có vẫn được giữ.',
     create: 'Thêm trung tâm chi phí',
     createTitle: 'Thêm trung tâm chi phí',
     createSubmit: 'Thêm',

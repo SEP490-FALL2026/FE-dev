@@ -1,6 +1,13 @@
 import axios from 'axios'
 
 const requestErrors = {
+  'ACCESS_REQUEST.REPLY_NOTE_REQUIRED': 'ticket.replyRequired',
+  'ACCESS_REQUEST.NOT_PRICEABLE': 'ticket.priceRequired',
+  'SPEND.REPLY_NOTE_NOT_IN_BATCH': 'ticket.error',
+  'REQUEST_TICKET.ITEMS_REFUSED': 'ticket.allOrNothing',
+  'REQUEST_TICKET.TOO_MANY_ITEMS': 'ticket.description',
+  'REQUEST_TICKET.NOT_FOUND': 'ticket.loadError',
+  'REQUEST_TICKET.NOT_REQUESTER': 'ticket.error',
   'DEPARTMENT_SOFTWARE.PROPOSAL_ALREADY_OPEN': 'departmentSoftware.duplicate',
   'DEPARTMENT_SOFTWARE.ALREADY_LISTED': 'departmentSoftware.alreadyListed',
   'DEPARTMENT_SOFTWARE.NOT_IN_CATALOG': 'departmentSoftware.notInCatalog',
@@ -12,6 +19,10 @@ const requestErrors = {
   'ACCESS_REQUEST.TERM_NOT_ASKED': 'termRefusal.TERM_NOT_ASKED',
   'ACCESS_REQUEST.TERM_LONG_TERM_NOT_ALLOWED': 'termRefusal.TERM_LONG_TERM_NOT_ALLOWED',
   'ACCESS_REQUEST.TERM_CONTRACT_ENDED': 'termRefusal.TERM_CONTRACT_ENDED',
+  'ACCESS_REQUEST.K1_ANNUAL_TERM_FIXED': 'termRefusal.K1_ANNUAL_TERM_FIXED',
+  'ACCESS_REQUEST.K1_ANNUAL_CONTRACT_TOO_SHORT': 'termRefusal.K1_ANNUAL_CONTRACT_TOO_SHORT',
+  'ACCESS_REQUEST.PLAN_BOUND_TO_DEVICE': 'planBoundToDevice',
+  'EMPLOYEE.NOT_STARTED': 'employeeNotStarted',
   'RENEWAL_REQUEST.WINDOW_NOT_OPEN': 'renewalWindowUnknown',
   'RENEWAL_REQUEST.ASSIGNMENT_NOT_RENEWABLE': 'renewalNotAllowed',
   'RENEWAL_REQUEST.ALREADY_REQUESTED': 'renewalAlreadyRequested',

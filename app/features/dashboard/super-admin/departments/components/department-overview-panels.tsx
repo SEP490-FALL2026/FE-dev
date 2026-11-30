@@ -70,6 +70,23 @@ export function DepartmentOverviewPanels({
               </div>
             ))}
           </dl>
+          <dl className='mt-3 grid gap-3 border-t border-border/70 pt-3 text-sm'>
+            {department.itCoverage && (
+              <div>
+                <dt className='text-muted-foreground'>{translate('itCoverage')}</dt>
+                <dd className='mt-1 font-medium'>{translate(`coverageStates.${department.itCoverage}`)}</dd>
+              </div>
+            )}
+            {department.itSubstitute && (
+              <div>
+                <dt className='text-muted-foreground'>{translate('itSubstitute')}</dt>
+                <dd className='mt-1 font-medium'>{department.itSubstitute.employee.fullName}</dd>
+              </div>
+            )}
+          </dl>
+          {department.itAdmin && !department.itAdmin.usable && (
+            <p className='mt-3 text-sm text-warning-ink'>{translate('itAdminUnavailable')}</p>
+          )}
           <button
             type='button'
             aria-haspopup='dialog'

@@ -1,14 +1,4 @@
-import {
-  Boxes,
-  ClipboardList,
-  Files,
-  Grid2X2,
-  Landmark,
-  Plus,
-  RefreshCw,
-  UsersRound,
-  type LucideIcon
-} from 'lucide-react'
+import { Boxes, ClipboardList, Files, Grid2X2, Landmark, Plus, UsersRound, type LucideIcon } from 'lucide-react'
 import { MANAGER_TAB_KEYS, type ManagerTabKey } from './enums'
 export { MANAGER_TAB_KEYS, type ManagerTabKey }
 
@@ -62,7 +52,6 @@ export const managerNavItems: ManagerNavItem[] = [
   },
   { icon: Files, key: 'weekly-batch', translationKey: 'weeklyBatch', liveLabel: 'batch' },
   { icon: Landmark, key: 'annual-budget', translationKey: 'annualBudget', liveLabel: 'budget' },
-  { icon: RefreshCw, key: 'subscription-renewals', translationKey: 'renewals', liveLabel: 'renewals' },
   { icon: ClipboardList, key: 'ghost-seat-review', translationKey: 'ghostSeatReview', liveLabel: 'ghostSeatReview' },
   { icon: Files, key: 'policies', translationKey: 'policies', liveLabel: 'policies' }
 ]

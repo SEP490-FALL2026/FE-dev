@@ -16,6 +16,7 @@ import {
 import { FinanceTable } from '../../shared/components/finance-table'
 import { formatMoney } from '../../shared/finance-money'
 import { CostCenterPicker } from '../components/cost-center-picker'
+import { PoolCostBreakdown } from '~/entities/budget/components/pool-cost-breakdown'
 
 const months = Array.from({ length: 12 }, (_, index) => index + 1)
 const validYear = (value: string) => /^\d{4}$/.test(value) && Number(value) >= 2000 && Number(value) <= 2100
@@ -232,6 +233,11 @@ export function FinanceSeatChargesView() {
                       }
                     ]}
                   />
+                  {result?.poolLines.map((line) => (
+                    <FinanceSection key={line.subscriptionId} title={subscriptionName(line.subscriptionId)}>
+                      <PoolCostBreakdown pool={line} />
+                    </FinanceSection>
+                  ))}
                 </FinanceSection>
               )}
             </>

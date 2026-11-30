@@ -7,6 +7,29 @@ import { managerIntegration } from './manager-integration'
 import { managerRequestForm } from './manager-request-form'
 import { managerBudgetForm } from './manager-budget-form'
 export const manager = {
+  needSelection: {
+    selectPage: 'Chọn yêu cầu trên trang này',
+    selected: 'Đã chọn {{count}} yêu cầu',
+    clear: 'Bỏ chọn',
+    open: 'Duyệt các yêu cầu đã chọn',
+    select: 'Chọn {{name}} do {{person}} gửi',
+    title: 'Duyệt {{count}} yêu cầu',
+    hint: 'Checklist và quyết định áp dụng cho mọi yêu cầu đã chọn. Với yêu cầu nhóm, quyết định áp dụng cho tất cả người còn chờ đang giao cho bạn.',
+    commonDecision: 'Quyết định cho các yêu cầu đã chọn',
+    saved: 'Đã xử lý các yêu cầu đã chọn'
+  },
+  groupSoftware: {
+    add: 'Thêm phần mềm',
+    item: 'Phần mềm {{position}}',
+    remove: 'Bỏ phần mềm {{position}}',
+    removeButton: 'Bỏ',
+    duplicate: 'Gói này đã được chọn. Hãy chọn gói khác hoặc bỏ mục trùng.',
+    sharedReason: 'Một lý do chung áp dụng cho mọi phần mềm yêu cầu cho nhóm này.',
+    partial: 'Đã gửi {{count}} yêu cầu. Khi tiếp tục, chỉ các yêu cầu phần mềm còn lại được gửi.',
+    continue: 'Tiếp tục gửi phần mềm còn lại',
+    another: 'Tạo yêu cầu nhóm khác'
+  },
+  overdue: 'Quá hạn',
   ui: managerUi,
   policies: 'Chính sách',
   ghostSeatReview: 'Rà soát suất không sử dụng',
@@ -15,7 +38,7 @@ export const manager = {
   overviewBudget: managerOverviewBudget,
   renewal: managerRenewals,
   renewals: managerRenewals.title,
-  groupMinimum: 'Chọn từ 2 đến 10 người khác nhau',
+  groupMinimum: 'Chọn từ 2 đến 100 người khác nhau',
   budgetForm: managerBudgetForm,
   requestForm: managerRequestForm,
   integration: managerIntegration,
@@ -184,7 +207,7 @@ export const manager = {
   dropEmployees: 'ID người cần loại khỏi đơn (mỗi dòng một ID)',
   participants: 'Người được cấp',
   groupIncomplete: 'Tải đủ các trang thành viên trước khi gửi quyết định cho những người đang chờ.',
-  groupHint: 'Cấp gói team hoặc Business cho 2–10 nhân viên trong phòng, có thể gồm cả bạn.',
+  groupHint: 'Xin phần mềm cho 2–100 nhân viên trong phòng. Muốn xin cho mình, hãy tạo yêu cầu cá nhân.',
   group: 'Yêu cầu cấp gói nhóm',
   groupDetails: 'Thông tin đơn nhóm',
   createGroupRequest: 'Tạo yêu cầu nhóm',
@@ -346,7 +369,7 @@ export const manager = {
     cycleLocked: 'Kỳ ngân sách đã khóa vì quá hạn nộp.',
     costCenterRequired:
       'Bạn phụ trách nhiều hơn một Cost Center trong năm này; vui lòng chọn Cost Center cần làm việc.',
-    groupMinimum: 'Yêu cầu nhóm cần từ 2 đến 10 người khác nhau.',
+    groupMinimum: 'Yêu cầu nhóm cần từ 2 đến 100 người khác nhau.',
     renewalStale: 'Đề xuất đã thay đổi. IT cần gửi lại đề xuất trước khi xác nhận.',
     renewalAcknowledge: 'Cần xác nhận hủy thuê bao khi vẫn còn người đang sử dụng.',
     budgetAttachments: 'Một số tệp không còn sẵn sàng. Làm mới danh sách tệp và chọn lại trước khi gửi.',

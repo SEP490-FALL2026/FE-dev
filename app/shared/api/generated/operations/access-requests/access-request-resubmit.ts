@@ -9,23 +9,30 @@ import type { SecondParameter } from './access-requests.helpers'
 import { useMutation } from '@tanstack/react-query'
 import type { MutationFunction, QueryClient, UseMutationOptions, UseMutationResult } from '@tanstack/react-query'
 
-import type { AccessRequestResubmit200, ErrorEnvelopeDto } from '../../model'
+import type { AccessRequestResubmit200, ErrorEnvelopeDto, ResubmitAccessRequestDto } from '../../model'
 
 import { env } from '~/shared/config/env'
 
 import { customAxios } from '../../../mutator/custom-axios'
-import type { ErrorType } from '../../../mutator/custom-axios'
+import type { ErrorType, BodyType } from '../../../mutator/custom-axios'
 
 /**
- * @summary Send a revised one-step request again
+ * @summary Send a revised request again
  */
 export const accessRequestResubmit = (
   id: string,
+  resubmitAccessRequestDto?: BodyType<ResubmitAccessRequestDto>,
   options?: SecondParameter<typeof customAxios>,
   signal?: AbortSignal
 ) => {
   return customAxios<AccessRequestResubmit200>(
-    { url: `${env.API_BASE_URL}/api/v1/access-requests/${id}/resubmission`, method: 'POST', signal },
+    {
+      url: `${env.API_BASE_URL}/api/v1/access-requests/${id}/resubmission`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: resubmitAccessRequestDto,
+      signal
+    },
     options
   )
 }
@@ -34,9 +41,19 @@ export const getAccessRequestResubmitMutationOptions = <
   TError = ErrorType<ErrorEnvelopeDto>,
   TContext = unknown
 >(options?: {
-  mutation?: UseMutationOptions<Awaited<ReturnType<typeof accessRequestResubmit>>, TError, { id: string }, TContext>
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof accessRequestResubmit>>,
+    TError,
+    { id: string; data?: BodyType<ResubmitAccessRequestDto> },
+    TContext
+  >
   request?: SecondParameter<typeof customAxios>
-}): UseMutationOptions<Awaited<ReturnType<typeof accessRequestResubmit>>, TError, { id: string }, TContext> => {
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof accessRequestResubmit>>,
+  TError,
+  { id: string; data?: BodyType<ResubmitAccessRequestDto> },
+  TContext
+> => {
   const mutationKey = ['accessRequestResubmit']
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
@@ -44,28 +61,41 @@ export const getAccessRequestResubmitMutationOptions = <
       : { ...options, mutation: { ...options.mutation, mutationKey } }
     : { mutation: { mutationKey }, request: undefined }
 
-  const mutationFn: MutationFunction<Awaited<ReturnType<typeof accessRequestResubmit>>, { id: string }> = (props) => {
-    const { id } = props ?? {}
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof accessRequestResubmit>>,
+    { id: string; data?: BodyType<ResubmitAccessRequestDto> }
+  > = (props) => {
+    const { id, data } = props ?? {}
 
-    return accessRequestResubmit(id, requestOptions)
+    return accessRequestResubmit(id, data, requestOptions)
   }
 
   return { mutationFn, ...mutationOptions }
 }
 
 export type AccessRequestResubmitMutationResult = NonNullable<Awaited<ReturnType<typeof accessRequestResubmit>>>
-
+export type AccessRequestResubmitMutationBody = BodyType<ResubmitAccessRequestDto> | undefined
 export type AccessRequestResubmitMutationError = ErrorType<ErrorEnvelopeDto>
 
 /**
- * @summary Send a revised one-step request again
+ * @summary Send a revised request again
  */
 export const useAccessRequestResubmit = <TError = ErrorType<ErrorEnvelopeDto>, TContext = unknown>(
   options?: {
-    mutation?: UseMutationOptions<Awaited<ReturnType<typeof accessRequestResubmit>>, TError, { id: string }, TContext>
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof accessRequestResubmit>>,
+      TError,
+      { id: string; data?: BodyType<ResubmitAccessRequestDto> },
+      TContext
+    >
     request?: SecondParameter<typeof customAxios>
   },
   queryClient?: QueryClient
-): UseMutationResult<Awaited<ReturnType<typeof accessRequestResubmit>>, TError, { id: string }, TContext> => {
+): UseMutationResult<
+  Awaited<ReturnType<typeof accessRequestResubmit>>,
+  TError,
+  { id: string; data?: BodyType<ResubmitAccessRequestDto> },
+  TContext
+> => {
   return useMutation(getAccessRequestResubmitMutationOptions(options), queryClient)
 }

@@ -12,6 +12,7 @@ import type { NeedQueueResponseDtoDataItemsItemPlan } from './needQueueResponseD
 import type { NeedQueueResponseDtoDataItemsItemPricing } from './needQueueResponseDtoDataItemsItemPricing'
 import type { NeedQueueResponseDtoDataItemsItemRequester } from './needQueueResponseDtoDataItemsItemRequester'
 import type { NeedQueueResponseDtoDataItemsItemStepKind } from './needQueueResponseDtoDataItemsItemStepKind'
+import type { NeedQueueResponseDtoDataItemsItemTicketRef } from './needQueueResponseDtoDataItemsItemTicketRef'
 import type { NeedQueueResponseDtoDataItemsItemType } from './needQueueResponseDtoDataItemsItemType'
 
 export type NeedQueueResponseDtoDataItemsItem = {
@@ -54,4 +55,6 @@ export type NeedQueueResponseDtoDataItemsItem = {
   /** @nullable */
   expectedEndDate: string | null
   pricing: NeedQueueResponseDtoDataItemsItemPricing
+  /** @nullable */
+  ticketRef: NeedQueueResponseDtoDataItemsItemTicketRef
 }

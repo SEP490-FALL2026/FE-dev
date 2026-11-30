@@ -53,6 +53,8 @@ export const groupCheck: NonNullable<GroupCheckResponseDtoData> = {
   amountPerPerson: null
 }
 export const accessRequest: AccessRequestResponseDtoDataRequest = {
+  ticketRef: null,
+  latestReply: null,
   limitExemption: null,
   id: requestId,
   type: 'GRANT',

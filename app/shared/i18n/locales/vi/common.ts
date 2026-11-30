@@ -1,5 +1,17 @@
 import { notificationMessages } from './notification-messages'
+import { budgetCostLabels } from './role-contract-updates'
 export const common = {
+  budgetCosts: {
+    ...budgetCostLabels,
+    runningUncommitted: 'Chi phí đang chạy chưa có commitment',
+    noPriceRights_one: '{{count}} quyền chưa có giá, chưa được tính vào chi phí.',
+    noPriceRights_other: '{{count}} quyền chưa có giá, chưa được tính vào chi phí.',
+    idleCost: 'Chi phí seat trống',
+    invoiceVariance: 'Chênh lệch hóa đơn',
+    deviceLotPurchases: 'Mua lô license cho thiết bị',
+    replacementKeys: 'Key thay thế',
+    inReview: 'Đang đối soát: {{amount}}'
+  },
   selfService: {
     refresh: 'Tải lại và kiểm tra kết quả',
     saved: 'Đã lưu thay đổi',

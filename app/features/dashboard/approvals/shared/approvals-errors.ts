@@ -39,6 +39,8 @@ const errorKeys: Partial<Record<string, ApprovalsErrorKey>> = {
   'BUDGET_ADJUSTMENT.BUDGET_IN_PREPARATION': 'adjustmentBlocked',
   'BUDGET_ADJUSTMENT.CYCLE_NOT_LOCKED': 'adjustmentBlocked',
   'BUDGET_ADJUSTMENT.VERSION_IN_FLIGHT': 'adjustmentBlocked',
+  'BUDGET.COMMITMENT_NOT_HOLDABLE': 'commitmentConflict',
+  'BUDGET.COMMITMENT_EXISTS': 'commitmentConflict',
   VALIDATION_ERROR: 'validation',
   HTTP_TOO_MANY_REQUESTS: 'rateLimit'
 }

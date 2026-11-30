@@ -1,3 +1,4 @@
+import { readRenewalLines } from './renewal-line-fields'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import axios from 'axios'
@@ -52,6 +53,7 @@ export function RenewalProposalDialog({
   const [checking, setChecking] = useState(false)
   const submitting = useRef(false)
   const [note, setNote] = useState('')
+  const [minimumHolder, setMinimumHolder] = useState('')
   const [outcomeNote, setOutcomeNote] = useState('')
   const [exported, setExported] = useState(false)
   const [transferred, setTransferred] = useState(false)
@@ -74,10 +76,14 @@ export function RenewalProposalDialog({
     )
   const invalid =
     !adjustment ||
+    !adjustment.callerIsResponsible ||
     beforeAdjustment ||
     !choice ||
     !!adjustment.recordedRenewalId ||
     (choice === RenewalChoice.CANCEL && !adjustment.canCancel) ||
+    (choice !== RenewalChoice.CANCEL &&
+      adjustment.shortfall > 0 &&
+      (!adjustment.lines.some((line) => line.subscriptionLineId === minimumHolder) || !note.trim())) ||
     (adjustment.target > adjustment.seatsNeeded.total && !note.trim()) ||
     (outcome !== RenewalOutcome.AS_DECIDED && !outcomeNote.trim()) ||
     (cancel && (!exported || !transferred))
@@ -108,15 +114,31 @@ export function RenewalProposalDialog({
             subscriptionId: subscription.id,
             choice,
             outcome,
-            ...(choice !== RenewalChoice.CANCEL ? { proposedQuantity: fresh.target } : {}),
+            ...(choice !== RenewalChoice.CANCEL
+              ? fresh.lines?.length
+                ? {
+                    lines: readRenewalLines(form, fresh.lines).map(({ subscriptionLineId, quantity }) => ({
+                      subscriptionLineId,
+                      quantity
+                    }))
+                  }
+                : { proposedQuantity: fresh.target }
+              : {}),
             ...(note.trim() ? { note: note.trim() } : {}),
+            ...(choice !== RenewalChoice.CANCEL && fresh.shortfall > 0
+              ? { minimumTotalHolderLineId: minimumHolder, minimumTotalNote: note.trim() }
+              : {}),
             ...(outcomeNote.trim() ? { outcomeNote: outcomeNote.trim() } : {}),
             ...(cancel ? { closure: { dataExported: true, adminsTransferred: true } } : {}),
             ...(needsPeriod
               ? {
                   nextPeriod: {
-                    purchasedQuantity: Number(text('purchasedQuantity')),
-                    unitPrice: { amount: text('amount'), currency: 'VND' },
+                    ...(fresh.lines?.length
+                      ? { lines: readRenewalLines(form, fresh.lines) }
+                      : {
+                          purchasedQuantity: Number(text('purchasedQuantity')),
+                          unitPrice: { amount: text('amount'), currency: 'VND' }
+                        }),
                     billingCycle: text('billingCycle') as NonNullable<
                       SubscriptionRenewalProposeBodyDto['nextPeriod']
                     >['billingCycle'],
@@ -178,13 +200,13 @@ export function RenewalProposalDialog({
               }).map(([key, value]) => (
                 <div key={key}>
                   <dt className='text-xs text-muted-foreground'>{translate(key as 'target')}</dt>
-                  <dd className='mt-1 text-right font-mono tabular-nums'>{formatNumber(value)}</dd>
+                  <dd className='mt-1 font-mono tabular-nums'>{formatNumber(value)}</dd>
                 </div>
               ))}
               {(['adjustmentPointOn', 'renewalOn'] as const).map((key) => (
                 <div key={key}>
                   <dt className='text-xs text-muted-foreground'>{translate(key)}</dt>
-                  <dd className='mt-1 text-right font-mono text-sm tabular-nums'>{formatDate(adjustment[key])}</dd>
+                  <dd className='mt-1 font-mono text-sm tabular-nums'>{formatDate(adjustment[key])}</dd>
                 </div>
               ))}
             </dl>
@@ -210,11 +232,26 @@ export function RenewalProposalDialog({
             {!adjustment.canCancel && (
               <p className='text-sm text-muted-foreground'>{translate('cancellationRequirements')}</p>
             )}
-            <ItField label={translate('note')}>
+            {adjustment.shortfall > 0 && choice !== RenewalChoice.CANCEL && (
+              <ItChoiceSelect
+                label={translate('minimumHolder', { count: adjustment.shortfall })}
+                required
+                value={minimumHolder}
+                options={adjustment.lines.map((line) => ({ value: line.subscriptionLineId, label: line.plan.name }))}
+                onChange={setMinimumHolder}
+              />
+            )}
+            <ItField
+              label={translate('note')}
+              hint={adjustment.shortfall > 0 ? translate('minimumEvidenceHint') : undefined}
+            >
               <textarea
                 value={note}
                 onChange={(event) => setNote(event.target.value)}
-                required={adjustment.target > adjustment.seatsNeeded.total}
+                required={
+                  adjustment.target > adjustment.seatsNeeded.total ||
+                  (choice !== RenewalChoice.CANCEL && adjustment.shortfall > 0)
+                }
                 maxLength={2000}
                 className={itInputClass}
               />
@@ -256,6 +293,7 @@ export function RenewalProposalDialog({
             {needsPeriod && (
               <RenewalPeriodFields
                 key={adjustment.renewalOn}
+                lines={adjustment.lines}
                 quantity={adjustment.target}
                 renewalOn={adjustment.renewalOn}
                 annual={adjustment.commitment === 'ANNUAL'}

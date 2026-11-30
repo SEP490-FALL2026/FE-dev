@@ -1,3 +1,4 @@
+import { BudgetCostBreakdown } from '~/entities/budget/components/budget-cost-breakdown'
 import { ArrowLeft, CalendarRange } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -82,7 +83,6 @@ export function ApprovalCycleDetail({ itemId, onSelectTab }: ApprovalBudgetViewP
   return (
     <ApprovalsPage
       icon={CalendarRange}
-      eyebrow={translate('title')}
       title={translate('cycles.detailTitle', { year: raw })}
       actions={
         <ApprovalsButton variant='ghost' onClick={() => onSelectTab('annual-budget')}>
@@ -254,6 +254,7 @@ function CycleBudgetOverview({ year }: { year: number }) {
               <ApprovalsStat label={translate('cycles.remaining')} value={money(totals?.remaining)} />
               <ApprovalsStat label={translate('cycles.companySpent')} value={money(summary.companySpent)} />
             </ApprovalsStatGrid>
+            <BudgetCostBreakdown summary={summary} />
             {summary.sharedPoolUnallocated && (
               <p className='text-sm text-muted-foreground'>
                 {translate('cycles.sharedPoolUnallocated', { amount: money(summary.sharedPoolUnallocated) })}

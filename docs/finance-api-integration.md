@@ -1,5 +1,7 @@
 # Finance API integration handover
 
+> Cập nhật 28/11/2026: xem [đối chiếu contract 472 operation, các luồng đã chuyển và giới hạn kiểm chứng](reviews/2026-11-28-it-finance-spending-contract.md). Các ghi chú triển khai bên dưới là lịch sử.
+
 Implemented against `openapi/openapi.yaml`, with the Finance flow and API reference under `../docs/Figma UI-UX/API-Integration/`. Orval generation uses the checked-in snapshot explicitly; generated files were not edited manually. Dependencies, the API snapshot, and the three protected rule documents are unchanged.
 
 ## Implemented workflows

@@ -11,6 +11,7 @@ import type { CatalogLinkResponseDtoDataRequestCancellation } from './catalogLin
 import type { CatalogLinkResponseDtoDataRequestCost } from './catalogLinkResponseDtoDataRequestCost'
 import type { CatalogLinkResponseDtoDataRequestCostCenter } from './catalogLinkResponseDtoDataRequestCostCenter'
 import type { CatalogLinkResponseDtoDataRequestDepartment } from './catalogLinkResponseDtoDataRequestDepartment'
+import type { CatalogLinkResponseDtoDataRequestLatestReply } from './catalogLinkResponseDtoDataRequestLatestReply'
 import type { CatalogLinkResponseDtoDataRequestLimitExemption } from './catalogLinkResponseDtoDataRequestLimitExemption'
 import type { CatalogLinkResponseDtoDataRequestNeedDecision } from './catalogLinkResponseDtoDataRequestNeedDecision'
 import type { CatalogLinkResponseDtoDataRequestNeedStep } from './catalogLinkResponseDtoDataRequestNeedStep'
@@ -24,7 +25,9 @@ import type { CatalogLinkResponseDtoDataRequestRouting } from './catalogLinkResp
 import type { CatalogLinkResponseDtoDataRequestServiceAccount } from './catalogLinkResponseDtoDataRequestServiceAccount'
 import type { CatalogLinkResponseDtoDataRequestSpend } from './catalogLinkResponseDtoDataRequestSpend'
 import type { CatalogLinkResponseDtoDataRequestState } from './catalogLinkResponseDtoDataRequestState'
+import type { CatalogLinkResponseDtoDataRequestTicketRef } from './catalogLinkResponseDtoDataRequestTicketRef'
 import type { CatalogLinkResponseDtoDataRequestType } from './catalogLinkResponseDtoDataRequestType'
+import type { CatalogLinkResponseDtoDataRequestVendorChargeUntilRenewal } from './catalogLinkResponseDtoDataRequestVendorChargeUntilRenewal'
 import type { CatalogLinkResponseDtoDataRequestWithdrawal } from './catalogLinkResponseDtoDataRequestWithdrawal'
 
 export type CatalogLinkResponseDtoDataRequest = {
@@ -75,8 +78,13 @@ export type CatalogLinkResponseDtoDataRequest = {
   pricing: CatalogLinkResponseDtoDataRequestPricing
   /** @nullable */
   cost: CatalogLinkResponseDtoDataRequestCost
+  vendorChargeUntilRenewal?: CatalogLinkResponseDtoDataRequestVendorChargeUntilRenewal
   policy: CatalogLinkResponseDtoDataRequestPolicy
   submittedAt: string
+  /** @nullable */
+  ticketRef: CatalogLinkResponseDtoDataRequestTicketRef
+  /** @nullable */
+  latestReply: CatalogLinkResponseDtoDataRequestLatestReply
   needStep: CatalogLinkResponseDtoDataRequestNeedStep
   /** @nullable */
   needDecision: CatalogLinkResponseDtoDataRequestNeedDecision

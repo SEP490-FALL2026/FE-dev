@@ -7,7 +7,7 @@ import { DeviceHistory } from './device-history'
 import { DeviceActionDialog } from './device-forms'
 import { CredentialList } from './credential-list'
 import { DeviceResults } from './device-results'
-import { DeviceState } from '../enums/device-state'
+import { useDeviceAccess } from '../hooks/use-device-access'
 import { DeviceSection } from '../enums/device-section'
 import { DevicePage } from './device-page'
 import { RegistrationHistory } from './registration-history'
@@ -30,6 +30,7 @@ export function DeviceDetail({
   const { t: translate } = useTranslation('itDevices')
   const query = useDeviceGet(id)
   const device = query.data?.data
+  const access = useDeviceAccess(device)
   const [action, setAction] = useState<'holder' | 'retire'>()
   const [localSection, setLocalSection] = useState<DeviceSection>('detail')
   const section = controlledSection ?? localSection
@@ -62,7 +63,6 @@ export function DeviceDetail({
     if (action === 'holder' || action === 'retire')
       return <DeviceActionDialog device={device} action={action} onClose={back} />
   }
-  const known = device && Object.values(DeviceState).some((value) => value === device.state)
   return (
     <DevicePage
       title={device?.assetCode ?? translate('detail')}
@@ -73,21 +73,26 @@ export function DeviceDetail({
         {device ? (
           <div className='space-y-5'>
             <DeviceHistory device={device} />
+            <ItQueryState query={access.me}>{null}</ItQueryState>
+            {access.authorized && device.custody === 'ASSIGNED' && !access.unplaced && (
+              <ItQueryState query={access.departments}>{null}</ItQueryState>
+            )}
+            {access.unplaced && <ItQueryState query={access.designation}>{null}</ItQueryState>}
             <section
               className='space-y-4 rounded-lg border border-border bg-surface p-5'
               aria-label={translate('deviceActions')}
             >
               <h3 className='text-base font-semibold'>{translate('deviceActions')}</h3>
               <div className='flex flex-wrap gap-2'>
-                {known && device.state !== DeviceState.RETIRED && (
-                  <>
-                    <button type='button' className={itButtonClass} onClick={() => setAction('holder')}>
-                      {translate('holder')}
-                    </button>
-                    <button type='button' className={itButtonClass} onClick={() => setAction('retire')}>
-                      {translate('retire')}
-                    </button>
-                  </>
+                {access.canChangeHolder && (
+                  <button type='button' className={itButtonClass} onClick={() => setAction('holder')}>
+                    {translate('holder')}
+                  </button>
+                )}
+                {access.canRetire && (
+                  <button type='button' className={itButtonClass} onClick={() => setAction('retire')}>
+                    {translate('retire')}
+                  </button>
                 )}
                 {device.registrationId && (
                   <button type='button' className={itButtonClass} onClick={() => navigate('credentials')}>
