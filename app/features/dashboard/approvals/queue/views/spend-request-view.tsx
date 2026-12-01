@@ -1,4 +1,5 @@
 import { ArrowLeft, ChevronLeft, ChevronRight, FileCheck2 } from 'lucide-react'
+import { useState } from 'react'
 import { useIsMutating } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
@@ -58,6 +59,7 @@ function SpendRequestContent({
   onSelectTab: (tab: ApprovalTabKey, params?: Record<string, string>) => void
 }) {
   const { t: translate } = useTranslation('approvalsSpend')
+  const [analysisId, setAnalysisId] = useState<string | null>(null)
   const sequence = usePendingSpendItems()
   const current = sequence.data?.find((item) => item.requestId === requestId)
   const isMutating = useIsMutating() > 0
@@ -138,7 +140,9 @@ function SpendRequestContent({
             </ApprovalsQueryState>
           </ApprovalsQueryState>
           <ApprovalsQueryState query={sequence}>{null}</ApprovalsQueryState>
-          {requestKind.kind === 'single' && <SpendDecisionAnalysis id={requestId} />}
+          {requestKind.kind === 'single' && (
+            <SpendDecisionAnalysis id={requestId} onAnalysisIdChange={setAnalysisId} />
+          )}
           <SpendDecisionForm
             key={approval.step.id}
             approval={approval}
@@ -146,6 +150,7 @@ function SpendRequestContent({
             years={yearsQuery.years}
             ready={ready && sequence.isSuccess && !sequence.isFetching}
             blocked={blocked || approvalQuery.isFetching}
+            analysisId={analysisId}
             onSingleSuccess={async () => {
               if (!current?.ticketRef) return
               const refreshed = await sequence.refetch()

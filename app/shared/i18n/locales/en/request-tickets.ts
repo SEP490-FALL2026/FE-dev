@@ -43,6 +43,15 @@ export const requestTickets = {
   previous: 'Previous',
   next: 'Next',
   details: 'View request',
+  openBatch: 'Open spend submission',
+  crossCheck: {
+    title: 'Confirm policy cross-check mismatch',
+    hint: 'Review each flagged policy mismatch and confirm before proceeding with approval.',
+    details: 'Question {{question}} · Held plan: {{plan}} · Group: {{group}}',
+    confirm: 'I have reviewed this mismatch and confirm proceeding with approval.',
+    note: 'Confirmation note (optional)',
+    submit: 'Confirm and submit'
+  },
   requester: 'Requested by',
   submittedAt: 'Submitted at',
   department: 'Department',

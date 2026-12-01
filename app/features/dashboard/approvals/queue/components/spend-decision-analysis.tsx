@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 import {
   accessRequestDecisionAnalysisGet,
   getAccessRequestDecisionAnalysisGetQueryKey
@@ -9,25 +10,36 @@ import {
   requestTicketDecisionAnalysisGet,
   getRequestTicketDecisionAnalysisGetQueryKey
 } from '~/shared/api/generated/operations/ai-assist/request-ticket-decision-analysis-get'
+import { useAccessRequestDecisionAnalysisFeedback } from '~/shared/api/generated/operations/ai-assist/access-request-decision-analysis-feedback'
+import { DecisionAnalysisFeedbackBodyDtoVerdict as FEEDBACK_VERDICT } from '~/shared/api/generated/model/ai-assist/decisionAnalysisFeedbackBodyDtoVerdict'
 import { DecisionAnalysisResponseDtoDataAnalysisModelStatus as MODEL_STATUS } from '~/shared/api/generated/model/ai-assist/decisionAnalysisResponseDtoDataAnalysisModelStatus'
 import { DecisionAnalysisResponseDtoDataAnalysisPolicyChecksItemResult as POLICY_CHECK } from '~/shared/api/generated/model/ai-assist/decisionAnalysisResponseDtoDataAnalysisPolicyChecksItemResult'
-import { ApprovalsButton } from '../../shared/components/approvals-ui'
+import { ApprovalsButton, approvalsInputClass } from '../../shared/components/approvals-ui'
 import { ApprovalsQueryState } from '../../shared/components/approvals-query-state'
 
 export function SpendDecisionAnalysis({
   id,
   employeeId,
   ticket = false,
-  names = {}
+  names = {},
+  onAnalysisIdChange
 }: {
   id: string
   employeeId?: string
   ticket?: boolean
   names?: Record<string, string>
+  onAnalysisIdChange?: (analysisId: string | null) => void
 }) {
   const { t: translate } = useTranslation('approvalsSpend')
   const [open, setOpen] = useState(false)
+  const [verdict, setVerdict] = useState<'USEFUL' | 'WRONG' | null>(null)
+  const [feedbackNote, setFeedbackNote] = useState('')
+  const [feedbackSent, setFeedbackSent] = useState(false)
   const started = useRef(0)
+  const onAnalysisIdChangeRef = useRef(onAnalysisIdChange)
+  useEffect(() => {
+    onAnalysisIdChangeRef.current = onAnalysisIdChange
+  }, [onAnalysisIdChange])
   const params = employeeId ? { employeeId } : undefined
   const query = useQuery<
     | Awaited<ReturnType<typeof accessRequestDecisionAnalysisGet>>
@@ -48,7 +60,26 @@ export function SpendDecisionAnalysis({
       return elapsed > 15 * 60_000 ? false : elapsed < 120_000 ? 3000 : 15000
     }
   })
+  const feedbackMutation = useAccessRequestDecisionAnalysisFeedback({
+    mutation: {
+      onSuccess: () => {
+        setFeedbackSent(true)
+        toast.success(translate('decisionAnalysis.feedbackSaved'), { id: 'approvals-analysis-feedback' })
+      },
+      onError: () => {
+        toast.error(translate('decisionAnalysis.feedbackError'), { id: 'approvals-analysis-feedback' })
+      }
+    }
+  })
   const analysis = !query.isError ? query.data?.data?.analysis : undefined
+  const analysisId = analysis?.analysisId ?? null
+
+  useEffect(() => {
+    onAnalysisIdChangeRef.current?.(analysisId)
+  }, [analysisId])
+
+  const pairs = analysis && 'pairs' in analysis && Array.isArray(analysis.pairs) ? analysis.pairs : []
+
   return (
     <section className='space-y-3 rounded-lg bg-surface-subtle p-4' aria-label={translate('decisionAnalysis.result')}>
       <div className='flex flex-wrap items-center justify-between gap-3'>
@@ -119,6 +150,26 @@ export function SpendDecisionAnalysis({
                   <p className='mt-2 text-muted-foreground'>{translate('decisionAnalysis.noFindings')}</p>
                 )}
               </div>
+              {ticket && pairs.length > 0 && (
+                <details open>
+                  <summary className='cursor-pointer font-medium'>{translate('decisionAnalysis.pairsTitle')}</summary>
+                  <ul className='mt-2 space-y-2 pl-1'>
+                    {pairs.map((pair, index) => (
+                      <li
+                        key={`${pair.requestIdA}-${pair.requestIdB}-${index}`}
+                        className='rounded-md border border-border/60 bg-surface p-3 text-xs'
+                      >
+                        <p className='font-semibold'>
+                          {names[pair.requestIdA] ?? pair.requestIdA} ↔ {names[pair.requestIdB] ?? pair.requestIdB} ·{' '}
+                          {pair.relation}
+                        </p>
+                        {pair.quoteA && <p className='mt-1 text-muted-foreground'>{pair.quoteA}</p>}
+                        {pair.quoteB && <p className='mt-1 text-muted-foreground'>{pair.quoteB}</p>}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
               {analysis.facts.length > 0 && (
                 <details>
                   <summary className='cursor-pointer font-medium'>{translate('decisionAnalysis.facts')}</summary>
@@ -152,6 +203,70 @@ export function SpendDecisionAnalysis({
                     ))}
                   </ul>
                 </details>
+              )}
+              {!ticket && (
+                <div className='space-y-2 border-t border-border/60 pt-3'>
+                  <p className='text-xs font-semibold text-muted-foreground'>
+                    {translate('decisionAnalysis.feedbackTitle')}
+                  </p>
+                  {feedbackSent ? (
+                    <p role='status' className='text-xs text-muted-foreground'>
+                      {translate('decisionAnalysis.feedbackSaved')}
+                    </p>
+                  ) : (
+                    <div className='space-y-2'>
+                      <div className='flex flex-wrap gap-2'>
+                        <ApprovalsButton
+                          variant={verdict === FEEDBACK_VERDICT.USEFUL ? 'primary' : 'secondary'}
+                          disabled={feedbackMutation.isPending}
+                          onClick={() => setVerdict(FEEDBACK_VERDICT.USEFUL)}
+                        >
+                          {translate('decisionAnalysis.feedbackUseful')}
+                        </ApprovalsButton>
+                        <ApprovalsButton
+                          variant={verdict === FEEDBACK_VERDICT.WRONG ? 'danger' : 'secondary'}
+                          disabled={feedbackMutation.isPending}
+                          onClick={() => setVerdict(FEEDBACK_VERDICT.WRONG)}
+                        >
+                          {translate('decisionAnalysis.feedbackWrong')}
+                        </ApprovalsButton>
+                      </div>
+                      {verdict && (
+                        <div className='space-y-2'>
+                          <label className='block space-y-1 text-xs'>
+                            <span>{translate('decisionAnalysis.feedbackNote')}</span>
+                            <textarea
+                              rows={2}
+                              maxLength={500}
+                              className={approvalsInputClass}
+                              disabled={feedbackMutation.isPending}
+                              placeholder={translate('decisionAnalysis.feedbackNotePlaceholder')}
+                              value={feedbackNote}
+                              onChange={(event) => setFeedbackNote(event.target.value)}
+                            />
+                          </label>
+                          <ApprovalsButton
+                            variant='primary'
+                            pending={feedbackMutation.isPending}
+                            disabled={feedbackMutation.isPending}
+                            onClick={() =>
+                              feedbackMutation.mutate({
+                                id,
+                                params,
+                                data: {
+                                  verdict,
+                                  ...(feedbackNote.trim() ? { note: feedbackNote.trim() } : {})
+                                }
+                              })
+                            }
+                          >
+                            {translate('decisionAnalysis.feedbackSubmit')}
+                          </ApprovalsButton>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
               )}
             </div>
           ) : (

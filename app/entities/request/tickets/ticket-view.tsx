@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { ArrowLeft, Layers } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
@@ -13,11 +14,17 @@ import type { TicketDecisionKind } from './ticket-queries'
 export function TicketView({
   id,
   decisionKind,
-  onOpenRequest
+  analysisId,
+  beforeDecision,
+  onOpenRequest,
+  onOpenBatch
 }: {
   id: string
   decisionKind?: TicketDecisionKind
+  analysisId?: string | null
+  beforeDecision?: ReactNode
   onOpenRequest: (id: string) => void
+  onOpenBatch?: (requestId: string) => void
 }) {
   const { t } = useTranslation('requestFlow')
   const { t: employeeText } = useTranslation('employee')
@@ -102,10 +109,28 @@ export function TicketView({
                       <p className='text-sm text-muted-foreground'>
                         {employeeText(`statuses.${item.state}`, { defaultValue: employeeText('unknownStatus') })}
                       </p>
+                      {decisionKind === 'spend' && item.routingMode !== 'ONE_STEP' && (
+                        <p className='text-xs text-muted-foreground'>{t('ticket.resultReasons.USE_BATCH')}</p>
+                      )}
                     </div>
-                    <button type='button' className={ticketButtonClass} onClick={() => onOpenRequest(item.requestId)}>
-                      {t('ticket.details')}
-                    </button>
+                    <div className='flex flex-wrap gap-2'>
+                      {decisionKind === 'spend' && item.routingMode !== 'ONE_STEP' && onOpenBatch && (
+                        <button
+                          type='button'
+                          className={ticketButtonClass}
+                          onClick={() => onOpenBatch(item.requestId)}
+                        >
+                          {t('ticket.openBatch')}
+                        </button>
+                      )}
+                      <button
+                        type='button'
+                        className={ticketButtonClass}
+                        onClick={() => onOpenRequest(item.requestId)}
+                      >
+                        {t('ticket.details')}
+                      </button>
+                    </div>
                   </div>
                   <RequestReply reply={item.latestReply} />
                 </article>
@@ -115,8 +140,15 @@ export function TicketView({
               <TicketWithdraw ticket={ticket} blocked={query.isFetching} />
             )}
           </section>
+          {beforeDecision}
           {kind && (
-            <TicketDecision key={`${ticket.id}:${kind}`} ticket={ticket} kind={kind} blocked={query.isFetching} />
+            <TicketDecision
+              key={`${ticket.id}:${kind}`}
+              ticket={ticket}
+              kind={kind}
+              blocked={query.isFetching}
+              analysisId={analysisId}
+            />
           )}
         </>
       ) : (

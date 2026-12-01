@@ -5,6 +5,7 @@ import { useAccessRequestGet } from '~/shared/api/generated/operations/access-re
 import { useBudgetCheckGet } from '~/shared/api/generated/operations/budget-checks/budget-check-get'
 import { useDashboardFormat } from '../../../dashboard-ui'
 import { formatMoney } from '../../shared/approvals-money'
+import { formatDecimalMoney } from '~/shared/lib/format-decimal-money'
 import { useRequestTermText } from '../../shared/hooks/use-request-term-text'
 import { requestTerm } from '~/entities/request/request-term'
 import { RequestProgressPanel } from '~/entities/request/components/request-progress-panel'
@@ -43,7 +44,7 @@ export function ApprovalMonitorDetail({ requestId, onBack }: { requestId?: strin
 
 function MonitorDetailContent({ requestId }: { requestId: string }) {
   const { t: translate, i18n } = useTranslation('approvalsSpend')
-  const { formatDate } = useDashboardFormat()
+  const { formatDate, formatNumber } = useDashboardFormat()
   const termText = useRequestTermText()
   const query = useAccessRequestGet(requestId)
   // The result of the budget check says whether the request is within the base or uses the reserve; a request not yet submitted has none.
@@ -83,6 +84,33 @@ function MonitorDetailContent({ requestId }: { requestId: string }) {
             <ApprovalsStat label={translate('budgetYear')} value={request.budgetYear ?? translate('unavailable')} />
             <ApprovalsStat label={translate('monitor.submittedAt')} value={formatDate(request.submittedAt)} />
           </ApprovalsStatGrid>
+          {request.vendorChargeUntilRenewal && (
+            <ApprovalsSection title={translate('vendorChargeTitle')}>
+              <ApprovalsStatGrid>
+                <ApprovalsStat
+                  label={translate('vendorChargeUntil')}
+                  value={formatDate(request.vendorChargeUntilRenewal.until)}
+                />
+                <ApprovalsStat
+                  label={translate('vendorChargeAmount')}
+                  value={
+                    formatDecimalMoney(request.vendorChargeUntilRenewal.amount, i18n.language) ??
+                    translate('unavailable')
+                  }
+                />
+                <ApprovalsStat
+                  label={translate('vendorChargeMode')}
+                  value={translate(`vendorChargeModes.${request.vendorChargeUntilRenewal.mode}`)}
+                />
+                {request.vendorChargeUntilRenewal.tierStepSeats !== undefined && (
+                  <ApprovalsStat
+                    label={translate('tierStepSeats')}
+                    value={formatNumber(request.vendorChargeUntilRenewal.tierStepSeats)}
+                  />
+                )}
+              </ApprovalsStatGrid>
+            </ApprovalsSection>
+          )}
           <ApprovalsSection title={translate('requestInfo')}>
             <dl className='grid gap-4 rounded-xl border border-border/70 bg-surface p-5 shadow-[0_1px_2px_0_rgba(0,0,0,0.04)] sm:grid-cols-2 lg:grid-cols-3'>
               {[

@@ -43,6 +43,15 @@ export const requestTickets = {
   previous: 'Trước',
   next: 'Tiếp',
   details: 'Xem yêu cầu',
+  openBatch: 'Mở đợt đề nghị chi',
+  crossCheck: {
+    title: 'Xác nhận lệch đối chiếu chính sách',
+    hint: 'Xem xét từng điểm lệch đối chiếu chính sách và xác nhận trước khi tiếp tục phê duyệt.',
+    details: 'Câu {{question}} · Gói đang giữ: {{plan}} · Nhóm: {{group}}',
+    confirm: 'Tôi đã xem điểm lệch này và xác nhận tiếp tục phê duyệt.',
+    note: 'Ghi chú xác nhận (không bắt buộc)',
+    submit: 'Xác nhận và gửi'
+  },
   requester: 'Người gửi',
   submittedAt: 'Thời điểm gửi',
   department: 'Phòng ban',

@@ -2,7 +2,9 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMeGet } from '~/shared/api/generated/operations/me/me-get'
 import type { SpendDecisionBodyDto } from '~/shared/api/generated/model/spend-approvals/spendDecisionBodyDto'
+import type { SpendDecisionBodyDtoConfirmationsItem } from '~/shared/api/generated/model/spend-approvals/spendDecisionBodyDtoConfirmationsItem'
 import type { LineSpendDecisionBodyDto } from '~/shared/api/generated/model/group-requests/lineSpendDecisionBodyDto'
+import type { LineSpendDecisionBodyDtoConfirmationsItem } from '~/shared/api/generated/model/group-requests/lineSpendDecisionBodyDtoConfirmationsItem'
 import {
   ApprovalsButton,
   ApprovalsField,
@@ -20,15 +22,34 @@ import { SPEND_DECISION } from '../enums/spend-decision'
 import { SPEND_STEP_STATE } from '../enums/spend-step-state'
 import { BENEFICIARY_STATE } from '../enums/beneficiary-state'
 import { DecisionDeclineDialog } from '../../shared/components/decision-decline-dialog'
+import {
+  SpendCrossCheckDialog,
+  readSpendCrossCheck,
+  type SpendCrossCheckMismatch
+} from './spend-cross-check-dialog'
 import type { SpendApproval } from './spend-request-facts'
 import { SpendDecisionAnalysis } from './spend-decision-analysis'
 
 type Year = ReturnType<typeof useSpendYears>['years'][number]
+type CrossCheckState =
+  | {
+      kind: 'single'
+      decision: typeof SPEND_DECISION.APPROVE | typeof SPEND_DECISION.REJECT | typeof SPEND_DECISION.RETURN
+      reason: string
+      items: SpendCrossCheckMismatch[]
+    }
+  | {
+      kind: 'group'
+      lines: LineSpendDecisionBodyDto['lines']
+      items: SpendCrossCheckMismatch[]
+    }
+
 export function SpendDecisionForm({
   approval,
   isGroup,
   ready,
   blocked,
+  analysisId,
   onSingleSuccess
 }: {
   approval: SpendApproval
@@ -36,6 +57,7 @@ export function SpendDecisionForm({
   years: Year[]
   ready: boolean
   blocked: boolean
+  analysisId?: string | null
   onSingleSuccess?: () => void | Promise<void>
 }) {
   const { t: translate } = useTranslation('approvalsSpend')
@@ -47,6 +69,8 @@ export function SpendDecisionForm({
   const mutations = useSpendDecision(onSingleSuccess)
   const checklist = useDecisionChecklist(DECISION_STEP.SPEND)
   const [declining, setDeclining] = useState<'REJECT' | 'RETURN' | null>(null)
+  const [crossCheck, setCrossCheck] = useState<CrossCheckState | null>(null)
+  const [groupAnalysisId, setGroupAnalysisId] = useState<string | null>(null)
   const [confirmed, setConfirmed] = useState(false)
   const [lineDrafts, setLineDrafts] = useState<Record<string, { decision: string; reason: string }>>({})
   const confirmedLines = beneficiaries.lines.filter((line) => line.state === BENEFICIARY_STATE.NEED_CONFIRMED)
@@ -111,7 +135,8 @@ export function SpendDecisionForm({
   ]
   const submitSingle = (
     decision: typeof SPEND_DECISION.APPROVE | typeof SPEND_DECISION.REJECT | typeof SPEND_DECISION.RETURN,
-    reason = ''
+    reason = '',
+    confirmations?: SpendDecisionBodyDtoConfirmationsItem[]
   ) => {
     const checklistPayload = checklist.payload()
     const allowed = decision === SPEND_DECISION.APPROVE ? canApprove : canDecline
@@ -120,7 +145,9 @@ export function SpendDecisionForm({
     const data: SpendDecisionBodyDto = {
       decision,
       checklist: checklistPayload,
-      ...(decision !== SPEND_DECISION.APPROVE ? { reason: reason.trim() } : {})
+      ...(decision !== SPEND_DECISION.APPROVE ? { reason: reason.trim() } : {}),
+      ...(confirmations?.length ? { confirmations } : {}),
+      ...(analysisId ? { analysisId } : {})
     }
     mutations.single.mutate(
       { id: approval.requestId, data },
@@ -128,8 +155,63 @@ export function SpendDecisionForm({
         onSettled: () => {
           submissionLocked.current = false
         },
-        onSuccess: () => setDeclining(null),
-        onError: checklist.handleError
+        onSuccess: () => {
+          setDeclining(null)
+          setCrossCheck(null)
+        },
+        onError: (error) => {
+          const mismatches = readSpendCrossCheck(error)
+          if (mismatches) {
+            setDeclining(null)
+            setCrossCheck({ kind: 'single', decision, reason, items: mismatches })
+            return
+          }
+          checklist.handleError(error)
+        }
+      }
+    )
+  }
+  const submitGroup = (
+    lines: LineSpendDecisionBodyDto['lines'],
+    confirmations?: LineSpendDecisionBodyDtoConfirmationsItem[]
+  ) => {
+    const checklistPayload = checklist.payload()
+    if (!isGroup || !groupValid || !checklistPayload || submissionLocked.current) return
+    submissionLocked.current = true
+    const effectiveAnalysisId = groupAnalysisId ?? analysisId
+    const data: LineSpendDecisionBodyDto = {
+      lines,
+      checklist: checklistPayload,
+      ...(confirmations?.length ? { confirmations } : {}),
+      ...(effectiveAnalysisId ? { analysisId: effectiveAnalysisId } : {})
+    }
+    mutations.group.mutate(
+      { id: approval.requestId, data },
+      {
+        onSettled: () => {
+          submissionLocked.current = false
+        },
+        onSuccess: () => {
+          setCrossCheck(null)
+        },
+        onError: (error) => {
+          const mismatches = readSpendCrossCheck(error)
+          if (mismatches) {
+            const nameByEmployee = new Map(
+              confirmedLines.map((line) => [line.employee.employeeId, line.employee.fullName])
+            )
+            setCrossCheck({
+              kind: 'group',
+              lines,
+              items: mismatches.map((item) => ({
+                ...item,
+                personName: item.personName ?? (item.employeeId ? nameByEmployee.get(item.employeeId) : undefined)
+              }))
+            })
+            return
+          }
+          checklist.handleError(error)
+        }
       }
     )
   }
@@ -167,9 +249,7 @@ export function SpendDecisionForm({
       <form
         onSubmit={(event) => {
           event.preventDefault()
-          const checklistPayload = checklist.payload()
-          if (!isGroup || !groupValid || !checklistPayload || submissionLocked.current) return
-          submissionLocked.current = true
+          if (!isGroup || !groupValid || submissionLocked.current) return
           const lines: LineSpendDecisionBodyDto['lines'] = confirmedLines.map((line) => {
             const draft = lineDrafts[line.employee.employeeId]
             return draft.decision === SPEND_DECISION.APPROVE
@@ -180,15 +260,7 @@ export function SpendDecisionForm({
                   reason: draft.reason.trim()
                 }
           })
-          mutations.group.mutate(
-            { id: approval.requestId, data: { lines, checklist: checklistPayload } },
-            {
-              onSettled: () => {
-                submissionLocked.current = false
-              },
-              onError: checklist.handleError
-            }
-          )
+          submitGroup(lines)
         }}
         className='space-y-4 rounded-lg border border-border/70 bg-surface p-5 shadow-[0_1px_2px_0_rgba(0,0,0,0.04)]'
       >
@@ -200,7 +272,13 @@ export function SpendDecisionForm({
                   <p className='truncate text-sm font-medium' title={line.employee.fullName}>
                     {line.employee.fullName}
                   </p>
-                  <SpendDecisionAnalysis id={approval.requestId} employeeId={line.employee.employeeId} />
+                  <SpendDecisionAnalysis
+                    id={approval.requestId}
+                    employeeId={line.employee.employeeId}
+                    onAnalysisIdChange={(nextId) => {
+                      if (nextId) setGroupAnalysisId(nextId)
+                    }}
+                  />
                   <ApprovalsSelect
                     label={translate('decision')}
                     options={options}
@@ -309,6 +387,32 @@ export function SpendDecisionForm({
           pending={mutations.single.isPending}
           onSubmit={(reason) => submitSingle(declining, reason)}
           onClose={() => setDeclining(null)}
+        />
+      )}
+      {crossCheck && (
+        <SpendCrossCheckDialog
+          items={crossCheck.items}
+          busy={mutations.isPending}
+          onClose={() => setCrossCheck(null)}
+          onConfirm={(notes) => {
+            if (crossCheck.kind === 'single') {
+              const confirmations: SpendDecisionBodyDtoConfirmationsItem[] = crossCheck.items.map((item, index) => ({
+                requestId: item.requestId ?? approval.requestId,
+                questionCode: item.questionCode,
+                ...(notes[index]?.trim() ? { note: notes[index].trim() } : {})
+              }))
+              submitSingle(crossCheck.decision, crossCheck.reason, confirmations)
+            } else {
+              const confirmations: LineSpendDecisionBodyDtoConfirmationsItem[] = crossCheck.items
+                .map((item, index) => ({
+                  employeeId: item.employeeId ?? '',
+                  questionCode: item.questionCode,
+                  ...(notes[index]?.trim() ? { note: notes[index].trim() } : {})
+                }))
+                .filter((item) => Boolean(item.employeeId))
+              submitGroup(crossCheck.lines, confirmations)
+            }
+          }}
         />
       )}
     </ApprovalsSection>
