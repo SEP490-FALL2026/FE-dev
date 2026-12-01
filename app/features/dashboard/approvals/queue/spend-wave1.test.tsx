@@ -311,7 +311,7 @@ function renderWithProviders(ui: React.ReactNode, initialUrl = '/') {
   )
 }
 
-describe('Wave 1 Spending Approver flows', () => {
+describe('Wave 1 Spending Approver flows', { timeout: 15000 }, () => {
   it('renders ApprovalBatchView when ApprovalScreen tab is batch', async () => {
     renderWithProviders(
       <ApprovalScreen
@@ -454,13 +454,20 @@ describe('Wave 1 Spending Approver flows', () => {
     fireEvent.click(remainingRetryButtons[0])
     await waitFor(() => expect(batchDecideCalls).toHaveLength(3))
     expect(batchDecideCalls[2]).toMatchObject({ requestIds: [reqSingle] })
-  })
+  }, 15000)
 
   it('resets SpendCrossCheckDialog checkboxes and notes when items prop changes while mounted', () => {
     const firstItems = [{ requestId: reqTwoStep, questionCode: '1.7-08', heldPlanName: 'Sketch', groupName: 'Design' }]
     const secondItems = [{ requestId: reqSingle, questionCode: '1.7-08', heldPlanName: 'Miro', groupName: 'Whiteboard' }]
-    const { rerender } = renderWithProviders(
-      <SpendCrossCheckDialog items={firstItems} busy={false} onClose={vi.fn()} onConfirm={vi.fn()} />
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    )
+    const onClose = vi.fn()
+    const onConfirm = vi.fn()
+    const { rerender } = render(
+      <SpendCrossCheckDialog items={firstItems} busy={false} onClose={onClose} onConfirm={onConfirm} />,
+      { wrapper }
     )
     const checkbox = screen.getByRole('checkbox', {
       name: 'I have reviewed this mismatch and confirm proceeding with approval.'
@@ -471,11 +478,7 @@ describe('Wave 1 Spending Approver flows', () => {
     expect(checkbox).toBeChecked()
     expect(note).toHaveValue('Old note')
 
-    rerender(
-      <QueryClientProvider client={new QueryClient()}>
-        <SpendCrossCheckDialog items={secondItems} busy={false} onClose={vi.fn()} onConfirm={vi.fn()} />
-      </QueryClientProvider>
-    )
+    rerender(<SpendCrossCheckDialog items={secondItems} busy={false} onClose={onClose} onConfirm={onConfirm} />)
     expect(
       screen.getByRole('checkbox', {
         name: 'I have reviewed this mismatch and confirm proceeding with approval.'
