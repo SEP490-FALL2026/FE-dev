@@ -55,7 +55,7 @@ export function localizedSuccessMessage(result: unknown): string | undefined {
 /** Never expose untranslated server text or a response in the previous app language. */
 export function localizedErrorMessage(error: unknown): string | undefined {
   if (!isAxiosError(error) || !error.response) return undefined
-  const language = error.response.headers['content-language']
+  const language = error.response.headers?.['content-language']
   if (language !== apiLanguage()) return undefined
   let body: unknown = error.response.data
   if (typeof body === 'string' && body.length <= 64 * 1024) {

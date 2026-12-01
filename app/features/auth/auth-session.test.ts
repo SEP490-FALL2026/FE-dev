@@ -283,4 +283,26 @@ describe('auth session', () => {
     expect(logoutBody).toEqual({ refreshToken: 'refresh-two' })
     expect(sessionStorage.getItem('saas-sentry.refresh-token')).toBeNull()
   })
+
+  it('clears the local session even when the logout request fails', async () => {
+    apiClient.defaults.adapter = async (config) => ({
+      config,
+      data: config.url?.endsWith('/me') ? me : tokenPair('one'),
+      headers: new AxiosHeaders(),
+      status: 200,
+      statusText: 'OK'
+    })
+    await login('person@example.com', 'secret')
+    expect(getAuthState().status).toBe('authenticated')
+
+    apiClient.defaults.adapter = async (config) => {
+      throw new AxiosError('Network Error', 'ERR_NETWORK', config)
+    }
+
+    await expect(logout()).rejects.toThrow('Network Error')
+    expect(getAuthState().status).toBe('guest')
+    expect(getAuthSession()).toBeNull()
+    expect(localStorage.getItem('saas-sentry.auth-tokens')).toBeNull()
+    expect(sessionStorage.getItem('saas-sentry.refresh-token')).toBeNull()
+  })
 })

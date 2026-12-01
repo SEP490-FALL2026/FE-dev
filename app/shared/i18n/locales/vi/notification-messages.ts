@@ -277,7 +277,7 @@ export const notificationMessages = {
   },
   BUDGET_NEXT_YEAR_MISSING: {
     title: 'Chưa có ngân sách năm {{year}}',
-    body: '{{costCenterId}} chưa có ngân sách năm {{year}} được phê duyệt. Các yêu cầu chi sẽ phải chờ đến khi có ngân sách.'
+    body: 'Chưa có ngân sách năm {{year}} được phê duyệt[ ({{costCenterCount}} Cost Center)][ cho {{costCenterId}}]. Các yêu cầu chi sẽ phải chờ đến khi có ngân sách.'
   },
   BUDGET_REVIEW_DUE: {
     title: 'Đến hạn chốt chi phí tháng {{month}}/{{year}}',
@@ -469,7 +469,39 @@ export const notificationMessages = {
   },
   IT_ADMIN_HANDOVER_RECEIVED: {
     title: 'Bạn đã nhận bàn giao từ IT Admin khác',
-    body: '{{fromEmployeeId}} đã bàn giao cho bạn {{subscriptions}} thuê bao và {{applications}} ứng dụng.'
+    body: 'Bạn đã nhận bàn giao[ từ {{fromEmployeeId}}]: {{subscriptions}} thuê bao, {{applications}} ứng dụng[, {{workspaces}} workspace][, {{licenseLots}} lô license].'
+  },
+  DEVICE_RETURN_OVERDUE: {
+    title: 'Quá hạn trả thiết bị',
+    body: 'Tác vụ thu hồi thiết bị công ty đã quá hạn[ (hạn {{dueOn}})]. Vui lòng theo dõi và ghi nhận việc trả thiết bị.'
+  },
+  DEVICE_RETURN_WAITING: {
+    title: 'Tác vụ trả thiết bị đang chờ xử lý',
+    body: 'Có tác vụ thu hồi thiết bị đang chờ xử lý[ (hạn {{dueOn}})].'
+  },
+  DEPARTMENT_IT_SUBSTITUTE_APPOINTED: {
+    title: 'Đã bổ nhiệm IT Admin thay thế cho phòng ban',
+    body: 'Một IT Admin thay thế đã được chỉ định cho phòng ban[ đến {{endsOn}}].'
+  },
+  DEPARTMENT_IT_SUBSTITUTE_ENDED: {
+    title: 'Kết thúc phân công IT Admin thay thế',
+    body: 'Phân công IT Admin thay thế cho phòng ban đã kết thúc.'
+  },
+  DEPARTMENT_IT_COVERAGE_MISSING: {
+    title: 'Phòng ban thiếu IT Admin phụ trách',
+    body: 'Phòng ban hiện không có IT Admin đang làm việc phụ trách. Vui lòng chỉ định người thay thế hoặc phân công lại.'
+  },
+  UNPLACED_WORK_WAITING: {
+    title: 'Công việc nhân sự chưa xếp phòng đang chờ IT Admin',
+    body: 'Công việc liên quan đến nhân sự chưa xếp phòng đang chờ chỉ định IT Admin phụ trách.'
+  },
+  UNPLACED_WORK_DESIGNATED: {
+    title: 'Đã chỉ định IT Admin cho công việc chưa xếp phòng',
+    body: 'Một IT Admin đã được chỉ định phụ trách công việc của nhân sự chưa xếp phòng.'
+  },
+  SAAS_ISSUE_AWAITING_ASSIGNEE: {
+    title: 'Sự cố SaaS đang chờ người phụ trách',
+    body: 'Một sự cố SaaS đã được báo cáo và đang chờ IT Admin tiếp nhận xử lý.'
   },
   POLICY_PUBLISHED: {
     title: 'Chính sách mới có hiệu lực',

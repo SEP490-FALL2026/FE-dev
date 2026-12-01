@@ -292,8 +292,11 @@ export function logout(): Promise<void> {
       }
     }
     const refreshToken = readRefreshToken()
-    if (refreshToken) await authLogout({ refreshToken }, { skipAuth: true, skipAuthRefresh: true })
-    clearAuthSession()
+    try {
+      if (refreshToken) await authLogout({ refreshToken }, { skipAuth: true, skipAuthRefresh: true })
+    } finally {
+      clearAuthSession()
+    }
   })().finally(() => {
     logoutPromise = null
   })

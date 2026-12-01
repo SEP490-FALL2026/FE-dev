@@ -277,7 +277,7 @@ export const notificationMessages = {
   },
   BUDGET_NEXT_YEAR_MISSING: {
     title: 'No approved budget for {{year}}',
-    body: '{{costCenterId}} has no approved budget for {{year}}. Spending requests will wait until a budget is approved.'
+    body: 'No approved budget for {{year}}[ ({{costCenterCount}} Cost Centers)][ for {{costCenterId}}]. Spending requests will wait until a budget is approved.'
   },
   BUDGET_REVIEW_DUE: {
     title: 'Month {{month}}/{{year}} close is due',
@@ -469,7 +469,39 @@ export const notificationMessages = {
   },
   IT_ADMIN_HANDOVER_RECEIVED: {
     title: 'You received an IT Admin handover',
-    body: '{{fromEmployeeId}} handed over {{subscriptions}} subscriptions and {{applications}} applications to you.'
+    body: 'Handover received[ from {{fromEmployeeId}}]: {{subscriptions}} subscriptions, {{applications}} applications[, {{workspaces}} workspaces][, {{licenseLots}} license lots].'
+  },
+  DEVICE_RETURN_OVERDUE: {
+    title: 'Device return overdue',
+    body: 'A company device return task is overdue[ (due {{dueOn}})]. Please follow up and record the return.'
+  },
+  DEVICE_RETURN_WAITING: {
+    title: 'Device return waiting for handling',
+    body: 'A device return task is waiting to be handled[ (due {{dueOn}})].'
+  },
+  DEPARTMENT_IT_SUBSTITUTE_APPOINTED: {
+    title: 'Department IT Admin substitute appointed',
+    body: 'An IT Admin substitute has been appointed for the department[ until {{endsOn}}].'
+  },
+  DEPARTMENT_IT_SUBSTITUTE_ENDED: {
+    title: 'Department IT Admin substitute ended',
+    body: 'The IT Admin substitute appointment for the department has ended.'
+  },
+  DEPARTMENT_IT_COVERAGE_MISSING: {
+    title: 'Department has no active IT Admin coverage',
+    body: 'The department currently has no working IT Admin assigned. Please appoint a substitute or reassign coverage.'
+  },
+  UNPLACED_WORK_WAITING: {
+    title: 'Unplaced work waiting for IT Admin',
+    body: 'Work for an unplaced employee is waiting for an IT Admin designation.'
+  },
+  UNPLACED_WORK_DESIGNATED: {
+    title: 'IT Admin designated for unplaced work',
+    body: 'An IT Admin has been designated to handle unplaced employee work.'
+  },
+  SAAS_ISSUE_AWAITING_ASSIGNEE: {
+    title: 'SaaS issue awaiting assignee',
+    body: 'A reported SaaS issue is waiting for an IT Admin assignee.'
   },
   POLICY_PUBLISHED: {
     title: 'New policy version in force',
