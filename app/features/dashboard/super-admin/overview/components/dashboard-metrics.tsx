@@ -64,7 +64,8 @@ function sourceTarget(
 function formatMetricCell(
   section: CountSection | undefined,
   formatNumber: (value: number) => string,
-  translate: (key: string) => string
+  atSourceLabel: string,
+  noSourceLabel: string
 ) {
   if (!section) return null
   const count = section.count
@@ -76,7 +77,9 @@ function formatMetricCell(
     text:
       counted && typeof count === 'number'
         ? formatNumber(count)
-        : translate(section.state === 'AT_SOURCE' ? 'overview.metrics.atSource' : 'overview.metrics.noSource')
+        : section.state === 'AT_SOURCE'
+          ? atSourceLabel
+          : noSourceLabel
   }
 }
 
@@ -93,6 +96,8 @@ export function DashboardMetrics({
 }) {
   const { t: translate } = useTranslation('admin')
   const { formatNumber, formatDate } = useDashboardFormat()
+  const atSourceLabel = translate('overview.metrics.atSource')
+  const noSourceLabel = translate('overview.metrics.noSource')
   const departures = sections.departures
   const transfers = sections.transfers
   const seatsReturned = sections.seatsReturned
@@ -117,7 +122,7 @@ export function DashboardMetrics({
         {metrics.map(({ key, icon: Icon }) => {
           const section = sections[key] as CountSection | undefined
           if (!section) return null
-          const cell = formatMetricCell(section, formatNumber, translate)
+          const cell = formatMetricCell(section, formatNumber, atSourceLabel, noSourceLabel)
           if (!cell) return null
           const available = section.state === 'AT_SOURCE' || cell.counted
           const target = available ? sourceTarget(key, section.sourceOperationId) : undefined
@@ -179,7 +184,7 @@ export function DashboardMetrics({
                     'mailboxLockPending'
                   ] as const
                 ).map((subKey) => {
-                  const cell = formatMetricCell(departures[subKey], formatNumber, translate)
+                  const cell = formatMetricCell(departures[subKey], formatNumber, atSourceLabel, noSourceLabel)
                   if (!cell) return null
                   const alert = subKey === 'revocationOverdue' && (cell.count ?? 0) > 0
                   return (
@@ -202,7 +207,7 @@ export function DashboardMetrics({
               <h3 className='text-sm font-semibold'>{translate('overview.metrics.groups.transfers')}</h3>
               <dl className='grid gap-2 text-sm'>
                 {(['inGrace', 'graceEndingSoon', 'revoking', 'revocationFailed'] as const).map((subKey) => {
-                  const cell = formatMetricCell(transfers[subKey], formatNumber, translate)
+                  const cell = formatMetricCell(transfers[subKey], formatNumber, atSourceLabel, noSourceLabel)
                   if (!cell) return null
                   const alert = subKey === 'revocationFailed' && (cell.count ?? 0) > 0
                   return (
@@ -225,7 +230,7 @@ export function DashboardMetrics({
               <h3 className='text-sm font-semibold'>{translate('overview.metrics.groups.seatsReturned')}</h3>
               <dl className='grid gap-2 text-sm'>
                 {(['thisMonth', 'reusedThisMonth'] as const).map((subKey) => {
-                  const cell = formatMetricCell(seatsReturned[subKey], formatNumber, translate)
+                  const cell = formatMetricCell(seatsReturned[subKey], formatNumber, atSourceLabel, noSourceLabel)
                   if (!cell) return null
                   return (
                     <div

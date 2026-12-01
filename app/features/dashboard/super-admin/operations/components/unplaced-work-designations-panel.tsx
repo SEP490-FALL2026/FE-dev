@@ -91,6 +91,7 @@ export function UnplacedWorkDesignationsPanel() {
           <AdminField label={translate('unplacedWork.stateFilter')}>
             <AdminSelect
               value={stateFilter}
+              placeholder={translate('unplacedWork.stateFilter')}
               onChange={(next) => {
                 setStateFilter((next || 'ACTIVE') as UnplacedWorkDesignationListState)
                 setPage(1)
@@ -104,6 +105,7 @@ export function UnplacedWorkDesignationsPanel() {
           <AdminField label={translate('unplacedWork.workKindFilter')}>
             <AdminSelect
               value={workKindFilter}
+              placeholder={translate('unplacedWork.allWorkKinds')}
               onChange={(next) => {
                 setWorkKindFilter(next as UnplacedWorkDesignationListWorkKind | '')
                 setPage(1)
@@ -455,6 +457,7 @@ function AppointUnplacedWorkDialog({
               <AdminField label={translate('unplacedWork.workKindLabel')}>
                 <AdminSelect
                   value={manualKind}
+                  placeholder={translate('unplacedWork.workKindLabel')}
                   onChange={(next) =>
                     setManualKind(
                       (next || 'PROVISIONING_TASK') as AppointUnplacedWorkDesignationBodyDtoWorksItemWorkKind

@@ -71,7 +71,7 @@ export function WorkspacesMonitoringPanel() {
                   <dt className='text-xs text-muted-foreground'>
                     {translate('oversight.readOnly.responsibleItAdmin')}
                   </dt>
-                  <dd className='mt-1 font-medium'>{workspace.responsibleItAdmin?.fullName ?? translate('none')}</dd>
+                  <dd className='mt-1 font-medium'>{workspace.responsibleItAdmin?.name ?? translate('none')}</dd>
                 </div>
                 <div className='rounded-md bg-surface-subtle/60 p-3'>
                   <dt className='text-xs text-muted-foreground'>{translate('oversight.readOnly.ownerEmail')}</dt>
@@ -99,8 +99,8 @@ export function WorkspacesMonitoringPanel() {
                   <ul className='divide-y divide-border/50 rounded-lg border border-border/70'>
                     {workspace.admins.map((admin) => (
                       <li key={admin.employeeId} className='flex items-center justify-between gap-3 px-3 py-2 text-sm'>
-                        <span className='font-medium'>{admin.fullName}</span>
-                        <span className='font-mono text-xs text-muted-foreground'>{admin.employeeCode}</span>
+                        <span className='font-medium'>{admin.name}</span>
+                        <span className='font-mono text-xs text-muted-foreground'>{admin.role}</span>
                       </li>
                     ))}
                   </ul>
@@ -166,7 +166,7 @@ export function WorkspacesMonitoringPanel() {
                     </span>
                     {' · '}
                     {translate('oversight.readOnly.responsibleItAdmin')}:{' '}
-                    {workspace.responsibleItAdmin?.fullName ?? translate('none')}
+                    {workspace.responsibleItAdmin?.name ?? translate('none')}
                   </p>
                   {workspace.flags.length > 0 && (
                     <div className='flex flex-wrap gap-1.5'>

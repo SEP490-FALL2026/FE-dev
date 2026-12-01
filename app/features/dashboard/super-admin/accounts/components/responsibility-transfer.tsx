@@ -306,7 +306,7 @@ export function ResponsibilityTransfer({ onClose }: { onClose: () => void }) {
               options={(workspaces.data?.data?.items ?? []).map((item) => ({
                 value: item.id,
                 label: item.name,
-                description: item.responsibleItAdmin?.fullName
+                description: item.responsibleItAdmin?.name
               }))}
               placeholder={translate('applicationHandover.workspacePlaceholder')}
               emptyText={translate('applicationHandover.noWorkspaces')}
