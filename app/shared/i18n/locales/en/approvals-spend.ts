@@ -1,4 +1,32 @@
 export const approvalsSpend = {
+  decisionAnalysis: {
+    queue: 'Requests needing attention',
+    queueHint: 'Select a request to view decision assistance.',
+    openQueue: 'Analyze',
+    noRequests: 'No requests are awaiting a spend decision.',
+    groupHint: 'Open the group request in the queue and select a beneficiary to view its assessment.',
+    result: 'Result',
+    run: 'Run assessment',
+    hide: 'Hide assessment',
+    level: 'Assessment level',
+    provisional: 'provisional',
+    unknown: 'Unknown',
+    unknownSoftware: 'Software unavailable',
+    simulated: 'Simulated — not AI',
+    findings: 'Points to review',
+    policyFailed: 'Policy check {{question}} did not pass; approval may require confirmation.',
+    noFindings: 'No additional findings.',
+    questions: 'Suggested questions',
+    facts: 'View supporting facts',
+    empty: 'No assessment is available.',
+    levels: { NO_ISSUE_FOUND: 'No issue found', CONSIDER: 'Consider', ASK_MORE: 'Ask more' },
+    model: {
+      OFF: 'Model assistance is off; results are based on rules.',
+      PENDING: 'Analysis pending; you can still decide.',
+      FAILED: 'Model assistance is unavailable; you can still decide.',
+      DONE: 'Analysis complete'
+    }
+  },
   softwareNavigation: 'Navigate software in this request',
   previousSoftware: 'Previous software',
   nextSoftware: 'Next software',

@@ -1,4 +1,32 @@
 export const approvalsSpend = {
+  decisionAnalysis: {
+    queue: 'Hồ sơ cần chú ý',
+    queueHint: 'Chọn từng yêu cầu để xem đánh giá hỗ trợ duyệt chi.',
+    openQueue: 'Phân tích',
+    noRequests: 'Không có yêu cầu chờ duyệt chi.',
+    groupHint: 'Mở yêu cầu nhóm trong hàng chờ và chọn người thụ hưởng để xem đánh giá.',
+    result: 'Kết quả',
+    run: 'Chạy đánh giá',
+    hide: 'Ẩn đánh giá',
+    level: 'Mức đánh giá',
+    provisional: 'tạm thời',
+    unknown: 'Chưa xác định',
+    unknownSoftware: 'Phần mềm chưa xác định',
+    simulated: 'Giả lập — không phải AI',
+    findings: 'Điểm cần xem xét',
+    policyFailed: 'Đối chiếu câu {{question}} không đạt; khi duyệt có thể cần xác nhận.',
+    noFindings: 'Không có nhận xét bổ sung.',
+    questions: 'Câu hỏi gợi ý',
+    facts: 'Xem căn cứ',
+    empty: 'Chưa có kết quả đánh giá.',
+    levels: { NO_ISSUE_FOUND: 'Chưa thấy điểm vướng', CONSIDER: 'Cân nhắc', ASK_MORE: 'Cần hỏi thêm' },
+    model: {
+      OFF: 'Phần model đang tắt; kết quả được đối chiếu theo luật.',
+      PENDING: 'Đang phân tích; bạn vẫn có thể quyết định.',
+      FAILED: 'Chưa tải được phần model; bạn vẫn có thể quyết định.',
+      DONE: 'Phân tích hoàn tất'
+    }
+  },
   softwareNavigation: 'Chuyển phần mềm trong yêu cầu',
   previousSoftware: 'Phần mềm trước',
   nextSoftware: 'Phần mềm tiếp theo',

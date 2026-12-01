@@ -29,7 +29,7 @@ it('opens the list without requesting analyses and loads only the selected reque
       />
     </QueryClientProvider>
   )
-  fireEvent.click(screen.getByRole('button', { name: 'View list' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Analyze' }))
   const dialog = screen.getByRole('dialog')
   expect(within(dialog).getByText('First tool')).toBeInTheDocument()
   expect(reads).not.toHaveBeenCalled()
@@ -64,7 +64,7 @@ it('shows a concise result without navigation or feedback controls', async () =>
       <ManagerAnalysisQueue requests={[{ ...needItem, softwareName: 'First tool', plan: null }]} />
     </QueryClientProvider>
   )
-  fireEvent.click(screen.getByRole('button', { name: 'View list' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Analyze' }))
   const dialog = screen.getByRole('dialog')
   expect(within(dialog).queryByRole('button', { name: 'View request' })).not.toBeInTheDocument()
   fireEvent.click(within(dialog).getByRole('button', { name: 'Run assessment' }))

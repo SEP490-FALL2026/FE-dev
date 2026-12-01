@@ -1,4 +1,5 @@
 import { ANALYSIS_MODEL_STATUS } from '../enums/decision-analysis'
+import { ArrowRight, CheckCircle2, ListChecks } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -85,7 +86,53 @@ export function ManagerDecisionAnalysis({
       {open && (
         <>
           <ManagerQueryState query={query} empty={query.isSuccess && !analysis} />
-          {analysis && (
+          {analysis && inQueue && (
+            <div className='space-y-4 border-t border-border/70 pt-4 text-sm'>
+              <div className='flex flex-wrap items-start justify-between gap-x-4 gap-y-2'>
+                <div className='space-y-1'>
+                  <p className='text-xs font-medium text-muted-foreground'>{translate('analysis.assessmentLevel')}</p>
+                  <p className='font-semibold'>
+                    {translate(`analysis.levels.${analysis.level}`, { defaultValue: translate('unknownStatus') })}
+                    {analysis.provisional && (
+                      <span className='ml-2 text-xs font-normal text-muted-foreground'>
+                        ({translate('analysis.provisional')})
+                      </span>
+                    )}
+                  </p>
+                </div>
+                {analysis.simulated && (
+                  <span className='text-xs font-medium text-warning-ink'>{translate('analysis.simulated')}</span>
+                )}
+              </div>
+              {analysis.modelStatus !== ANALYSIS_MODEL_STATUS.DONE && (
+                <p className='text-xs leading-relaxed text-muted-foreground'>
+                  {translate(`analysis.model.${analysis.modelStatus}`, { defaultValue: translate('unknownStatus') })}
+                </p>
+              )}
+              <div>
+                <div className='flex items-center gap-2 text-xs font-semibold text-muted-foreground'>
+                  <ListChecks aria-hidden='true' className='size-4 shrink-0' />
+                  {translate('analysis.keyPoints')}
+                </div>
+                {analysis.findings.length > 0 ? (
+                  <ul className='mt-2 divide-y divide-border/60'>
+                    {analysis.findings.map((finding, index) => (
+                      <li key={index} className='flex items-start gap-2 py-2 leading-relaxed'>
+                        <ArrowRight aria-hidden='true' className='mt-0.5 size-4 shrink-0 text-muted-foreground' />
+                        <span className='min-w-0 [overflow-wrap:anywhere]'>{finding.sentence}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className='mt-3 flex items-start gap-2 text-muted-foreground'>
+                    <CheckCircle2 aria-hidden='true' className='mt-0.5 size-4 shrink-0' />
+                    {translate('analysis.noFindings')}
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
+          {analysis && !inQueue && (
             <div className='space-y-3 text-sm'>
               <p className='font-semibold'>
                 {translate(`analysis.levels.${analysis.level}`, { defaultValue: translate('unknownStatus') })}

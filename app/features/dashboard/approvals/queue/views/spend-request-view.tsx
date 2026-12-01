@@ -11,6 +11,7 @@ import { useSpendYears } from '../hooks/use-spend-years'
 import { SpendRequestFacts } from '../components/spend-request-facts'
 import { SpendBudgetPanel } from '../components/spend-budget-panel'
 import { SpendDecisionForm } from '../components/spend-decision-form'
+import { SpendDecisionAnalysis } from '../components/spend-decision-analysis'
 import { BUDGET_CHECK_CODE } from '../enums/budget-check-code'
 import { BUDGET_CHECK_OUTCOME } from '../enums/budget-check-outcome'
 import { BUDGET_CHECK_ROUTE } from '../enums/budget-check-route'
@@ -137,6 +138,7 @@ function SpendRequestContent({
             </ApprovalsQueryState>
           </ApprovalsQueryState>
           <ApprovalsQueryState query={sequence}>{null}</ApprovalsQueryState>
+          {requestKind.kind === 'single' && <SpendDecisionAnalysis id={requestId} />}
           <SpendDecisionForm
             key={approval.step.id}
             approval={approval}

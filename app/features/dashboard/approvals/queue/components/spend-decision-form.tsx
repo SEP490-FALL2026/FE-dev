@@ -21,6 +21,7 @@ import { SPEND_STEP_STATE } from '../enums/spend-step-state'
 import { BENEFICIARY_STATE } from '../enums/beneficiary-state'
 import { DecisionDeclineDialog } from '../../shared/components/decision-decline-dialog'
 import type { SpendApproval } from './spend-request-facts'
+import { SpendDecisionAnalysis } from './spend-decision-analysis'
 
 type Year = ReturnType<typeof useSpendYears>['years'][number]
 export function SpendDecisionForm({
@@ -199,6 +200,7 @@ export function SpendDecisionForm({
                   <p className='truncate text-sm font-medium' title={line.employee.fullName}>
                     {line.employee.fullName}
                   </p>
+                  <SpendDecisionAnalysis id={approval.requestId} employeeId={line.employee.employeeId} />
                   <ApprovalsSelect
                     label={translate('decision')}
                     options={options}

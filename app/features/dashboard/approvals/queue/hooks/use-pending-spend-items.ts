@@ -10,9 +10,10 @@ export function nextTicketItem(items: PendingItem[], requestId: string, ticketId
   return remaining.find((item) => (item.ticketRef?.position ?? 0) > position) ?? remaining[0]
 }
 
-export function usePendingSpendItems() {
+export function usePendingSpendItems(enabled = true) {
   return useQuery({
     queryKey: ['approvals-pending-sequence'],
+    enabled,
     retry: false,
     queryFn: async ({ signal }) => {
       const items = []
