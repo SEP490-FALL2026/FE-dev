@@ -12,6 +12,17 @@ afterAll(() => server.close())
 afterEach(() => server.resetHandlers())
 beforeEach(async () => {
   await setAppLanguage('en', false)
+  server.use(
+    http.get('*/api/v1/me', () => HttpResponse.json({ data: { roles: ['IT_ADMIN'], employee: { id: 'it-1' } } })),
+    http.get('*/api/v1/departments', () =>
+      HttpResponse.json({
+        data: {
+          items: [{ id: 'dept', itAdmin: { employeeId: 'it-1', usable: true }, itSubstitute: null }],
+          pagination: { totalPages: 1 }
+        }
+      })
+    )
+  )
 })
 
 it('shows a read-only list and removes a package through the selection screen', async () => {

@@ -9,6 +9,7 @@
 export * from './invoiceReconciliationResponseDto'
 export * from './invoiceReconciliationResponseDtoData'
 export * from './invoiceReconciliationResponseDtoDataReconciliation'
+export * from './invoiceReconciliationResponseDtoDataReconciliationBasis'
 export * from './invoiceReconciliationResponseDtoDataReconciliationFlagsItem'
 export * from './invoiceReconciliationResponseDtoDataReconciliationRowsItem'
 export * from './invoiceReconciliationResponseDtoDataReconciliationRowsItemApproved'

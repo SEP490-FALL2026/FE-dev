@@ -82,7 +82,7 @@ export function TicketItemFields({
       </div>
       <div className='grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(180px,240px)]'>
         <label className='grid gap-2 text-sm font-medium'>
-          {t('ticket.reason')}
+          <span className="after:ml-1 after:text-danger after:content-['*']">{t('ticket.reason')}</span>
           <textarea
             value={value.businessReason}
             required

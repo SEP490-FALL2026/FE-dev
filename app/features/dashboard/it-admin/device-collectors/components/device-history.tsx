@@ -24,12 +24,26 @@ export function DeviceHistory({ device }: { device: NonNullable<DeviceDetailResp
         </h3>
         <dl className='grid gap-5 sm:grid-cols-2'>
           {row('assetCode', device.assetCode)}
+          {row(
+            'assetCodeOrigin',
+            translate(`assetCodeOrigins.${device.assetCodeOrigin}`, { defaultValue: translate('unknown') })
+          )}
+          {row('deviceType', translate(`deviceTypes.${device.deviceType}`, { defaultValue: translate('unknown') }))}
+          {row('serialNumber', device.serialNumber)}
           {row('custody', translate(`custodyStates.${device.custody}`, { defaultValue: translate('unknown') }))}
           {row('condition', translate(`conditions.${device.condition}`, { defaultValue: translate('unknown') }))}
+          {device.conditionNote && row('conditionNote', device.conditionNote)}
           {row('hostname', device.hostname)}
           {row('os', device.os)}
+          {device.retirementKind &&
+            row(
+              'retirementKind',
+              translate(`retirementKinds.${device.retirementKind}`, { defaultValue: translate('unknown') })
+            )}
           {device.retiredAt && row('retire', formatDate(device.retiredAt))}
           {device.retirementReason && row('retirementReason', device.retirementReason)}
+          {device.voidedAt && row('voidedAt', formatDate(device.voidedAt))}
+          {device.voidReason && row('voidReason', device.voidReason)}
         </dl>
       </section>
       <section aria-labelledby='device-holder-title' className={panel}>
@@ -43,6 +57,8 @@ export function DeviceHistory({ device }: { device: NonNullable<DeviceDetailResp
             device.holder ? `${device.holder.fullName} (${device.holder.employeeCode})` : translate('noHolder')
           )}
           {row('registeredFrom', device.registeredFrom && formatDate(device.registeredFrom))}
+          {device.signatureMissing && row('signatureMissingFilter', translate('signatureMissing'))}
+          {device.openReturnTask && row('returnDueOn', formatDate(device.openReturnTask.dueOn))}
           {device.lastEnd && row('lastEnd', device.lastEnd.holder.fullName)}
           {device.lastEnd && row('endedAt', formatDate(device.lastEnd.endedAt))}
           {device.lastEnd &&
@@ -69,13 +85,18 @@ export function DeviceHistory({ device }: { device: NonNullable<DeviceDetailResp
               ? formatDateTime(device.collection.lastAcceptedAt)
               : translate('noCollection')
           )}
-          {row('acknowledgedFrom', device.acknowledgedFrom && formatDate(device.acknowledgedFrom))}
-          {device.latestAcknowledgement &&
+          {device.state !== 'NO_COLLECTOR' &&
+            row('acknowledgedFrom', device.acknowledgedFrom && formatDate(device.acknowledgedFrom))}
+          {device.state !== 'NO_COLLECTOR' &&
+            device.latestAcknowledgement &&
             row('latestAcknowledgement', String(device.latestAcknowledgement.noticeVersionNumber))}
-          {device.latestAcknowledgement &&
+          {device.state !== 'NO_COLLECTOR' &&
+            device.latestAcknowledgement &&
             row('acknowledgedAt', formatDate(device.latestAcknowledgement.acknowledgedAt))}
         </dl>
-        <p className='text-sm text-muted-foreground'>{translate('hints.collectionState')}</p>
+        <p className='text-sm text-muted-foreground'>
+          {translate(device.state === 'NO_COLLECTOR' ? 'collectorNotRequired' : 'hints.collectionState')}
+        </p>
       </section>
     </div>
   )

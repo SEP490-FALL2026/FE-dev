@@ -28,7 +28,7 @@ export function buildSubscriptionUpdate(
     result.noticeDeadline = read('noticeDeadline') || null
   const days = read('noticePeriodDays') ? Number(read('noticePeriodDays')) : null
   if (form.has('noticePeriodDays') && days !== existing.noticePeriodDays) result.noticePeriodDays = days
-  for (const key of ['autoRenew', 'allowsMidTermReduction'] as const) {
+  for (const key of ['autoRenew', 'allowsMidTermReduction', 'invoicedLater'] as const) {
     if (form.has(`${key}Present`) && form.has(key) !== existing[key]) result[key] = form.has(key)
   }
   const originalAmount = read('originalAmount')
@@ -42,5 +42,8 @@ export function buildSubscriptionUpdate(
   }
   const minimum = read('vendorMinimumSeats') ? Number(read('vendorMinimumSeats')) : null
   if (form.has('vendorMinimumSeats') && minimum !== existing.vendorMinimumSeats) result.vendorMinimumSeats = minimum
+  const minimumTotal = read('minimumSeatsTotal') ? Number(read('minimumSeatsTotal')) : null
+  if (form.has('minimumSeatsTotal') && minimumTotal !== existing.minimumSeatsTotal)
+    result.minimumSeatsTotal = minimumTotal
   return Object.keys(result).length ? { ...result, expectedUpdatedAt: existing.updatedAt } : result
 }

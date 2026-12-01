@@ -17,6 +17,7 @@ import { useItMutationFeedback } from '../../shared/hooks/use-it-mutation-feedba
 import { getDeviceListQueryKey } from '~/shared/api/generated/operations/devices/device-list'
 import { getMyDeviceListQueryKey } from '~/shared/api/generated/operations/my-devices/my-device-list'
 import type { StopRequestPageResponseDtoDataItemsItem } from '~/shared/api/generated/model/device-stop-requests'
+import { useItWorkAccess } from '../../shared/hooks/use-it-work-access'
 
 export function DeviceStopRequests() {
   const { t: translate } = useTranslation('itDevices')
@@ -26,6 +27,7 @@ export function DeviceStopRequests() {
     Object.values(StopRequestState).find((value) => value === params.get('stopState')) ?? StopRequestState.OPEN
   const [page, setPage] = useState(1)
   const [selected, setSelected] = useState<StopRequestPageResponseDtoDataItemsItem>()
+  const canComplete = useStopRequestAccess(selected)
   const query = useDeviceStopRequestList({ state, page, pageSize: 20 })
   const feedback = useItMutationFeedback(
     [
@@ -41,7 +43,6 @@ export function DeviceStopRequests() {
       ...feedback,
       onError: async (error) => {
         await feedback.onError(error)
-        setSelected(undefined)
       }
     }
   })
@@ -100,14 +101,11 @@ export function DeviceStopRequests() {
                   {item.selfHandled && <p className='text-sm text-muted-foreground'>{translate('stopSelfHandled')}</p>}
                 </div>
                 {item.state === StopRequestState.OPEN && (
-                  <button
-                    type='button'
-                    className={`self-center ${itButtonClass}`}
+                  <StopCompleteButton
+                    item={item}
                     disabled={query.isFetching || mutation.isPending}
-                    onClick={() => setSelected(item)}
-                  >
-                    {translate('stopComplete')}
-                  </button>
+                    onSelect={() => setSelected(item)}
+                  />
                 )}
               </article>
             ))}
@@ -125,9 +123,10 @@ export function DeviceStopRequests() {
           pending={mutation.isPending}
           onClose={() => setSelected(undefined)}
           submitLabel={translate('stopComplete')}
+          submitDisabled={!canComplete}
           onSubmit={(event) => {
             event.preventDefault()
-            if (!mutation.isPending) mutation.mutate({ id: selected.id, data: {} })
+            if (canComplete && !mutation.isPending) mutation.mutate({ id: selected.id, data: {} })
           }}
         >
           <StopDeviceName id={selected.deviceId} />
@@ -135,6 +134,50 @@ export function DeviceStopRequests() {
         </ItFormDialog>
       )}
     </section>
+  )
+}
+
+function useStopRequestAccess(item?: StopRequestPageResponseDtoDataItemsItem) {
+  const query = useDeviceGet(item?.deviceId ?? '', {
+    query: { enabled: !!item, staleTime: 0, refetchOnMount: 'always' }
+  })
+  const device = query.data?.data
+  const access = useItWorkAccess(
+    device?.currentDepartment?.id,
+    device?.holder
+      ? {
+          workKind: 'DEVICE',
+          workId: device.id,
+          employeeId: device.holder.id
+        }
+      : undefined
+  )
+  return (
+    access.canAct &&
+    !query.isFetching &&
+    !query.isError &&
+    !!device &&
+    item?.state === StopRequestState.OPEN &&
+    device.registrationId === item.registrationId &&
+    device.holder?.id === item.holderEmployeeId
+  )
+}
+
+function StopCompleteButton({
+  item,
+  disabled,
+  onSelect
+}: {
+  item: StopRequestPageResponseDtoDataItemsItem
+  disabled: boolean
+  onSelect: () => void
+}) {
+  const { t: translate } = useTranslation('itDevices')
+  const canAct = useStopRequestAccess(item)
+  return (
+    <button type='button' className={`self-center ${itButtonClass}`} disabled={disabled || !canAct} onClick={onSelect}>
+      {translate('stopComplete')}
+    </button>
   )
 }
 

@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { customAxios } from '~/shared/api/mutator/custom-axios'
 import { setAppLanguage } from '~/shared/i18n/i18n'
-import { ItOperationsOverview } from './components/it-operations-overview'
+import { ItDepartmentWork } from './components/it-department-work'
 
 vi.mock('~/shared/api/mutator/custom-axios', () => ({ customAxios: vi.fn() }))
 const request = vi.mocked(customAxios)
@@ -12,7 +12,6 @@ beforeEach(async () => {
   await setAppLanguage('en', false)
   request.mockImplementation(async (config) => {
     const url = config.url ?? ''
-    if (url.endsWith('/dashboards/it-admin')) return { data: null }
     if (url.endsWith('/departments'))
       return { data: { items: [{ id: 'dept-1', code: 'ENG', name: 'Engineering' }], pagination: { totalItems: 1 } } }
     if (url.endsWith('/technical-members'))
@@ -81,13 +80,12 @@ beforeEach(async () => {
 function mount() {
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <ItOperationsOverview onSelectTab={vi.fn()} />
+      <ItDepartmentWork onBack={vi.fn()} />
     </QueryClientProvider>
   )
 }
 it('opens a scoped department workspace and paginates technical members without loading a global directory', async () => {
   mount()
-  fireEvent.click(screen.getByRole('button', { name: 'Department operations' }))
   fireEvent.click(await screen.findByRole('button', { name: 'Open department' }))
   expect(await screen.findByText('Alex Engineer')).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Open department' })).not.toBeInTheDocument()
@@ -108,7 +106,6 @@ it('opens a scoped department workspace and paginates technical members without 
 })
 it('shows configuration waits in a separate view with request details in a drawer', async () => {
   mount()
-  fireEvent.click(screen.getByRole('button', { name: 'Department operations' }))
   fireEvent.click(screen.getByRole('button', { name: 'Requests awaiting configuration' }))
   fireEvent.click(await screen.findByRole('button', { name: 'Details' }))
   const dialog = screen.getByRole('dialog')

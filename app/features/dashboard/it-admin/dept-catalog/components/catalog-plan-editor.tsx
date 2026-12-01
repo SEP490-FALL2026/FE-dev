@@ -7,6 +7,7 @@ import { usePlanGet } from '~/shared/api/generated/operations/plans/plan-get'
 import { usePlanUpdate } from '~/shared/api/generated/operations/plans/plan-update'
 import { getPlanListQueryKey } from '~/shared/api/generated/operations/plans/plan-list'
 import { DeclarePlanBodyDtoControlLevel } from '~/shared/api/generated/model/plans/declarePlanBodyDtoControlLevel'
+import { UpdatePlanBodyDtoKeyBinding } from '~/shared/api/generated/model/plans/updatePlanBodyDtoKeyBinding'
 import type { PlanDetailResponseDtoData } from '~/shared/api/generated/model/plans'
 import { ItQueryState } from '../../shared/components/it-query-state'
 import { ItField, ItFormDialog, itInputClass, itButtonClass } from '../../shared/components/it-form'
@@ -60,7 +61,14 @@ function PlanFields({
   const { t: translate, i18n } = useTranslation('itCatalog')
   const [dataLoss, setDataLoss] = useState(plan.dataLossOnRemoval)
   const [referencePrice, setReferencePrice] = useState(plan.referencePrice?.amount ?? '')
+  const [keyBinding, setKeyBinding] = useState<UpdatePlanBodyDtoKeyBinding>(
+    (plan.keyBinding as UpdatePlanBodyDtoKeyBinding | null) ?? UpdatePlanBodyDtoKeyBinding.ACCOUNT
+  )
+  const [commitment, setCommitment] = useState(
+    plan.referenceCommitmentMonths ? String(plan.referenceCommitmentMonths) : ''
+  )
   const pricePattern = itMoneyPattern(i18n.resolvedLanguage)
+  const isBundled = plan.provisioningType === 'K4' && keyBinding === 'DEVICE_BUNDLED'
   const feedback = useItMutationFeedback([getPlanListQueryKey(), queryKey], onClose)
   const update = usePlanUpdate({ mutation: feedback })
   return (
@@ -81,14 +89,19 @@ function PlanFields({
         const name = String(values.get('name') ?? '').trim()
         const referenceAmount = String(values.get('referencePrice') ?? '').trim()
         if (!name) return
+        const initialCommitment = plan.referenceCommitmentMonths ? String(plan.referenceCommitmentMonths) : ''
         update.mutate({
           id: plan.id,
           data: {
             name,
             dataLossOnRemoval: dataLoss,
             revocationNote: String(values.get('note') ?? '').trim() || null,
-            ...(plan.provisioningType !== 'K5' && referenceAmount !== (plan.referencePrice?.amount ?? '')
+            ...(plan.provisioningType === 'K4' && keyBinding !== (plan.keyBinding ?? 'ACCOUNT') ? { keyBinding } : {}),
+            ...(plan.provisioningType !== 'K5' && !isBundled && referenceAmount !== (plan.referencePrice?.amount ?? '')
               ? { referencePrice: referenceAmount ? { amount: referenceAmount, currency: 'VND' } : null }
+              : {}),
+            ...((plan.provisioningType === 'K1' || plan.provisioningType === 'K2') && commitment !== initialCommitment
+              ? { referenceCommitmentMonths: commitment ? (Number(commitment) as 1 | 12) : null }
               : {}),
             ...(plan.provisioningType !== 'K5' ? { controlLevel } : {})
           }
@@ -117,7 +130,23 @@ function PlanFields({
         <p className='text-sm text-muted-foreground'>
           {translate(`enums.${plan.provisioningType}`, { defaultValue: translate('unknown') })}
         </p>
-        {plan.provisioningType !== 'K5' && (
+        {plan.provisioningType === 'K4' && (
+          <ItField label={translate('keyBinding')} hint={translate('keyBindingHint')}>
+            <select
+              name='keyBinding'
+              className={itInputClass}
+              value={keyBinding}
+              onChange={(event) => setKeyBinding(event.target.value as UpdatePlanBodyDtoKeyBinding)}
+            >
+              {Object.values(UpdatePlanBodyDtoKeyBinding).map((value) => (
+                <option key={value} value={value}>
+                  {translate(`keyBindingValues.${value}`)}
+                </option>
+              ))}
+            </select>
+          </ItField>
+        )}
+        {plan.provisioningType !== 'K5' && !isBundled && (
           <>
             <input type='hidden' name='referencePrice' value={referencePrice} />
             <ItField
@@ -133,6 +162,20 @@ function PlanFields({
               />
             </ItField>
           </>
+        )}
+        {(plan.provisioningType === 'K1' || plan.provisioningType === 'K2') && (
+          <ItField label={translate('referenceCommitmentMonths')} hint={translate('referenceCommitmentHint')}>
+            <select
+              name='referenceCommitmentMonths'
+              className={itInputClass}
+              value={commitment}
+              onChange={(event) => setCommitment(event.target.value)}
+            >
+              <option value=''>{translate('referenceCommitmentValues.none')}</option>
+              <option value='1'>{translate('referenceCommitmentValues.1')}</option>
+              <option value='12'>{translate('referenceCommitmentValues.12')}</option>
+            </select>
+          </ItField>
         )}
         {plan.provisioningType !== 'K5' &&
           ([['controlLevel', DeclarePlanBodyDtoControlLevel, plan.controlLevel]] as const).map(

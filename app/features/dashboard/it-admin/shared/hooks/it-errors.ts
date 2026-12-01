@@ -1,6 +1,57 @@
 import axios from 'axios'
 
 const errors = {
+  'PLAN.REFERENCE_COMMITMENT_NOT_APPLICABLE': 'planReferenceCommitmentInvalid',
+  'PLAN.KEY_BINDING_NOT_APPLICABLE': 'planKeyBindingInvalid',
+  'LICENSE_KEY.MAX_ACTIVATIONS_NOT_RAISED': 'licenseKeyCapNotRaised',
+  'LICENSE_KEY.STALE': 'licenseKeyStale',
+  'DEVICE_ACTIVATION.PLAN_NOT_DEVICE_BOUND': 'activationPlanNotDeviceBound',
+  'DEVICE_ACTIVATION.KEY_REQUIRED': 'activationKeyRequired',
+  'DEVICE_ACTIVATION.KEY_NOT_ALLOWED': 'activationKeyNotAllowed',
+  'DEVICE_ACTIVATION.ALREADY_ON_DEVICE': 'activationAlreadyOnDevice',
+  'DEVICE_ACTIVATION.NOT_MOVABLE': 'activationNotMovable',
+  'DEVICE_ACTIVATION.KEY_WITHDRAWN': 'activationKeyWithdrawn',
+  'DEVICE_ACTIVATION.LOT_FULL': 'activationLotFull',
+  'DEVICE.SAME_DEVICE': 'deviceSameDevice',
+  'DEVICE.REPLACEMENT_NOT_IN_STOCK': 'deviceReplacementNotInStock',
+  'DEVICE.VOID_REFUSED': 'deviceVoidRefused',
+  'DEVICE.INITIALIZATION_CLOSED': 'deviceInitializationClosed',
+  'DEVICE.HOLDER_UNPLACED': 'deviceHolderUnplaced',
+  'DEVICE.SERIAL_TAKEN': 'deviceSerialTaken',
+  'DEVICE.NOT_USABLE': 'deviceNotUsable',
+  'DEVICE.AWAITING_RETURN': 'deviceAwaitingReturn',
+  'DEVICE.STALE': 'deviceStale',
+  'PROVISIONING_TASK.EVIDENCE_FILE_INVALID': 'evidenceInvalid',
+  'PROVISIONING_TASK.EVIDENCE_FILE_INVALID.TOO_MANY': 'evidenceTooMany',
+  'PROVISIONING_TASK.EVIDENCE_FILE_INVALID.DUPLICATE': 'evidenceDuplicate',
+  'PROVISIONING_TASK.EVIDENCE_FILE_INVALID.NOT_FOUND': 'evidenceNotFound',
+  'PROVISIONING_TASK.EVIDENCE_FILE_INVALID.PURPOSE_MISMATCH': 'evidencePurpose',
+  'PROVISIONING_TASK.EVIDENCE_FILE_INVALID.ALREADY_ATTACHED': 'evidenceAttached',
+  'PROVISIONING_TASK.EVIDENCE_FILE_INVALID.NOT_READY_TO_ATTACH': 'evidenceNotReady',
+  'WORKSPACE.STALE': 'workspaceStale',
+  'WORKSPACE.NAME_TAKEN': 'workspaceNameTaken',
+  'WORKSPACE.ADMINS_TOO_FEW': 'workspaceAdminsInvalid',
+  'WORKSPACE.ADMIN_NOT_IT_ADMIN': 'workspaceAdminsInvalid',
+  'WORKSPACE.PRIMARY_OWNER_NOT_ADMIN': 'workspaceAdminsInvalid',
+  'WORKSPACE.LIMIT_EXCEEDED': 'workspaceLimit',
+  'SEAT_PURCHASE.STOCK_AVAILABLE': 'stockAvailable',
+  'SEAT_PURCHASE.ITEM_NOT_PENDING': 'purchaseItemsChanged',
+  'SEAT_PURCHASE.LINE_NOT_PURCHASABLE': 'purchaseLineUnavailable',
+  'SEAT_PURCHASE.TIER_STEP_ONE_ITEM': 'purchaseSingleItem',
+  'SEAT_LEDGER.BELOW_OCCUPANCY': 'belowOccupancy',
+  'SEAT_LEDGER.EFFECTIVE_IN_CLOSED_MONTH': 'closedMonth',
+  'SEAT_LEDGER.MID_TERM_REDUCTION_NOT_ALLOWED': 'reductionNotAllowed',
+  'SEAT_LEDGER.REDUCTION_EXCEEDS_PURCHASE': 'reductionExceedsPurchase',
+  'LICENSE_LOT.RESERVED_FOR_REQUEST': 'lotReserved',
+  'LICENSE_LOT.CONTRACT_REASON_REQUIRED': 'lotContractReason',
+  'LICENSE_LOT.PRICE_LOCKED': 'lotPriceLocked',
+  'LICENSE_LOT.REQUEST_HAS_LOT': 'lotAlreadyExists',
+  'LICENSE_LOT.REQUEST_REQUIRED': 'lotRequestRequired',
+  'LICENSE_LOT.VENDOR_ADMINS_REQUIRED': 'subscriptionWorkspaceAdmins',
+  'SUBSCRIPTION_RENEWAL.LINES_REQUIRED': 'renewalLinesRequired',
+  'SUBSCRIPTION_RENEWAL.LINE_QUANTITY_NOT_TARGET': 'adjustmentChanged',
+  'SUBSCRIPTION_LINE.APPLICATION_RETIRED': 'applicationRetired',
+  'LICENSE_LOT.APPLICATION_RETIRED': 'applicationRetired',
   'SUBSCRIPTION.NOT_RESPONSIBLE': 'notResponsible',
   'SUBSCRIPTION_LINE.NOT_RESPONSIBLE': 'notResponsible',
   'SUBSCRIPTION_RENEWAL.NOT_RESPONSIBLE': 'notResponsible',
@@ -11,6 +62,15 @@ const errors = {
   'LICENSE_LOT.NOT_IN_CHARGE': 'notInCharge',
   'PROVISIONING.NOT_IN_CHARGE': 'notInCharge',
   'SAAS_ISSUE.NOT_IN_CHARGE': 'notInCharge',
+  'ACCESS_REQUEST.ASSESSMENT_NOT_IN_CHARGE': 'notInCharge',
+  'OFFBOARDING_CASE.NOT_IN_CHARGE': 'notInCharge',
+  'GHOST_SEAT.NOT_IN_CHARGE': 'notInCharge',
+  'DEPARTMENT_TRANSFER.NOT_IN_CHARGE': 'notInCharge',
+  'DEPARTMENT_SOFTWARE.NOT_IN_CHARGE': 'notInCharge',
+  'DEPARTMENT.OUT_OF_SCOPE': 'notInCharge',
+  'DEVICE.NOT_IN_CHARGE': 'notInCharge',
+  'DEVICE_RETURN_TASK.NOT_IN_CHARGE': 'notInCharge',
+  'DEVICE_STOP_REQUEST.NOT_IN_CHARGE': 'notInCharge',
   'EMPLOYEE.NOT_STARTED': 'employeeNotStarted',
   'SUBSCRIPTION.SEAT_COUNT_VIA_LEDGER': 'seatLedgerRequired',
   'SUBSCRIPTION.PRICE_ON_LINES': 'priceOnLines',
@@ -19,6 +79,8 @@ const errors = {
   'SUBSCRIPTION_LINE.CLOSED': 'conflict',
   'LICENSE_LOT.STALE': 'conflict',
   'PURCHASE_INVOICE.SEAT_PURCHASE_INVOICED': 'conflict',
+  'PURCHASE_INVOICE.LINE_ALREADY_INVOICED': 'invoiceLineInvoiced',
+  'PURCHASE_INVOICE.INVALID_LINE_SELECTION': 'invoiceInvalidLines',
   'PURCHASE_INVOICE.LOT_ALREADY_INVOICED': 'conflict',
   'SUBSCRIPTION.STALE': 'subscriptionStale',
   'SUBSCRIPTION.DUPLICATE_PLAN': 'subscriptionDuplicate',
@@ -101,10 +163,14 @@ const errors = {
 } as const
 
 export function getItError(error: unknown) {
-  const response = axios.isAxiosError<{ error?: { code?: string; requestId?: string } }>(error)
+  const response = axios.isAxiosError<{
+    error?: { code?: string; requestId?: string; details?: { problem?: string } }
+  }>(error)
     ? error.response
     : undefined
   const code = response?.data?.error?.code ?? ''
+  const problem = response?.data?.error?.details?.problem
+  const detailCode = code === 'PROVISIONING_TASK.EVIDENCE_FILE_INVALID' && problem ? `${code}.${problem}` : code
   let key:
     | (typeof errors)[keyof typeof errors]
     | 'unavailable'
@@ -113,7 +179,8 @@ export function getItError(error: unknown) {
     | 'validation'
     | 'rateLimit'
     | 'unknownOutcome' = 'unavailable'
-  if (Object.hasOwn(errors, code)) key = errors[code as keyof typeof errors]
+  if (Object.hasOwn(errors, detailCode)) key = errors[detailCode as keyof typeof errors]
+  else if (Object.hasOwn(errors, code)) key = errors[code as keyof typeof errors]
   else if (response?.status === 403) key = 'forbidden'
   else if (response?.status === 404) key = 'missing'
   else if (response?.status === 409) key = 'conflict'

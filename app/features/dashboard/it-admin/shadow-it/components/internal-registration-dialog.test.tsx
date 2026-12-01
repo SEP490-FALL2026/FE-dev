@@ -12,6 +12,27 @@ vi.mock('../../shared/hooks/use-it-mutation-feedback', () => ({
   useItMutationFeedback: () => ({ onError: mocks.error, onSuccess: mocks.success })
 }))
 describe('internal proposal registration', () => {
+  it('blocks a previously opened form after the IT loses permission', async () => {
+    mocks.register.mockClear()
+    const item = {
+      requestId: 'request-1',
+      proposal: { softwareName: 'Internal tool' }
+    } as AssessmentResponseDtoDataAssessment
+    const client = new QueryClient()
+    const close = vi.fn()
+    const form = (canAct: boolean) => (
+      <QueryClientProvider client={client}>
+        <InternalRegistrationDialog item={item} canAct={canAct} onClose={close} />
+      </QueryClientProvider>
+    )
+    const view = render(form(true))
+    fireEvent.change(screen.getByLabelText('softwareName'), { target: { value: 'Draft retained' } })
+    view.rerender(form(false))
+    expect(screen.getByRole('button', { name: 'confirm' })).toBeDisabled()
+    fireEvent.submit(screen.getByLabelText('softwareName').closest('form')!)
+    expect(mocks.register).not.toHaveBeenCalled()
+    expect(screen.getByLabelText('softwareName')).toHaveValue('Draft retained')
+  })
   it('registers without a business owner and keeps the draft on error', async () => {
     mocks.register.mockRejectedValue(new Error('validation'))
     const close = vi.fn()
@@ -23,7 +44,7 @@ describe('internal proposal registration', () => {
     } as unknown as AssessmentResponseDtoDataAssessment
     render(
       <QueryClientProvider client={new QueryClient()}>
-        <InternalRegistrationDialog item={item} onClose={close} />
+        <InternalRegistrationDialog item={item} canAct onClose={close} />
       </QueryClientProvider>
     )
     expect(screen.queryByLabelText('owner')).not.toBeInTheDocument()

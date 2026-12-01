@@ -56,7 +56,7 @@ it('uploads a signature without user bearer credentials and records only the com
   vi.stubGlobal('fetch', storage)
   const onClose = vi.fn()
   const client = mount(<SignatureDialog deviceId='device-1' registrationId='registration-1' onClose={onClose} />)
-  await waitFor(() => expect(screen.getByLabelText('Signed notice version ID')).toHaveValue(notice.id))
+  await screen.findByText(/Version 1/)
   fireEvent.change(screen.getByLabelText('Signed notice file'), {
     target: { files: [new File(['pdf'], 'signed.pdf', { type: 'application/pdf' })] }
   })
@@ -125,24 +125,37 @@ it('shows unavailable observation as no data and preserves real zero observation
 })
 
 it('opens lifecycle actions in a replacement dialog without writing until submitted', async () => {
-  vi.mocked(customAxios).mockResolvedValue({
-    data: {
-      id: 'device-1',
-      assetCode: 'IT-001',
-      hostname: 'test-host',
-      os: 'Windows',
-      holder: null,
-      registrationId: 'registration-1',
-      state: 'ACTIVE',
-      signatureRecorded: true,
-      registeredFrom: '2026-11-01'
+  vi.mocked(customAxios).mockImplementation(async (config) => {
+    if (config.url?.endsWith('/me')) return { data: { employee: { id: 'it-1' }, roles: ['IT_ADMIN'] } }
+    if (config.url?.includes('/departments')) {
+      return {
+        data: {
+          items: [{ id: 'dept-1', name: 'Engineering', code: 'ENG', itAdmin: { id: 'it-1' } }],
+          pagination
+        }
+      }
+    }
+    return {
+      data: {
+        id: 'device-1',
+        assetCode: 'IT-001',
+        hostname: 'test-host',
+        os: 'Windows',
+        custody: 'IN_STOCK',
+        condition: 'USABLE',
+        holder: null,
+        registrationId: 'registration-1',
+        state: 'ACTIVE',
+        signatureRecorded: true,
+        registeredFrom: '2026-11-01'
+      }
     }
   })
   mount(<DeviceDetail id='device-1' onClose={vi.fn()} />)
   fireEvent.click(await screen.findByRole('button', { name: 'Change holder' }))
   expect(screen.getAllByRole('dialog')).toHaveLength(1)
   expect(screen.queryByText('test-host')).not.toBeInTheDocument()
-  expect(screen.getByLabelText('Holder employee ID')).toBeVisible()
+  expect(screen.getByRole('combobox', { name: 'Department' })).toBeVisible()
   expect(vi.mocked(customAxios).mock.calls.every(([config]) => config.method === 'GET')).toBe(true)
 })
 

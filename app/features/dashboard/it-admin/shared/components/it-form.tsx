@@ -13,12 +13,14 @@ export function ItField({
   label,
   children,
   hint,
-  error
+  error,
+  required
 }: {
   label: string
   children: ReactNode
   hint?: string
   error?: string
+  required?: boolean
 }) {
   const { t: translate } = useTranslation('itAdmin')
   const id = useId()
@@ -37,6 +39,10 @@ export function ItField({
           'aria-invalid'?: boolean
         }>)
       : null
+  const childProps = isValidElement(children)
+    ? (children.props as { required?: boolean; readOnly?: boolean })
+    : undefined
+  const isRequired = Boolean((required ?? childProps?.required) && !childProps?.readOnly)
   const controlId = control?.props.id ?? id
   const descriptionId = `${controlId}-description`
   const supportsPlaceholder =
@@ -46,9 +52,9 @@ export function ItField({
       (control.type === 'input' && !['date', 'file', 'checkbox', 'radio'].includes(control.props.type ?? 'text')))
   return (
     <div className='it-form-field grid min-w-0 content-start gap-1.5 text-sm font-medium'>
-      <label htmlFor={controlId}>
+      <label htmlFor={controlId} className='leading-snug'>
         {label}
-        {control?.props.required && !control.props.readOnly && (
+        {isRequired && (
           <span aria-hidden='true' className='ml-1 text-danger'>
             *
           </span>

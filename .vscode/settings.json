@@ -1,0 +1,24 @@
+{
+  "files.watcherExclude": {
+    "**/.pnpm-store/**": true,
+    "**/node_modules/**": true,
+    "**/build/**": true,
+    "**/dist/**": true,
+    "**/coverage/**": true,
+    "**/.react-router/**": true,
+    "**/app/shared/api/generated/**": true,
+    "**/.git/objects/**": true,
+    "**/.git/subtree-cache/**": true
+  },
+  "search.exclude": {
+    "**/.pnpm-store/**": true,
+    "**/node_modules/**": true,
+    "**/build/**": true,
+    "**/dist/**": true,
+    "**/coverage/**": true,
+    "**/.react-router/**": true,
+    "**/app/shared/api/generated/**": true
+  },
+  "git.autorefresh": false,
+  "git.openRepositoryInParentFolders": "never"
+}

@@ -1,4 +1,6 @@
 import type { ItAdminTabKey } from './enums'
+import { ItWorkspacesView } from './dept-catalog/views/it-workspaces-view'
+import { WorkspaceListFlag } from '~/shared/api/generated/model/workspaces'
 import './it-admin.css'
 import { useSearchParams } from 'react-router'
 import { ItRenewalsView } from './renewals/views/it-renewals-view'
@@ -18,6 +20,10 @@ import { ItSharedStockView } from './shared-stock/it-shared-stock-view'
 import { ItUsageView } from './usage/views/it-usage-view'
 import { ItDepartmentSoftwareView } from './dept-catalog/views/it-department-software-view'
 import { ItInvoicesView } from './purchases/views/it-invoices-view'
+import { ItPersonalRequestsView } from './self-service/views/it-personal-requests-view'
+import { ItPersonalSoftwareRequestView } from './self-service/views/it-personal-software-request-view'
+import { TicketView } from '~/entities/request/tickets/ticket-view'
+import { ItRequestDetail } from './shared/components/it-request-detail'
 
 export function ItAdminScreen({
   tab,
@@ -44,10 +50,38 @@ function ItAdminContent({
   itemId?: string
   onSelectTab: (tab: ItAdminTabKey, extraParams?: Record<string, string>) => void
 }) {
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
+  const ticketId = params.get('ticketId')
+  const contextId = params.get('requestContextId')
+  function updateContext(values: Record<string, string>) {
+    setParams((previous) => {
+      const next = new URLSearchParams(previous)
+      for (const [key, value] of Object.entries(values)) {
+        if (value) next.set(key, value)
+        else next.delete(key)
+      }
+      return next
+    })
+  }
+  if (!['personal-requests', 'personal-software-request'].includes(tab)) {
+    if (ticketId)
+      return (
+        <TicketView
+          key={ticketId}
+          id={ticketId}
+          onOpenRequest={(id) => updateContext({ ticketId: '', requestContextId: id })}
+        />
+      )
+    if (contextId)
+      return <ItRequestDetail key={contextId} id={contextId} onBack={() => updateContext({ requestContextId: '' })} />
+  }
   switch (tab) {
+    case 'personal-requests':
+      return <ItPersonalRequestsView onSelectTab={onSelectTab} />
+    case 'personal-software-request':
+      return <ItPersonalSoftwareRequestView onSelectTab={onSelectTab} />
     case 'overview':
-      return <ItOverviewView onSelectTab={onSelectTab} />
+      return <ItOverviewView />
     case 'provisioning':
       return (
         <ItProvisioningView
@@ -67,6 +101,15 @@ function ItAdminContent({
         <ItDeptCatalogView
           onSelectTab={onSelectTab}
           initialView={params.get('view') === 'terms' ? 'terms' : 'applications'}
+        />
+      )
+    case 'workspaces':
+      return (
+        <ItWorkspacesView
+          key={itemId ?? tab}
+          initialId={itemId}
+          initialFlag={Object.values(WorkspaceListFlag).find((flag) => flag === params.get('flag'))}
+          onOpen={(id) => onSelectTab('workspaces', id ? { id } : {})}
         />
       )
     case 'department-software':

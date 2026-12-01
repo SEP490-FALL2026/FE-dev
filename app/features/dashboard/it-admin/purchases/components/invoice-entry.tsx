@@ -1,10 +1,12 @@
 import { InvoiceSubscriptionLink } from './invoice-subscription-link'
 import { useRef, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
+import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
 import { purchaseInvoicePreview } from '~/shared/api/generated/operations/purchase-invoices/purchase-invoice-preview'
 import { purchaseInvoiceSubmit } from '~/shared/api/generated/operations/purchase-invoices/purchase-invoice-submit'
 import { purchaseInvoiceResubmit } from '~/shared/api/generated/operations/purchase-invoices/purchase-invoice-resubmit'
+import { purchaseInvoiceList } from '~/shared/api/generated/operations/purchase-invoices/purchase-invoice-list'
 import { getPurchaseInvoiceListQueryKey } from '~/shared/api/generated/operations/purchase-invoices/purchase-invoice-list'
 import { getPurchaseInvoiceMissingPeriodListQueryKey } from '~/shared/api/generated/operations/purchase-invoices/purchase-invoice-missing-period-list'
 import type {
@@ -17,6 +19,9 @@ import { getItError } from '../../shared/hooks/it-errors'
 import { formatMoney } from '~/shared/lib/money'
 import { InvoiceFields, type InvoiceDraft } from './invoice-fields'
 import { InvoiceDocumentUpload } from './invoice-document-upload'
+import { InvoiceAiReading } from './invoice-ai-reading'
+import { useInvoiceResponsibility } from '../hooks/use-invoice-responsibility'
+import { ItQueryState } from '../../shared/components/it-query-state'
 
 export function InvoiceEntry({
   link,
@@ -33,6 +38,9 @@ export function InvoiceEntry({
 }) {
   const { t: translate, i18n } = useTranslation('itInvoices')
   const [invoiceLink, setInvoiceLink] = useState(link)
+  const access = useInvoiceResponsibility(invoiceLink)
+  const [denied, setDenied] = useState(false)
+  const lock = useRef(false)
   const [linkReady, setLinkReady] = useState(!link.subscriptionId || !!resubmissionId)
   const [draft, setDraft] = useState<InvoiceDraft>({
     number: '',
@@ -71,11 +79,16 @@ export function InvoiceEntry({
     }
   }
   const previewMutation = useMutation({
+    retry: false,
     mutationFn: () => purchaseInvoicePreview(body()),
     onSuccess: (result) => setPreview(result.data),
-    onError: feedback.onError
+    onError: async (error) => {
+      if (getItError(error).key === 'notResponsible') setDenied(true)
+      await feedback.onError(error)
+    }
   })
   const submit = useMutation({
+    retry: false,
     mutationFn: () => {
       const { link: invoiceLink, ...details } = body()
       const data = { ...details, documentIds: documents.map((item) => item.id) }
@@ -84,13 +97,38 @@ export function InvoiceEntry({
         : purchaseInvoiceSubmit({ ...data, link: invoiceLink })
     },
     onSuccess: async (result) => {
+      if (!result.data?.id) {
+        setUncertain(true)
+        await purchaseInvoiceList({
+          ...(invoiceLink.requestId ? { requestId: invoiceLink.requestId } : {}),
+          ...(invoiceLink.subscriptionId ? { subscriptionId: invoiceLink.subscriptionId } : {}),
+          servicePeriodMonth: draft.month,
+          page: 1,
+          pageSize: 100
+        }).catch(() => undefined)
+        toast.error(translate('unknownOutcome'), { id: 'it-admin-write' })
+        return
+      }
       await feedback.onSuccess()
-      if (result.data?.id) onSubmitted(result.data.id)
+      onSubmitted(result.data.id)
     },
     onError: async (error) => {
-      if (getItError(error).key === 'unknownOutcome') setUncertain(true)
+      if (getItError(error).key === 'notResponsible') setDenied(true)
+      if (getItError(error).key === 'unknownOutcome') {
+        setUncertain(true)
+        await purchaseInvoiceList({
+          ...(invoiceLink.requestId ? { requestId: invoiceLink.requestId } : {}),
+          ...(invoiceLink.subscriptionId ? { subscriptionId: invoiceLink.subscriptionId } : {}),
+          servicePeriodMonth: draft.month,
+          page: 1,
+          pageSize: 100
+        }).catch(() => undefined)
+      }
       setPreview(null)
       await feedback.onError(error)
+    },
+    onSettled: () => {
+      lock.current = false
     }
   })
   const pending = previewMutation.isPending || submit.isPending
@@ -102,13 +140,40 @@ export function InvoiceEntry({
         onClose={onBack}
         pending={pending || uploadPending}
         submitLabel={translate('confirm')}
-        submitDisabled={!linkReady || !preview || !documents.length || uncertain || uploading}
+        submitDisabled={
+          !access.canSubmit || denied || !linkReady || !preview || !documents.length || uncertain || uploading
+        }
         onSubmit={(event) => {
           event.preventDefault()
-          if (linkReady && preview && documents.length && !pending && !uploading && !uncertain) submit.mutate()
+          if (
+            access.canSubmit &&
+            !denied &&
+            linkReady &&
+            preview &&
+            documents.length &&
+            !pending &&
+            !uploading &&
+            !uncertain &&
+            !lock.current
+          ) {
+            lock.current = true
+            submit.mutate()
+          }
         }}
       >
         <p className='text-sm text-muted-foreground'>{translate('sourceHint')}</p>
+        <ItQueryState query={access.me}>{null}</ItQueryState>
+        {(link.requestId || access.lot.data?.data?.purpose === 'REQUEST') && (
+          <ItQueryState query={access.request}>{null}</ItQueryState>
+        )}
+        {(link.subscriptionId || link.licenseLotId) && (
+          <ItQueryState query={link.subscriptionId ? access.subscription : access.lot}>{null}</ItQueryState>
+        )}
+        {((access.ready && !access.canSubmit) || denied) && (
+          <p role='status' className='break-words text-sm text-muted-foreground'>
+            {translate('responsibleHint', { id: access.responsibleId ?? translate('unavailable') })}
+          </p>
+        )}
         {link.subscriptionId && !resubmissionId && (
           <InvoiceSubscriptionLink
             link={invoiceLink}
@@ -156,12 +221,21 @@ export function InvoiceEntry({
                 {translate('upload')}
               </button>
             )}
+            <InvoiceAiReading
+              documents={documents}
+              link={invoiceLink}
+              disabled={pending || uploadPending || uncertain}
+              onApply={(patch) => {
+                setDraft((previous) => ({ ...previous, ...patch }))
+                setPreview(null)
+              }}
+            />
           </section>
         )}
         <button
           type='button'
           className={itButtonClass}
-          disabled={!linkReady || pending || !documents.length || uncertain || uploading}
+          disabled={!access.canSubmit || denied || !linkReady || pending || !documents.length || uncertain || uploading}
           aria-busy={previewMutation.isPending}
           onClick={() => {
             if (formContainer.current?.querySelector('form')?.reportValidity()) previewMutation.mutate()

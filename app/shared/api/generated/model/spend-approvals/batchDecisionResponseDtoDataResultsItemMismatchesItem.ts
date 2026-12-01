@@ -6,11 +6,14 @@
  * OpenAPI spec version: 1.0
  */
 import type { BatchDecisionResponseDtoDataResultsItemMismatchesItemFactCode } from './batchDecisionResponseDtoDataResultsItemMismatchesItemFactCode'
+import type { BatchDecisionResponseDtoDataResultsItemMismatchesItemHeldPlansItem } from './batchDecisionResponseDtoDataResultsItemMismatchesItemHeldPlansItem'
 
 export type BatchDecisionResponseDtoDataResultsItemMismatchesItem = {
   questionCode: string
   factCode: BatchDecisionResponseDtoDataResultsItemMismatchesItemFactCode
   heldPlanName?: string
+  /** @maxItems 499 */
+  heldPlans?: BatchDecisionResponseDtoDataResultsItemMismatchesItemHeldPlansItem[]
   groupName?: string
   employeeId?: string
 }

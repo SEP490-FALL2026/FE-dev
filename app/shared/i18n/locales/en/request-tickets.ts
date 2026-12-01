@@ -1,5 +1,14 @@
 export const requestTickets = {
   title: 'Software request ticket',
+  single: {
+    search: 'Search plans',
+    submit: 'Send request',
+    members: 'Beneficiaries',
+    searchMembers: 'Search colleagues',
+    membersHint: 'Choose 2–10 people. Each person is checked before sending.',
+    removeMember: 'Remove person',
+    review: 'Review my requests'
+  },
   create: 'Request several plans',
   description: 'Choose up to six paid plans. Each item keeps its own reason and approval progress.',
   item: 'Item {{position}}',
@@ -77,6 +86,8 @@ export const requestTickets = {
   priceRequired:
     'An item needs pricing information from IT. Earlier items may already have been decided; review the refreshed ticket before continuing.',
   resultReasons: {
+    CROSS_CHECK_UNCONFIRMED: 'Confirm the policy mismatch before approving',
+    CROSS_CHECK_PENDING: 'Waiting for confirmation of other items in this selection',
     NOT_IN_TICKET: 'This request is not in the ticket',
     OWN_REQUEST: 'You cannot decide your own request',
     NOT_THE_ASSIGNEE: 'This step is assigned to another person',

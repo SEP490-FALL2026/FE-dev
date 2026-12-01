@@ -21,6 +21,7 @@ import { ItQueryState, ItEmpty } from '../shared/components/it-query-state'
 import { ItPagination } from '../shared/components/it-pagination'
 import { ItField, ItFormDialog, itButtonClass, itInputClass } from '../shared/components/it-form'
 import { useItMutationFeedback } from '../shared/hooks/use-it-mutation-feedback'
+import { useRecommendationAccess } from './hooks/use-recommendation-access'
 
 export function ItOptimizationView() {
   const { t } = useTranslation('itOptimization')
@@ -51,6 +52,14 @@ export function ItOptimizationView() {
   const query = useGhostSeatRecommendationList({ page, pageSize: 20, state, tier })
   const detail = useGhostSeatRecommendationGet(selectedId, { query: { enabled: !!selectedId } })
   const selected = detail.data?.data?.recommendation
+  const access = useRecommendationAccess(selected?.holder?.employeeId)
+  const canReclaim = access.canAct && !detail.isError && !detail.isFetching && selected?.canReclaim === true
+  const canReturn =
+    access.canAct &&
+    !detail.isError &&
+    !detail.isFetching &&
+    (selected?.group === 'G3' || selected?.group === 'G4') &&
+    selected.state === 'RECLAIM_DECIDED'
   const feedback = useItMutationFeedback(
     [getGhostSeatRecommendationListQueryKey(), getGhostSeatRecommendationGetQueryKey(selectedId)],
     () => setConfirmReclaim(false)
@@ -115,12 +124,12 @@ export function ItOptimizationView() {
                   </div>
                 )}
               </dl>
-              {selected.canReclaim && (
+              {canReclaim && (
                 <button type='button' className={itButtonClass} onClick={() => setConfirmReclaim(true)}>
                   {t('optimization.reclaim')}
                 </button>
               )}
-              {(selected.group === 'G3' || selected.group === 'G4') && selected.state === 'RECLAIM_DECIDED' && (
+              {canReturn && (
                 <button type='button' className={itButtonClass} onClick={() => setReturnOpen(true)}>
                   {t('optimization.return')}
                 </button>
@@ -134,9 +143,10 @@ export function ItOptimizationView() {
             onClose={() => setConfirmReclaim(false)}
             pending={reclaim.isPending}
             submitLabel={t('confirm')}
+            submitDisabled={!canReclaim}
             onSubmit={(event) => {
               event.preventDefault()
-              if (!reclaim.isPending) reclaim.mutate()
+              if (canReclaim && !reclaim.isPending) reclaim.mutate()
             }}
           >
             <p>{t('optimization.reclaimHint')}</p>
@@ -147,11 +157,11 @@ export function ItOptimizationView() {
             title={t('optimization.return')}
             onClose={() => setReturnOpen(false)}
             pending={returnDecision.isPending}
-            submitDisabled={reason.trim().length < 3}
+            submitDisabled={!canReturn || reason.trim().length < 3}
             submitLabel={t('confirm')}
             onSubmit={(event) => {
               event.preventDefault()
-              if (reason.trim().length >= 3 && !returnDecision.isPending) returnDecision.mutate()
+              if (canReturn && reason.trim().length >= 3 && !returnDecision.isPending) returnDecision.mutate()
             }}
           >
             <p className='text-sm text-muted-foreground'>{t('optimization.returnHint')}</p>

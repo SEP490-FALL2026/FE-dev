@@ -90,6 +90,7 @@ export { defaultNS } from './resource-config'
 
 export const resources = {
   en: {
+    itInventory: enItInventory,
     itReconciliation: enItReconciliation,
     itPlaceholders: enItPlaceholders,
     itOptimization: enItOptimization,
@@ -135,6 +136,7 @@ export const resources = {
     theme: enTheme
   },
   vi: {
+    itInventory: viItInventory,
     itReconciliation: viItReconciliation,
     itPlaceholders: viItPlaceholders,
     itOptimization: viItOptimization,
@@ -183,3 +185,5 @@ export const resources = {
 
 export type SupportedLanguage = keyof typeof resources
 export type TranslationNamespace = keyof (typeof resources)['vi']
+import { itInventory as enItInventory } from './locales/en/it-inventory'
+import { itInventory as viItInventory } from './locales/vi/it-inventory'

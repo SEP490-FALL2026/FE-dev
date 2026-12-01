@@ -11,6 +11,23 @@ vi.mock('~/shared/api/mutator/custom-axios', () => ({ customAxios: vi.fn() }))
 function render(element: ReactElement) {
   return renderWithRouter(<MemoryRouter>{element}</MemoryRouter>)
 }
+function scopeResponse(url?: string) {
+  if (url?.endsWith('/me')) return { data: { roles: ['IT_ADMIN'], employee: { id: 'it-1' } } }
+  if (url?.endsWith('/departments'))
+    return {
+      data: {
+        items: [{ id: 'dept-1', itAdmin: { usable: true, employeeId: 'it-1' } }],
+        pagination: { totalPages: 1 }
+      }
+    }
+  if (url?.endsWith('/technical-members'))
+    return {
+      data: {
+        items: [{ id: 'holder-1' }],
+        pagination: { totalPages: 1 }
+      }
+    }
+}
 it('explains monitoring eligibility and identifies empty seats without a holder', async () => {
   await setAppLanguage('en', false)
   vi.mocked(customAxios).mockResolvedValue({
@@ -126,12 +143,14 @@ it('opens a reclaim task for an eligible departed employee after confirmation', 
     canReclaim: true,
     application: { applicationName: 'Workspace' },
     plan: { planName: 'Business' },
-    holder: { fullName: 'Alex' },
+    holder: { fullName: 'Alex', employeeId: 'holder-1' },
     inactiveDays: null
   }
   const request = vi.mocked(customAxios)
   request.mockReset()
   request.mockImplementation(async (config) => {
+    const scope = scopeResponse(config.url)
+    if (scope) return scope
     if (config.method === 'POST') return { data: {} }
     if (config.url?.endsWith('/rec-2')) return { data: { recommendation: item } }
     return { data: { items: [item], pagination: { totalItems: 1 } } }
@@ -162,17 +181,19 @@ it('requires a reason to return a reclaim decision to the department head', asyn
     canReclaim: false,
     application: { applicationName: 'Workspace' },
     plan: { planName: 'Business' },
-    holder: { fullName: 'Alex' },
+    holder: { fullName: 'Alex', employeeId: 'holder-1' },
     inactiveDays: 45
   }
   const request = vi.mocked(customAxios)
   request.mockReset()
-  request.mockImplementation(async (config) =>
-    config.method === 'POST'
-      ? { data: {} }
-      : config.url?.endsWith('/rec-3')
-        ? { data: { recommendation: item } }
-        : { data: { items: [item], pagination: { totalItems: 1 } } }
+  request.mockImplementation(
+    async (config) =>
+      scopeResponse(config.url) ??
+      (config.method === 'POST'
+        ? { data: {} }
+        : config.url?.endsWith('/rec-3')
+          ? { data: { recommendation: item } }
+          : { data: { items: [item], pagination: { totalItems: 1 } } })
   )
   render(
     <QueryClientProvider

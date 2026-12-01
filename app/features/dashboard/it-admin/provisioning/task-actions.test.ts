@@ -42,3 +42,8 @@ it('allows a Super Admin-appointed substitute to act', () => {
     )
   ).toEqual(['retry'])
 })
+it('allows an assigned IT to execute their own entitlement without inventing a second-IT requirement', () => {
+  expect(taskActions({ ...failed, beneficiary: { ...failed.beneficiary!, employeeId: 'it-1' } }, 'it-1')).toEqual([
+    'retry'
+  ])
+})

@@ -12,11 +12,13 @@ import { IssueOriginalPicker } from './issue-original-picker'
 
 export function IssueTransitionDialog({
   issue,
+  canAct,
   mode,
   queryKeys,
   onClose
 }: {
   issue: NonNullable<SaasIssueResponseDtoData>
+  canAct: boolean
   mode: 'transition' | 'duplicate'
   queryKeys: readonly QueryKey[]
   onClose: () => void
@@ -36,9 +38,10 @@ export function IssueTransitionDialog({
       pending={transition.isPending || duplicate.isPending}
       onClose={onClose}
       submitLabel={translate('save')}
+      submitDisabled={!canAct}
       onSubmit={(event) => {
         event.preventDefault()
-        if (transition.isPending || duplicate.isPending) return
+        if (!canAct || transition.isPending || duplicate.isPending) return
         if (mode === 'duplicate') {
           if (text.trim() && originalId.trim())
             duplicate.mutate({ id: issue.id, data: { ofIssueId: originalId.trim(), reason: text.trim() } })

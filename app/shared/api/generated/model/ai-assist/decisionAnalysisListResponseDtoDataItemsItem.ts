@@ -18,6 +18,7 @@ export type DecisionAnalysisListResponseDtoDataItemsItem = {
   /** @nullable */
   ticketRef: string | null
   level: DecisionAnalysisListResponseDtoDataItemsItemLevel
+  levelLabel?: string
   provisional: boolean
   /** @nullable */
   mainFinding: DecisionAnalysisListResponseDtoDataItemsItemMainFinding

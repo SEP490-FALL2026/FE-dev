@@ -1,4 +1,26 @@
 export const financePurchases = {
+  reconciliation: {
+    title: 'Invoice comparison',
+    open: 'View comparison',
+    hide: 'Hide comparison',
+    field: 'Information',
+    entered: 'Entered by IT',
+    approved: 'Approved / committed',
+    file: 'From PDF',
+    unavailable: 'Not available',
+    mismatch: 'Differs from approved',
+    fileMismatch: 'Differs from IT entry',
+    empty: 'No comparison is available.',
+    fields: {
+      quantity: 'Quantity',
+      unitPriceOriginal: 'Original unit price',
+      net: 'Net amount',
+      deductibleTax: 'Deductible tax',
+      nonDeductibleTax: 'Non-deductible tax',
+      issuedOn: 'Invoice date',
+      serviceMonth: 'Service month'
+    }
+  },
   all: 'All',
   back: 'Back',
   none: '—',

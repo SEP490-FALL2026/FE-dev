@@ -21,19 +21,22 @@ import { SPEND_STEP_STATE } from '../enums/spend-step-state'
 import { BENEFICIARY_STATE } from '../enums/beneficiary-state'
 import { DecisionDeclineDialog } from '../../shared/components/decision-decline-dialog'
 import type { SpendApproval } from './spend-request-facts'
+import { SpendDecisionAnalysis } from './spend-decision-analysis'
 
 type Year = ReturnType<typeof useSpendYears>['years'][number]
 export function SpendDecisionForm({
   approval,
   isGroup,
   ready,
-  blocked
+  blocked,
+  onSingleSuccess
 }: {
   approval: SpendApproval
   isGroup: boolean
   years: Year[]
   ready: boolean
   blocked: boolean
+  onSingleSuccess?: () => void | Promise<void>
 }) {
   const { t: translate } = useTranslation('approvalsSpend')
   const { t: translateChecklist } = useTranslation('approvals')
@@ -41,7 +44,7 @@ export function SpendDecisionForm({
   const me = useMeGet()
   const employeeId = me.data?.data?.employee?.id
   const beneficiaries = useSpendBeneficiaries(approval.requestId, isGroup, approval.request.lineCount)
-  const mutations = useSpendDecision()
+  const mutations = useSpendDecision(onSingleSuccess)
   const checklist = useDecisionChecklist(DECISION_STEP.SPEND)
   const [declining, setDeclining] = useState<'REJECT' | 'RETURN' | null>(null)
   const [confirmed, setConfirmed] = useState(false)
@@ -197,6 +200,7 @@ export function SpendDecisionForm({
                   <p className='truncate text-sm font-medium' title={line.employee.fullName}>
                     {line.employee.fullName}
                   </p>
+                  <SpendDecisionAnalysis id={approval.requestId} employeeId={line.employee.employeeId} />
                   <ApprovalsSelect
                     label={translate('decision')}
                     options={options}

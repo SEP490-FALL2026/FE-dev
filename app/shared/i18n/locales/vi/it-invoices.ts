@@ -1,8 +1,39 @@
 export const itInvoices = {
-  seatPurchase: 'Đợt mua seat liên kết',
-  periodInvoice: 'Hóa đơn kỳ subscription',
+  responsibleHint:
+    'Chỉ quản trị viên công nghệ thông tin phụ trách mới được nộp hóa đơn này. Nhân viên phụ trách: {{id}}. Liên hệ quản trị viên hệ thống nếu cần đổi người phụ trách.',
+  seatPurchase: 'Đợt mua suất sử dụng liên kết',
+  periodInvoice: 'Hóa đơn kỳ thuê bao',
   coveredLines: 'Các dòng trên hóa đơn',
   coveredLinesHint: 'Để trống nếu hóa đơn bao gồm toàn bộ dòng.',
+  aiReading: {
+    action: 'Đọc thông tin hóa đơn tự động',
+    reading: 'Đang đọc hóa đơn…',
+    hint: 'Hỗ trợ trích xuất tự động từ tệp hóa đơn định dạng PDF đã tải lên (chưa hỗ trợ ảnh chụp PNG/JPEG). Luôn kiểm tra lại các trường trước khi xem trước và nộp.',
+    simulatedBadge: 'Giả lập — không phải trí tuệ nhân tạo',
+    applied: 'Đã điền tự động {{count}} trường đã xác minh từ hóa đơn. Vui lòng rà soát lại trước khi xem trước.',
+    noFields: 'Không tìm thấy trường nào đã xác minh để điền tự động. Vui lòng nhập thủ công.',
+    needsCheck: 'Các trường cần đối chiếu và nhập thủ công: {{fields}}',
+    truncated: 'Nội dung tệp hóa đơn quá dài nên chỉ đọc một phần; hãy đối chiếu kỹ toàn bộ chứng từ.',
+    notReadable: 'Không thể đọc nội dung tệp hóa đơn này (có thể là tệp quét ảnh). Vui lòng nhập thông tin thủ công.',
+    failed: 'Chưa thể trích xuất tự động lúc này. Bạn vẫn có thể nhập thông tin thủ công.',
+    disabled: 'Tính năng đọc hóa đơn tự động hiện đang tắt. Vui lòng nhập thông tin thủ công.',
+    rateLimited: 'Đã đạt giới hạn 20 lượt đọc hóa đơn mỗi giờ. Vui lòng nhập thông tin thủ công.',
+    fileTooLarge: 'Tệp vượt quá giới hạn 5 megabyte cho tính năng đọc tự động. Vui lòng nhập thông tin thủ công.',
+    providerUnavailable: 'Dịch vụ đọc hóa đơn tạm thời gián đoạn. Bạn có thể thử lại sau hoặc nhập thủ công.',
+    timedOut: 'Quá thời gian chờ đọc hóa đơn tự động (5 phút). Vui lòng nhập thông tin thủ công.',
+    linesTitle: 'Các dòng trích xuất từ hóa đơn (tham khảo khi nhập tay)',
+    lineDescription: 'Mô tả',
+    lineQuantity: 'Số lượng',
+    lineUnitPrice: 'Đơn giá',
+    lineAmount: 'Thành tiền',
+    linePeriod: 'Kỳ',
+    checks: {
+      LINE_AMOUNT_MISMATCH: 'Thành tiền từng dòng không khớp với số lượng và đơn giá.',
+      SUBTOTAL_MISMATCH: 'Tổng trước thuế không khớp với tổng các dòng.',
+      TOTAL_MISMATCH: 'Tổng thanh toán không khớp giữa tiền trước thuế và thuế.',
+      FUTURE_ISSUE_DATE: 'Ngày phát hành hóa đơn nằm ở tương lai.'
+    }
+  },
   title: 'Hóa đơn mua phần mềm',
   subtitle: 'Nộp hóa đơn sau mỗi lần mua, theo dõi hóa đơn bị trả lại và các kỳ chưa có hóa đơn.',
   vnd: 'Đồng Việt Nam',
@@ -67,7 +98,12 @@ export const itInvoices = {
     CONFIRMED: 'Bộ phận tài chính đã xác nhận',
     RETURNED: 'Đã trả lại để sửa'
   },
-  labels: { NEW_PURCHASE: 'Mua mới', PERIOD: 'Kỳ thanh toán', RENEWAL: 'Gia hạn' },
+  labels: {
+    NEW_PURCHASE: 'Mua mới',
+    PERIOD: 'Kỳ thanh toán',
+    RENEWAL: 'Gia hạn',
+    SEAT_PURCHASE: 'Mua thêm suất sử dụng'
+  },
   matches: { MATCHED: 'Số lượng và đơn giá khớp', PRICE_QUANTITY_EXCEPTION: 'Cần kiểm tra số lượng hoặc đơn giá' },
   flags: {
     NO_EXPECTED_AMOUNT: 'Chưa có số tiền dự kiến để đối chiếu',

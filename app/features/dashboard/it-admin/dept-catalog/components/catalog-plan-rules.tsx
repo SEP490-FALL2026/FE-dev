@@ -4,6 +4,7 @@ import { MoneyInput } from '~/shared/ui/money-input'
 import { itMoneyPattern } from '../../shared/components/it-money-pattern'
 import { CreateApplicationBodyDtoPlanControlLevel } from '~/shared/api/generated/model/applications/createApplicationBodyDtoPlanControlLevel'
 import { CreateApplicationBodyDtoPlanSharingPolicy } from '~/shared/api/generated/model/applications/createApplicationBodyDtoPlanSharingPolicy'
+import { CreateApplicationBodyDtoPlanKeyBinding } from '~/shared/api/generated/model/applications/createApplicationBodyDtoPlanKeyBinding'
 import type { CreateApplicationBodyDtoPlan } from '~/shared/api/generated/model/applications'
 import { ItField, itInputClass } from '../../shared/components/it-form'
 
@@ -14,19 +15,31 @@ export function readPlanRules(values: FormData, provisioningType: CreateApplicat
   const sharingPolicy = Object.values(CreateApplicationBodyDtoPlanSharingPolicy).find(
     (value) => value === values.get('sharingPolicy')
   )
+  const keyBinding =
+    provisioningType === 'K4'
+      ? Object.values(CreateApplicationBodyDtoPlanKeyBinding).find((value) => value === values.get('keyBinding'))
+      : undefined
+  const rawCommitment = String(values.get('referenceCommitmentMonths') ?? '').trim()
+  const referenceCommitmentMonths =
+    (provisioningType === 'K1' || provisioningType === 'K2') && (rawCommitment === '1' || rawCommitment === '12')
+      ? (Number(rawCommitment) as 1 | 12)
+      : undefined
   const dataLossOnRemoval = values.has('dataLossOnRemoval')
   const revocationNote = String(values.get('revocationNote') ?? '').trim()
   const referenceAmount = String(values.get('referencePrice') ?? '').trim()
+  const isBundled = provisioningType === 'K4' && keyBinding === 'DEVICE_BUNDLED'
   if ((provisioningType !== 'K5' && !controlLevel) || (dataLossOnRemoval && !revocationNote)) return null
   return {
     ...(provisioningType !== 'K5' && controlLevel ? { controlLevel } : {}),
     ...(sharingPolicy ? { sharingPolicy } : {}),
+    ...(keyBinding ? { keyBinding } : {}),
     dataLossOnRemoval,
     ...(revocationNote ? { revocationNote } : {}),
-    ...(provisioningType !== 'K5' && referenceAmount
+    ...(provisioningType !== 'K5' && !isBundled && referenceAmount
       ? { referencePrice: { amount: referenceAmount, currency: 'VND' } }
       : {}),
-    ...(provisioningType === 'K4' ? { hasAdminConsole: values.has('hasAdminConsole') } : {})
+    ...(referenceCommitmentMonths ? { referenceCommitmentMonths } : {}),
+    ...(provisioningType === 'K4' && !isBundled ? { hasAdminConsole: values.has('hasAdminConsole') } : {})
   }
 }
 
@@ -35,10 +48,30 @@ export function CatalogPlanRules({ provisioningType }: { provisioningType: strin
   const { t: translatePlaceholder } = useTranslation('itPlaceholders')
   const [dataLoss, setDataLoss] = useState(false)
   const [referencePrice, setReferencePrice] = useState('')
+  const [keyBinding, setKeyBinding] = useState<CreateApplicationBodyDtoPlanKeyBinding>(
+    CreateApplicationBodyDtoPlanKeyBinding.ACCOUNT
+  )
   const pricePattern = itMoneyPattern(i18n.resolvedLanguage)
+  const isBundled = provisioningType === 'K4' && keyBinding === 'DEVICE_BUNDLED'
   return (
     <div className='space-y-4'>
-      {provisioningType !== 'K5' && (
+      {provisioningType === 'K4' && (
+        <ItField label={translate('keyBinding')} hint={translate('keyBindingHint')}>
+          <select
+            name='keyBinding'
+            className={itInputClass}
+            value={keyBinding}
+            onChange={(event) => setKeyBinding(event.target.value as CreateApplicationBodyDtoPlanKeyBinding)}
+          >
+            {Object.values(CreateApplicationBodyDtoPlanKeyBinding).map((value) => (
+              <option key={value} value={value}>
+                {translate(`keyBindingValues.${value}`)}
+              </option>
+            ))}
+          </select>
+        </ItField>
+      )}
+      {provisioningType !== 'K5' && !isBundled && (
         <>
           <input type='hidden' name='referencePrice' value={referencePrice} />
           <ItField
@@ -54,6 +87,15 @@ export function CatalogPlanRules({ provisioningType }: { provisioningType: strin
             />
           </ItField>
         </>
+      )}
+      {(provisioningType === 'K1' || provisioningType === 'K2') && (
+        <ItField label={translate('referenceCommitmentMonths')} hint={translate('referenceCommitmentHint')}>
+          <select name='referenceCommitmentMonths' className={itInputClass} defaultValue=''>
+            <option value=''>{translate('referenceCommitmentValues.none')}</option>
+            <option value='1'>{translate('referenceCommitmentValues.1')}</option>
+            <option value='12'>{translate('referenceCommitmentValues.12')}</option>
+          </select>
+        </ItField>
       )}
       {provisioningType && provisioningType !== 'K5' && (
         <fieldset>
@@ -80,7 +122,7 @@ export function CatalogPlanRules({ provisioningType }: { provisioningType: strin
           </label>
         ))}
       </fieldset>
-      {provisioningType === 'K4' && (
+      {provisioningType === 'K4' && !isBundled && (
         <label className='flex min-h-11 items-center gap-2'>
           <input type='checkbox' name='hasAdminConsole' />
           {translate('planRules.adminConsole')}

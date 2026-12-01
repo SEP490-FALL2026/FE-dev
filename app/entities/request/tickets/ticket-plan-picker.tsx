@@ -10,13 +10,15 @@ export function TicketPlanPicker({
   value,
   onChange,
   disabled,
-  invalid
+  invalid,
+  paidOnly = true
 }: {
   applicationId: string
   value: RequestablePlanPageResponseDtoDataItemsItem | null
   onChange: (value: RequestablePlanPageResponseDtoDataItemsItem | null) => void
   disabled: boolean
   invalid: boolean
+  paidOnly?: boolean
 }) {
   const { t } = useTranslation('requestFlow')
   const [search, setSearch] = useState('')
@@ -37,13 +39,15 @@ export function TicketPlanPicker({
     getNextPageParam: (last) =>
       last.pagination.page < last.pagination.totalPages ? last.pagination.page + 1 : undefined
   })
-  const plans = query.data?.pages.flatMap((page) => page.items).filter((plan) => plan.costsMoney) ?? []
+  const plans = query.data?.pages.flatMap((page) => page.items).filter((plan) => !paidOnly || plan.costsMoney) ?? []
   return (
     <div className='min-w-0 space-y-2'>
       <p className='text-sm font-medium'>{t('ticket.plan')}</p>
       <SearchableSelect
         aria-label={t('ticket.plan')}
-        placeholder={t(applicationId ? 'ticket.search' : 'ticket.applicationFirst')}
+        placeholder={t(
+          applicationId ? (paidOnly ? 'ticket.search' : 'ticket.single.search') : 'ticket.applicationFirst'
+        )}
         options={plans.map((plan) => ({
           value: plan.id,
           label: plan.name,

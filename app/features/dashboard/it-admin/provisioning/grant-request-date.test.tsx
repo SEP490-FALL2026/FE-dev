@@ -12,16 +12,18 @@ beforeEach(async () => {
   await setAppLanguage('en', false)
   request.mockImplementation(async (config) => {
     if (config.method === 'POST') return { data: { task: { id: 'task-1' } } }
+    if (config.url?.endsWith('/plans/plan-1')) return { data: { provisioningType: 'K5' } }
     if (config.url?.endsWith('/grant-queue'))
       return {
         data: {
           items: [
             {
               requestId: 'request-1',
+              state: 'WAITING',
               type: 'PERSONAL',
               stock: { kind: 'NONE', free: 0, inRevocation: 0 },
               expectedEndDate: '2026-12-01',
-              beneficiary: { employeeId: 'employee-1', fullName: 'Employee' },
+              beneficiary: { employeeId: 'employee-1', fullName: 'Employee', workEmail: 'employee@company.example' },
               plan: { planId: 'plan-1', applicationName: 'Workspace', planName: 'Business' }
             }
           ],
@@ -39,10 +41,10 @@ it('keeps the approved request end date read only and omits it from the grant bo
   )
   fireEvent.click(await screen.findByRole('button', { name: 'Start grant' }))
   expect(screen.queryByLabelText('Expected end date')).not.toBeInTheDocument()
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Confirm' })).toBeEnabled())
   fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
   await waitFor(() => expect(request.mock.calls.some(([config]) => config.method === 'POST')).toBe(true))
   expect(request.mock.calls.find(([config]) => config.method === 'POST')![0].data).toEqual({
-    requestId: 'request-1',
-    beneficiaryEmployeeId: 'employee-1'
+    requestId: 'request-1'
   })
 })

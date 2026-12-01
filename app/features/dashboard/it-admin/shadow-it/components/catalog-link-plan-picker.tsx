@@ -32,6 +32,8 @@ export function CatalogLinkPlanPicker({
     setPage: setApplicationPage
   } = useCatalogSearch()
   const [planPage, setPlanPage] = useState(1)
+  const [selectedApplicationLabel, setSelectedApplicationLabel] = useState('')
+  const [selectedPlanLabel, setSelectedPlanLabel] = useState('')
   const applications = useApplicationList({ search: debouncedSearch || undefined, page: applicationPage, pageSize: 20 })
   const plans = usePlanList(
     { applicationId, page: planPage, pageSize: 20 },
@@ -39,6 +41,18 @@ export function CatalogLinkPlanPicker({
   )
   const applicationItems = applications.data?.data?.items ?? []
   const planItems = plans.data?.data?.items ?? []
+  const applicationOptions = [
+    ...(applicationId && selectedApplicationLabel && !applicationItems.some((item) => item.id === applicationId)
+      ? [{ value: applicationId, label: selectedApplicationLabel }]
+      : []),
+    ...applicationItems.map((application) => ({ value: application.id, label: application.name }))
+  ]
+  const planOptions = [
+    ...(planId && selectedPlanLabel && !planItems.some((item) => item.id === planId)
+      ? [{ value: planId, label: selectedPlanLabel }]
+      : []),
+    ...planItems.map((plan) => ({ value: plan.id, label: plan.name }))
+  ]
   return (
     <div className='space-y-3'>
       <ItField label={translate('catalogLink.searchApplication')} hint={translate('fieldHints.searchApplication')}>
@@ -59,9 +73,11 @@ export function CatalogLinkPlanPicker({
         label={translate('catalogLink.application')}
         required={!optional}
         value={applicationId}
-        options={applicationItems.map((application) => ({ value: application.id, label: application.name }))}
+        options={applicationOptions}
         disabled={disabled || applications.isFetching || applications.isError}
         onChange={(id) => {
+          setSelectedApplicationLabel(applicationOptions.find((item) => item.value === id)?.label ?? '')
+          setSelectedPlanLabel('')
           setPlanPage(1)
           onApplicationChange(id)
         }}
@@ -83,9 +99,12 @@ export function CatalogLinkPlanPicker({
             label={translate('catalogLink.plan')}
             required={!optional}
             value={planId}
-            options={planItems.map((plan) => ({ value: plan.id, label: plan.name }))}
+            options={planOptions}
             disabled={disabled || plans.isFetching || plans.isError}
-            onChange={onPlanChange}
+            onChange={(id) => {
+              setSelectedPlanLabel(planOptions.find((item) => item.value === id)?.label ?? '')
+              onPlanChange(id)
+            }}
           />
           <ItQueryState query={plans}>
             {!planItems.length && <ItEmpty />}

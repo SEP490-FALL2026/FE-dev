@@ -1,10 +1,9 @@
 import { useState } from 'react'
-import { DeviceStopRequests } from '../components/device-stop-requests'
 import { Laptop } from 'lucide-react'
-import { ItPageHeader, ItSegmented } from '../../shared/components/it-page-header'
 import { useQuery } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
+import { DeviceListDeviceType, DeviceListSignatureMissing } from '~/shared/api/generated/model/devices'
 import { useDeviceList } from '~/shared/api/generated/operations/devices/device-list'
 import {
   departmentList,
@@ -16,35 +15,44 @@ import {
 } from '~/shared/api/generated/operations/departments/department-technical-member-list'
 import { useCatalogSearch } from '~/shared/hooks/use-catalog-search'
 import { useWorkspaceFormat } from '~/shared/hooks/use-workspace-format'
-import { ItField, itInputClass, itPrimaryClass } from '../../shared/components/it-form'
+import { ItPageHeader, ItSegmented } from '../../shared/components/it-page-header'
+import { ItField, itButtonClass, itInputClass, itPrimaryClass } from '../../shared/components/it-form'
 import { ItQueryState, ItEmpty } from '../../shared/components/it-query-state'
 import { ItPagination } from '../../shared/components/it-pagination'
+import { ItChoiceSelect } from '../../shared/components/it-choice-select'
 import { DeviceState } from '../enums/device-state'
+import { DeviceCustody } from '../enums/device-custody'
+import { DeviceCondition } from '../enums/device-condition'
+import { DeviceSection } from '../enums/device-section'
 import { DeviceCreateDialog } from '../components/device-forms'
+import { DeviceInitialRecordDialog } from '../components/device-initial-record-dialog'
 import { DeviceDetail } from '../components/device-detail'
+import { DeviceReturnQueue } from '../components/device-return-queue'
+import { DeviceStopRequests } from '../components/device-stop-requests'
 import { AllowlistView } from '../components/allowlist-view'
 import { MyDevices } from '../components/my-devices'
-import { DeviceSection } from '../enums/device-section'
-import { ItChoiceSelect } from '../../shared/components/it-choice-select'
 
 export function ItDevicesView({ initialId }: { initialId?: string }) {
   const { t: translate } = useTranslation('itDevices')
   const [params, setParams] = useSearchParams()
+  const rawView = params.get('deviceView')
   const view =
-    params.get('deviceView') === 'stopRequests'
-      ? 'stopRequests'
-      : params.get('deviceView') === 'mine'
-        ? 'mine'
-        : params.get('deviceView') === 'allowlist'
-          ? 'allowlist'
-          : 'registry'
+    rawView === 'returns'
+      ? 'returns'
+      : rawView === 'stopRequests'
+        ? 'stopRequests'
+        : rawView === 'mine'
+          ? 'mine'
+          : rawView === 'allowlist'
+            ? 'allowlist'
+            : 'registry'
   return (
     <section className='space-y-6'>
       <ItPageHeader icon={Laptop} title={translate('title')} subtitle={translate('subtitle')}>
         <ItSegmented
           label={translate('title')}
           value={view}
-          items={(['registry', 'mine'] as const).map((key) => ({
+          items={(['registry', 'returns', 'mine'] as const).map((key) => ({
             key,
             label: translate(key)
           }))}
@@ -61,7 +69,18 @@ export function ItDevicesView({ initialId }: { initialId?: string }) {
       <div hidden={view !== 'registry'}>
         <Registry initialId={initialId} active={view === 'registry'} />
       </div>
-      {view === 'stopRequests' ? (
+      {view === 'returns' ? (
+        <DeviceReturnQueue
+          onOpenDevice={(deviceId) =>
+            setParams((previous) => {
+              const next = new URLSearchParams(previous)
+              next.delete('deviceView')
+              next.set('deviceId', deviceId)
+              return next
+            })
+          }
+        />
+      ) : view === 'stopRequests' ? (
         <DeviceStopRequests />
       ) : view === 'mine' ? (
         <MyDevices />
@@ -78,6 +97,10 @@ function Registry({ initialId, active }: { initialId?: string; active: boolean }
   const { formatDateTime } = useWorkspaceFormat()
   const { draft, setDraft, search, page, setPage } = useCatalogSearch()
   const [state, setState] = useState<DeviceState>()
+  const [custody, setCustody] = useState<DeviceCustody>()
+  const [condition, setCondition] = useState<DeviceCondition>()
+  const [deviceType, setDeviceType] = useState<DeviceListDeviceType>()
+  const [signatureMissing, setSignatureMissing] = useState<DeviceListSignatureMissing>()
   const [holder, setHolder] = useState('')
   const [department, setDepartment] = useState('')
   const [params, setParams] = useSearchParams()
@@ -98,6 +121,7 @@ function Registry({ initialId, active }: { initialId?: string; active: boolean }
       return next
     })
   const [create, setCreate] = useState(false)
+  const [initialRecord, setInitialRecord] = useState(false)
   const departments = useQuery({
     queryKey: [...getDepartmentListQueryKey({ status: 'ACTIVE' }), 'device-holder-filter'],
     enabled: active && !selected,
@@ -138,6 +162,10 @@ function Registry({ initialId, active }: { initialId?: string; active: boolean }
       pageSize: 20,
       ...(search ? { search } : {}),
       ...(state ? { state } : {}),
+      ...(custody ? { custody } : {}),
+      ...(condition ? { condition } : {}),
+      ...(deviceType ? { deviceType } : {}),
+      ...(signatureMissing ? { signatureMissing } : {}),
       ...(/^[0-9a-fA-F-]{36}$/.test(holder) ? { holderEmployeeId: holder } : {})
     },
     { query: { enabled: active && !selected } }
@@ -212,10 +240,62 @@ function Registry({ initialId, active }: { initialId?: string; active: boolean }
             ...Object.values(DeviceState).map((value) => ({ value, label: translate(`values.${value}`) }))
           ]}
         />
+        <ItChoiceSelect
+          label={translate('custody')}
+          value={custody ?? ''}
+          onChange={(next) => {
+            setCustody(Object.values(DeviceCustody).find((value) => value === next))
+            setPage(1)
+          }}
+          options={[
+            { value: '', label: translate('allCustodies') },
+            ...Object.values(DeviceCustody).map((value) => ({ value, label: translate(`custodyStates.${value}`) }))
+          ]}
+        />
+        <ItChoiceSelect
+          label={translate('condition')}
+          value={condition ?? ''}
+          onChange={(next) => {
+            setCondition(Object.values(DeviceCondition).find((value) => value === next))
+            setPage(1)
+          }}
+          options={[
+            { value: '', label: translate('allConditions') },
+            ...Object.values(DeviceCondition).map((value) => ({ value, label: translate(`conditions.${value}`) }))
+          ]}
+        />
+        <ItChoiceSelect
+          label={translate('deviceType')}
+          value={deviceType ?? ''}
+          onChange={(next) => {
+            setDeviceType(Object.values(DeviceListDeviceType).find((value) => value === next))
+            setPage(1)
+          }}
+          options={[
+            { value: '', label: translate('allDeviceTypes') },
+            ...Object.values(DeviceListDeviceType).map((value) => ({ value, label: translate(`deviceTypes.${value}`) }))
+          ]}
+        />
+        <ItChoiceSelect
+          label={translate('signatureMissingFilter')}
+          value={signatureMissing ?? ''}
+          onChange={(next) => {
+            setSignatureMissing(Object.values(DeviceListSignatureMissing).find((value) => value === next))
+            setPage(1)
+          }}
+          options={[
+            { value: '', label: translate('allSignatures') },
+            { value: DeviceListSignatureMissing.true, label: translate('signatureMissingOnly') },
+            { value: DeviceListSignatureMissing.false, label: translate('signaturePresentOnly') }
+          ]}
+        />
       </div>
       {departments.isError && <ItQueryState query={departments}>{null}</ItQueryState>}
       {department && members.isError && <ItQueryState query={members}>{null}</ItQueryState>}
-      <div className='flex justify-end'>
+      <div className='flex flex-wrap justify-end gap-2'>
+        <button type='button' className={itButtonClass} onClick={() => setInitialRecord(true)}>
+          {translate('initialRecord')}
+        </button>
         <button type='button' className={itPrimaryClass} onClick={() => setCreate(true)}>
           {translate('create')}
         </button>
@@ -226,7 +306,17 @@ function Registry({ initialId, active }: { initialId?: string; active: boolean }
             <table className='w-full text-sm'>
               <thead className='border-b border-border text-xs text-muted-foreground'>
                 <tr>
-                  {(['assetCode', 'hostname', 'holderEmployeeId', 'state', 'lastAcceptedAt'] as const).map((key) => (
+                  {(
+                    [
+                      'assetCode',
+                      'hostname',
+                      'custody',
+                      'condition',
+                      'holderEmployeeId',
+                      'state',
+                      'lastAcceptedAt'
+                    ] as const
+                  ).map((key) => (
                     <th className='px-4 py-3 text-left font-medium' key={key}>
                       {translate(key)}
                     </th>
@@ -245,15 +335,29 @@ function Registry({ initialId, active }: { initialId?: string; active: boolean }
                       >
                         {item.assetCode}
                       </button>
+                      {item.serialNumber && (
+                        <p className='font-mono text-xs text-muted-foreground'>{item.serialNumber}</p>
+                      )}
                     </td>
                     <td className='max-w-48 truncate px-4 py-3' title={item.hostname}>
                       {item.hostname}
+                    </td>
+                    <td className='px-4 py-3'>
+                      {translate(`custodyStates.${item.custody}`, { defaultValue: translate('unknown') })}
+                    </td>
+                    <td className='px-4 py-3'>
+                      {translate(`conditions.${item.condition}`, { defaultValue: translate('unknown') })}
                     </td>
                     <td className='max-w-48 truncate px-4 py-3' title={item.holder?.fullName}>
                       {item.holder?.fullName ?? translate('noData')}
                     </td>
                     <td className='px-4 py-3'>
                       {translate(`values.${item.state}`, { defaultValue: translate('unknown') })}
+                      {item.signatureMissing && (
+                        <span className='ml-2 inline-flex rounded bg-warning/15 px-1.5 py-0.5 text-xs text-warning-ink'>
+                          {translate('signatureMissing')}
+                        </span>
+                      )}
                     </td>
                     <td className='px-4 py-3'>
                       {item.collection?.lastAcceptedAt
@@ -279,6 +383,7 @@ function Registry({ initialId, active }: { initialId?: string; active: boolean }
         />
       )}
       {create && <DeviceCreateDialog onClose={() => setCreate(false)} />}
+      {initialRecord && <DeviceInitialRecordDialog onClose={() => setInitialRecord(false)} />}
     </div>
   )
 }

@@ -1,15 +1,15 @@
 import type { ApprovalTabKey } from './enums'
 import { PolicyLibrary } from '~/entities/policy/components/policy-library'
 import { useSearchParams } from 'react-router'
-import { TicketView } from '~/entities/request/tickets/ticket-view'
 import { ApprovalAnnualBudgetView } from './annual-budget/views/approval-annual-budget-view'
 import { ApprovalMonitorView } from './monitor/views/approval-monitor-view'
 import { ApprovalInYearView } from './in-year/views/approval-in-year-view'
 import { ApprovalVersionHistoryView } from './annual-budget/views/approval-version-history-view'
 import { ApprovalQueueView } from './queue/views/spend-queue-view'
 import { ApprovalRequestView } from './queue/views/spend-request-view'
-import { ApprovalBatchView } from './queue/views/spend-batch-view'
 import { ApprovalsOverviewView } from './overview/views/approvals-overview-view'
+import { usePendingSpendItems } from './queue/hooks/use-pending-spend-items'
+import { ApprovalsQueryState } from './shared/components/approvals-query-state'
 
 interface ApprovalScreenProps {
   displayName: string
@@ -22,8 +22,7 @@ interface ApprovalScreenProps {
 export function ApprovalScreen({ itemId, onSelectTab, tab }: ApprovalScreenProps) {
   const [params] = useSearchParams()
   const ticketId = params.get('ticketId')
-  if (ticketId)
-    return <TicketView id={ticketId} decisionKind='spend' onOpenRequest={(id) => onSelectTab('request', { id })} />
+  if (ticketId) return <ApprovalTicketSequence ticketId={ticketId} onSelectTab={onSelectTab} />
   switch (tab) {
     case 'overview':
       return <ApprovalsOverviewView onSelectTab={onSelectTab} />
@@ -32,7 +31,7 @@ export function ApprovalScreen({ itemId, onSelectTab, tab }: ApprovalScreenProps
     case 'request':
       return <ApprovalRequestView itemId={itemId} onSelectTab={onSelectTab} />
     case 'batch':
-      return <ApprovalBatchView itemId={itemId} onSelectTab={onSelectTab} />
+      return <ApprovalQueueView onSelectTab={onSelectTab} />
     case 'annual-budget':
       return <ApprovalAnnualBudgetView itemId={itemId} onSelectTab={onSelectTab} />
     case 'in-year':
@@ -44,4 +43,26 @@ export function ApprovalScreen({ itemId, onSelectTab, tab }: ApprovalScreenProps
     case 'policies':
       return <PolicyLibrary />
   }
+}
+
+function ApprovalTicketSequence({
+  ticketId,
+  onSelectTab
+}: {
+  ticketId: string
+  onSelectTab: ApprovalScreenProps['onSelectTab']
+}) {
+  const query = usePendingSpendItems()
+  const first = query.data
+    ?.filter((item) => item.ticketRef?.id === ticketId)
+    .sort((a, b) => (a.ticketRef?.position ?? 0) - (b.ticketRef?.position ?? 0))[0]
+  return (
+    <ApprovalsQueryState query={query}>
+      {first ? (
+        <ApprovalRequestView itemId={first.requestId} onSelectTab={onSelectTab} />
+      ) : (
+        <ApprovalQueueView onSelectTab={onSelectTab} />
+      )}
+    </ApprovalsQueryState>
+  )
 }
