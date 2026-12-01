@@ -138,8 +138,34 @@ it('groups one-step items from a ticket and opens the ticket', async () => {
     onSelectTab
   )
   expect((await screen.findAllByText('Live application, Second app')).length).toBeGreaterThan(0)
+  expect(screen.getAllByText(/18,014,398,509,481,986\.50/)).toHaveLength(2)
+  expect(screen.getAllByText('Within budget')).toHaveLength(2)
   fireEvent.click(screen.getAllByRole('button', { name: 'View details' })[0])
   expect(onSelectTab).toHaveBeenCalledWith('request', { ticketId })
+})
+
+it('does not invent a total or a common budget status for incomplete or different ticket items', async () => {
+  const ticketId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+  const entries = [
+    { ...item, ticketRef: { id: ticketId, position: 1, itemCount: 3 }, routing: { mode: 'ONE_STEP' } },
+    {
+      ...item,
+      requestId: 'another-request',
+      stepId: 'step-2',
+      ticketRef: { id: ticketId, position: 2, itemCount: 3 },
+      routing: { mode: 'ONE_STEP' },
+      primaryCode: 'BUDGET_NOT_OK'
+    }
+  ]
+  setup(async (config) => ({
+    config,
+    status: 200,
+    statusText: 'OK',
+    headers: {},
+    data: { success: true, data: { items: entries, pagination } }
+  }))
+  expect(await screen.findAllByText('Total unavailable')).toHaveLength(2)
+  expect(screen.getAllByText('Different statuses')).toHaveLength(2)
 })
 
 const needItem = {

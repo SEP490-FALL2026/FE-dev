@@ -1,7 +1,6 @@
 import { SPEND_QUEUE_STAGE } from '../enums/spend-queue-stage'
-import { TicketReference } from '~/entities/request/tickets/ticket-reference'
-import { groupTicketRows } from '~/entities/request/tickets/group-ticket-rows'
-import { ManagerRequestWithdraw } from '../components/manager-request-withdraw'
+import { collectTicketRows } from '~/entities/request/tickets/group-ticket-rows'
+import { sumDecimalMoney } from '~/shared/lib/sum-decimal-money'
 import {
   ManagerSubmissionResults,
   snapshotBatchLabels,
@@ -51,6 +50,7 @@ export function ManagerLiveBatch({
 }) {
   const { t: translate } = useTranslation('manager')
   const { t: flow } = useTranslation('requestFlow')
+  const { t: employee } = useTranslation('employee')
   const paging = useManagerPage()
   const [params, setParams] = useSearchParams()
   const query = useSpendQueueList({ page: paging.page, pageSize: paging.pageSize })
@@ -61,7 +61,8 @@ export function ManagerLiveBatch({
   const [submittedResults, setSubmittedResults] = useState<SubmittedBatchResult[]>([])
   const [reserving, setReserving] = useState<QueueResponseDtoDataItemsItem | null>(null)
   const requiresReason = (item: QueueResponseDtoDataItemsItem) => item.budgetOutcome === BUDGET_OUTCOME.USES_RESERVE
-  const currentItems = !query.isError ? groupTicketRows(query.data?.data?.items ?? []) : []
+  const currentItems = !query.isError ? (query.data?.data?.items ?? []) : []
+  const rows = collectTicketRows(currentItems)
   const selectedItems = currentItems.filter((item) => selected.includes(item.requestId))
   const reserveItems = selectedItems.filter(requiresReason)
   // Confirming reserve use inside the batch is step 1.6: one checklist covers every confirmation of the batch.
@@ -172,63 +173,53 @@ export function ManagerLiveBatch({
         {!query.isError && (
           <ManagerDataTable
             label={translate('batchQueue')}
-            items={currentItems}
-            rowKey={(item) => item.requestId}
+            items={rows}
+            rowKey={(group) => group[0].ticketRef?.id ?? group[0].requestId}
             columns={[
-              {
-                key: 'ticket',
-                label: flow('ticket.title'),
-                render: (item) => <TicketReference reference={item.ticketRef} />
-              },
-              {
-                key: 'withdraw',
-                label: translate('integration.withdraw'),
-                render: (item) => <ManagerRequestWithdraw id={item.requestId} />
-              },
               {
                 key: 'application',
                 label: translate('application'),
-                render: (item) => (
-                  <div className='flex min-w-0 items-center gap-3'>
-                    <input
-                      type='checkbox'
-                      aria-label={item.plan?.applicationName ?? item.softwareName ?? translate('application')}
-                      checked={selected.includes(item.requestId)}
-                      disabled={
-                        !item.readyToSubmit ||
-                        item.budgetOutcome === BUDGET_OUTCOME.BLOCKED ||
-                        action.blocked ||
-                        query.isFetching
-                      }
-                      onChange={(event) =>
-                        setSelected((previous) =>
-                          event.target.checked
-                            ? [...previous, item.requestId]
-                            : previous.filter((id) => id !== item.requestId)
-                        )
-                      }
-                    />
-                    <div className='flex min-w-0 items-center gap-2'>
-                      <span
-                        aria-hidden='true'
-                        className='grid size-7 shrink-0 place-items-center rounded-lg border border-primary/20 bg-primary-soft text-primary-ink'
-                      >
-                        <Boxes strokeWidth={1.5} className='size-3.5' />
-                      </span>
-                      <p
-                        className='min-w-0 truncate font-medium'
-                        title={item.plan?.applicationName ?? item.softwareName ?? ''}
-                      >
-                        {item.plan?.applicationName ?? item.softwareName}
-                      </p>
+                render: (group) => {
+                  const names = group
+                    .map((item) => item.plan?.applicationName ?? item.softwareName ?? translate('notReported'))
+                    .join(', ')
+                  const eligible = group.filter(
+                    (item) => item.readyToSubmit && item.budgetOutcome !== BUDGET_OUTCOME.BLOCKED
+                  )
+                  return (
+                    <div className='flex min-w-0 items-center gap-3'>
+                      <input
+                        type='checkbox'
+                        aria-label={names}
+                        checked={eligible.length > 0 && eligible.every((item) => selected.includes(item.requestId))}
+                        disabled={!eligible.length || action.blocked || query.isFetching}
+                        onChange={(event) =>
+                          setSelected((previous) => {
+                            const ids = eligible.map((item) => item.requestId)
+                            const remaining = previous.filter((id) => !ids.includes(id))
+                            return event.target.checked ? [...remaining, ...ids] : remaining
+                          })
+                        }
+                      />
+                      <div className='flex min-w-0 items-center gap-2'>
+                        <span
+                          aria-hidden='true'
+                          className='grid size-7 shrink-0 place-items-center rounded-lg border border-primary/20 bg-primary-soft text-primary-ink'
+                        >
+                          <Boxes strokeWidth={1.5} className='size-3.5' />
+                        </span>
+                        <p className='min-w-0 truncate font-medium' title={names}>
+                          {names}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                )
+                  )
+                }
               },
               {
                 key: 'employee',
                 label: translate('employee'),
-                render: (item) => (
+                render: ([item]) => (
                   <p className='max-w-48 truncate' title={item.requester.fullName}>
                     {item.requester.fullName}
                   </p>
@@ -238,42 +229,78 @@ export function ManagerLiveBatch({
                 key: 'amount',
                 label: translate('amount'),
                 align: 'right',
-                render: (item) => <ManagerMoney money={item.amount} />
+                render: (group) => {
+                  const complete = !group[0].ticketRef || group.length === group[0].ticketRef.itemCount
+                  const total = complete ? sumDecimalMoney(group.map((item) => item.amount)) : null
+                  return total ? <ManagerMoney money={total} /> : <span>{employee('requestBundle.unavailable')}</span>
+                }
               },
               {
                 key: 'status',
                 label: translate('status'),
-                render: (item) => (
-                  <div className='space-y-2'>
-                    <ManagerStatus value={item.stage} />
-                    {item.budgetOutcome && <p className='text-xs'>{flow(item.budgetOutcome)}</p>}
-                    {item.blockedReasons.map((reason) => (
-                      <p key={reason} className='text-xs text-warning'>
-                        {flow(reason)}
-                      </p>
-                    ))}
-                    {item.overBy && <ManagerMoney money={item.overBy} />}
-                    {item.replyNoteRequired && (
-                      <p className='text-xs text-warning-ink'>{flow('ticket.replyBatchHint')}</p>
-                    )}
-                    {item.stage === SPEND_QUEUE_STAGE.RESERVE_CONFIRMATION && !item.replyNoteRequired && (
-                      <ManagerButton
-                        onClick={(event) => {
-                          event.stopPropagation()
-                          setReserving(item)
-                        }}
-                      >
-                        {flow('confirmReserve')}
-                      </ManagerButton>
-                    )}
-                    <p className={`text-xs ${item.readyToSubmit ? 'text-success' : 'text-warning'}`}>
-                      {translate(item.readyToSubmit ? 'ready' : 'notReady')}
-                    </p>
-                  </div>
-                )
+                render: (group) => {
+                  const item = group[0]
+                  const same = group.every(
+                    (entry) =>
+                      entry.stage === item.stage &&
+                      entry.budgetOutcome === item.budgetOutcome &&
+                      entry.readyToSubmit === item.readyToSubmit &&
+                      entry.replyNoteRequired === item.replyNoteRequired &&
+                      JSON.stringify(entry.blockedReasons) === JSON.stringify(item.blockedReasons) &&
+                      JSON.stringify(entry.overBy) === JSON.stringify(item.overBy)
+                  )
+                  const reserveActions = group.filter(
+                    (entry) => entry.stage === SPEND_QUEUE_STAGE.RESERVE_CONFIRMATION && !entry.replyNoteRequired
+                  )
+                  return (
+                    <div className='space-y-2'>
+                      {!same ? (
+                        <span className='text-xs text-muted-foreground'>{employee('requestBundle.mixedStates')}</span>
+                      ) : (
+                        <>
+                          <ManagerStatus value={item.stage} />
+                          {item.budgetOutcome && <p className='text-xs'>{flow(item.budgetOutcome)}</p>}
+                          {item.blockedReasons.map((reason) => (
+                            <p key={reason} className='text-xs text-warning'>
+                              {flow(reason)}
+                            </p>
+                          ))}
+                          {item.overBy && <ManagerMoney money={item.overBy} />}
+                          {item.replyNoteRequired && (
+                            <p className='text-xs text-warning-ink'>{flow('ticket.replyBatchHint')}</p>
+                          )}
+                          <p className={`text-xs ${item.readyToSubmit ? 'text-success' : 'text-warning'}`}>
+                            {translate(item.readyToSubmit ? 'ready' : 'notReady')}
+                          </p>
+                        </>
+                      )}
+                      {reserveActions.map((entry) => (
+                        <ManagerButton
+                          key={entry.requestId}
+                          onClick={(event) => {
+                            event.stopPropagation()
+                            setReserving(entry)
+                          }}
+                        >
+                          {flow('confirmReserve')}
+                          {group.length > 1 ? ` · ${entry.plan?.applicationName ?? entry.softwareName ?? ''}` : ''}
+                        </ManagerButton>
+                      ))}
+                    </div>
+                  )
+                }
               }
             ]}
-            onOpen={(item) => onOpen(item.requestId)}
+            onOpen={(group) => {
+              const ticketId = group[0].ticketRef?.id
+              if (ticketId)
+                setParams((previous) => {
+                  const next = new URLSearchParams(previous)
+                  next.set('ticketId', ticketId)
+                  return next
+                })
+              else onOpen(group[0].requestId)
+            }}
           />
         )}
         <ManagerPagination
