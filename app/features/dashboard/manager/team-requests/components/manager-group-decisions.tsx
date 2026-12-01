@@ -1,3 +1,4 @@
+import { ManagerDecisionAnalysis } from './manager-decision-analysis'
 import { getAccessRequestTimingsGetQueryKey } from '~/shared/api/generated/operations/access-requests/access-request-timings-get'
 import { getNeedDecisionListQueryKey } from '~/shared/api/generated/operations/need-decisions/need-decision-list'
 import { getManagerDashboardGetQueryKey } from '~/shared/api/generated/operations/dashboards/manager-dashboard-get'
@@ -27,6 +28,8 @@ import { POLICY_STEP } from '~/entities/policy/policy-steps'
 import { usePolicyChecklist } from '~/entities/policy/hooks/use-policy-checklist'
 import { PolicyChecklist, useChecklistNoReason } from '~/entities/policy/components/policy-checklist'
 import { isPolicyVersionChanged } from '~/entities/policy/policy-errors'
+import { ManagerCrossCheck } from './manager-cross-check'
+import { readCrossCheck, type CrossCheckMismatch } from '../hooks/need-cross-check'
 
 export function ManagerGroupDecisions({
   id,
@@ -49,6 +52,7 @@ export function ManagerGroupDecisions({
   )
   const complete = query.isSuccess && query.data?.data?.pagination.totalPages === 1
   const [confirmation, setConfirmation] = useState<LineNeedDecisionBodyDto | null>(null)
+  const [mismatches, setMismatches] = useState<CrossCheckMismatch[] | null>(null)
   const checklist = usePolicyChecklist(POLICY_STEP.NEED_REVIEW, requestPending && pending.length > 0)
   const noReason = useChecklistNoReason(checklist)
   const [individual, setIndividual] = useState(false)
@@ -73,8 +77,20 @@ export function ManagerGroupDecisions({
       getNeedDecisionListQueryKey(),
       getManagerDashboardGetQueryKey()
     ],
-    onSuccess: () => setConfirmation(null),
+    onSuccess: () => {
+      setConfirmation(null)
+      setMismatches(null)
+    },
+    handleExpectedError: (error) => {
+      const found = readCrossCheck(error)
+      if (found && found.every((item) => typeof item.employeeId === 'string')) {
+        setMismatches(found)
+        return true
+      }
+      return false
+    },
     onError: (error) => {
+      setMismatches(null)
       if (!isPolicyVersionChanged(error)) return
       setConfirmation(null)
       checklist.reload()
@@ -143,6 +159,9 @@ export function ManagerGroupDecisions({
                   </p>
                   <ManagerStatus value={line.state} />
                 </div>
+                {pending.includes(line) && requestPending && (
+                  <ManagerDecisionAnalysis id={id} employeeId={line.employee.employeeId} />
+                )}
                 {individual && pending.includes(line) && (
                   <ManagerDecisionFields
                     label={translate('requestForm.personDecision', { name: line.employee.fullName })}
@@ -176,7 +195,29 @@ export function ManagerGroupDecisions({
           )}
         </form>
       </ManagerFormErrors>
-      {confirmation && (
+      {confirmation && mismatches && (
+        <ManagerCrossCheck
+          key={JSON.stringify(mismatches)}
+          items={mismatches.map((item) => ({
+            ...item,
+            personName: lines.find((line) => line.employee.employeeId === item.employeeId)?.employee.fullName
+          }))}
+          busy={action.isPending}
+          onClose={() => setMismatches(null)}
+          onConfirm={(notes) => {
+            if (!action.blocked && confirmationCurrent)
+              action.mutate({
+                ...confirmation,
+                confirmations: mismatches.map((item, index) => ({
+                  employeeId: item.employeeId!,
+                  questionCode: item.questionCode,
+                  ...(notes[index].trim() ? { note: notes[index].trim() } : {})
+                }))
+              })
+          }}
+        />
+      )}
+      {confirmation && !mismatches && (
         <Dialog
           presentation='sheet'
           title={translate('decision')}

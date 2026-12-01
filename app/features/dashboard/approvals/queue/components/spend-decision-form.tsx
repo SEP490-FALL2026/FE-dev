@@ -27,13 +27,15 @@ export function SpendDecisionForm({
   approval,
   isGroup,
   ready,
-  blocked
+  blocked,
+  onSingleSuccess
 }: {
   approval: SpendApproval
   isGroup: boolean
   years: Year[]
   ready: boolean
   blocked: boolean
+  onSingleSuccess?: () => void | Promise<void>
 }) {
   const { t: translate } = useTranslation('approvalsSpend')
   const { t: translateChecklist } = useTranslation('approvals')
@@ -41,7 +43,7 @@ export function SpendDecisionForm({
   const me = useMeGet()
   const employeeId = me.data?.data?.employee?.id
   const beneficiaries = useSpendBeneficiaries(approval.requestId, isGroup, approval.request.lineCount)
-  const mutations = useSpendDecision()
+  const mutations = useSpendDecision(onSingleSuccess)
   const checklist = useDecisionChecklist(DECISION_STEP.SPEND)
   const [declining, setDeclining] = useState<'REJECT' | 'RETURN' | null>(null)
   const [confirmed, setConfirmed] = useState(false)

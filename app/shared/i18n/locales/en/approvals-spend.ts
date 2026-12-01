@@ -1,4 +1,9 @@
 export const approvalsSpend = {
+  softwareNavigation: 'Navigate software in this request',
+  previousSoftware: 'Previous software',
+  nextSoftware: 'Next software',
+  softwarePosition: '{{position}} / {{count}} awaiting decision',
+  sequenceLoadError: 'Could not load the next software. Return to the queue and try again.',
   retryFailedItems: 'Retry temporary failures',
   vendorChargeTitle: 'Vendor charge until renewal',
   vendorChargeUntil: 'Until',
@@ -83,7 +88,6 @@ export const approvalsSpend = {
   sensitivity: 'Data sensitivity',
   equivalent: 'Equivalent plan',
   decision: 'Decision',
-  views: { requests: 'By request', batches: 'By batch' },
   batches: {
     from: 'Sent from',
     to: 'Sent until',
@@ -288,10 +292,8 @@ export const approvalsSpend = {
     RECHECKED_RETURNED_TO_REQUESTER: 'Returned to the requester after recheck'
   },
   layout: {
-    queueDescription: 'Items waiting for your spend decision, by request or by the batch a department head sent.',
+    queueDescription: 'Review and decide each request waiting for spend approval.',
     requestsTitle: 'Requests waiting for a spend decision',
-    batchesTitle: 'Batches sent by department heads',
-    batchesDescription: 'Open a batch to see every request in it and decide for the whole batch.',
     queueEmpty: 'No request is waiting for your spend decision',
     queueEmptyHint:
       'New requests appear here when a department head sends a batch or a one-step request reaches the spend step.',
