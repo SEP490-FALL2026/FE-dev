@@ -79,6 +79,9 @@ export const adminOrganization = {
   hrBasis: 'Căn cứ nhân sự',
   basis: { type: 'Loại văn bản', reference: 'Số tham chiếu', issuer: 'Người ban hành', issuedOn: 'Ngày ban hành' },
   departmentStatus: { ACTIVE: 'Đang hoạt động', INACTIVE: 'Đã ngừng dùng' },
+  startingBadge: 'Mới khởi tạo',
+  avatarAlt: 'Ảnh đại diện {{name}}',
+  inUseSummary: 'Không thể ngừng dùng khi các ràng buộc sau vẫn còn hiệu lực:',
   memberStatus: { ACTIVE: 'Đang làm việc', TERMINATED: 'Đã chấm dứt' },
   workState: {
     WORKING: 'Đang làm việc',

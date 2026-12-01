@@ -48,6 +48,8 @@ export const admin = {
     itAdminLimit: 'Quản trị viên công nghệ thông tin này đã phụ trách đủ số phòng ban cho phép. Chọn người khác.',
     policyStepsFixed:
       'Phải giữ nguyên các bước quyết định và mục kiểm tra tự động của hệ thống. Tải lại bản nháp và chỉ sửa nội dung hiển thị.',
+    policyCrossCheckTextFixed:
+      'Nội dung của mục đối chiếu 1.2-08 và 1.7-08 được hệ thống cố định và không thể chỉnh sửa.',
     duplicate: 'Mã, email hoặc ngày này đã tồn tại. Chọn giá trị khác.',
     financeAssigned: 'Đã có tài khoản giữ vai trò tài chính. Kiểm tra phân công hiện tại trước.',
     derivedRole: 'Vai này được suy ra từ trưởng phòng hoặc trách nhiệm phê duyệt.',
@@ -290,7 +292,11 @@ export const admin = {
       kpi2: 'Đo thời gian trung vị từ lúc gửi yêu cầu tới khi hoàn tất cấp quyền (KPI-2).',
       auditFlags: 'Các cảnh báo kiểm soát cần được rà soát.',
       deadlines: 'Các hạn xử lý sắp đến và đã quá hạn.',
-      unplacedWork: 'Chỉ định IT Admin xử lý công việc đang mở của nhân sự chưa thuộc phòng ban nào.'
+      unplacedWork: 'Chỉ định IT Admin xử lý công việc đang mở của nhân sự chưa thuộc phòng ban nào.',
+      workspaces: 'Theo dõi chỉ đọc các không gian làm việc nhà cung cấp và cờ rủi ro quản trị.',
+      licenseLots: 'Theo dõi chỉ đọc các lô bản quyền vĩnh viễn và sổ biến động ghế của dòng thuê bao.',
+      deviceReturns: 'Theo dõi chỉ đọc các tác vụ thu hồi thiết bị khi nghỉ việc, làm nổi bật tác vụ đang chờ.',
+      saasIssues: 'Theo dõi chỉ đọc các báo lỗi phần mềm, làm nổi bật báo lỗi chưa có IT Admin tiếp nhận.'
     },
     congestionHint: 'Những người đang giữ nhiều bước chờ xử lý nhất.',
     noCongestionTitle: 'Không có tắc nghẽn',

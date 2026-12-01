@@ -73,8 +73,16 @@ export function DepartmentDetailView({ id, onBack }: { id: string; onBack: () =>
           <>
             <header className='page-banner z-20 flex min-w-0 flex-wrap items-center gap-5 !overflow-visible after:top-0 after:right-0'>
               <div className='flex w-full min-w-0 items-center gap-4 sm:w-auto sm:flex-1'>
-                <span className='grid size-14 shrink-0 place-items-center rounded-xl bg-surface text-primary shadow-sm ring-1 ring-primary/15'>
-                  <Building2 aria-hidden className='size-7' strokeWidth={1.5} />
+                <span className='grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-surface text-primary shadow-sm ring-1 ring-primary/15'>
+                  {department.avatarUrl ? (
+                    <img
+                      src={department.avatarUrl}
+                      alt={translate('avatarAlt', { name: department.name })}
+                      className='size-full object-cover'
+                    />
+                  ) : (
+                    <Building2 aria-hidden className='size-7' strokeWidth={1.5} />
+                  )}
                 </span>
                 <div className='min-w-0'>
                   <p className='truncate font-mono text-xs text-muted-foreground' title={department.code}>
@@ -83,15 +91,22 @@ export function DepartmentDetailView({ id, onBack }: { id: string; onBack: () =>
                   <h1 className='mt-1 break-words text-2xl leading-tight font-semibold tracking-tight [overflow-wrap:anywhere] [text-wrap:balance]'>
                     {department.name}
                   </h1>
-                  <p className='mt-2 inline-flex items-center gap-2 text-xs font-medium'>
-                    <span
-                      aria-hidden
-                      className={`size-1.5 rounded-full ${active ? 'bg-success' : 'bg-muted-foreground'}`}
-                    />
-                    {Object.values(DepartmentStatus).includes(department.status)
-                      ? translate(`departmentStatus.${department.status}`)
-                      : translate('unknown')}
-                  </p>
+                  <div className='mt-2 flex flex-wrap items-center gap-2 text-xs font-medium'>
+                    <span className='inline-flex items-center gap-2'>
+                      <span
+                        aria-hidden
+                        className={`size-1.5 rounded-full ${active ? 'bg-success' : 'bg-muted-foreground'}`}
+                      />
+                      {Object.values(DepartmentStatus).includes(department.status)
+                        ? translate(`departmentStatus.${department.status}`)
+                        : translate('unknown')}
+                    </span>
+                    {department.starting && (
+                      <span className='inline-flex items-center rounded-md bg-info/15 px-2 py-0.5 text-xs font-medium text-info-ink'>
+                        {translate('startingBadge')}
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
               <div className='ml-auto border-l border-border/80 pl-5 text-right'>

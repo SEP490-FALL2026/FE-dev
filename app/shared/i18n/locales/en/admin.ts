@@ -49,6 +49,8 @@ export const admin = {
       'This technology administrator already manages the maximum number of departments. Choose another person.',
     policyStepsFixed:
       'The system decision steps and automatic checks must be preserved. Reload the draft and edit their displayed text.',
+    policyCrossCheckTextFixed:
+      'The wording of cross-check items 1.2-08 and 1.7-08 is fixed by the system and cannot be changed.',
     duplicate: 'This identifier, email or date already exists. Choose a different value.',
     financeAssigned: 'A Finance account is already assigned. Review the current assignment first.',
     derivedRole: 'This role comes from a department head assignment or approval responsibility.',
@@ -286,7 +288,11 @@ export const admin = {
       kpi2: 'Measure median request-to-grant duration over a business-date window (KPI-2).',
       auditFlags: 'Control flags that need review.',
       deadlines: 'Upcoming and overdue deadlines.',
-      unplacedWork: 'Designate an IT Admin to handle open works belonging to employees not placed in any department.'
+      unplacedWork: 'Designate an IT Admin to handle open works belonging to employees not placed in any department.',
+      workspaces: 'Read-only monitoring of vendor workspaces and administrator risk flags.',
+      licenseLots: 'Read-only view of perpetual license lots and subscription line seat ledger changes.',
+      deviceReturns: 'Read-only monitoring of offboarding device return tasks, highlighting waiting tasks.',
+      saasIssues: 'Read-only monitoring of reported software issues, highlighting unassigned reports.'
     },
     congestionHint: 'People currently holding the most steps awaiting action.',
     noCongestionTitle: 'No congestion',

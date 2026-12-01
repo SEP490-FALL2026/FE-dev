@@ -47,6 +47,7 @@ export function SuperAdminOverviewView({ onSelectTab }: { onSelectTab: SuperAdmi
           <DashboardMetrics
             sections={dashboard.data.data.sections}
             asOf={dashboard.data.data.asOf}
+            calendar={dashboard.data.data.calendar}
             onSelectTab={onSelectTab}
           />
         ) : (

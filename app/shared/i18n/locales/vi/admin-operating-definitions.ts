@@ -119,8 +119,16 @@ export const operatingDefinitions = {
     name: 'Bật các tính năng trí tuệ nhân tạo',
     description: 'Tắt để dừng mọi lời gọi đến dịch vụ trí tuệ nhân tạo.'
   },
-  AI_ACCESS_REQUEST_SUMMARY_ENABLED: {
-    name: 'Tóm tắt hàng chờ duyệt bằng trí tuệ nhân tạo',
+  AI_APPROVER_ASSIST_ENABLED: {
+    name: 'AI hỗ trợ người duyệt',
     description: 'Chỉ hoạt động khi công tắc trí tuệ nhân tạo toàn hệ thống đã bật.'
+  },
+  AI_INVOICE_READING_ENABLED: {
+    name: 'AI đọc hóa đơn mua hàng',
+    description: 'Trích xuất thông tin từ hóa đơn tải lên khi trí tuệ nhân tạo toàn hệ thống đã bật.'
+  },
+  AI_FINANCE_RECONCILIATION_ENABLED: {
+    name: 'AI hỗ trợ đối soát tài chính',
+    description: 'Hỗ trợ bộ phận tài chính đối soát hóa đơn và cam kết khi trí tuệ nhân tạo toàn hệ thống đã bật.'
   }
 } as const

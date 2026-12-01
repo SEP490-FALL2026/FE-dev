@@ -10,16 +10,14 @@ const parameterKeys = [
   'APPROVAL_SLA_WORKING_DAYS',
   'BACKLOG_ALERT_THRESHOLD',
   'ACTIVITY_WINDOW_MINUTES',
-  'FISCAL_YEAR_START_MONTH',
-  'SPEND_SUBMISSION_WAIT_WORKING_DAYS',
-  'TRANSFER_REVIEW_WORKING_DAYS'
+  'SPEND_SUBMISSION_WAIT_WORKING_DAYS'
 ] as const
 const parameters = parameterKeys.map((key, position) => ({
   key,
   value: position === 1 ? 15 : 2,
   default: position === 1 ? 10 : 2,
   isDefault: position !== 1,
-  unit: ['working days', 'steps', 'minutes per day', 'month of the year', 'working days', 'working days'][position],
+  unit: ['working days', 'steps', 'minutes per day', 'working days'][position],
   description: 'Raw backend description',
   constraints: { kind: 'int', min: 1, max: 30 },
   changedAt: position === 1 ? '2026-11-01T03:00:00Z' : null
@@ -116,19 +114,14 @@ it.each([
     mountParameters()
     expect(await screen.findByRole('heading', { name })).toBeInTheDocument()
     expect(screen.getAllByText(unit).length).toBeGreaterThan(0)
-    expect(screen.getAllByText(defaultState)).toHaveLength(5)
+    expect(screen.getAllByText(defaultState)).toHaveLength(3)
     expect(screen.getByText(customState)).toBeInTheDocument()
     expect(document.querySelector('time[datetime="2026-11-01T03:00:00Z"]')).not.toBeNull()
     expect(screen.queryByText('2026-11-01T03:00:00Z')).not.toBeInTheDocument()
     for (const key of parameterKeys) expect(screen.queryByText(key, { exact: true })).not.toBeInTheDocument()
-    for (const rawUnit of ['working days', 'steps', 'minutes per day', 'month of the year'])
+    for (const rawUnit of ['working days', 'steps', 'minutes per day'])
       expect(screen.queryByText(rawUnit, { exact: true })).not.toBeInTheDocument()
     expect(screen.queryByText('Raw backend description')).not.toBeInTheDocument()
-    expect(
-      screen.getByRole('heading', {
-        name: language === 'vi' ? 'Thời hạn rà soát sau điều chuyển' : 'Post-transfer review deadline'
-      })
-    ).toBeInTheDocument()
   }
 )
 

@@ -83,6 +83,9 @@ export const adminOrganization = {
   hrBasis: 'Personnel authorization',
   basis: { type: 'Document type', reference: 'Reference', issuer: 'Issuer', issuedOn: 'Issued on' },
   departmentStatus: { ACTIVE: 'Active', INACTIVE: 'Retired' },
+  startingBadge: 'Starting',
+  avatarAlt: '{{name}} avatar',
+  inUseSummary: 'Cannot retire while these dependencies remain active:',
   memberStatus: { ACTIVE: 'Active', TERMINATED: 'Terminated' },
   workState: { WORKING: 'Working', ON_LONG_LEAVE: 'On long leave', HANDING_OVER: 'Handing over', LEFT: 'Left' },
   warnings: {

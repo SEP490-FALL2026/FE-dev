@@ -44,6 +44,8 @@
   stepTitleHelp: 'Describe the decision reviewers make at this fixed workflow step.',
   checklistText: 'Checklist item {{number}} text',
   checklistHelp: 'Write a clear condition the reviewer or system must verify.',
+  crossCheckLockedHelp:
+    'This cross-check item is fixed by the system and must remain person-verified with its required wording.',
   checkType: 'Verification method',
   checkTypeHelp: 'Automatic checks retain their existing identity. New checks are reviewed by a person.',
   systemCheck: 'Verified automatically',

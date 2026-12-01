@@ -49,7 +49,7 @@ export function TimingSummaryReport() {
   const [departmentId, setDepartmentId] = useState('')
 
   const rangeDays = daysBetween(from, to)
-  const rangeValid = Boolean(from && to && rangeDays >= 0 && rangeDays <= 366)
+  const rangeValid = Boolean(from && to && rangeDays >= 0 && rangeDays <= 365)
 
   const departmentsQuery = useDepartmentList({ page: 1, pageSize: 100 })
   const summaryQuery = useAccessRequestTimingSummaryGet(
@@ -73,7 +73,7 @@ export function TimingSummaryReport() {
       <div className='soft-panel grid gap-4 p-4 sm:grid-cols-3'>
         <AdminField
           label={translate('oversight.from')}
-          error={!rangeValid && rangeDays > 366 ? translate('kpi2.rangeTooLong') : undefined}
+          error={!rangeValid && rangeDays > 365 ? translate('kpi2.rangeTooLong') : undefined}
         >
           <input
             type='date'

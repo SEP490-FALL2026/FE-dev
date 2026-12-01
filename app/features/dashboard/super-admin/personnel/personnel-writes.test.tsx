@@ -73,6 +73,12 @@ it('edits only the employee in the profile and submits changed values', async ()
 it('creates a personnel record with only contract fields and keeps the draft when the server rejects it', async () => {
   let received: unknown
   server.use(
+    http.get('*/api/v1/app-users', () =>
+      HttpResponse.json({
+        success: true,
+        data: { items: [], pagination: { page: 1, pageSize: 100, totalItems: 0, totalPages: 0 } }
+      })
+    ),
     http.get('*/api/v1/employees', () =>
       HttpResponse.json({
         success: true,
@@ -97,14 +103,14 @@ it('creates a personnel record with only contract fields and keeps the draft whe
       return HttpResponse.json({ success: false, error: { code: 'EMPLOYEE.CODE_ALREADY_EXISTS' } }, { status: 409 })
     })
   )
-  mount(<EmployeePanel />)
-  fireEvent.click(screen.getByRole('button', { name: 'Create employee' }))
+  mount(<EmployeePanel />, '/dashboard/super-admin/personnel/new')
+  const department = await screen.findByRole('combobox', { name: /^Department code/ })
   fill('Employee code', 'E-020')
-  const department = await screen.findByRole('combobox', { name: 'Department code' })
-  expect(await screen.findByRole('option', { name: 'ENG · Engineering' })).toBeInTheDocument()
-  fireEvent.change(department, { target: { value: 'ENG' } })
+  fireEvent.click(department)
+  fireEvent.click(await screen.findByRole('option', { name: /Engineering/ }))
   fill('Full name', 'New Employee')
-  fill('Employment type', 'STAFF')
+  fireEvent.click(screen.getByRole('combobox', { name: /^Employment type/ }))
+  fireEvent.click(await screen.findByRole('option', { name: 'Staff' }))
   fill('Hire date', '2026-11-02')
   fireEvent.click(screen.getByRole('button', { name: 'Save' }))
   await waitFor(() =>
@@ -161,7 +167,8 @@ it('allows creating an employee without assigning a department', async () => {
   await screen.findByRole('combobox', { name: 'Department code' })
   fill('Employee code', 'E-021')
   fill('Full name', 'Unassigned Employee')
-  fill('Employment type', 'STAFF')
+  fireEvent.click(screen.getByRole('combobox', { name: /^Employment type/ }))
+  fireEvent.click(await screen.findByRole('option', { name: 'Staff' }))
   fill('Hire date', '2026-11-02')
   fireEvent.click(screen.getByRole('button', { name: 'Save' }))
   await waitFor(() => expect(received).toMatchObject({ employeeCode: 'E-021' }))

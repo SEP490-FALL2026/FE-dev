@@ -21,6 +21,7 @@ const contractErrorKeys = {
   'DEPARTMENT.IT_ADMIN_LIMIT_REACHED': 'itAdminLimit',
   'POLICY.STEP_SET_FIXED': 'policyStepsFixed',
   'POLICY.SYSTEM_ITEM_UNKNOWN': 'policyStepsFixed',
+  'POLICY_LIBRARY.CROSS_CHECK_TEXT_FIXED': 'policyCrossCheckTextFixed',
   'APP_USER.ALREADY_EXISTS_FOR_EMPLOYEE': 'duplicate',
   'APP_USER.LOGIN_EMAIL_TAKEN': 'duplicate',
   'APP_USER.FINANCE_ALREADY_ASSIGNED': 'financeAssigned',
@@ -109,7 +110,11 @@ type ContractErrorKey = (typeof contractErrorKeys)[keyof typeof contractErrorKey
 
 export function getAdminError(error: unknown) {
   const response = axios.isAxiosError<{
-    error?: { code?: string; requestId?: string; details?: { issues?: { path?: unknown }[] } }
+    error?: {
+      code?: string
+      requestId?: string
+      details?: Record<string, unknown> & { issues?: { path?: unknown }[] }
+    }
   }>(error)
     ? error.response
     : undefined
@@ -152,5 +157,11 @@ export function getAdminError(error: unknown) {
         })
       : []
   )
-  return { key, code, invalidFields, requestId: response?.data?.error?.requestId }
+  return {
+    key,
+    code,
+    invalidFields,
+    requestId: response?.data?.error?.requestId,
+    details: response?.data?.error?.details
+  }
 }
