@@ -12,10 +12,12 @@ import { WorkspaceEmptyState } from '~/shared/ui/workspace-empty-state'
 import { Inbox } from 'lucide-react'
 import { AdminPagination } from '../../shared/components/admin-pagination'
 import { useDashboardFormat } from '../../../dashboard-ui'
+import { TimingSummaryReport } from './timing-summary-report'
 
-export type OperationsReport = 'sla' | 'auditFlags' | 'deadlines'
+export type OperationsReport = 'sla' | 'kpi2' | 'auditFlags' | 'deadlines'
 export function OperationsReports({ report }: { report: OperationsReport }) {
   if (report === 'sla') return <RevocationReport />
+  if (report === 'kpi2') return <TimingSummaryReport />
   if (report === 'auditFlags') return <RequestAuditReport />
   return <DeadlineReport />
 }

@@ -14,7 +14,7 @@ import { useDashboardFormat } from '../../../dashboard-ui'
 import { CongestionDetails } from '../components/congestion-details'
 import { OperationsReports } from '../components/operations-reports'
 
-const MONITORING_VIEWS = ['workflow', 'sla', 'auditFlags', 'deadlines'] as const
+const MONITORING_VIEWS = ['workflow', 'sla', 'kpi2', 'auditFlags', 'deadlines'] as const
 type MonitoringView = (typeof MONITORING_VIEWS)[number]
 
 export function SuperAdminOperationsView() {
@@ -55,7 +55,7 @@ export function SuperAdminOperationsView() {
               tabIndex={report === value ? 0 : -1}
               type='button'
             >
-              {translate(`oversight.${value}`)}
+              {value === 'kpi2' ? translate('kpi2.tab') : translate(`oversight.${value}`)}
             </button>
           ))}
         </div>

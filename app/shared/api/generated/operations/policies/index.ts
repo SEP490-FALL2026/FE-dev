@@ -1,5 +1,6 @@
 export * from './policy-list'
 export * from './policy-get'
+export * from './policy-document-get'
 export * from './policy-version-list'
 export * from './policy-step-get'
 export * from './policy-draft-get'
