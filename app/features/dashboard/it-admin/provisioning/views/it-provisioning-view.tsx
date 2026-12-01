@@ -278,6 +278,11 @@ export function ItProvisioningView({
                             {translate(`values.${item.kind}`, { defaultValue: translate('unavailable') })} ·{' '}
                             {translate(`values.${item.status}`, { defaultValue: translate('unavailable') })}
                           </p>
+                          {(item.beneficiary?.workEmail || item.accountIdentifier) && (
+                            <p className='mt-0.5 truncate text-xs text-muted-foreground'>
+                              {[item.beneficiary?.workEmail, item.accountIdentifier].filter(Boolean).join(' · ')}
+                            </p>
+                          )}
                           <p className='mt-1 font-mono text-xs tabular-nums text-muted-foreground'>
                             {translate('waitSeconds', { count: item.elapsedSeconds })}
                           </p>

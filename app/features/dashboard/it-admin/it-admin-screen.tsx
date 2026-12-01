@@ -23,6 +23,7 @@ import { ItInvoicesView } from './purchases/views/it-invoices-view'
 import { ItPersonalRequestsView } from './self-service/views/it-personal-requests-view'
 import { ItPersonalSoftwareRequestView } from './self-service/views/it-personal-software-request-view'
 import { TicketView } from '~/entities/request/tickets/ticket-view'
+import { PolicyLibrary } from '~/entities/policy/components/policy-library'
 import { ItRequestDetail } from './shared/components/it-request-detail'
 
 export function ItAdminScreen({
@@ -81,7 +82,7 @@ function ItAdminContent({
     case 'personal-software-request':
       return <ItPersonalSoftwareRequestView onSelectTab={onSelectTab} />
     case 'overview':
-      return <ItOverviewView />
+      return <ItOverviewView onSelectTab={onSelectTab} />
     case 'provisioning':
       return (
         <ItProvisioningView
@@ -153,6 +154,8 @@ function ItAdminContent({
       return <ItDevicesView key={itemId ?? tab} initialId={itemId} />
     case 'license-optimization':
       return <ItOptimizationView />
+    case 'policies':
+      return <PolicyLibrary />
     default:
       return <ItUnavailableView tab={tab} />
   }

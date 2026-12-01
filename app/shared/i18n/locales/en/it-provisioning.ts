@@ -40,6 +40,8 @@
   submitInvoice: 'Submit purchase invoice',
   executionFilter: 'Grant progress',
   viewExecution: 'View execution',
+  overlapRevocationHint: 'An existing overlapping assignment is being revoked before this grant can proceed.',
+  openOverlapRevocation: 'Open revocation task',
   grantStates: { WAITING: 'Ready to grant', EXECUTING: 'In progress or awaiting resolution', DONE: 'Processed' },
   optimization: {
     title: 'License optimization',

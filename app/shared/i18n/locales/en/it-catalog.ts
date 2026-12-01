@@ -235,7 +235,11 @@ export const itCatalog = {
     limit: '1–1,000 keys, at most 512 characters each. Imported values are cleared after success.',
     import: 'Import keys',
     importing: 'Importing keys…',
-    result: 'Imported: {{count}}'
+    result: 'Imported: {{count}}',
+    maxActivations: 'Max activations per key (optional)',
+    maxActivationsHint: 'Leave blank to use the plan install limit (or 1). Must be between 1 and 100,000.',
+    initialActivationsUsed: 'Initial activations used (optional)',
+    initialActivationsUsedHint: 'Allowed during the initialization phase (0–100,000). Leave blank or 0 otherwise.'
   },
   keyStates: { IN_STORE: 'In store', ASSIGNED: 'Assigned', RETIRED: 'Retired' },
   keyErrors: {

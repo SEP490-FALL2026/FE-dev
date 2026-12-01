@@ -28,6 +28,8 @@ export const itTransfers = {
   closedAt: 'Đã đóng lúc {{at}}',
   cancelledAt: 'Đã hủy lúc {{at}}',
   viewRevocationTask: 'Xem tác vụ thu hồi',
+  reopenRevocations: 'Mở lại thu hồi thất bại',
+  reopenRevocationsHint: 'Chỉ quản trị viên IT đang phụ trách phòng ban mới mới có thể mở lại các tác vụ thu hồi bị lỗi hoặc bỏ sót.',
   accessMethods: {
     K1: 'Tài khoản cá nhân',
     K2: 'Suất sử dụng trong không gian làm việc',

@@ -155,8 +155,45 @@ it('says when a departure recorded in the grace period took over the transfer', 
 })
 
 it('shows pending IT handover read-only for IT Admin (only Super Admin transfers IT responsibilities)', async () => {
-  detail = { ...transfer, itHandover: { state: 'PENDING', subscriptions: 2, applications: 0, handedOver: null } }
+  detail = {
+    ...transfer,
+    itHandover: { state: 'PENDING', subscriptions: 2, applications: 0, workspaces: 1, licenseLots: 3, handedOver: null }
+  }
   await mount('transfer-1')
   expect(await screen.findByText('Alex Nguyen')).toBeInTheDocument()
+  expect(screen.getByText(/2 subscriptions, 0 applications, 1 workspaces, 3 license lots/)).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Hand over responsibilities' })).not.toBeInTheDocument()
+})
+
+it('lets the new department acting IT Admin reopen failed transfer revocations', async () => {
+  let reopened = 0
+  detail = {
+    ...transfer,
+    phase: 'REVOKING',
+    oldRights: [
+      {
+        assignmentId: 'assignment-1',
+        application: { id: 'application-1', name: 'Jira' },
+        plan: { id: 'plan-1', name: 'Standard' },
+        provisioningType: 'K2',
+        state: 'HELD',
+        revocation: { taskId: 'task-failed', status: 'CLOSED_FAILED' },
+        regranted: false
+      }
+    ]
+  }
+  server.use(
+    http.get('*/api/v1/departments', () =>
+      HttpResponse.json(page([{ id: 'dept-2', itAdmin: { employeeId: 'it-user', usable: true } }]))
+    ),
+    http.post('*/api/v1/department-transfers/transfer-1/revocations', () => {
+      reopened++
+      return HttpResponse.json({ success: true, data: { opened: 1 } })
+    })
+  )
+  await mount('transfer-1')
+  const button = await screen.findByRole('button', { name: 'Reopen failed revocations' })
+  await waitFor(() => expect(button).toBeEnabled())
+  fireEvent.click(button)
+  await waitFor(() => expect(reopened).toBe(1))
 })

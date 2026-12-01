@@ -35,6 +35,8 @@ export function CatalogKeyVault({ subscriptionId, licenseLotId }: { subscription
   const [revealId, setRevealId] = useState<string>()
   const [capKey, setCapKey] = useState<KeyPageResponseDtoDataItemsItem>()
   const [text, setText] = useState('')
+  const [maxActivations, setMaxActivations] = useState('')
+  const [initialActivationsUsed, setInitialActivationsUsed] = useState('')
   const [result, setResult] = useState<ImportResponseDtoData>()
   const revealEpoch = useRef(0)
   const cancelReveal = useCallback(() => {
@@ -93,6 +95,8 @@ export function CatalogKeyVault({ subscriptionId, licenseLotId }: { subscription
     onError: feedback.onError,
     onSuccess: () => setRevealId(undefined)
   })
+  const parsedMaxActivations = maxActivations.trim() ? Number(maxActivations.trim()) : undefined
+  const parsedInitialActivationsUsed = initialActivationsUsed.trim() ? Number(initialActivationsUsed.trim()) : undefined
   const imported = useMutation({
     gcTime: 0,
     retry: false,
@@ -101,13 +105,17 @@ export function CatalogKeyVault({ subscriptionId, licenseLotId }: { subscription
         keys: text
           .split('\n')
           .map((value) => value.trim())
-          .filter(Boolean)
+          .filter(Boolean),
+        ...(parsedMaxActivations !== undefined ? { maxActivations: parsedMaxActivations } : {}),
+        ...(parsedInitialActivationsUsed !== undefined ? { initialActivationsUsed: parsedInitialActivationsUsed } : {})
       }
       const response = licenseLotId
         ? await licenseLotKeyImport(licenseLotId, body)
         : await licenseKeyImport({ ...body, subscriptionId: subscriptionId ?? '' })
       setResult(response.data)
       setText('')
+      setMaxActivations('')
+      setInitialActivationsUsed('')
     },
     onSuccess: feedback.onSuccess,
     onError: feedback.onError
@@ -116,8 +124,20 @@ export function CatalogKeyVault({ subscriptionId, licenseLotId }: { subscription
     .split('\n')
     .map((value) => value.trim())
     .filter(Boolean)
+  const maxActivationsInvalid =
+    parsedMaxActivations !== undefined &&
+    (!Number.isInteger(parsedMaxActivations) || parsedMaxActivations < 1 || parsedMaxActivations > 100000)
+  const initialActivationsInvalid =
+    parsedInitialActivationsUsed !== undefined &&
+    (!Number.isInteger(parsedInitialActivationsUsed) ||
+      parsedInitialActivationsUsed < 0 ||
+      parsedInitialActivationsUsed > 100000)
   const invalid =
-    keys.length === 0 || keys.length > (licenseLotId ? 200 : 1000) || keys.some((value) => value.length > 512)
+    keys.length === 0 ||
+    keys.length > (licenseLotId ? 200 : 1000) ||
+    keys.some((value) => value.length > 512) ||
+    maxActivationsInvalid ||
+    initialActivationsInvalid
   return (
     <div className='space-y-4'>
       <div className='flex flex-wrap items-start justify-between gap-4 border-b border-border pb-4'>
@@ -227,6 +247,35 @@ export function CatalogKeyVault({ subscriptionId, licenseLotId }: { subscription
             onChange={(event) => setText(event.target.value)}
           />
         </ItField>
+        <div className='grid gap-3 sm:grid-cols-2'>
+          <ItField label={translate('keys.maxActivations')} hint={translate('keys.maxActivationsHint')}>
+            <input
+              type='number'
+              min={1}
+              max={100000}
+              step={1}
+              value={maxActivations}
+              disabled={imported.isPending}
+              className={itInputClass}
+              onChange={(event) => setMaxActivations(event.target.value)}
+            />
+          </ItField>
+          <ItField
+            label={translate('keys.initialActivationsUsed')}
+            hint={translate('keys.initialActivationsUsedHint')}
+          >
+            <input
+              type='number'
+              min={0}
+              max={100000}
+              step={1}
+              value={initialActivationsUsed}
+              disabled={imported.isPending}
+              className={itInputClass}
+              onChange={(event) => setInitialActivationsUsed(event.target.value)}
+            />
+          </ItField>
+        </div>
         <button
           className={itButtonClass}
           disabled={!canImport || invalid || imported.isPending || retrySeconds > 0 || query.isError}

@@ -41,7 +41,10 @@ export function InvoiceEntry({
   const access = useInvoiceResponsibility(invoiceLink)
   const [denied, setDenied] = useState(false)
   const lock = useRef(false)
-  const [linkReady, setLinkReady] = useState(!link.subscriptionId || !!resubmissionId)
+  const needsSubscriptionLink = Boolean(
+    link.subscriptionId && (!resubmissionId || (!link.seatPurchaseId && !link.subscriptionLineIds?.length))
+  )
+  const [linkReady, setLinkReady] = useState(!needsSubscriptionLink)
   const [draft, setDraft] = useState<InvoiceDraft>({
     number: '',
     issuedOn: '',
@@ -174,7 +177,7 @@ export function InvoiceEntry({
             {translate('responsibleHint', { id: access.responsibleId ?? translate('unavailable') })}
           </p>
         )}
-        {link.subscriptionId && !resubmissionId && (
+        {needsSubscriptionLink && (
           <InvoiceSubscriptionLink
             link={invoiceLink}
             onReady={setLinkReady}

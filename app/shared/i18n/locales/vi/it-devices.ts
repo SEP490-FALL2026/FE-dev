@@ -116,6 +116,8 @@ export const itDevices = {
   overActivationCapWarning:
     'Đã kích hoạt thành công nhưng khóa đã vượt trần lượt kích hoạt ({{used}}/{{max}}). Hãy nâng trần khóa trong kho khóa.',
   bundledNoKeyHint: 'Gói phần mềm kèm theo máy không cần chọn lô hay khóa bản quyền.',
+  bundledPlans: 'Phần mềm kèm theo máy (tùy chọn)',
+  bundledPlansHint: 'Chọn tối đa 20 gói phần mềm kèm theo thiết bị được cài sẵn cùng máy này.',
   staleReload: 'Tải lại dữ liệu mới nhất',
   saveChanges: 'Lưu thay đổi',
   legacyAssetCode: 'Mã tài sản cũ (tùy chọn)',

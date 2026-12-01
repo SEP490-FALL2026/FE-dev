@@ -116,6 +116,8 @@ export const itDevices = {
   overActivationCapWarning:
     'Activated successfully, but the key exceeded its activation cap ({{used}}/{{max}}). Raise the cap in the key vault.',
   bundledNoKeyHint: 'Device-bundled plans (DEVICE_BUNDLED) do not take a license lot or key.',
+  bundledPlans: 'Bundled software plans (optional)',
+  bundledPlansHint: 'Select up to 20 device-bundled software plans pre-installed with this machine.',
   staleReload: 'Reload latest data',
   saveChanges: 'Save changes',
   legacyAssetCode: 'Legacy asset code (optional)',

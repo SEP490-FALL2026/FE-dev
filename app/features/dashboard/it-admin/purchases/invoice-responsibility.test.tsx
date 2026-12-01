@@ -60,3 +60,12 @@ it('revokes invoice submission when the subscription owner changes regardless of
   await client.invalidateQueries({ queryKey: getSubscriptionGetQueryKey('sub') })
   await waitFor(() => expect(result.current.canSubmit).toBe(false))
 })
+
+it('does not lock canSubmit when link contains only seatPurchaseId without subscriptionId or requestId', async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const { result } = renderHook(() => useInvoiceResponsibility({ seatPurchaseId: 'purchase-only' }), {
+    wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  })
+  await waitFor(() => expect(result.current.ready).toBe(true))
+  expect(result.current.canSubmit).toBe(true)
+})

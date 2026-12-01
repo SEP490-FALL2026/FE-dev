@@ -35,6 +35,8 @@ export const itProvisioning = {
   submitInvoice: 'Nộp hóa đơn mua phần mềm',
   executionFilter: 'Tiến độ cấp quyền',
   viewExecution: 'Xem kết quả thực hiện',
+  overlapRevocationHint: 'Có một quyền sử dụng trùng lặp đang chờ thu hồi trước khi có thể cấp quyền này.',
+  openOverlapRevocation: 'Mở tác vụ thu hồi',
   grantStates: { WAITING: 'Sẵn sàng cấp', EXECUTING: 'Đang thực hiện hoặc chờ xử lý', DONE: 'Đã xử lý' },
   optimization: {
     title: 'Tối ưu bản quyền',

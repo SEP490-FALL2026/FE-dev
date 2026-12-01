@@ -74,12 +74,53 @@ it('requests a fresh file link only on click without caching a signed URL or off
     )
   ).not.toContain('storage.example.test')
 })
-it('hides previously visible files after scope loss without falling back to document links', async () => {
+it('returns null silently when the evidence file list returns 404', async () => {
+  hidden = true
+  const { container } = render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <ProvisioningEvidenceFiles taskId='task' />
+    </QueryClientProvider>
+  )
+  await waitFor(() => expect(container).toBeEmptyDOMElement())
+})
+it('hides previously visible files on PROVISIONING_TASK.NOT_FOUND without falling back to document links', async () => {
   mount()
   await screen.findByText('task.webp')
   hidden = true
   fireEvent.click(screen.getByRole('button', { name: 'Download file' }))
-  await screen.findByText('These files are no longer available in your current scope.')
-  expect(screen.queryByText('task.webp')).not.toBeInTheDocument()
+  await waitFor(() => expect(screen.queryByText('task.webp')).not.toBeInTheDocument())
+  expect(screen.queryByText('Evidence files')).not.toBeInTheDocument()
   expect(links).toBe(1)
+})
+it('refetches the list without hiding the section on PROVISIONING_TASK.EVIDENCE_FILE_NOT_FOUND', async () => {
+  let listCalls = 0
+  server.use(
+    http.get('*/api/v1/provisioning-tasks/:id/evidence-files', ({ params }) => {
+      listCalls++
+      return HttpResponse.json({
+        data: {
+          items: [
+            {
+              id: 'file',
+              fileName: `${params.id}.webp`,
+              stage: 'COMPLETION',
+              attachedAt: '2026-12-01T00:00:00Z',
+              sizeBytes: 20,
+              contentType: 'image/webp'
+            }
+          ]
+        }
+      })
+    }),
+    http.post('*/api/v1/provisioning-tasks/:id/evidence-files/:fileId/links', () => {
+      links++
+      return HttpResponse.json({ error: { code: 'PROVISIONING_TASK.EVIDENCE_FILE_NOT_FOUND' } }, { status: 404 })
+    })
+  )
+  mount()
+  await screen.findByText('task.webp')
+  expect(listCalls).toBe(1)
+  fireEvent.click(screen.getByRole('button', { name: 'Download file' }))
+  await waitFor(() => expect(listCalls).toBe(2))
+  expect(screen.getByText('Evidence files')).toBeInTheDocument()
 })

@@ -32,50 +32,48 @@ export function ProvisioningEvidenceFiles({ taskId }: { taskId: string }) {
       anchor.click()
     },
     onError: async (error) => {
-      if (axios.isAxiosError(error) && error.response?.status === 404) {
-        setHidden(true)
-        await query.refetch()
+      if (axios.isAxiosError<{ error?: { code?: string } }>(error) && error.response?.status === 404) {
+        if (error.response.data?.error?.code === 'PROVISIONING_TASK.EVIDENCE_FILE_NOT_FOUND') {
+          await query.refetch()
+        } else {
+          setHidden(true)
+        }
       }
       await feedback.onError(error)
     }
   })
   const unavailable = hidden || (axios.isAxiosError(query.error) && query.error.response?.status === 404)
+  if (unavailable) return null
   return (
     <section className='min-w-0 space-y-3' aria-label={t('evidenceFiles.title')}>
       <h3 className='font-semibold'>{t('evidenceFiles.title')}</h3>
-      {unavailable ? (
-        <p role='status' className='text-sm text-muted-foreground'>
-          {t('evidenceFiles.unavailable')}
-        </p>
-      ) : (
-        <ItQueryState query={query}>
-          <ul className='divide-y divide-border/60'>
-            {query.data?.data?.items.map((file) => (
-              <li key={file.id} className='flex min-w-0 flex-wrap items-center justify-between gap-3 py-3 text-sm'>
-                <div className='min-w-0 flex-1'>
-                  <p className='truncate' title={file.fileName}>
-                    {file.fileName}
-                  </p>
-                  <p className='text-muted-foreground'>{t(`evidenceFiles.stages.${file.stage}`)}</p>
-                  <p className='text-right font-mono text-xs tabular-nums'>{formatDateTime(file.attachedAt)}</p>
-                </div>
-                <button
-                  type='button'
-                  className={itButtonClass}
-                  disabled={link.isPending || query.isFetching}
-                  aria-busy={link.isPending && link.variables === file.id}
-                  onClick={() => link.mutate(file.id)}
-                >
-                  {t('evidenceFiles.download')}
-                </button>
-              </li>
-            ))}
-          </ul>
-          {query.data?.data?.items.length === 0 && (
-            <p className='text-sm text-muted-foreground'>{t('evidenceFiles.empty')}</p>
-          )}
-        </ItQueryState>
-      )}
+      <ItQueryState query={query}>
+        <ul className='divide-y divide-border/60'>
+          {query.data?.data?.items.map((file) => (
+            <li key={file.id} className='flex min-w-0 flex-wrap items-center justify-between gap-3 py-3 text-sm'>
+              <div className='min-w-0 flex-1'>
+                <p className='truncate' title={file.fileName}>
+                  {file.fileName}
+                </p>
+                <p className='text-muted-foreground'>{t(`evidenceFiles.stages.${file.stage}`)}</p>
+                <p className='text-right font-mono text-xs tabular-nums'>{formatDateTime(file.attachedAt)}</p>
+              </div>
+              <button
+                type='button'
+                className={itButtonClass}
+                disabled={link.isPending || query.isFetching}
+                aria-busy={link.isPending && link.variables === file.id}
+                onClick={() => link.mutate(file.id)}
+              >
+                {t('evidenceFiles.download')}
+              </button>
+            </li>
+          ))}
+        </ul>
+        {query.data?.data?.items.length === 0 && (
+          <p className='text-sm text-muted-foreground'>{t('evidenceFiles.empty')}</p>
+        )}
+      </ItQueryState>
     </section>
   )
 }

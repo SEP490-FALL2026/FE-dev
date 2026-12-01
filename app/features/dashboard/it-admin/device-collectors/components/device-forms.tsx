@@ -12,6 +12,7 @@ import { useDeviceActivationList } from '~/shared/api/generated/operations/devic
 import { deviceCreate } from '~/shared/api/generated/operations/devices/device-create'
 import { deviceHolderChange } from '~/shared/api/generated/operations/devices/device-holder-change'
 import { deviceRetire } from '~/shared/api/generated/operations/devices/device-retire'
+import { usePlanList } from '~/shared/api/generated/operations/plans/plan-list'
 import { ItField, ItFormDialog, itInputClass } from '../../shared/components/it-form'
 import { ItDirectoryLookup } from '../../shared/components/it-directory-lookup'
 import { useDeviceFeedback } from '../hooks/use-device-feedback'
@@ -23,6 +24,7 @@ export function DeviceCreateDialog({ onClose }: { onClose: () => void }) {
   const { t: translatePlaceholder } = useTranslation('itPlaceholders')
   const access = useDeviceAccess()
   const [departmentId, setDepartmentId] = useState('')
+  const [bundledPlanIds, setBundledPlanIds] = useState<string[]>([])
   const [draft, setDraft] = useState({
     deviceType: DeviceCreateBodyDtoDeviceType.LAP,
     hostname: '',
@@ -32,6 +34,11 @@ export function DeviceCreateDialog({ onClose }: { onClose: () => void }) {
     handedOverOn: '',
     collectorInstalled: false
   })
+  const plans = usePlanList(
+    { provisioningType: 'K4', page: 1, pageSize: 100 },
+    { query: { enabled: access.authorized, retry: false } }
+  )
+  const bundledPlans = (plans.data?.data?.items ?? []).filter((plan) => plan.keyBinding === 'DEVICE_BUNDLED')
   const feedback = useDeviceFeedback(undefined, undefined, onClose)
   const canCreate =
     access.authorized && (!draft.holderEmployeeId || access.managedDepartments.some((item) => item.id === departmentId))
@@ -55,6 +62,7 @@ export function DeviceCreateDialog({ onClose }: { onClose: () => void }) {
         mutation.mutate({
           ...body,
           ...(serialNumber.trim() ? { serialNumber: serialNumber.trim() } : {}),
+          ...(bundledPlanIds.length ? { bundledPlanIds } : {}),
           ...(holderEmployeeId
             ? { holderEmployeeId, collectorInstalled, ...(handedOverOn ? { handedOverOn } : {}) }
             : {})
@@ -97,6 +105,38 @@ export function DeviceCreateDialog({ onClose }: { onClose: () => void }) {
           onChange={(event) => setDraft({ ...draft, serialNumber: event.target.value })}
         />
       </ItField>
+      {bundledPlans.length > 0 && (
+        <fieldset className='space-y-2 rounded-md border border-border p-3'>
+          <legend className='px-1 text-sm font-medium'>{translate('bundledPlans')}</legend>
+          <p className='text-xs text-muted-foreground'>{translate('bundledPlansHint')}</p>
+          <div className='max-h-48 space-y-1 overflow-y-auto'>
+            {bundledPlans.map((plan) => {
+              const checked = bundledPlanIds.includes(plan.id)
+              return (
+                <label key={plan.id} className='flex min-h-10 items-center gap-2 text-sm'>
+                  <input
+                    type='checkbox'
+                    checked={checked}
+                    disabled={!checked && bundledPlanIds.length >= 20}
+                    onChange={(event) =>
+                      setBundledPlanIds((current) =>
+                        event.target.checked
+                          ? current.includes(plan.id)
+                            ? current
+                            : [...current, plan.id]
+                          : current.filter((item) => item !== plan.id)
+                      )
+                    }
+                  />
+                  <span>
+                    {plan.applicationName} · {plan.name}
+                  </span>
+                </label>
+              )
+            })}
+          </div>
+        </fieldset>
+      )}
       <ItDirectoryLookup
         departments={access.managedDepartments}
         onSelectDepartment={setDepartmentId}

@@ -13,23 +13,25 @@ import type { InvoiceDraft } from './invoice-fields'
 const POLL_INTERVAL_MS = 3_000
 const POLL_MAX_DURATION_MS = 5 * 60 * 1_000
 
-const FIELD_TO_DRAFT: readonly [keyof InvoiceReadingResponseDtoDataReadingResultFields, keyof InvoiceDraft][] = [
+const FIELD_TO_DRAFT: readonly [
+  keyof InvoiceReadingResponseDtoDataReadingResultFields,
+  Exclude<keyof InvoiceDraft, 'paymentSource'>
+][] = [
   ['vendorInvoiceNumber', 'number'],
   ['issuedOn', 'issuedOn'],
   ['servicePeriodMonth', 'month'],
   ['quantity', 'quantity'],
   ['unitPriceOriginal', 'unitPrice'],
   ['currency', 'currency'],
-  ['netAmount', 'netAmount'],
-  ['deductibleTax', 'deductibleTax'],
-  ['nonDeductibleTax', 'nonDeductibleTax'],
-  ['paymentSource', 'paymentSource']
+  ['netAmount', 'netAmount']
 ]
 
-function extractDraftPatch(fields: InvoiceReadingResponseDtoDataReadingResultFields) {
+function extractDraftPatch(fields: InvoiceReadingResponseDtoDataReadingResultFields, lineCount: number) {
   const patch: Partial<InvoiceDraft> = {}
   const needsCheck: (keyof InvoiceDraft)[] = []
+  const multiLine = lineCount > 1
   for (const [sourceKey, draftKey] of FIELD_TO_DRAFT) {
+    if (multiLine && (draftKey === 'quantity' || draftKey === 'unitPrice')) continue
     const entry = fields[sourceKey]
     if (!entry) continue
     if (entry.status === 'NEEDS_CHECK') {
@@ -38,11 +40,7 @@ function extractDraftPatch(fields: InvoiceReadingResponseDtoDataReadingResultFie
     }
     if (entry.status !== 'VERIFIED') continue
     if (entry.value != null && entry.value !== '') {
-      if (draftKey === 'paymentSource') {
-        if (entry.value === 'COMPANY_CARD' || entry.value === 'IT_ADVANCE') patch.paymentSource = entry.value
-      } else {
-        patch[draftKey] = String(entry.value)
-      }
+      patch[draftKey] = String(entry.value)
     }
   }
   return { patch, needsCheck }
@@ -130,7 +128,10 @@ export function InvoiceAiReading({
     if (!reading || reading.status !== 'COMPLETED' || !reading.result) return
     if (appliedReadingId.current === reading.id) return
     appliedReadingId.current = reading.id
-    const { patch, needsCheck: flagged } = extractDraftPatch(reading.result.fields)
+    const { patch, needsCheck: flagged } = extractDraftPatch(
+      reading.result.fields,
+      reading.result.lines?.length ?? 0
+    )
     const keys = Object.keys(patch)
     setAppliedCount(keys.length)
     setNeedsCheck(flagged)
