@@ -66,7 +66,14 @@ export const financeRequests = {
     info: 'Thông tin yêu cầu',
     reason: 'Lý do của người gửi',
     term: 'Thời gian dùng',
-    months: '{{count}} tháng'
+    months: '{{count}} tháng',
+    vendorChargeUntilRenewal: 'Phí nhà cung cấp đến kỳ gia hạn',
+    vendorChargeUntilDate: '{{amount}} đến {{until}} ({{mode}})',
+    vendorChargeTierStep: '{{seats}} suất mỗi bậc',
+    vendorChargeModes: {
+      ONE_OFF: 'Trả một lần',
+      MONTHLY: 'Theo tháng'
+    }
   },
   check: {
     title: 'Kiểm ngân sách',

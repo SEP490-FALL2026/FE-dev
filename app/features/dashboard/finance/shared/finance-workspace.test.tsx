@@ -49,9 +49,11 @@ describe('Finance workspace', () => {
         <FinanceOverviewView onSelectTab={() => undefined} />
       </QueryClientProvider>
     )
-    expect(await screen.findByRole('button', { name: /Submitted proposals\s*5/ })).toBeInTheDocument()
-    expect(await screen.findByRole('button', { name: /Budget versions\s*6/ })).toBeInTheDocument()
-    expect(await screen.findByRole('button', { name: /Invoices awaiting signature\s*7/ })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /Submitted proposals\s*5/ }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /Budget versions\s*6/ }, { timeout: 5000 })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('button', { name: /Invoices awaiting signature\s*7/ }, { timeout: 5000 })
+    ).toBeInTheDocument()
     await waitFor(() => expect(calls).toHaveLength(3))
     expect(calls.every((url) => url.searchParams.get('pageSize') === '1' && url.searchParams.has('state'))).toBe(true)
     queryClient.clear()

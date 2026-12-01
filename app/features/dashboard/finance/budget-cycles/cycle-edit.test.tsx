@@ -11,7 +11,7 @@ const vnd = (amount: string) => ({ amount, currency: 'VND' })
 describe('Budget cycle edit', () => {
   const previousAdapter = apiClient.defaults.adapter
   let requests: InternalAxiosRequestConfig[] = []
-  let status = 'NOT_PUBLISHED'
+  let status = 'OPEN'
 
   const reply = (config: InternalAxiosRequestConfig, data: unknown) => ({
     config,
@@ -25,20 +25,16 @@ describe('Budget cycle edit', () => {
     submissionDeadline: '2026-11-02',
     decisionDeadline: '2026-12-02',
     annualCeiling: vnd('500000000'),
-    sharedPoolReserve: null,
+    sharedPoolReserve: vnd('50000000'),
+    available: vnd('450000000'),
     priorities: null,
     status,
-    openedAt: '2026-10-01T00:00:00Z',
-    publishedAt: null,
-    firstPublishedAt: null,
-    allocated: vnd('0'),
-    unallocated: vnd('500000000'),
-    ceilings: {}
+    openedAt: status === 'DRAFT' ? null : '2026-10-01T00:00:00Z'
   })
 
   beforeEach(async () => {
     requests = []
-    status = 'NOT_PUBLISHED'
+    status = 'OPEN'
     await setAppLanguage('en', false)
     apiClient.defaults.adapter = async (config) => {
       requests.push(config)
@@ -85,13 +81,13 @@ describe('Budget cycle edit', () => {
       </QueryClientProvider>
     )
 
-  it('edits an unpublished cycle and sends only what changed, with a reason for a new ceiling', async () => {
+  it('edits an open cycle and sends only what changed, with a reason for a new ceiling', async () => {
     mount()
     fireEvent.click(await screen.findByRole('button', { name: 'Edit cycle' }))
     const ceiling = screen.getByDisplayValue('500,000,000')
     fireEvent.change(ceiling, { target: { value: '600000000' } })
     expect(screen.getByRole('button', { name: 'Save changes' })).toBeDisabled()
-    fireEvent.change(screen.getByLabelText(/Reason for the new ceiling/), { target: { value: 'Leadership raised it' } })
+    fireEvent.change(screen.getByLabelText(/Reason for the new amount/), { target: { value: 'Leadership raised it' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
     await waitFor(() => expect(requests.some((request) => request.method === 'patch')).toBe(true))
     const patch = requests.find((request) => request.method === 'patch')
@@ -102,19 +98,29 @@ describe('Budget cycle edit', () => {
     })
   })
 
-  it('locks the cycle once it is published: no edit, no ceilings change, no second publication', async () => {
-    status = 'PUBLISHED'
+  it('marks shared-pool reserve aria-invalid when it exceeds the annual ceiling', async () => {
     mount()
-    expect(await screen.findByText(/The cycle is published: its details/)).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Edit cycle' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Publish department ceilings' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Save division' })).toBeNull()
-    expect((screen.getByLabelText('Reserve for shared software') as HTMLInputElement).disabled).toBe(true)
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit cycle' }))
+    const reserve = screen.getByDisplayValue('50,000,000')
+    fireEvent.change(reserve, { target: { value: '600000000' } })
+    expect(reserve).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByRole('button', { name: 'Save changes' })).toBeDisabled()
   })
 
-  it('offers the publication while the cycle is not published', async () => {
+  it('locks the cycle once it is locked: no edit, no open or delete', async () => {
+    status = 'LOCKED'
     mount()
-    expect(await screen.findByRole('button', { name: 'Publish department ceilings' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Save division' })).toBeTruthy()
+    expect(await screen.findByText(/The cycle locked after the submission deadline/)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Edit cycle' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Open cycle' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Delete draft' })).toBeNull()
+  })
+
+  it('offers opening and deleting while the cycle is in draft', async () => {
+    status = 'DRAFT'
+    mount()
+    expect(await screen.findByRole('button', { name: 'Open cycle' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Delete draft' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Edit cycle' })).toBeTruthy()
   })
 })

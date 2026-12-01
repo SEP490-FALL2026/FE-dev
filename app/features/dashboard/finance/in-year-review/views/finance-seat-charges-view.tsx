@@ -199,7 +199,25 @@ export function FinanceSeatChargesView() {
                       {
                         key: 'subscription',
                         label: translate('seats.subscription'),
-                        render: (line) => subscriptionName(line.subscriptionId)
+                        render: (line) => (
+                          <div className='space-y-1'>
+                            <div>{subscriptionName(line.subscriptionId)}</div>
+                            {(line.flags?.NO_PRICE || line.flags?.NO_QUANTITY) && (
+                              <div className='flex flex-wrap gap-1'>
+                                {line.flags.NO_PRICE && (
+                                  <span className='inline-flex items-center rounded-md bg-warning/15 px-1.5 py-0.5 text-[11px] font-medium text-warning-ink ring-1 ring-warning/30 ring-inset'>
+                                    {translate('seats.poolFlags.NO_PRICE')}
+                                  </span>
+                                )}
+                                {line.flags.NO_QUANTITY && (
+                                  <span className='inline-flex items-center rounded-md bg-warning/15 px-1.5 py-0.5 text-[11px] font-medium text-warning-ink ring-1 ring-warning/30 ring-inset'>
+                                    {translate('seats.poolFlags.NO_QUANTITY')}
+                                  </span>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        )
                       },
                       {
                         key: 'paid',

@@ -33,9 +33,10 @@ interface Props {
   onBack: () => void
   onOpenInvoice?: (invoiceId: string) => void
   onOpenRequest?: (requestId: string) => void
+  onOpenSubscription?: (subscriptionId: string) => void
 }
 
-export function PurchaseInvoiceDetail({ id, onBack, onOpenInvoice, onOpenRequest }: Props) {
+export function PurchaseInvoiceDetail({ id, onBack, onOpenInvoice, onOpenRequest, onOpenSubscription }: Props) {
   const { t: translate, i18n } = useTranslation('financePurchases')
   const query = usePurchaseInvoiceGet(id)
   const invoice = query.data?.data
@@ -158,11 +159,47 @@ export function PurchaseInvoiceDetail({ id, onBack, onOpenInvoice, onOpenRequest
                         <FinanceButton variant='ghost' onClick={() => onOpenRequest(invoice.requestId as string)}>
                           {translate('invoice.openRequest')}
                         </FinanceButton>
+                      ) : invoice.subscriptionId && onOpenSubscription ? (
+                        <FinanceButton
+                          variant='ghost'
+                          onClick={() => onOpenSubscription(invoice.subscriptionId as string)}
+                        >
+                          {translate('invoice.openSubscription')}
+                        </FinanceButton>
                       ) : (
                         translate(`invoice.linkKinds.${invoice.linkKind}`)
                       )
                     }
                   />
+                  {invoice.subscriptionId && (
+                    <Row
+                      label={translate('invoice.subscriptionId')}
+                      value={
+                        onOpenSubscription ? (
+                          <FinanceButton
+                            variant='ghost'
+                            onClick={() => onOpenSubscription(invoice.subscriptionId as string)}
+                          >
+                            <span className='font-mono text-xs'>{invoice.subscriptionId}</span>
+                          </FinanceButton>
+                        ) : (
+                          <span className='font-mono text-xs'>{invoice.subscriptionId}</span>
+                        )
+                      }
+                    />
+                  )}
+                  {invoice.seatPurchaseId && (
+                    <Row
+                      label={translate('invoice.seatPurchaseId')}
+                      value={<span className='font-mono text-xs'>{invoice.seatPurchaseId}</span>}
+                    />
+                  )}
+                  {invoice.licenseLotId && (
+                    <Row
+                      label={translate('invoice.licenseLotId')}
+                      value={<span className='font-mono text-xs'>{invoice.licenseLotId}</span>}
+                    />
+                  )}
                   <Row
                     label={translate('invoice.chargedTo')}
                     value={

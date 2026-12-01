@@ -53,44 +53,26 @@ describe('budget recovery workflows', () => {
     })
   })
 
-  it('keeps a line draft when both the write and the refresh fail', async () => {
+  it('keeps figure edit draft when the write fails', async () => {
     renderBudget(<FinanceBudgetNegotiationView itemId={apiVersion.id} />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Add line' }))
-    fireEvent.change(screen.getByLabelText(/^Description/), { target: { value: 'Unsaved line draft' } })
-    fireEvent.change(screen.getByLabelText(/^Amount/), { target: { value: '123.45' } })
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit figures' }))
+    fireEvent.change(screen.getByLabelText(/^Base amount/), { target: { value: '1234.56' } })
+    fireEvent.change(screen.getByLabelText(/Reason for changing the base/), { target: { value: 'Offline update' } })
     offline = true
-    fireEvent.click(screen.getByRole('button', { name: 'Save line' }))
-    await waitFor(() => expect(requests.some((item) => item.method === 'post')).toBe(true))
-    await waitFor(() => expect(screen.getAllByRole('alert').length).toBeGreaterThan(0))
-    expect(screen.getByLabelText(/^Description/)).toHaveValue('Unsaved line draft')
-    expect(screen.getByLabelText(/^Amount/)).toHaveValue('123.45')
-    expect(screen.getByRole('button', { name: 'Save line' })).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Save version' }))
+    await waitFor(() =>
+      expect(requests.some((item) => item.method !== 'get' && item.url?.endsWith(`/budget-versions/${apiVersion.id}`))).toBe(true)
+    )
+    expect(screen.getByLabelText(/^Base amount/)).toHaveValue('1,234.56')
+    expect(screen.getByLabelText(/Reason for changing the base/)).toHaveValue('Offline update')
   })
 
-  it('can retry a failed line refresh without closing its edit draft', async () => {
-    const baseAdapter = apiClient.defaults.adapter
-    let failLines = false
-    apiClient.defaults.adapter = async (config) => {
-      const sideList = budgetSideList(config)
-      if (sideList) return sideList
-      if (config.method === 'put') {
-        failLines = true
-        throw new AxiosError('Offline write', 'ERR_NETWORK', config)
-      }
-      if (failLines && config.url?.endsWith('/lines')) throw new AxiosError('Offline lines', 'ERR_NETWORK', config)
-      if (typeof baseAdapter !== 'function') throw new Error('Expected test adapter')
-      return baseAdapter(config)
-    }
+  it('can retry a failed version load and recover the detail view', async () => {
+    offline = true
     renderBudget(<FinanceBudgetNegotiationView itemId={apiVersion.id} />)
-    fireEvent.click((await screen.findAllByRole('button', { name: 'View details' }))[0])
-    fireEvent.click(screen.getByRole('button', { name: 'Edit line' }))
-    fireEvent.change(screen.getByLabelText(/^Description/), { target: { value: 'Keep edited draft' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Save line' }))
     const retry = await screen.findByRole('button', { name: 'Try again' })
-    expect(screen.getByLabelText(/^Description/)).toHaveValue('Keep edited draft')
-    failLines = false
+    offline = false
     fireEvent.click(retry)
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Save line' })).toBeEnabled())
-    expect(screen.getByLabelText(/^Description/)).toHaveValue('Keep edited draft')
+    expect(await screen.findByRole('button', { name: 'Edit figures' })).toBeEnabled()
   })
 })

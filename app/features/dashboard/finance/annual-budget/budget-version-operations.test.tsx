@@ -11,7 +11,6 @@ import {
   budgetSideList,
   apiVersion,
   budgetTestLanguage,
-  exactMoney,
   renderBudget
 } from './budget-test-fixtures'
 
@@ -86,10 +85,6 @@ describe('budget version API operations', () => {
   const mountHistory = () => renderBudget(<FinanceVersionHistoryView itemId='version-1' onSelectTab={selectTab} />)
   const write = (suffix: string) =>
     requests.find((request) => request.method !== 'get' && request.url?.endsWith(suffix))
-  async function openLine() {
-    await screen.findAllByText('API plan line')
-    fireEvent.click(screen.getAllByRole('button', { name: 'View details' })[0])
-  }
   it('updates figures with exact decimals and invalidates the version', async () => {
     mount()
     fireEvent.click(await screen.findByRole('button', { name: 'Edit figures' }))
@@ -111,51 +106,11 @@ describe('budget version API operations', () => {
     await screen.findAllByText('Engineering API')
     expect(screen.queryByRole('button', { name: 'Create revision' })).not.toBeInTheDocument()
   })
-  it('adds a line using the generated lines body', async () => {
+  it('does not expose removed planned-line controls on envelope budget versions', async () => {
     mount()
-    fireEvent.click(await screen.findByRole('button', { name: 'Add line' }))
-    fireEvent.change(screen.getByLabelText(/^Description/), { target: { value: 'New planned tool' } })
-    fireEvent.change(screen.getByLabelText(/^Amount/), { target: { value: exactMoney.amount } })
-    fireEvent.click(screen.getByRole('button', { name: 'Save line' }))
-    await waitFor(() => expect(write('/version-1/lines')).toBeDefined())
-    expect(JSON.parse(write('/version-1/lines')?.data).lines[0]).toMatchObject({
-      description: 'New planned tool',
-      amount: { amount: exactMoney.amount }
-    })
-  })
-  it('updates the selected position and clears nullable plan fields', async () => {
-    mount()
-    await openLine()
-    fireEvent.click(screen.getByRole('button', { name: 'Edit line' }))
-    fireEvent.change(screen.getByLabelText('Seats'), { target: { value: '' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Save line' }))
-    await waitFor(() => expect(write('/version-1/lines/1')).toBeDefined())
-    expect(JSON.parse(write('/version-1/lines/1')?.data)).toMatchObject({
-      seats: null,
-      planId: null,
-      amount: { amount: exactMoney.amount }
-    })
-  })
-  it('does not offer purchase window changes on approved lines', async () => {
-    currentVersion = { ...apiVersion, state: 'APPROVED' }
-    mount()
-    await openLine()
-    expect(screen.queryByRole('button', { name: 'Move purchase window' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Purchase window history' })).not.toBeInTheDocument()
-  })
-  it('uploads multipart data and presents partial import results', async () => {
-    mount()
-    fireEvent.click(await screen.findByRole('button', { name: 'Import lines' }))
-    fireEvent.change(screen.getByLabelText(/^Import lines/, { selector: 'input' }), {
-      target: { files: [new File(['description,amount\nTool,100'], 'budget.csv', { type: 'text/csv' })] }
-    })
-    const uploadForm = screen.getByRole('button', { name: 'Upload file' }).closest('form')
-    if (!uploadForm) throw new Error('Import form is missing')
-    fireEvent.submit(uploadForm)
-    await waitFor(() => expect(write('/version-1/imports')).toBeDefined())
-    expect(write('/version-1/imports')?.data).toBeInstanceOf(FormData)
-    expect((write('/version-1/imports')?.data as FormData).get('file')).toBeInstanceOf(File)
-    expect(await screen.findByText('Added 2 lines; rejected 1 rows.')).toBeTruthy()
+    await screen.findAllByText('Engineering API')
+    expect(screen.queryByRole('button', { name: 'Add line' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Import lines' })).not.toBeInTheDocument()
   })
   it('opens the history on its own screen instead of a drawer', async () => {
     mount()

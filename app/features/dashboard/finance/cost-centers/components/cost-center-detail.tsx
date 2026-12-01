@@ -108,6 +108,11 @@ export function CostCenterDetail({
                   </dd>
                 </div>
               </FinanceStatGrid>
+              {currentBudget.noPriceRightCount > 0 && (
+                <p role='status' className='text-sm text-warning-ink'>
+                  {translateCommon('budgetCosts.noPriceRights', { count: currentBudget.noPriceRightCount })}
+                </p>
+              )}
             </div>
           ) : (
             <FinanceEmpty message={translate('noBudgetForYear', { year: year ?? '—' })} />

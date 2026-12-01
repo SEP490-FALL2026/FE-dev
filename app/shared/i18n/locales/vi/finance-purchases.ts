@@ -61,6 +61,9 @@ export const financePurchases: Translation<typeof english> = {
   },
   errors: {
     lotAlreadyInvoiced: 'Lô khóa này đã có hóa đơn. Hãy tải lại danh sách hóa đơn trước khi tiếp tục.',
+    numberTaken: 'Nhà cung cấp này đã có hóa đơn trùng số.',
+    noPlace: 'Không có nơi ghi nhận ngân sách hoặc kho dùng chung phù hợp cho hóa đơn này.',
+    seatPurchaseInvoiced: 'Đợt mua thêm suất này đã có hóa đơn.',
     sameDecider: 'Bạn là người nộp hóa đơn này nên phải có người khác ký.',
     notSubmitted: 'Hóa đơn không còn chờ quyết định. Danh sách đã được tải lại.',
     alreadyClosed: 'Hồ sơ đã đóng. Danh sách đã được tải lại.',
@@ -141,6 +144,10 @@ export const financePurchases: Translation<typeof english> = {
     spendAmount: 'Thực chi khi ký',
     linkedTo: 'Gắn với',
     openRequest: 'Mở yêu cầu',
+    openSubscription: 'Mở thuê bao',
+    subscriptionId: 'Mã thuê bao',
+    seatPurchaseId: 'Mã đợt mua thêm suất',
+    licenseLotId: 'Mã lô bản quyền',
     chargedTo: 'Trung tâm chi phí chịu',
     chargedCostCenter: 'Trung tâm chi phí của phòng giữ quyền',
     chargedNone: {
@@ -202,6 +209,7 @@ export const financePurchases: Translation<typeof english> = {
     onInvoice: 'Trên hóa đơn',
     expectedRequest: 'Số đã duyệt',
     expectedSubscription: 'Số đã mua',
+    expectedLicenseLot: 'Lô bản quyền',
     quantityRow: 'Số lượng',
     unitPriceRow: 'Đơn giá gốc',
     vndNote:

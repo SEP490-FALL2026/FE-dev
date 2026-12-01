@@ -32,7 +32,7 @@ describe('BudgetVersionForm validation', () => {
     const onSubmit = mount()
     expect(screen.queryByLabelText(/Quarter/)).toBeNull()
     save()
-    expect(onSubmit).toHaveBeenCalledWith({ base: { amount: '1000' }, reserve: { amount: '100' } })
+    expect(onSubmit).toHaveBeenCalledWith({ base: { amount: '1000' } })
   })
 
   it('requires a reason when the base of an existing version changes', async () => {

@@ -82,7 +82,9 @@ describe('Finance vendor tax contract integration', () => {
     mount()
     fireEvent.click(await screen.findByRole('button', { name: financeSettings.declareProfile }))
     const dialog = screen.getByRole('dialog', { name: financeSettings.declareProfile })
-    fireEvent.change(within(dialog).getByLabelText(new RegExp(financeSettings.taxGroup)), { target: { value: 'T3' } })
+    const groupInput = within(dialog).getByLabelText(new RegExp(financeSettings.taxGroup))
+    fireEvent.focus(groupInput)
+    fireEvent.click(await within(dialog).findByRole('option', { name: financeSettings.enum.T3 }))
     fireEvent.change(within(dialog).getByLabelText(labelStart(financeSettings.ratePercent)), {
       target: { value: '8.5000' }
     })
@@ -100,8 +102,9 @@ describe('Finance vendor tax contract integration', () => {
     await screen.findByRole('button', { name: financeSettings.declareProfile })
     expect(requests.some((request) => request.url?.endsWith('/tax-estimate'))).toBe(false)
     fireEvent.change(screen.getByLabelText(labelStart(financeSettings.netAmount)), { target: { value: '100.0001' } })
-    await screen.findByRole('option', { name: 'USD' })
-    fireEvent.change(screen.getByLabelText(labelStart(financeSettings.currency)), { target: { value: 'USD' } })
+    const currencyInput = screen.getByLabelText(labelStart(financeSettings.currency))
+    fireEvent.focus(currencyInput)
+    fireEvent.click(await screen.findByRole('option', { name: 'USD' }))
     fireEvent.click(screen.getByRole('button', { name: financeSettings.estimate }))
     await waitFor(() =>
       expect(requests.find((request) => request.url?.endsWith('/tax-estimate'))?.params).toEqual({

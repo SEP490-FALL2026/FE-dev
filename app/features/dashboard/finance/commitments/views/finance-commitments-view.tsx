@@ -31,6 +31,7 @@ export function FinanceCommitmentsView({
   const [state, setState] = useState<'HELD' | 'RELEASED' | 'EXPENSED' | ''>('HELD')
   const [year, setYear] = useState<string>(String(new Date().getFullYear()))
   const [attached, setAttached] = useState<'' | 'true' | 'false'>('')
+  const [crossCheckOnly, setCrossCheckOnly] = useState(false)
 
   const costCenters = useCostCenterList({ pageSize: 100 })
 
@@ -45,7 +46,10 @@ export function FinanceCommitmentsView({
     year: parsedYear
   })
 
-  const commitments = query.data?.items ?? []
+  const allCommitments = query.data?.items ?? []
+  const commitments = crossCheckOnly
+    ? allCommitments.filter((item) => item.flags?.includes('APPROVED_DESPITE_CROSS_CHECK'))
+    : allCommitments
   const pagination = query.data?.pagination
 
   return (
@@ -102,6 +106,18 @@ export function FinanceCommitmentsView({
               <option value=''>{translate('all')}</option>
               <option value='true'>{translate('commitmentsList.attachedYes')}</option>
               <option value='false'>{translate('commitmentsList.attachedNo')}</option>
+            </FinanceSelect>
+          </FinanceField>
+        </div>
+
+        <div className='sm:w-56'>
+          <FinanceField label={translate('commitmentsList.crossCheckFilter')}>
+            <FinanceSelect
+              value={crossCheckOnly ? 'APPROVED_DESPITE_CROSS_CHECK' : ''}
+              onChange={(e) => setCrossCheckOnly(e.target.value === 'APPROVED_DESPITE_CROSS_CHECK')}
+            >
+              <option value=''>{translate('all')}</option>
+              <option value='APPROVED_DESPITE_CROSS_CHECK'>{translate('commitmentsList.crossCheckOnly')}</option>
             </FinanceSelect>
           </FinanceField>
         </div>
@@ -171,7 +187,15 @@ export function FinanceCommitmentsView({
               label: translate('status'),
               render: (item) => (
                 <div className='space-y-1'>
-                  <FinanceStatus value={item.state} />
+                  <div className='flex flex-wrap items-center gap-1'>
+                    <FinanceStatus value={item.state} />
+                    {item.flags?.includes('APPROVED_DESPITE_CROSS_CHECK') && (
+                      <FinanceStatus
+                        value='PENDING'
+                        label={translateFinance('commitmentFlags.APPROVED_DESPITE_CROSS_CHECK')}
+                      />
+                    )}
+                  </div>
                   {item.hasDiscrepancy && (
                     <div className='text-xs font-medium text-danger'>{translate('commitmentsList.discrepancy')}</div>
                   )}

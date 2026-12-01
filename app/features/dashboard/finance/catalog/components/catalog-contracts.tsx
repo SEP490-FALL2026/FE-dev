@@ -110,6 +110,9 @@ function ContractDetail({ id, name, onClose }: { id: string; name: string; onClo
   const none = translate('unavailable')
   const day = (value: string | null | undefined) => formatDay(value, i18n.language)
   const truncated = contract?.truncated
+  const documents = (contract?.documents ?? []).filter(
+    (document) => document.purpose !== 'PROVISIONING_EVIDENCE' && document.purpose !== 'ACCESS_CUT_EVIDENCE'
+  )
 
   return (
     <FinanceDrawer title={contract?.name ?? name} onClose={onClose}>
@@ -154,11 +157,11 @@ function ContractDetail({ id, name, onClose }: { id: string; name: string; onClo
               />
             </FinanceSection>
             <FinanceSection title={translate('contracts.documents')}>
-              {contract.documents.length === 0 ? (
+              {documents.length === 0 ? (
                 <FinanceEmpty message={translate('contracts.noDocuments')} />
               ) : (
                 <ul className='divide-y divide-border/60 rounded-lg border border-border/70'>
-                  {contract.documents.map((document) => (
+                  {documents.map((document) => (
                     <li key={document.id} className='flex flex-wrap items-center justify-between gap-3 px-4 py-2.5'>
                       <span className='min-w-0 text-sm wrap-break-word'>{document.fileName}</span>
                       <FinanceButton variant='ghost' disabled={link.isPending} onClick={() => link.mutate(document.id)}>
