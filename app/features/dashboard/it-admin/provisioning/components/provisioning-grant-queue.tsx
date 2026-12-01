@@ -74,6 +74,7 @@ function GrantDialog({
     getSubscriptionListQueryKey()
   ])
   const mutation = useMutation({
+    retry: false,
     mutationFn: () =>
       provisioningTaskGrant({
         ...draft,

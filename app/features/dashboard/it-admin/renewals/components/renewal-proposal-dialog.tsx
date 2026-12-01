@@ -64,7 +64,7 @@ export function RenewalProposalDialog({
     ],
     onClose
   )
-  const mutation = useSubscriptionRenewalPropose({ mutation: feedback })
+  const mutation = useSubscriptionRenewalPropose({ mutation: { ...feedback, retry: false } })
   const cancel = choice === RenewalChoice.CANCEL && outcome === RenewalOutcome.AS_DECIDED
   const needsPeriod =
     !!choice &&

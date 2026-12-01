@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLicenseLotList } from '~/shared/api/generated/operations/license-lots'
-import { useMeGet } from '~/shared/api/generated/operations/me/me-get'
 import { ItQueryState, ItEmpty } from '../../shared/components/it-query-state'
 import { ItPagination } from '../../shared/components/it-pagination'
 import { itButtonClass } from '../../shared/components/it-form'
 import { useDashboardFormat } from '../../../dashboard-ui'
-import { CatalogKeyVault } from './catalog-key-vault'
+import { LicenseLotDetail } from '../../shared/components/license-lot-detail'
 
 /** The existing K4 inventory reads purchases as license lots in wave 3. */
 export function CatalogLicenseLots({ planId }: { planId: string }) {
@@ -16,14 +15,13 @@ export function CatalogLicenseLots({ planId }: { planId: string }) {
   const [page, setPage] = useState(1)
   const [selected, setSelected] = useState('')
   const query = useLicenseLotList({ planId, page, pageSize: 20 })
-  const me = useMeGet()
   if (selected)
     return (
       <section className='space-y-4'>
         <button type='button' className={itButtonClass} onClick={() => setSelected('')}>
           {t('detailBack')}
         </button>
-        <CatalogKeyVault licenseLotId={selected} />
+        <LicenseLotDetail id={selected} />
       </section>
     )
   return (
@@ -49,12 +47,7 @@ export function CatalogLicenseLots({ planId }: { planId: string }) {
                 </div>
               ))}
             </dl>
-            <button
-              type='button'
-              className={itButtonClass}
-              disabled={!me.data?.data?.employee.id || me.data.data.employee.id !== lot.responsibleItAdminEmployeeId}
-              onClick={() => setSelected(lot.id)}
-            >
+            <button type='button' className={itButtonClass} onClick={() => setSelected(lot.id)}>
               {common('stock.openKeys')}
             </button>
           </article>

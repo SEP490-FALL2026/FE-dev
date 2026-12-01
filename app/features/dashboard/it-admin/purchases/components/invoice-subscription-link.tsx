@@ -52,7 +52,9 @@ export function InvoiceSubscriptionLink({
     purchases.isSuccess &&
     !query.isFetching &&
     !purchases.isFetching &&
-    !me.isFetching
+    !me.isFetching &&
+    (!link.seatPurchaseId || purchases.data?.some((item) => item.id === link.seatPurchaseId) === true) &&
+    (!link.subscriptionLineIds || link.subscriptionLineIds.every((id) => lines?.some((line) => line.id === id)))
   useEffect(() => {
     onReady(ready)
   }, [ready, onReady])

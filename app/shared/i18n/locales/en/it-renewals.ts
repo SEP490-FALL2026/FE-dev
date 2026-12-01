@@ -78,6 +78,8 @@ export const itRenewals = {
   noticePeriodDays: 'Notice period (days)',
   daysPlaceholder: 'e.g. 30',
   autoRenew: 'Automatic renewal',
+  autoRenewEnabled: 'This period renews automatically unless an adjustment is recorded.',
+  autoRenewDisabled: 'This period ends without an automatic renewal.',
   allowsMidTermReduction: 'Mid-term seat reduction allowed',
   period: 'Current period',
   seatsInUse: 'Assigned seats',

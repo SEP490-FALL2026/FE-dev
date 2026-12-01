@@ -10,7 +10,7 @@ export const itPlaceholders = {
   workspaceEmail: 'Ví dụ: quan-tri@congty.vn',
   searchApp: 'Gõ tên phần mềm để tìm',
   searchEmployee: 'Gõ tên hoặc email để tìm',
-  searchDevice: 'Gõ mã thiết bị hoặc tên máy để tìm',
+  searchDevice: 'Nhập mã tài sản hoặc tên máy',
   searchContract: 'Gõ số hợp đồng hoặc nhà cung cấp để tìm',
   note: 'Ví dụ: Phòng đã chuyển sang công cụ khác từ đầu tháng',
   reason: 'Ví dụ: Thiết bị bị mất, cần vô hiệu hóa ngay',

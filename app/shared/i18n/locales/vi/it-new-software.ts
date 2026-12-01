@@ -32,7 +32,7 @@ export const itNewSoftware = {
     total: '{{count}} yêu cầu',
     users: '{{count}} người dùng',
     missing: 'Thiếu {{count}} trường',
-    sla: 'SLA {{days}} ngày làm việc',
+    sla: 'Thời hạn xử lý {{days}} ngày làm việc',
     actionable: 'Có thể thẩm định',
     viewOnly: 'Chỉ xem',
     open: 'Xem thẩm định',
@@ -84,7 +84,7 @@ export const itNewSoftware = {
     ANNUAL: 'Hàng năm',
     UPFRONT_ONCE: 'Trả trước một lần'
   },
-  queueUnavailable: 'API hiện tại chưa cung cấp hàng đợi thẩm định. Nhập mã yêu cầu có sẵn để xem và thẩm định.',
+  queueUnavailable: 'Hệ thống hiện tại chưa cung cấp hàng đợi thẩm định. Nhập mã yêu cầu có sẵn để xem và thẩm định.',
   requestId: 'ID yêu cầu',
   lookup: 'Mở thẩm định',
   refresh: 'Tải lại',

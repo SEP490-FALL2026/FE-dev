@@ -9,7 +9,15 @@ import {
 import { licenseKeyReveal } from '~/shared/api/generated/operations/license-keys/license-key-reveal'
 import { licenseKeyImport } from '~/shared/api/generated/operations/license-keys/license-key-import'
 import type { ImportResponseDtoData } from '~/shared/api/generated/model'
-import { licenseLotKeyImport, useLicenseLotGet } from '~/shared/api/generated/operations/license-lots'
+import type { KeyPageResponseDtoDataItemsItem } from '~/shared/api/generated/model/license-keys'
+import {
+  licenseLotKeyImport,
+  useLicenseLotGet,
+  getLicenseLotGetQueryKey,
+  getLicenseLotListQueryKey
+} from '~/shared/api/generated/operations/license-lots'
+import { getStockSummaryListQueryKey } from '~/shared/api/generated/operations/stock-summary/stock-summary-list'
+import { getGrantQueueListQueryKey } from '~/shared/api/generated/operations/grant-queue/grant-queue-list'
 import { useMeGet } from '~/shared/api/generated/operations/me/me-get'
 import { useAdminRetryDelay } from '~/shared/lib/use-retry-delay'
 import { ItQueryState, ItEmpty } from '../../shared/components/it-query-state'
@@ -18,12 +26,14 @@ import { ItField, ItFormDialog, itInputClass, itButtonClass } from '../../shared
 import { useItMutationFeedback } from '../../shared/hooks/use-it-mutation-feedback'
 import { CatalogKeyStatus } from '../enums/license-key-status'
 import { ItPendingIcon } from '../../shared/components/it-pending-icon'
+import { LicenseKeyCapDialog } from './license-key-cap-dialog'
 export function CatalogKeyVault({ subscriptionId, licenseLotId }: { subscriptionId?: string; licenseLotId?: string }) {
   const { t: translate } = useTranslation('itCatalog')
   const { t: common } = useTranslation('itAdmin')
   const [page, setPage] = useState(1)
   const [secret, setSecret] = useState<{ id: string; value: string }>()
   const [revealId, setRevealId] = useState<string>()
+  const [capKey, setCapKey] = useState<KeyPageResponseDtoDataItemsItem>()
   const [text, setText] = useState('')
   const [result, setResult] = useState<ImportResponseDtoData>()
   const revealEpoch = useRef(0)
@@ -40,11 +50,20 @@ export function CatalogKeyVault({ subscriptionId, licenseLotId }: { subscription
   const me = useMeGet()
   const canImport =
     !licenseLotId ||
-    (!!me.data?.data?.employee.id &&
+    (me.isSuccess &&
+      !me.isFetching &&
+      me.data?.data?.roles?.includes('IT_ADMIN') === true &&
+      !!me.data?.data?.employee.id &&
       me.data.data.employee.id === lot.data?.data?.responsibleItAdminEmployeeId &&
       !lot.isFetching &&
       !lot.isError)
-  const feedback = useItMutationFeedback([getLicenseKeyListQueryKey()])
+  const feedback = useItMutationFeedback([
+    getLicenseKeyListQueryKey(),
+    getLicenseLotListQueryKey(),
+    getStockSummaryListQueryKey(),
+    getGrantQueueListQueryKey(),
+    ...(licenseLotId ? [getLicenseLotGetQueryKey(licenseLotId)] : [])
+  ])
   useEffect(() => {
     const hideWhenBackgrounded = () => {
       if (document.hidden) clearSecret()
@@ -129,26 +148,49 @@ export function CatalogKeyVault({ subscriptionId, licenseLotId }: { subscription
                   {translate(`keyStates.${Object.hasOwn(CatalogKeyStatus, key.status) ? key.status : 'UNKNOWN'}`, {
                     defaultValue: translate('unknown')
                   })}
+                  {typeof key.maxActivations === 'number' && (
+                    <>
+                      {' '}
+                      ·{' '}
+                      {translate('keyCap.usage', {
+                        used: key.activationsUsed ?? 0,
+                        max: key.maxActivations,
+                        open: key.openActivations ?? 0
+                      })}
+                    </>
+                  )}
+                  {key.capReached && (
+                    <span className='ml-2 inline-flex rounded bg-warning/15 px-1.5 py-0.5 text-warning-ink'>
+                      {translate('keyCap.capReached')}
+                    </span>
+                  )}
                 </p>
               </div>
-              <button
-                className={itButtonClass}
-                disabled={reveal.isPending || retrySeconds > 0}
-                aria-busy={reveal.isPending}
-                onClick={() => {
-                  if (secret?.id === key.id) clearSecret()
-                  else {
-                    clearSecret()
-                    setRevealId(key.id)
-                  }
-                }}
-              >
-                {retrySeconds > 0
-                  ? common('retryIn', { count: retrySeconds })
-                  : translate(
-                      secret?.id === key.id ? 'keys.hide' : reveal.isPending ? 'keys.revealing' : 'keys.reveal'
-                    )}
-              </button>
+              <div className='flex flex-wrap gap-2'>
+                {canImport && !key.withdrawnAt && typeof key.maxActivations === 'number' && key.updatedAt && (
+                  <button type='button' className={itButtonClass} onClick={() => setCapKey(key)}>
+                    {translate('keyCap.raiseButton')}
+                  </button>
+                )}
+                <button
+                  className={itButtonClass}
+                  disabled={reveal.isPending || retrySeconds > 0}
+                  aria-busy={reveal.isPending}
+                  onClick={() => {
+                    if (secret?.id === key.id) clearSecret()
+                    else {
+                      clearSecret()
+                      setRevealId(key.id)
+                    }
+                  }}
+                >
+                  {retrySeconds > 0
+                    ? common('retryIn', { count: retrySeconds })
+                    : translate(
+                        secret?.id === key.id ? 'keys.hide' : reveal.isPending ? 'keys.revealing' : 'keys.reveal'
+                      )}
+                </button>
+              </div>
             </article>
           ))}
           {query.data?.data?.items.length === 0 && <ItEmpty />}
@@ -225,6 +267,9 @@ export function CatalogKeyVault({ subscriptionId, licenseLotId }: { subscription
         >
           <p className='text-sm'>{translate('keys.revealConfirm')}</p>
         </ItFormDialog>
+      )}
+      {capKey && (
+        <LicenseKeyCapDialog licenseKey={capKey} licenseLotId={licenseLotId} onClose={() => setCapKey(undefined)} />
       )}
     </div>
   )

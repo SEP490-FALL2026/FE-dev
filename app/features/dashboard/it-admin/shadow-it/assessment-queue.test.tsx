@@ -45,10 +45,20 @@ it('lists server assessment rows, pages on the server and opens an explicit requ
         }
       })
     }),
+    http.get('*/api/v1/access-requests/:id', () => HttpResponse.json({ success: true, data: null })),
     http.get('*/api/v1/access-requests/:id/assessment', ({ params }) => {
       lookup = String(params.id)
       return HttpResponse.json({ success: true, data: null })
     }),
+    http.get('*/api/v1/assessment-queue/departments', () =>
+      HttpResponse.json({
+        success: true,
+        data: {
+          items: [{ department: { id: 'dept-1', name: 'Engineering', code: 'ENG' }, waiting: 1 }],
+          pagination: { page: 1, pageSize: 20, totalItems: 1, totalPages: 1 }
+        }
+      })
+    ),
     http.get('*/api/v1/me', () => HttpResponse.json({ success: true, data: { roles: ['IT_ADMIN'] } }))
   )
   render(
@@ -56,6 +66,7 @@ it('lists server assessment rows, pages on the server and opens an explicit requ
       <ItShadowItView />
     </QueryClientProvider>
   )
+  fireEvent.click(await screen.findByRole('button', { name: /Engineering/ }))
   expect(await screen.findByText('New drawing tool')).toBeInTheDocument()
   expect(screen.getByText('View only')).toBeInTheDocument()
   expect(lookup).toBe('')

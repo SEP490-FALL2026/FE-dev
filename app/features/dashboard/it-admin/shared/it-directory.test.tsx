@@ -5,10 +5,12 @@ import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest'
 import { setAppLanguage } from '~/shared/i18n/i18n'
 import { ItDirectoryLookup } from './components/it-directory-lookup'
+
 const server = setupServer()
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
 afterEach(() => server.resetHandlers())
 afterAll(() => server.close())
+
 it('lazily selects an active department then a working technical member by real IDs', async () => {
   await setAppLanguage('en', false)
   const calls: string[] = []
@@ -41,10 +43,11 @@ it('lazily selects an active department then a working technical member by real 
     </QueryClientProvider>
   )
   expect(calls).toEqual([])
-  fireEvent.click(screen.getByRole('button', { name: 'Browse people' }))
-  fireEvent.click(await screen.findByRole('button', { name: /Engineering/ }))
-  expect(await screen.findByRole('button', { name: /Working Person/ })).toBeInTheDocument()
-  expect(screen.queryByRole('button', { name: /Left Person/ })).not.toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', { name: /Working Person/ }))
+  fireEvent.click(screen.getByRole('combobox', { name: 'Department' }))
+  fireEvent.click(await screen.findByRole('option', { name: /Engineering/ }))
+  fireEvent.click(screen.getByRole('combobox', { name: 'Employee' }))
+  expect(await screen.findByRole('option', { name: /Working Person/ })).toBeInTheDocument()
+  expect(screen.queryByRole('option', { name: /Left Person/ })).not.toBeInTheDocument()
+  fireEvent.click(screen.getByRole('option', { name: /Working Person/ }))
   expect(select).toHaveBeenCalledWith('employee-1')
 })

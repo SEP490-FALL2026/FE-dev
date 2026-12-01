@@ -7,31 +7,69 @@ import { ItPurchaseDocumentsView } from './views/it-purchase-documents-view'
 
 vi.mock('~/shared/api/mutator/custom-axios', () => ({ customAxios: vi.fn() }))
 const request = vi.mocked(customAxios)
-const id = '11111111-1111-4111-8111-111111111111'
+const contractId = '11111111-1111-4111-8111-111111111111'
+const documentId = '22222222-2222-4222-8222-222222222222'
+
 beforeEach(async () => {
   vi.resetAllMocks()
   await setAppLanguage('en', false)
-  request.mockImplementation(async (config) =>
-    config.url?.includes('/contracts/')
-      ? { data: { contract: { id, name: 'Annual design agreement', createdAt: '2026-11-06T10:00:00Z' } } }
-      : { data: { document: { id, fileName: 'Agreement.pdf', status: 'READY', sizeBytes: 500, contractId: id } } }
-  )
+  request.mockImplementation(async (config) => {
+    if (config.url?.endsWith('/contracts')) {
+      return {
+        data: {
+          items: [
+            {
+              id: contractId,
+              name: 'Annual design agreement',
+              status: 'ACTIVE',
+              vendor: { id: 'vendor-1', name: 'Design Vendor' }
+            }
+          ],
+          pagination: { page: 1, pageSize: 20, totalItems: 1, totalPages: 1 }
+        }
+      }
+    }
+    if (config.url?.includes(`/contracts/${contractId}`)) {
+      return {
+        data: {
+          contract: {
+            id: contractId,
+            name: 'Annual design agreement',
+            createdAt: '2026-11-06T10:00:00Z',
+            subscriptions: [],
+            documents: [
+              { id: documentId, fileName: 'Agreement.pdf', purpose: 'CONTRACT', status: 'READY', sizeBytes: 500 }
+            ]
+          }
+        }
+      }
+    }
+    return {
+      data: {
+        document: {
+          id: documentId,
+          fileName: 'Agreement.pdf',
+          status: 'READY',
+          sizeBytes: 500,
+          contractId
+        }
+      }
+    }
+  })
 })
 
-it.each([
-  ['Contract ID', 'Open contract', 'Annual design agreement'],
-  ['Document ID', 'Open document', 'Agreement.pdf']
-])('opens %s as a separate view and returns to lookup', async (field, action, heading) => {
+it('opens a contract and its attached document as separate views and returns cleanly', async () => {
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <ItPurchaseDocumentsView />
     </QueryClientProvider>
   )
-  fireEvent.change(screen.getByLabelText(field), { target: { value: id } })
-  fireEvent.click(screen.getByRole('button', { name: action }))
-  expect(await screen.findByRole('heading', { name: heading })).toBeInTheDocument()
-  expect(screen.queryByRole('button', { name: 'Open contract' })).not.toBeInTheDocument()
-  expect(screen.queryByRole('button', { name: 'Open document' })).not.toBeInTheDocument()
+  fireEvent.click(await screen.findByRole('button', { name: 'Open contract' }))
+  expect(await screen.findByRole('heading', { name: 'Annual design agreement' })).toBeInTheDocument()
+  fireEvent.click(await screen.findByRole('button', { name: 'Open document' }))
+  expect(await screen.findByRole('heading', { name: 'Agreement.pdf' })).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: 'Back' }))
-  expect(screen.getByRole('button', { name: action })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'Annual design agreement' })).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+  expect(await screen.findByRole('button', { name: 'Open contract' })).toBeInTheDocument()
 })

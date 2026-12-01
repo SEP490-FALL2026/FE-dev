@@ -20,7 +20,14 @@ beforeEach(async () => {
   await setAppLanguage('en', false)
   request.mockImplementation(async (config) => {
     if (config.method === 'POST') return { data: {} }
-    if (config.url?.endsWith('/me')) return { data: { roles: ['IT_ADMIN'] } }
+    if (config.url?.endsWith('/me')) return { data: { roles: ['IT_ADMIN'], employee: { id: 'it-1' } } }
+    if (config.url?.endsWith('/departments'))
+      return {
+        data: {
+          items: [{ id: 'dept-1', itAdmin: { usable: true, employeeId: 'it-1' }, itSubstitute: null }],
+          pagination: { totalPages: 1 }
+        }
+      }
     if (config.url?.endsWith('/it-admins'))
       return {
         data: {
@@ -34,6 +41,8 @@ beforeEach(async () => {
     if (config.url?.endsWith('/case-1'))
       return {
         data: {
+          id: 'case-1',
+          department: { id: 'dept-1', name: 'Engineering' },
           employee: { id: 'departing-employee', fullName: 'Departing employee' },
           state: caseState,
           accessBlocked,
@@ -89,11 +98,11 @@ function mount() {
   )
 }
 async function openCancellation() {
-  fireEvent.click(
-    await screen.findByRole('button', {
-      name: group ? 'Close departing employee’s line' : 'Cancel request for departure'
-    })
-  )
+  const openButton = await screen.findByRole('button', {
+    name: group ? 'Close departing employee’s line' : 'Cancel request for departure'
+  })
+  await waitFor(() => expect(openButton).toBeEnabled())
+  fireEvent.click(openButton)
   const dialog = screen.getByRole('dialog')
   fireEvent.change(within(dialog).getByLabelText('Reason'), { target: { value: '  Employee left  ' } })
   fireEvent.change(within(dialog).getByLabelText('Rollback / invitation recovery evidence (optional)'), {
@@ -177,7 +186,9 @@ it('shows the plan instructions and paid-period access without any data handover
 
 it('records the mailbox lock (1b) after 1a with an optional note', async () => {
   mount()
-  fireEvent.click(await screen.findByRole('button', { name: 'Record mailbox lock (1b)' }))
+  const openButton = await screen.findByRole('button', { name: 'Record mailbox lock (1b)' })
+  await waitFor(() => expect(openButton).toBeEnabled())
+  fireEvent.click(openButton)
   const dialog = screen.getByRole('dialog')
   fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm' }))
   await waitFor(() => expect(request.mock.calls.some(([config]) => config.method === 'POST')).toBe(true))
@@ -217,24 +228,19 @@ it('shows a case closed by the system without any action buttons', async () => {
   }
   mount()
   expect(await screen.findByText(/Closed by the system on/)).toBeInTheDocument()
-  expect(screen.getByText(/Recorded by the system from the last K1 revocation checklist/)).toBeInTheDocument()
+  expect(
+    screen.getByText(/Recorded by the system from the last personal-account revocation checklist/)
+  ).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Record mailbox lock (1b)' })).not.toBeInTheDocument()
 })
 
-it('hands every IT responsibility of a leaving IT Admin to another IT Admin', async () => {
+it('shows IT responsibility handover as read-only because only Super Admin may transfer it', async () => {
   caseOverrides = { itHandover: { state: 'PENDING', subscriptions: 3, applications: 1, handedOver: null } }
   mount()
   expect(await screen.findByText('Still in their name: 3 subscriptions, 1 applications')).toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', { name: 'Hand over responsibilities' }))
-  const dialog = screen.getByRole('dialog')
-  fireEvent.click(await within(dialog).findByRole('combobox'))
-  expect(screen.queryByRole('option', { name: /Departing employee/ })).not.toBeInTheDocument()
-  fireEvent.click(screen.getByRole('option', { name: /Other IT Admin/ }))
-  fireEvent.click(within(dialog).getByRole('button', { name: 'Hand over' }))
-  await waitFor(() => expect(request.mock.calls.some(([config]) => config.method === 'POST')).toBe(true))
-  const post = request.mock.calls.find(([config]) => config.method === 'POST')![0]
-  expect(post.url).toContain('/offboarding-cases/case-1/it-admin-handover')
-  expect(post.data).toStrictEqual({ toItAdminEmployeeId: 'it-2' })
+  expect(screen.queryByRole('button', { name: 'Hand over responsibilities' })).not.toBeInTheDocument()
+  expect(screen.getByText(/Only a Super Admin/)).toBeInTheDocument()
+  expect(request.mock.calls.some(([config]) => config.url?.includes('/it-admin-handover'))).toBe(false)
 })
 
 it('opens revocations while access is blocked before the employee leaves and sends only the new strict body', async () => {

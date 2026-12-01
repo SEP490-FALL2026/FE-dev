@@ -12,3 +12,10 @@ it('makes the shared stock workspace accessible from navigation', () => {
   const tabs: string[] = itAdminMenuItems.flatMap((item) => item.children ?? []).map((item) => item.key)
   expect(tabs).toContain('shared-stock')
 })
+it.each(['personal-requests', 'personal-software-request'])(
+  'exposes IT self-service %s in its own navigation',
+  (tab) => {
+    expect(isValidItAdminTab(tab)).toBe(true)
+    expect(itAdminMenuItems.flatMap((item) => item.children ?? []).map((item) => item.key)).toContain(tab)
+  }
+)

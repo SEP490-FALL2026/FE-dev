@@ -19,6 +19,7 @@ export type TicketDecisionAnalysisResponseDtoDataAnalysis = {
   /** @nullable */
   analysisId: string | null
   level: TicketDecisionAnalysisResponseDtoDataAnalysisLevel
+  levelLabel?: string
   modelStatus: TicketDecisionAnalysisResponseDtoDataAnalysisModelStatus
   simulated: boolean
   provisional: boolean

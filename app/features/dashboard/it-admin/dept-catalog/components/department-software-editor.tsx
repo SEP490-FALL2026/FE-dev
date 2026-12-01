@@ -12,9 +12,11 @@ import { ItQueryState, ItEmpty } from '../../shared/components/it-query-state'
 import { ItPagination } from '../../shared/components/it-pagination'
 import { ItField, ItFormDialog, itInputClass } from '../../shared/components/it-form'
 import { useItMutationFeedback } from '../../shared/hooks/use-it-mutation-feedback'
+import { useItWorkAccess } from '../../shared/hooks/use-it-work-access'
 
 export function DepartmentSoftwareEditor({ departmentId, onClose }: { departmentId: string; onClose: () => void }) {
   const { t } = useTranslation('itDepartmentSoftware')
+  const access = useItWorkAccess(departmentId)
   const { t: translatePlaceholder } = useTranslation('itPlaceholders')
   const { draft, setDraft, search, page, setPage } = useCatalogSearch()
   const [changes, setChanges] = useState<Record<string, { checked: boolean; applicationId: string }>>({})
@@ -49,6 +51,7 @@ export function DepartmentSoftwareEditor({ departmentId, onClose }: { department
     ...Object.keys(removedApplications).filter((id) => removedApplications[id])
   ]
   const ready =
+    access.canAct &&
     existing.isSuccess &&
     !existing.isFetching &&
     !plans.isFetching &&

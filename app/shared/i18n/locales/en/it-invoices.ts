@@ -1,8 +1,41 @@
 export const itInvoices = {
+  responsibleHint:
+    'Only the responsible IT administrator may submit this invoice. Responsible employee: {{id}}. Ask Super Admin to change responsibility if needed.',
   seatPurchase: 'Linked seat purchase',
   periodInvoice: 'Subscription period invoice',
   coveredLines: 'Invoice subscription lines',
   coveredLinesHint: 'Leave unselected when the invoice covers all lines.',
+  aiReading: {
+    action: 'Read invoice fields automatically',
+    reading: 'Reading invoice…',
+    hint: 'Automatically extracts fields from uploaded PDF invoices (PNG/JPEG photos are not supported yet). Always review extracted fields before previewing and submitting.',
+    simulatedBadge: 'Simulated — not AI',
+    applied: 'Auto-filled {{count}} verified fields from the invoice. Please review before previewing.',
+    noFields: 'No verified fields could be auto-filled. Please enter the details manually.',
+    needsCheck: 'Fields needing manual verification and entry: {{fields}}',
+    truncated: 'The invoice text was truncated; please verify all amounts against the original file.',
+    notReadable:
+      'This PDF invoice could not be read automatically (it may be a scanned file). Please enter the details manually.',
+    failed: 'Automatic invoice reading failed. You can still enter the details manually.',
+    disabled: 'Automatic invoice reading is currently disabled. Please enter the details manually.',
+    rateLimited: 'You have reached the limit of 20 invoice readings per hour. Please enter the details manually.',
+    fileTooLarge: 'The PDF exceeds the 5 MiB limit for automatic reading. Please enter the details manually.',
+    providerUnavailable:
+      'The invoice reading service is temporarily unavailable. You can retry later or enter the details manually.',
+    timedOut: 'Automatic invoice reading timed out after 5 minutes. Please enter the details manually.',
+    linesTitle: 'Extracted invoice line items (for manual reference)',
+    lineDescription: 'Description',
+    lineQuantity: 'Quantity',
+    lineUnitPrice: 'Unit price',
+    lineAmount: 'Amount',
+    linePeriod: 'Period',
+    checks: {
+      LINE_AMOUNT_MISMATCH: 'Line amounts do not match quantity and unit price.',
+      SUBTOTAL_MISMATCH: 'Subtotal does not match the sum of line items.',
+      TOTAL_MISMATCH: 'Total amount does not match net amount plus tax.',
+      FUTURE_ISSUE_DATE: 'The invoice issue date is in the future.'
+    }
+  },
   title: 'Purchase invoices',
   subtitle: 'Submit an invoice after each purchase and follow returned invoices and periods without one.',
   vnd: 'Vietnamese dong',
@@ -47,7 +80,7 @@ export const itInvoices = {
   amount: 'Amount before tax',
   due: 'Submission deadline',
   sourceHint:
-    'One invoice belongs to one approved request or one subscription. Submitting does not grant access or confirm payment.',
+    'Link one invoice to one request, subscription period, seat purchase or license lot. Access provisioning does not wait for Finance confirmation.',
   hints: {
     number: 'Enter the invoice number printed by the vendor.',
     issuedOn: 'Enter the date printed on the invoice.',
@@ -67,7 +100,12 @@ export const itInvoices = {
     CONFIRMED: 'Confirmed by Finance',
     RETURNED: 'Returned for correction'
   },
-  labels: { NEW_PURCHASE: 'New purchase', PERIOD: 'Paid period', RENEWAL: 'Renewal' },
+  labels: {
+    NEW_PURCHASE: 'New purchase',
+    PERIOD: 'Paid period',
+    RENEWAL: 'Renewal',
+    SEAT_PURCHASE: 'Additional seats'
+  },
   matches: { MATCHED: 'Quantity and price match', PRICE_QUANTITY_EXCEPTION: 'Quantity or price needs review' },
   flags: {
     NO_EXPECTED_AMOUNT: 'No expected amount for comparison',

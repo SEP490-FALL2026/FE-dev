@@ -1,26 +1,18 @@
 import { useTranslation } from 'react-i18next'
-import {
-  getDepartmentTransferGetQueryKey,
-  useDepartmentTransferGet
-} from '~/shared/api/generated/operations/department-transfers/department-transfer-get'
-import { getDepartmentTransferListQueryKey } from '~/shared/api/generated/operations/department-transfers/department-transfer-list'
-import { useMeGet } from '~/shared/api/generated/operations/me/me-get'
+import { useDepartmentTransferGet } from '~/shared/api/generated/operations/department-transfers/department-transfer-get'
 import { formatMoney, moneyFromMinor } from '~/shared/lib/money'
 import { useDashboardFormat } from '../../../dashboard-ui'
 import { ItQueryState, ItEmpty } from '../../shared/components/it-query-state'
 import { itButtonClass } from '../../shared/components/it-form'
 import { ItHandoverPanel } from '../../shared/components/it-handover-panel'
 import { TransferPhase } from '../enums/transfer-phase'
-import { TransferStatus } from '../enums/transfer-status'
 import { TransferOldRights } from './transfer-old-rights'
 
 export function TransferDetail({ id, onBack }: { id: string; onBack: () => void }) {
   const { t: translate, i18n } = useTranslation('itTransfers')
   const { formatDate, formatDateTime } = useDashboardFormat()
   const query = useDepartmentTransferGet(id)
-  const me = useMeGet()
   const transfer = query.data?.data
-  const isItAdmin = !me.isError && (me.data?.data?.roles.includes('IT_ADMIN') ?? false)
   return (
     <section className='space-y-5'>
       <div className='flex flex-wrap justify-between gap-3'>
@@ -113,20 +105,7 @@ export function TransferDetail({ id, onBack }: { id: string; onBack: () => void 
               outcomes={transfer.snapshot?.after?.rights ?? []}
               snapshotOn={transfer.snapshot?.before?.takenOn ?? null}
             />
-            {transfer.itHandover && (
-              <ItHandoverPanel
-                source={{ kind: 'transfer', id }}
-                handover={transfer.itHandover}
-                leavingEmployeeId={transfer.employee.id}
-                canAct={
-                  isItAdmin &&
-                  !query.isFetching &&
-                  transfer.status !== TransferStatus.CANCELLED &&
-                  (transfer.status === TransferStatus.EFFECTIVE || me.data?.data?.employee.id === transfer.employee.id)
-                }
-                invalidates={[getDepartmentTransferGetQueryKey(id), getDepartmentTransferListQueryKey()]}
-              />
-            )}
+            {transfer.itHandover && <ItHandoverPanel handover={transfer.itHandover} />}
           </>
         ) : (
           <ItEmpty />

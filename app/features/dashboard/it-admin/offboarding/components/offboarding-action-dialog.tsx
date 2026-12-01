@@ -11,6 +11,7 @@ import { useOffboardingCaseOpenRevocations } from '~/shared/api/generated/operat
 import { useAccessRequestCancelForDeparture } from '~/shared/api/generated/operations/access-requests/access-request-cancel-for-departure'
 import { useAccessRequestLineCloseForDeparture } from '~/shared/api/generated/operations/group-requests/access-request-line-close-for-departure'
 import { ItField, ItFormDialog, itInputClass } from '../../shared/components/it-form'
+import { refreshItWorkAccess } from '../../shared/hooks/use-it-work-access'
 
 export type OffboardingAction = {
   caseId: string
@@ -18,7 +19,15 @@ export type OffboardingAction = {
 } & (
   { kind: 'lock' | 'revoke' | 'mailbox' } | { kind: 'cancel'; requestId: string; employeeId: string; group: boolean }
 )
-export function OffboardingActionDialog({ action, onClose }: { action: OffboardingAction; onClose: () => void }) {
+export function OffboardingActionDialog({
+  action,
+  canAct,
+  onClose
+}: {
+  action: OffboardingAction
+  canAct: boolean
+  onClose: () => void
+}) {
   const { t: translate } = useTranslation('itOffboarding')
   const { t: translateError } = useTranslation('itAdmin')
   const { t: translatePlaceholder } = useTranslation('itPlaceholders')
@@ -33,7 +42,7 @@ export function OffboardingActionDialog({ action, onClose }: { action: Offboardi
   const closeLine = useAccessRequestLineCloseForDeparture()
   const pending = lock.isPending || revoke.isPending || mailbox.isPending || cancel.isPending || closeLine.isPending
   async function submit() {
-    if (sending.current || pending || (['lock', 'cancel'].includes(action.kind) && !note.trim())) return
+    if (!canAct || sending.current || pending || (['lock', 'cancel'].includes(action.kind) && !note.trim())) return
     sending.current = true
     try {
       if (action.kind === 'lock') await lock.mutateAsync({ id: action.caseId, data: { note: note.trim() } })
@@ -70,6 +79,7 @@ export function OffboardingActionDialog({ action, onClose }: { action: Offboardi
       onClose()
     } catch (error) {
       recordAdminRetryDelay(client, error)
+      if (['notInCharge', 'employeeNotStarted'].includes(getItError(error).key)) await refreshItWorkAccess(client)
       if (getItError(error).key === 'forbidden')
         await client.fetchQuery({ ...getMeGetQueryOptions(), staleTime: 0, retry: false }).catch(() => undefined)
       toast.error(translateError(`errors.${getItError(error).key}`), { id: 'it-offboarding-action' })
@@ -89,7 +99,7 @@ export function OffboardingActionDialog({ action, onClose }: { action: Offboardi
       pending={pending}
       onClose={onClose}
       submitLabel={translate('confirm')}
-      submitDisabled={['lock', 'cancel'].includes(action.kind) && !note.trim()}
+      submitDisabled={!canAct || (['lock', 'cancel'].includes(action.kind) && !note.trim())}
       onSubmit={(event) => {
         event.preventDefault()
         void submit()

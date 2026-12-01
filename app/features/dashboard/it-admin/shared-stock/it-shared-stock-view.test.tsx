@@ -72,8 +72,26 @@ it('lets the responsible IT select a K4 lot and import its keys', async () => {
       ])
     ),
     http.get('*/api/v1/license-lots/lot-4', () =>
-      HttpResponse.json({ data: { id: 'lot-4', responsibleItAdminEmployeeId: 'it-1' } })
+      HttpResponse.json({
+        data: {
+          id: 'lot-4',
+          plan: { id: 'p4', name: 'Pro' },
+          purchasedOn: '2026-11-29',
+          licenseCount: 5,
+          assigned: 2,
+          free: 3,
+          keysInStore: 0,
+          grantable: 0,
+          unitPrice: { amount: '500000', currency: 'VND' },
+          purpose: 'STOCK',
+          contract: null,
+          responsibleItAdminEmployeeId: 'it-1',
+          updatedAt: '2026-12-01T01:00:00Z'
+        }
+      })
     ),
+    http.get('*/api/v1/plans/p4', () => HttpResponse.json({ data: { id: 'p4', applicationId: 'a1' } })),
+    http.get('*/api/v1/applications/a1', () => HttpResponse.json({ data: { vendor: { id: 'vendor' } } })),
     http.get('*/api/v1/license-keys', () =>
       HttpResponse.json({ success: true, data: { items: [], pagination: { totalItems: 0 }, summary: {} } })
     ),

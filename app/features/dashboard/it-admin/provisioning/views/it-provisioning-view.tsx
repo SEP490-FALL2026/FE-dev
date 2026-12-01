@@ -26,6 +26,9 @@ import { ProvisioningInvoiceAction } from '../components/provisioning-invoice-ac
 import { TaskStatus } from '../enums/task-status'
 import { TaskChannel } from '../enums/task-channel'
 import { TaskScope } from '../enums/task-scope'
+import { ProvisioningEvidenceFiles } from '../components/provisioning-evidence-files'
+import { TicketReference } from '~/entities/request/tickets/ticket-reference'
+import { RequestReply } from '~/entities/request/tickets/request-reply'
 
 export function ItProvisioningView({
   initialTaskId,
@@ -60,9 +63,9 @@ export function ItProvisioningView({
   const task = detail.data?.data?.task
   const claimedByMe = !!task?.claimedBy && actorIds.includes(task.claimedBy)
   const requestQuery = useAccessRequestGet(task?.requestId ?? '', {
-    query: { enabled: authorized && task?.kind === 'GRANT' && task.status === TaskStatus.FAILED && !!task.requestId }
+    query: { enabled: authorized && !!selectedTask && !!task?.requestId, retry: false }
   })
-  const requestData = requestQuery.data?.data
+  const requestData = !requestQuery.isError ? requestQuery.data?.data : undefined
   const request = requestData && 'request' in requestData ? requestData.request : undefined
   const withdrawn = !requestQuery.isError && !requestQuery.isFetching && !!request?.withdrawal
   const actions = task
@@ -161,6 +164,13 @@ export function ItProvisioningView({
                 <p className='text-sm'>
                   {translate('doneWhen')}: {translate(`doneValues.${task.doneWhen}`)}
                 </p>
+              )}
+              <ProvisioningEvidenceFiles key={task.id} taskId={task.id} />
+              {task.requestId && (
+                <ItQueryState query={requestQuery}>
+                  <TicketReference reference={request?.ticketRef} />
+                  <RequestReply reply={request?.latestReply} />
+                </ItQueryState>
               )}
               {task.evidence && (
                 <div>

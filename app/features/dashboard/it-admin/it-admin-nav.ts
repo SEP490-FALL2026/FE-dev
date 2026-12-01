@@ -38,16 +38,28 @@ export type ItAdminSubMenuItem = {
     | 'renewals'
     | 'catalogPlans'
     | 'departmentSoftware'
+    | 'workspaces'
+    | 'personalRequests'
+    | 'personalSoftwareRequest'
 }
 export type ItAdminMenuItem = {
   children?: readonly ItAdminSubMenuItem[]
   directTabKey?: ItAdminTabKey
   icon: LucideIcon
   key: string
-  translationKey: 'overview' | 'licenses' | 'usageSources' | 'optimize' | 'deptCatalog'
+  translationKey: 'overview' | 'licenses' | 'usageSources' | 'optimize' | 'deptCatalog' | 'selfService'
 }
 export const itAdminMenuItems: readonly ItAdminMenuItem[] = [
   { key: 'overview', directTabKey: 'overview', icon: LayoutDashboard, translationKey: 'overview' },
+  {
+    key: 'self-service',
+    icon: FileText,
+    translationKey: 'selfService',
+    children: [
+      { key: 'personal-requests', icon: FileText, translationKey: 'personalRequests' },
+      { key: 'personal-software-request', icon: FileText, translationKey: 'personalSoftwareRequest' }
+    ]
+  },
   {
     key: 'licenses',
     icon: PackageCheck,
@@ -87,6 +99,7 @@ export const itAdminMenuItems: readonly ItAdminMenuItem[] = [
     translationKey: 'deptCatalog',
     children: [
       { key: 'dept-catalog', icon: Layers, translationKey: 'catalogPlans' },
+      { key: 'workspaces', icon: Layers, translationKey: 'workspaces' },
       { key: 'department-software', icon: Layers, translationKey: 'departmentSoftware' }
     ]
   }

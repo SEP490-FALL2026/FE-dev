@@ -8,6 +8,7 @@ import { getAssessmentQueueListQueryKey } from '~/shared/api/generated/operation
 import { getSubscriptionRenewalListQueryKey } from '~/shared/api/generated/operations/subscription-renewals/subscription-renewal-list'
 import { getPlanWarningListQueryKey } from '~/shared/api/generated/operations/plan-terms/plan-warning-list'
 import { getItError } from './it-errors'
+import { refreshItWorkAccess } from './use-it-work-access'
 
 export function useItMutationFeedback(queryKeys: readonly QueryKey[], onSuccess?: () => void) {
   const queryClient = useQueryClient()
@@ -45,7 +46,7 @@ export function useItMutationFeedback(queryKeys: readonly QueryKey[], onSuccess?
           query.queryKey.some(
             (part) =>
               typeof part === 'string' &&
-              /\/api\/v1\/(offboarding-cases|department-transfers|stock-summary|license-assignments|subscriptions|provisioning-tasks|grant-queue|assignment-expiry-queue|service-account-duties|handover-duties)(\/|$)/.test(
+              /\/api\/v1\/(offboarding-cases|department-transfers|stock-summary|license-assignments|subscriptions|provisioning-tasks|grant-queue|assignment-expiry-queue|service-account-duties|handover-duties|seat-baseline-imports)(\/|$)/.test(
                 part
               )
           ))
@@ -59,6 +60,8 @@ export function useItMutationFeedback(queryKeys: readonly QueryKey[], onSuccess?
     onError: async (error: unknown) => {
       recordAdminRetryDelay(queryClient, error)
       const failure = getItError(error)
+      if (['notInCharge', 'notResponsible', 'employeeNotStarted'].includes(failure.key))
+        await refreshItWorkAccess(queryClient)
       if (failure.key !== 'rateLimit') await invalidate()
       if (failure.key === 'forbidden')
         await queryClient.fetchQuery({ ...getMeGetQueryOptions(), staleTime: 0, retry: false }).catch(() => undefined)

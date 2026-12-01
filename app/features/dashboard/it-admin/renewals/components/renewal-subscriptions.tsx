@@ -8,10 +8,13 @@ import { ItQueryState, ItEmpty } from '../../shared/components/it-query-state'
 import { ItPagination } from '../../shared/components/it-pagination'
 import { itButtonClass } from '../../shared/components/it-form'
 import { RenewalProposalDialog } from './renewal-proposal-dialog'
+import { RenewalMissedAdjustment } from './renewal-missed-adjustment'
 import type { SubscriptionPageResponseDtoDataItemsItem } from '~/shared/api/generated/model/subscriptions'
 
 export function RenewalSubscriptions({ onOpenCase }: { onOpenCase: (id: string) => void }) {
   const { t: translate } = useTranslation('itRenewals')
+  const { t: inventory } = useTranslation('itInventory')
+  const [kpiId, setKpiId] = useState('')
   const { formatDate, formatNumber } = useDashboardFormat()
   const [params, setParams] = useSearchParams()
   const subscriptionId = params.get('subscriptionId') ?? ''
@@ -24,6 +27,15 @@ export function RenewalSubscriptions({ onOpenCase }: { onOpenCase: (id: string) 
   )
   const data = query.data?.data
   const selection = selected ?? linked.data?.data
+  if (kpiId)
+    return (
+      <section className='space-y-4'>
+        <button type='button' className={itButtonClass} onClick={() => setKpiId('')}>
+          {translate('back')}
+        </button>
+        <RenewalMissedAdjustment subscriptionId={kpiId} />
+      </section>
+    )
   if (selection)
     return (
       <RenewalProposalDialog
@@ -70,9 +82,17 @@ export function RenewalSubscriptions({ onOpenCase }: { onOpenCase: (id: string) 
                     {translate(`values.${item.noticeDeadline.source}`, { defaultValue: translate('unknown') })}
                   </dd>
                 </dl>
-                <button type='button' className={itButtonClass} onClick={() => setSelected(item)}>
-                  {translate('propose')}
-                </button>
+                <details>
+                  <summary className={`${itButtonClass} cursor-pointer`}>{inventory('details')}</summary>
+                  <div className='grid gap-2 py-2'>
+                    <button type='button' className={itButtonClass} onClick={() => setSelected(item)}>
+                      {translate('propose')}
+                    </button>
+                    <button type='button' className={itButtonClass} onClick={() => setKpiId(item.id)}>
+                      {inventory('kpi')}
+                    </button>
+                  </div>
+                </details>
               </article>
             ))}
           </div>

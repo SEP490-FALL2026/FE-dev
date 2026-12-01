@@ -6,11 +6,14 @@
  * OpenAPI spec version: 1.0
  */
 import type { TicketNeedDecisionResponseDtoDataResultsItemMismatchesItemFactCode } from './ticketNeedDecisionResponseDtoDataResultsItemMismatchesItemFactCode'
+import type { TicketNeedDecisionResponseDtoDataResultsItemMismatchesItemHeldPlansItem } from './ticketNeedDecisionResponseDtoDataResultsItemMismatchesItemHeldPlansItem'
 
 export type TicketNeedDecisionResponseDtoDataResultsItemMismatchesItem = {
   questionCode: string
   factCode: TicketNeedDecisionResponseDtoDataResultsItemMismatchesItemFactCode
   heldPlanName?: string
+  /** @maxItems 499 */
+  heldPlans?: TicketNeedDecisionResponseDtoDataResultsItemMismatchesItemHeldPlansItem[]
   groupName?: string
   employeeId?: string
 }

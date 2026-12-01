@@ -23,7 +23,13 @@ export function notificationTarget(
       if (uuid(departmentId)) destination.params.departmentId = departmentId
     }
     return destination
-  } else if (!['employee', 'manager', 'finance', 'spending-approver'].includes(role)) return
+  }
+  if (role === 'it-admin') {
+    if (notification.subject?.type === 'PURCHASE_INVOICE' && uuid(notification.subject.id))
+      return { tab: 'purchase-invoices', params: { invoiceId: notification.subject.id } }
+    return
+  }
+  if (!['employee', 'manager', 'finance', 'spending-approver'].includes(role)) return
   const { subject, params, code } = notification
   const id = uuid(subject?.id) ? subject.id : undefined
   const manager = role === 'manager'

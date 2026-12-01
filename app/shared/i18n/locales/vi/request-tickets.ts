@@ -1,6 +1,15 @@
 export const requestTickets = {
   title: 'Phiếu yêu cầu phần mềm',
-  create: 'Xin nhiều gói phần mềm',
+  single: {
+    search: 'Tìm gói',
+    submit: 'Gửi yêu cầu',
+    members: 'Người thụ hưởng',
+    searchMembers: 'Tìm đồng nghiệp',
+    membersHint: 'Chọn 2–10 người. Từng người được kiểm tra trước khi gửi.',
+    removeMember: 'Bỏ người',
+    review: 'Kiểm tra yêu cầu của tôi'
+  },
+  create: 'Đăng ký nhiều gói phần mềm',
   description: 'Chọn tối đa sáu gói trả phí. Mỗi mục có lý do và tiến trình phê duyệt riêng.',
   item: 'Mục {{position}}',
   reference: 'Mục {{position}}/{{count}} · Xem phiếu',
@@ -86,7 +95,7 @@ export const requestTickets = {
     USE_BATCH: 'Mục này cần được quyết qua lô trình duyệt chi',
     NO_SPEND_STEP: 'Không có bước duyệt chi đang mở',
     NOT_CHECKABLE: 'Mục này không còn sẵn sàng để duyệt chi',
-    RECHECKED_RETURNED_TO_REQUESTER: 'Đã trả người xin sau lần kiểm tra ngân sách mới nhất',
+    RECHECKED_RETURNED_TO_REQUESTER: 'Đã trả lại người yêu cầu sau lần kiểm tra ngân sách mới nhất',
     COMMITMENT_NOT_HOLDABLE: 'Chưa giữ được khoản cam kết ngân sách',
     WITHDRAWAL_AFTER_DECISION: 'Đã có quyết định',
     ALREADY_ENDED: 'Mục này đã kết thúc',

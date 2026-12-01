@@ -1,5 +1,14 @@
 export const requestTickets = {
   title: 'Software request ticket',
+  single: {
+    search: 'Search plans',
+    submit: 'Send request',
+    members: 'Beneficiaries',
+    searchMembers: 'Search colleagues',
+    membersHint: 'Choose 2–10 people. Each person is checked before sending.',
+    removeMember: 'Remove person',
+    review: 'Review my requests'
+  },
   create: 'Request several plans',
   description: 'Choose up to six paid plans. Each item keeps its own reason and approval progress.',
   item: 'Item {{position}}',

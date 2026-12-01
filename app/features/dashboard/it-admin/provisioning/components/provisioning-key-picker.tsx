@@ -10,11 +10,13 @@ import { itButtonClass } from '../../shared/components/it-form'
 
 export function ProvisioningKeyPicker({
   subscriptionId,
+  licenseLotId,
   value,
   onChange,
   onValidityChange
 }: {
   subscriptionId: string | null
+  licenseLotId?: string
   value: string
   onChange: (id: string) => void
   onValidityChange: (valid: boolean) => void
@@ -23,22 +25,26 @@ export function ProvisioningKeyPicker({
   const [page, setPage] = useState(1)
   const query = useLicenseKeyList(
     {
-      subscriptionId: subscriptionId ?? '',
+      ...(licenseLotId ? { licenseLotId } : { subscriptionId: subscriptionId ?? '' }),
       status: LicenseKeyListStatus.IN_STORE,
       withdrawn: LicenseKeyListWithdrawn.false,
       page,
       pageSize: 20
     },
-    { query: { enabled: !!subscriptionId } }
+    { query: { enabled: !!(licenseLotId || subscriptionId) } }
   )
   const data = !query.isError ? query.data?.data : undefined
   const keys =
     data?.items.filter(
-      (key) => key.subscriptionId === subscriptionId && key.status === LicenseKeyListStatus.IN_STORE && !key.withdrawnAt
+      (key) =>
+        (licenseLotId ? key.licenseLot?.id === licenseLotId : key.subscriptionId === subscriptionId) &&
+        key.status === LicenseKeyListStatus.IN_STORE &&
+        !key.withdrawnAt
     ) ?? []
-  const valid = !!subscriptionId && !query.isFetching && !query.isError && keys.some((key) => key.id === value)
+  const valid =
+    !!(licenseLotId || subscriptionId) && !query.isFetching && !query.isError && keys.some((key) => key.id === value)
   useEffect(() => onValidityChange(valid), [valid, onValidityChange])
-  if (!subscriptionId)
+  if (!licenseLotId && !subscriptionId)
     return (
       <p role='status' className='text-sm text-warning'>
         {t('keySubscriptionMissing')}

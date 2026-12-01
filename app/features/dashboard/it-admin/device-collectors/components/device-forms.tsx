@@ -3,9 +3,12 @@ import { useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
   DeviceCreateBodyDtoDeviceType,
-  HolderChangeBodyDtoSoftwareRemovalOutcome
+  HolderChangeBodyDtoSoftwareRemovalOutcome,
+  RetirementBodyDtoActivationDecisionsItemLicenseRelease,
+  RetirementBodyDtoRetirementKind
 } from '~/shared/api/generated/model/devices'
 import { useDeviceGet } from '~/shared/api/generated/operations/devices/device-get'
+import { useDeviceActivationList } from '~/shared/api/generated/operations/devices/device-activation-list'
 import { deviceCreate } from '~/shared/api/generated/operations/devices/device-create'
 import { deviceHolderChange } from '~/shared/api/generated/operations/devices/device-holder-change'
 import { deviceRetire } from '~/shared/api/generated/operations/devices/device-retire'
@@ -24,6 +27,7 @@ export function DeviceCreateDialog({ onClose }: { onClose: () => void }) {
     deviceType: DeviceCreateBodyDtoDeviceType.LAP,
     hostname: '',
     os: '',
+    serialNumber: '',
     holderEmployeeId: '',
     handedOverOn: '',
     collectorInstalled: false
@@ -47,9 +51,10 @@ export function DeviceCreateDialog({ onClose }: { onClose: () => void }) {
       onSubmit={(event) => {
         event.preventDefault()
         if (!canCreate || mutation.isPending || !draft.hostname.trim() || !draft.os.trim()) return
-        const { handedOverOn, holderEmployeeId, collectorInstalled, ...body } = draft
+        const { handedOverOn, holderEmployeeId, collectorInstalled, serialNumber, ...body } = draft
         mutation.mutate({
           ...body,
+          ...(serialNumber.trim() ? { serialNumber: serialNumber.trim() } : {}),
           ...(holderEmployeeId
             ? { holderEmployeeId, collectorInstalled, ...(handedOverOn ? { handedOverOn } : {}) }
             : {})
@@ -84,6 +89,14 @@ export function DeviceCreateDialog({ onClose }: { onClose: () => void }) {
           />
         </ItField>
       ))}
+      <ItField label={translate('serialNumber')}>
+        <input
+          className={itInputClass}
+          maxLength={100}
+          value={draft.serialNumber}
+          onChange={(event) => setDraft({ ...draft, serialNumber: event.target.value })}
+        />
+      </ItField>
       <ItDirectoryLookup
         departments={access.managedDepartments}
         onSelectDepartment={setDepartmentId}
@@ -123,16 +136,25 @@ export function DeviceActionDialog({
   const [collectorInstalled, setCollectorInstalled] = useState(false)
   const [removal, setRemoval] = useState<HolderChangeBodyDtoSoftwareRemovalOutcome>()
   const [removalNote, setRemovalNote] = useState('')
+  const [retirementKind, setRetirementKind] = useState<RetirementBodyDtoRetirementKind | ''>('')
+  const [decisions, setDecisions] = useState<Record<string, RetirementBodyDtoActivationDecisionsItemLicenseRelease>>({})
+
   const detail = useDeviceGet(device.id, { query: { staleTime: 0, refetchOnMount: 'always', retry: false } })
   const access = useDeviceAccess(detail.data?.data)
+  const activations = useDeviceActivationList(
+    { deviceId: device.id, state: 'OPEN', page: 1, pageSize: 50 },
+    { query: { enabled: action === 'retire', retry: false } }
+  )
+  const keyedActivations = (activations.data?.data?.items ?? []).filter((item) => item.plan.keyBinding === 'DEVICE_KEY')
   const needsRemoval = !!detail.data?.data?.holder
+  const decisionsReady = keyedActivations.every((item) => !!decisions[item.id])
   const blocked =
     !value ||
     !detail.data?.data ||
     detail.isError ||
     detail.isFetching ||
     (action === 'retire'
-      ? !access.canRetire
+      ? !access.canRetire || (keyedActivations.length > 0 && !decisionsReady)
       : !access.canChangeHolder ||
         !access.managedDepartments.some((item) => item.id === departmentId) ||
         value === detail.data.data.holder?.id ||
@@ -148,7 +170,18 @@ export function DeviceActionDialog({
               ? { softwareRemoval: { outcome: removal, ...(removalNote.trim() ? { note: removalNote.trim() } : {}) } }
               : {})
           })
-        : deviceRetire(device.id, { reason: value }),
+        : deviceRetire(device.id, {
+            reason: value,
+            ...(retirementKind ? { retirementKind } : {}),
+            ...(keyedActivations.length
+              ? {
+                  activationDecisions: keyedActivations.map((item) => ({
+                    activationId: item.id,
+                    licenseRelease: decisions[item.id]
+                  }))
+                }
+              : {})
+          }),
     retry: false,
     ...feedback
   })
@@ -220,16 +253,59 @@ export function DeviceActionDialog({
           )}
         </>
       ) : (
-        <ItField label={translate('reason')} hint={translate('hints.reason')}>
-          <input
-            placeholder={translatePlaceholder('reason')}
-            className={itInputClass}
-            required
-            maxLength={1000}
-            value={value}
-            onChange={(event) => setValue(event.target.value)}
-          />
-        </ItField>
+        <>
+          <ItField label={translate('retirementKind')}>
+            <select
+              className={itInputClass}
+              value={retirementKind}
+              onChange={(event) => setRetirementKind(event.target.value as RetirementBodyDtoRetirementKind | '')}
+            >
+              <option value=''>{translate('retirementKinds.DISPOSED')}</option>
+              {Object.values(RetirementBodyDtoRetirementKind).map((kind) => (
+                <option key={kind} value={kind}>
+                  {translate(`retirementKinds.${kind}`)}
+                </option>
+              ))}
+            </select>
+          </ItField>
+          <ItField label={translate('reason')} hint={translate('hints.reason')}>
+            <input
+              placeholder={translatePlaceholder('reason')}
+              className={itInputClass}
+              required
+              maxLength={1000}
+              value={value}
+              onChange={(event) => setValue(event.target.value)}
+            />
+          </ItField>
+          {keyedActivations.length > 0 && (
+            <div className='space-y-3 rounded-md border border-border p-3'>
+              <p className='text-sm font-medium'>{translate('activationDecisions')}</p>
+              {keyedActivations.map((item) => (
+                <ItField key={item.id} label={`${item.application.name} · ${item.plan.name}`}>
+                  <select
+                    required
+                    className={itInputClass}
+                    value={decisions[item.id] ?? ''}
+                    onChange={(event) =>
+                      setDecisions((current) => ({
+                        ...current,
+                        [item.id]: event.target.value as RetirementBodyDtoActivationDecisionsItemLicenseRelease
+                      }))
+                    }
+                  >
+                    <option value=''>{translate('chooseRemoval')}</option>
+                    {Object.values(RetirementBodyDtoActivationDecisionsItemLicenseRelease).map((choice) => (
+                      <option key={choice} value={choice}>
+                        {translate(`activationReleaseChoice.${choice}`)}
+                      </option>
+                    ))}
+                  </select>
+                </ItField>
+              ))}
+            </div>
+          )}
+        </>
       )}
     </ItFormDialog>
   )

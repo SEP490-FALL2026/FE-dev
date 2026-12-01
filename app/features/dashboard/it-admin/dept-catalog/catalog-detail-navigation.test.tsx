@@ -68,16 +68,12 @@ it('opens seat usage in a drawer and returns focus to the same subscription acti
   expect(trigger).toHaveFocus()
 })
 
-it('replaces application lists with the key workspace and restores them on Back', async () => {
+it('replaces application lists with license lots and restores them on Back', async () => {
   mount()
   fireEvent.click(await screen.findByText('License keys'))
   expect(screen.queryByRole('heading', { name: 'Subscriptions' })).not.toBeInTheDocument()
-  expect(screen.getByRole('heading', { name: 'License keys' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'License lots' })).toBeInTheDocument()
   expect(screen.queryByText('sub-1')).not.toBeInTheDocument()
-  fireEvent.click(await screen.findByLabelText('Design professional'))
-  expect(screen.queryByRole('radio')).not.toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', { name: 'Back' }))
-  expect(await screen.findByRole('radio')).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: 'Back' }))
   expect(await screen.findByRole('heading', { name: 'Subscriptions' })).toBeInTheDocument()
 })

@@ -10,9 +10,11 @@ import { getAccessRequestAssessmentGetQueryKey } from '~/shared/api/generated/op
 import { AssessmentQuote } from './assessment-quote'
 export function InternalRegistrationDialog({
   item,
+  canAct,
   onClose
 }: {
   item: AssessmentResponseDtoDataAssessment
+  canAct: boolean
   onClose: () => void
 }) {
   const { t: translate } = useTranslation('itNewSoftware')
@@ -25,7 +27,7 @@ export function InternalRegistrationDialog({
   const feedback = useItMutationFeedback([getAccessRequestAssessmentGetQueryKey(item.requestId)], onClose)
   const mutation = useAccessRequestInternalRegister()
   async function submit() {
-    if (lock.current || mutation.isPending || !name.trim()) return
+    if (!canAct || lock.current || mutation.isPending || !name.trim()) return
     lock.current = true
     try {
       await mutation.mutateAsync({
@@ -54,7 +56,7 @@ export function InternalRegistrationDialog({
       pending={mutation.isPending}
       onClose={onClose}
       submitLabel={translate('confirm')}
-      submitDisabled={!name.trim()}
+      submitDisabled={!canAct || !name.trim()}
       onSubmit={(event) => {
         event.preventDefault()
         void submit()

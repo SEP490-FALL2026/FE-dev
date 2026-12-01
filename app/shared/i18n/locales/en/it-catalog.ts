@@ -141,6 +141,33 @@ export const itCatalog = {
     keys: 'One license key per line'
   },
   planActions: 'Plan actions',
+  keyBinding: 'Key binding (K4)',
+  keyBindingHint:
+    'Applies only to K4 plans. Device-bound plans (DEVICE_KEY / DEVICE_BUNDLED) are activated on devices, not requested per person.',
+  keyBindingValues: {
+    ACCOUNT: 'Account-bound (assigned to people)',
+    DEVICE_KEY: 'Device key (from a license lot)',
+    DEVICE_BUNDLED: 'Bundled with device (no key)'
+  },
+  referenceCommitmentMonths: 'Reference commitment term (K1/K2)',
+  referenceCommitmentHint: 'Optional for K1/K2 plans: default 1 month or 12 months when creating a term subscription.',
+  referenceCommitmentValues: {
+    none: 'No default',
+    '1': '1 month',
+    '12': '12 months'
+  },
+  keyCap: {
+    usage: 'Activations: {{used}} / {{max}} (open: {{open}})',
+    capReached: 'Activation cap reached',
+    raiseButton: 'Raise activation cap',
+    title: 'Raise license key activation cap',
+    currentCap: 'Current cap: {{max}} (used: {{used}})',
+    newCap: 'New activation cap',
+    newCapHint: 'Must be strictly greater than the current cap ({{max}}).',
+    note: 'Reason for raising cap',
+    noteHint: 'Explain the reason or vendor confirmation (up to 500 characters).',
+    submit: 'Save new cap'
+  },
   remoteChanged:
     'Server data changed or could not be refreshed. Your draft is preserved. Reload the latest data to discard this draft before saving.',
   reloadLatest: 'Discard draft and reload',

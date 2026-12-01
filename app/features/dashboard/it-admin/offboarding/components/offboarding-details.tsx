@@ -1,12 +1,8 @@
 import { OffboardingRightContext } from './offboarding-right-context'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useMeGet } from '~/shared/api/generated/operations/me/me-get'
-import {
-  getOffboardingCaseGetQueryKey,
-  useOffboardingCaseGet
-} from '~/shared/api/generated/operations/offboarding-cases/offboarding-case-get'
-import { getOffboardingCaseListQueryKey } from '~/shared/api/generated/operations/offboarding-cases/offboarding-case-list'
+import { useOffboardingCaseGet } from '~/shared/api/generated/operations/offboarding-cases/offboarding-case-get'
+import { useItWorkAccess } from '../../shared/hooks/use-it-work-access'
 import { ItHandoverPanel } from '../../shared/components/it-handover-panel'
 import { OffboardingCaseStatus } from './offboarding-case-status'
 import { useOffboardingCaseRightList } from '~/shared/api/generated/operations/offboarding-cases/offboarding-case-right-list'
@@ -38,11 +34,21 @@ export function OffboardingDetails({
   const rights = useOffboardingCaseRightList(id, { page, pageSize: 20 })
   const requests = useOffboardingCaseOpenRequestList(id, { page: requestPage, pageSize: 20 })
   const grants = useOffboardingCaseOpenGrantTaskList(id, { page: grantPage, pageSize: 20 })
-  const me = useMeGet()
   const item = detail.data?.data
-  const authorized = !me.isError && (me.data?.data?.roles.includes('IT_ADMIN') ?? false)
+  const access = useItWorkAccess(
+    item?.department?.id,
+    item
+      ? {
+          workKind: 'OFFBOARDING_CASE',
+          workId: id,
+          employeeId: item.employee.id
+        }
+      : undefined
+  )
+  const authorized = access.canAct && access.me.data?.data?.employee.id !== item?.employee.id
   const cancelled = item?.state === OffboardingState.CANCELLED
-  const active = authorized && !detail.isFetching && item?.accessBlocked === true && !item.closed && !cancelled
+  const active =
+    authorized && !detail.isError && !detail.isFetching && item?.accessBlocked === true && !item.closed && !cancelled
   const rightData = rights.data?.data
   const requestData = requests.data?.data
   const grantData = grants.data?.data
@@ -79,20 +85,7 @@ export function OffboardingDetails({
               onLock={() => setAction({ kind: 'lock', caseId: id })}
               onMailboxLock={() => setAction({ kind: 'mailbox', caseId: id })}
             />
-            {item.itHandover && (
-              <ItHandoverPanel
-                source={{ kind: 'offboarding', id }}
-                handover={item.itHandover}
-                leavingEmployeeId={item.employee.id}
-                canAct={
-                  authorized &&
-                  !detail.isFetching &&
-                  !cancelled &&
-                  (item.accessBlocked || me.data?.data?.employee.id === item.employee.id)
-                }
-                invalidates={[getOffboardingCaseGetQueryKey(id), getOffboardingCaseListQueryKey()]}
-              />
-            )}
+            {item.itHandover && <ItHandoverPanel handover={item.itHandover} />}
             <section className='space-y-3'>
               <div className='flex flex-wrap items-center justify-between gap-2'>
                 <h3 className='font-semibold [text-wrap:balance]'>{translate('rights')}</h3>
@@ -261,6 +254,7 @@ export function OffboardingDetails({
       {action && (
         <OffboardingActionDialog
           action={action}
+          canAct={active}
           onClose={() => {
             setAction(null)
             setSelected([])

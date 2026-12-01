@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { AxiosError, AxiosHeaders } from 'axios'
 import { act, renderHook } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { expect, it } from 'vitest'
@@ -15,6 +16,29 @@ import { getSubscriptionGetQueryKey } from '~/shared/api/generated/operations/su
 import { getSubscriptionRenewalListQueryKey } from '~/shared/api/generated/operations/subscription-renewals/subscription-renewal-list'
 import { getPlanWarningListQueryKey } from '~/shared/api/generated/operations/plan-terms/plan-warning-list'
 import { getSeatBaselineImportGetQueryKey } from '~/shared/api/generated/operations/seat-baseline-imports/seat-baseline-import-get'
+import { getDepartmentListQueryKey } from '~/shared/api/generated/operations/departments/department-list'
+import { getUnplacedWorkDesignationListQueryKey } from '~/shared/api/generated/operations/departments/unplaced-work-designation-list'
+
+it('refreshes IT coverage and per-work designations when the server rejects a stale permission', async () => {
+  const client = new QueryClient()
+  const departments = [...getDepartmentListQueryKey(), 'it-managed', 'it-1']
+  const designations = getUnplacedWorkDesignationListQueryKey({ state: 'ACTIVE' })
+  for (const key of [departments, designations]) client.setQueryData(key, { data: {} })
+  const { result } = renderHook(() => useItMutationFeedback([]), {
+    wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  })
+  const config = { headers: new AxiosHeaders(), method: 'post' }
+  const error = new AxiosError('permission changed', undefined, config, undefined, {
+    status: 403,
+    statusText: '',
+    headers: {},
+    config,
+    data: { error: { code: 'PROVISIONING.NOT_IN_CHARGE' } }
+  })
+  await act(() => result.current.onError(error))
+  expect(client.getQueryState(departments)?.isInvalidated).toBe(true)
+  expect(client.getQueryState(designations)?.isInvalidated).toBe(true)
+})
 
 it('refreshes departure blockers and seat usage after provisioning without touching issue conversations', async () => {
   const client = new QueryClient()

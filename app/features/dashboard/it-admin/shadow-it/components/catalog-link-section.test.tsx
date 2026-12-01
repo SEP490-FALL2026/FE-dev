@@ -173,14 +173,14 @@ describe('catalog plan linking', () => {
       expect.anything()
     )
     expect(screen.getByRole('button', { name: 'confirm' })).toBeEnabled()
-    expect(screen.getByRole('combobox', { name: 'catalogLink.plan' })).toHaveTextContent('Actual plan')
+    expect(screen.getByRole('combobox', { name: 'catalogLink.plan' })).toHaveValue('Actual plan')
   })
   it('clears the plan when its application changes', () => {
     setup()
     chooseActualPlan()
     choose('catalogLink.application', 'Other application')
     expect(screen.getByRole('button', { name: 'confirm' })).toBeDisabled()
-    expect(screen.getByRole('combobox', { name: 'catalogLink.plan' })).not.toHaveTextContent('Actual plan')
+    expect(screen.getByRole('combobox', { name: 'catalogLink.plan' })).not.toHaveValue('Actual plan')
   })
   it.each(['applications', 'plans'] as const)('keeps the selected %s visible while the next page loads', (source) => {
     const items =
@@ -198,7 +198,7 @@ describe('catalog plan linking', () => {
     )
     expect(
       screen.getByRole('combobox', { name: source === 'applications' ? 'catalogLink.application' : 'catalogLink.plan' })
-    ).toHaveTextContent(source === 'applications' ? 'Actual application' : 'Actual plan')
+    ).toHaveValue(source === 'applications' ? 'Actual application' : 'Actual plan')
     expect(
       screen.getByRole('combobox', { name: source === 'applications' ? 'catalogLink.application' : 'catalogLink.plan' })
     ).toBeDisabled()
@@ -216,7 +216,7 @@ describe('catalog plan linking', () => {
     fireEvent.click(screen.getByRole('button', { name: 'confirm' }))
     await waitFor(() => expect(mocks.error).toHaveBeenCalled())
     expect(mocks.link).not.toHaveBeenCalled()
-    expect(screen.getByRole('combobox', { name: 'catalogLink.plan' })).toHaveTextContent('Actual plan')
+    expect(screen.getByRole('combobox', { name: 'catalogLink.plan' })).toHaveValue('Actual plan')
   })
   it.each([
     { isError: true, error: new Error('not found') },
@@ -260,7 +260,7 @@ describe('catalog plan linking', () => {
     await waitFor(() => expect(mocks.link).toHaveBeenCalledTimes(1))
     reject(new Error('conflict'))
     await waitFor(() => expect(mocks.error).toHaveBeenCalled())
-    expect(screen.getByRole('combobox', { name: 'catalogLink.plan' })).toHaveTextContent('Actual plan')
+    expect(screen.getByRole('combobox', { name: 'catalogLink.plan' })).toHaveValue('Actual plan')
     expect(mocks.success).not.toHaveBeenCalled()
   })
   it('disables linking for a viewer without write authorization', () => {

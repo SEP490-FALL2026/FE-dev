@@ -4,6 +4,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import { customAxios } from '~/shared/api/mutator/custom-axios'
 import { setAppLanguage } from '~/shared/i18n/i18n'
 import { ItDeptCatalogView } from './views/it-dept-catalog-view'
+import { MemoryRouter } from 'react-router'
 
 vi.mock('~/shared/api/mutator/custom-axios', () => ({ customAxios: vi.fn() }))
 const request = vi.mocked(customAxios)
@@ -26,7 +27,9 @@ beforeEach(async () => {
 function mount() {
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <ItDeptCatalogView />
+      <MemoryRouter>
+        <ItDeptCatalogView />
+      </MemoryRouter>
     </QueryClientProvider>
   )
 }
@@ -54,6 +57,9 @@ it('sends an optional functional group with the application declaration', async 
   fireEvent.click(screen.getByRole('button', { name: 'Add application' }))
   fireEvent.change(screen.getByLabelText('Application name'), { target: { value: 'Design suite' } })
   fireEvent.change(screen.getByLabelText('Vendor name'), { target: { value: 'Supplier' } })
+  fireEvent.change(screen.getByLabelText('Plan name'), { target: { value: 'Team' } })
+  fireEvent.click(document.querySelector('input[name="provision"][value="K2"]')!)
+  fireEvent.click(document.querySelector('input[name="controlLevel"][value="FULL"]')!)
   expect(screen.queryByLabelText('Business owner employee ID')).not.toBeInTheDocument()
   fireEvent.click(await screen.findByRole('combobox', { name: 'Functional group' }))
   fireEvent.click(await screen.findByRole('option', { name: 'Design tools' }))

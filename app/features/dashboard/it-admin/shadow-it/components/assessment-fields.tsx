@@ -31,7 +31,7 @@ export function AssessmentFields({
             {(key === 'classification'
               ? Object.values(AssessmentClassification)
               : key === 'provisioningType'
-                ? ['K1', 'K2', 'K3', 'K4']
+                ? ['K1', 'K2', 'K4']
                 : key === 'controlLevel'
                   ? ['FULL', 'PARTIAL', 'UNCONTROLLABLE']
                   : ['LOW', 'MEDIUM', 'HIGH']
