@@ -1,4 +1,4 @@
-﻿export const policyLibrary = {
+export const policyLibrary = {
   back: 'Back to policy library',
   unnamed: 'Operating policy',
   names: {

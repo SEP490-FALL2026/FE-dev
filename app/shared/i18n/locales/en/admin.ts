@@ -289,6 +289,7 @@ export const admin = {
       auditFlags: 'Control flags that need review.',
       deadlines: 'Upcoming and overdue deadlines.',
       unplacedWork: 'Designate an IT Admin to handle open works belonging to employees not placed in any department.',
+      responsibilities: 'Change the responsible IT Admin for applications, subscriptions, workspaces, and license lots.',
       workspaces: 'Read-only monitoring of vendor workspaces and administrator risk flags.',
       licenseLots: 'Read-only view of perpetual license lots and subscription line seat ledger changes.',
       deviceReturns: 'Read-only monitoring of offboarding device return tasks, highlighting waiting tasks.',

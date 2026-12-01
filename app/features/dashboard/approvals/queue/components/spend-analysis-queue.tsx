@@ -19,7 +19,14 @@ export function SpendAnalysisQueue() {
     { query: { enabled: open, retry: false } }
   )
   const data = query.data?.data
-  const items = data?.items ?? []
+  const rawItems = data?.items ?? []
+  const seenTickets = new Set<string>()
+  const items = rawItems.filter((item) => {
+    if (!item.ticketRef) return true
+    if (seenTickets.has(item.ticketRef)) return false
+    seenTickets.add(item.ticketRef)
+    return true
+  })
   const levelOptions = [
     { value: 'ALL', label: translate('decisionAnalysis.allLevels') },
     { value: ANALYSIS_LEVEL.ASK_MORE, label: translate('decisionAnalysis.levels.ASK_MORE') },
@@ -62,7 +69,7 @@ export function SpendAnalysisQueue() {
               {items.length ? (
                 <ul className='divide-y divide-border/60'>
                   {items.map((item) => {
-                    const key = `${item.ticketRef ?? item.requestId}-${item.employeeId ?? ''}`
+                    const key = item.ticketRef ? `ticket:${item.ticketRef}` : `${item.requestId}-${item.employeeId ?? ''}`
                     return (
                       <li key={key} className='space-y-3 py-4 first:pt-0'>
                         <div className='flex flex-wrap items-center justify-between gap-2'>

@@ -23,6 +23,7 @@ export const approvalsSpend = {
     facts: 'View supporting facts',
     pairsTitle: 'Related items in this ticket',
     feedbackTitle: 'Was this analysis helpful?',
+    feedbackTarget: 'Item to give feedback on',
     feedbackUseful: 'Helpful',
     feedbackWrong: 'Inaccurate',
     feedbackNote: 'Feedback note (optional)',

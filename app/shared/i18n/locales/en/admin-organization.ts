@@ -124,6 +124,9 @@ export const adminOrganization = {
   membersHelp: 'Membership is read from the personnel record. Record a personnel event to change departments.',
   hasEmail: 'Work email recorded',
   noEmail: 'No work email',
+  avatarUpload: 'Change photo',
+  avatarRemove: 'Remove photo',
+  avatarTooLarge: 'Image must be 1 MiB or smaller (PNG, JPEG, or WebP).',
   ui: {
     eyebrow: 'Organization structure',
     listCount: '{{count}} departments',

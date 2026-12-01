@@ -1,10 +1,18 @@
-import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
-import { ArrowLeft, Building2, UsersRound } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState, type ChangeEvent, type MouseEvent } from 'react'
+import { ArrowLeft, Building2, Trash2, Upload, UsersRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useDepartmentGet } from '~/shared/api/generated/operations/departments'
+import { toast } from 'sonner'
+import {
+  getDepartmentGetQueryKey,
+  getDepartmentListQueryKey,
+  useDepartmentAvatarDelete,
+  useDepartmentAvatarPut,
+  useDepartmentGet
+} from '~/shared/api/generated/operations/departments'
 import { useDashboardFormat } from '../../../dashboard-ui'
 import { AdminQueryState, AdminEmpty } from '../../shared/components/admin-query-state'
 import { adminButtonClass } from '../../shared/components/admin-form'
+import { useAdminMutationFeedback } from '../../shared/hooks/use-admin-mutation-feedback'
 import { DepartmentStatus } from '../enums/department-status'
 import { DepartmentForm } from './department-form'
 import { DepartmentOverviewPanels } from './department-overview-panels'
@@ -48,6 +56,21 @@ export function DepartmentDetailView({ id, onBack }: { id: string; onBack: () =>
     }
   }, [historyOpen])
   const query = useDepartmentGet(id)
+  const avatarInputRef = useRef<HTMLInputElement>(null)
+  const avatarFeedback = useAdminMutationFeedback([getDepartmentGetQueryKey(id), getDepartmentListQueryKey()])
+  const uploadAvatar = useDepartmentAvatarPut({ mutation: avatarFeedback })
+  const deleteAvatar = useDepartmentAvatarDelete({ mutation: avatarFeedback })
+  const avatarBusy = uploadAvatar.isPending || deleteAvatar.isPending
+  const handleAvatarChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    if (file.size > 1024 * 1024) {
+      toast.error(translate('avatarTooLarge'))
+      return
+    }
+    uploadAvatar.mutate({ id, data: { file } })
+  }
   const department = query.data?.data
   const active = department?.status === DepartmentStatus.ACTIVE
   if (historyOpen && department && (department.headHistory.length > 6 || department.headHistoryHasMore))
@@ -105,6 +128,36 @@ export function DepartmentDetailView({ id, onBack }: { id: string; onBack: () =>
                       <span className='inline-flex items-center rounded-md bg-info/15 px-2 py-0.5 text-xs font-medium text-info-ink'>
                         {translate('startingBadge')}
                       </span>
+                    )}
+                  </div>
+                  <div className='mt-2 flex flex-wrap items-center gap-2'>
+                    <input
+                      ref={avatarInputRef}
+                      type='file'
+                      accept='image/png,image/jpeg,image/webp'
+                      className='sr-only'
+                      aria-label={translate('avatarUpload')}
+                      onChange={handleAvatarChange}
+                    />
+                    <button
+                      type='button'
+                      disabled={avatarBusy}
+                      onClick={() => avatarInputRef.current?.click()}
+                      className='inline-flex items-center gap-1 rounded-md border border-border/70 bg-surface px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-surface-subtle disabled:opacity-50'
+                    >
+                      <Upload aria-hidden className='size-3.5' strokeWidth={1.5} />
+                      {translate('avatarUpload')}
+                    </button>
+                    {department.avatarUrl && (
+                      <button
+                        type='button'
+                        disabled={avatarBusy}
+                        onClick={() => deleteAvatar.mutate({ id })}
+                        className='inline-flex items-center gap-1 rounded-md border border-border/70 bg-surface px-2.5 py-1 text-xs font-medium text-danger transition-colors hover:bg-danger/10 disabled:opacity-50'
+                      >
+                        <Trash2 aria-hidden className='size-3.5' strokeWidth={1.5} />
+                        {translate('avatarRemove')}
+                      </button>
                     )}
                   </div>
                 </div>

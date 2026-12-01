@@ -6,6 +6,7 @@ export const adminOversight = {
     auditFlags: 'Requests without a need approver',
     deadlines: 'Missed subscription milestones',
     unplacedWork: 'Unplaced work designations',
+    responsibilities: 'IT responsibility transfers',
     workspaces: 'Workspaces',
     licenseLots: 'License lots & seat ledger',
     deviceReturns: 'Device returns',

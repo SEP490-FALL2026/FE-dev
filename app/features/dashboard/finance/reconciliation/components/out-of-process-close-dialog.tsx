@@ -131,7 +131,7 @@ export function OutOfProcessCloseDialog({
           <FinanceField
             required
             label={translate('outOfProcess.amountField')}
-            error={amount && !amountValid ? translate('errors.differenceInvalid') : null}
+            error={amount && !amountValid ? translate('errors.oopAmountInvalid') : null}
           >
             <MoneyInput
               maxLength={40}

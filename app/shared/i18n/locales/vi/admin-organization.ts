@@ -126,6 +126,9 @@ export const adminOrganization = {
   membersHelp: 'Thành viên được đọc từ hồ sơ nhân sự. Ghi nhận sự kiện nhân sự để thay đổi phòng ban.',
   hasEmail: 'Đã có email công việc',
   noEmail: 'Chưa có email công việc',
+  avatarUpload: 'Đổi ảnh',
+  avatarRemove: 'Xóa ảnh',
+  avatarTooLarge: 'Ảnh phải từ 1 MiB trở xuống (PNG, JPEG hoặc WebP).',
   ui: {
     eyebrow: 'Cơ cấu tổ chức',
     listCount: '{{count}} phòng ban',

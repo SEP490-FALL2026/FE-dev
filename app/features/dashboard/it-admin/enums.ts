@@ -10,6 +10,7 @@ export const IT_ADMIN_TAB_KEYS = [
   'device-collectors',
   'license-optimization',
   'shadow-it',
+  'reconciliation',
   'dept-catalog',
   'workspaces',
   'department-software',

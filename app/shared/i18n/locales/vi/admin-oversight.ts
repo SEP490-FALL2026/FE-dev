@@ -6,6 +6,7 @@ export const adminOversight = {
     auditFlags: 'Yêu cầu không qua duyệt nhu cầu',
     deadlines: 'Mốc thuê bao bị bỏ lỡ',
     unplacedWork: 'Chỉ định việc chưa xếp phòng',
+    responsibilities: 'Chuyển IT phụ trách',
     workspaces: 'Không gian làm việc',
     licenseLots: 'Lô bản quyền & sổ ghế',
     deviceReturns: 'Thu hồi thiết bị',

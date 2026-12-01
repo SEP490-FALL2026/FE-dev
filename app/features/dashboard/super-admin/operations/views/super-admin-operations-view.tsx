@@ -15,6 +15,7 @@ import { useDashboardFormat } from '../../../dashboard-ui'
 import { CongestionDetails } from '../components/congestion-details'
 import { OperationsReports } from '../components/operations-reports'
 import { UnplacedWorkDesignationsPanel } from '../components/unplaced-work-designations-panel'
+import { ResponsibilityTransfer } from '../../accounts/components/responsibility-transfer'
 import {
   DeviceReturnsMonitoringPanel,
   LicenseLotsMonitoringPanel,
@@ -25,6 +26,7 @@ import {
 const MONITORING_VIEWS = [
   'workflow',
   'unplacedWork',
+  'responsibilities',
   'workspaces',
   'licenseLots',
   'deviceReturns',
@@ -102,6 +104,8 @@ export function SuperAdminOperationsView() {
           <WorkflowMonitoring />
         ) : report === 'unplacedWork' ? (
           <UnplacedWorkDesignationsPanel />
+        ) : report === 'responsibilities' ? (
+          <ResponsibilityTransfer onClose={() => setReport('workflow')} />
         ) : report === 'workspaces' ? (
           <WorkspacesMonitoringPanel />
         ) : report === 'licenseLots' ? (

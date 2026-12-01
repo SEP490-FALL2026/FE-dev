@@ -12,6 +12,7 @@ import { ItDeptCatalogView } from './dept-catalog/views/it-dept-catalog-view'
 import { ItOffboardingView } from './offboarding/views/it-offboarding-view'
 import { ItSaasIssuesView } from './saas-issues/views/it-saas-issues-view'
 import { ItShadowItView } from './shadow-it/views/it-shadow-it-view'
+import { ItReconciliationView } from './reconciliation/views/it-reconciliation-view'
 import { ItUnavailableView } from './shared/components/it-unavailable-view'
 import { ItDevicesView } from './device-collectors/views/it-devices-view'
 import { TaskScope } from './provisioning/enums/task-scope'
@@ -150,6 +151,8 @@ function ItAdminContent({
       return <ItTransfersView key={itemId ?? tab} initialId={itemId} />
     case 'shadow-it':
       return <ItShadowItView key={itemId ?? tab} initialRequestId={itemId} onSelectTab={onSelectTab} />
+    case 'reconciliation':
+      return <ItReconciliationView />
     case 'device-collectors':
       return <ItDevicesView key={itemId ?? tab} initialId={itemId} />
     case 'license-optimization':

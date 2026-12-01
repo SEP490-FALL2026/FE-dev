@@ -1,4 +1,4 @@
-﻿import { useTranslation } from 'react-i18next'
+import { useTranslation } from 'react-i18next'
 import type { DraftWriteBodyDtoContent } from '~/shared/api/generated/model/policies'
 import { AdminField, adminButtonClass, adminInputClass } from '../../shared/components/admin-form'
 import { AdminSelect } from '../../shared/components/admin-select'

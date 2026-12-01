@@ -54,12 +54,14 @@ export function ItOperationsOverview({
         {
           key: 'deviceReturnTasksOpen',
           section: data.sections.deviceReturnTasksOpen,
-          tab: 'device-collectors'
+          tab: 'device-collectors',
+          params: { deviceView: 'returns' }
         },
         {
           key: 'deviceReturnTasksOverdue',
           section: data.sections.deviceReturnTasksOverdue,
           tab: 'device-collectors',
+          params: { deviceView: 'returns' },
           alert: true
         },
         {
@@ -85,12 +87,13 @@ export function ItOperationsOverview({
           key: 'missingInvoicePeriods',
           section: data.sections.missingInvoicePeriods,
           tab: 'purchase-invoices',
+          params: { view: 'missing' },
           alert: true
         },
         {
           key: 'outOfProcessRevocationsDue',
           section: data.sections.outOfProcessRevocationsDue,
-          tab: 'shadow-it',
+          tab: 'reconciliation',
           alert: true
         },
         {

@@ -376,7 +376,7 @@ export function DeviceReturnsMonitoringPanel() {
   const { t: translate } = useTranslation('admin')
   const { formatDate } = useDashboardFormat()
   const [page, setPage] = useState(1)
-  const query = useDeviceReturnTaskList({ page, pageSize: 20 })
+  const query = useDeviceReturnTaskList({ scope: 'ALL', page, pageSize: 20 })
   const items = query.data?.data?.items ?? []
 
   return (
@@ -446,7 +446,7 @@ export function SaasIssuesMonitoringPanel() {
   const { t: translate } = useTranslation('admin')
   const { formatDate } = useDashboardFormat()
   const [page, setPage] = useState(1)
-  const query = useSaasIssueList({ page, pageSize: 20 })
+  const query = useSaasIssueList({ scope: 'all', page, pageSize: 20 })
   const items = query.data?.data?.items ?? []
 
   return (

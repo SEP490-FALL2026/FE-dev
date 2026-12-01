@@ -23,6 +23,7 @@ export const approvalsSpend = {
     facts: 'Xem căn cứ',
     pairsTitle: 'Các mục liên quan trong phiếu',
     feedbackTitle: 'Phân tích này có hữu ích không?',
+    feedbackTarget: 'Mục cần góp ý',
     feedbackUseful: 'Hữu ích',
     feedbackWrong: 'Chưa chính xác',
     feedbackNote: 'Ghi chú phản hồi (không bắt buộc)',

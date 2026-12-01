@@ -293,6 +293,7 @@ export const admin = {
       auditFlags: 'Các cảnh báo kiểm soát cần được rà soát.',
       deadlines: 'Các hạn xử lý sắp đến và đã quá hạn.',
       unplacedWork: 'Chỉ định IT Admin xử lý công việc đang mở của nhân sự chưa thuộc phòng ban nào.',
+      responsibilities: 'Chuyển IT Admin phụ trách cho ứng dụng, gói thuê bao, không gian làm việc và lô bản quyền.',
       workspaces: 'Theo dõi chỉ đọc các không gian làm việc nhà cung cấp và cờ rủi ro quản trị.',
       licenseLots: 'Theo dõi chỉ đọc các lô bản quyền vĩnh viễn và sổ biến động ghế của dòng thuê bao.',
       deviceReturns: 'Theo dõi chỉ đọc các tác vụ thu hồi thiết bị khi nghỉ việc, làm nổi bật tác vụ đang chờ.',

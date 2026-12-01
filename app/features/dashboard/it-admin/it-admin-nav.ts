@@ -32,6 +32,7 @@ export type ItAdminSubMenuItem = {
     | 'deviceCollectors'
     | 'licenseOptimization'
     | 'shadowIt'
+    | 'reconciliation'
     | 'offboarding'
     | 'transfers'
     | 'saasIssues'
@@ -91,7 +92,7 @@ export const itAdminMenuItems: readonly ItAdminMenuItem[] = [
     translationKey: 'optimize',
     children: [
       { key: 'license-optimization', icon: Sparkles, translationKey: 'licenseOptimization' },
-      { key: 'shadow-it', icon: ShieldAlert, translationKey: 'shadowIt' }
+      { key: 'reconciliation', icon: ShieldAlert, translationKey: 'reconciliation' }
     ]
   },
   {

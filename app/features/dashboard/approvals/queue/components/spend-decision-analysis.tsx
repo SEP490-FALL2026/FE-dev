@@ -12,9 +12,10 @@ import {
 } from '~/shared/api/generated/operations/ai-assist/request-ticket-decision-analysis-get'
 import { useAccessRequestDecisionAnalysisFeedback } from '~/shared/api/generated/operations/ai-assist/access-request-decision-analysis-feedback'
 import { DecisionAnalysisFeedbackBodyDtoVerdict as FEEDBACK_VERDICT } from '~/shared/api/generated/model/ai-assist/decisionAnalysisFeedbackBodyDtoVerdict'
+import type { DecisionAnalysisFeedbackBodyDtoFindingCode } from '~/shared/api/generated/model/ai-assist/decisionAnalysisFeedbackBodyDtoFindingCode'
 import { DecisionAnalysisResponseDtoDataAnalysisModelStatus as MODEL_STATUS } from '~/shared/api/generated/model/ai-assist/decisionAnalysisResponseDtoDataAnalysisModelStatus'
 import { DecisionAnalysisResponseDtoDataAnalysisPolicyChecksItemResult as POLICY_CHECK } from '~/shared/api/generated/model/ai-assist/decisionAnalysisResponseDtoDataAnalysisPolicyChecksItemResult'
-import { ApprovalsButton, approvalsInputClass } from '../../shared/components/approvals-ui'
+import { ApprovalsButton, ApprovalsSelect, approvalsInputClass } from '../../shared/components/approvals-ui'
 import { ApprovalsQueryState } from '../../shared/components/approvals-query-state'
 
 export function SpendDecisionAnalysis({
@@ -33,8 +34,18 @@ export function SpendDecisionAnalysis({
   const { t: translate } = useTranslation('approvalsSpend')
   const [open, setOpen] = useState(false)
   const [verdict, setVerdict] = useState<'USEFUL' | 'WRONG' | null>(null)
+  const [selectedTarget, setSelectedTarget] = useState('')
   const [feedbackNote, setFeedbackNote] = useState('')
   const [feedbackSent, setFeedbackSent] = useState(false)
+  const [prevKey, setPrevKey] = useState(`${id}:${employeeId ?? ''}`)
+  const currentKey = `${id}:${employeeId ?? ''}`
+  if (prevKey !== currentKey) {
+    setPrevKey(currentKey)
+    setVerdict(null)
+    setSelectedTarget('')
+    setFeedbackNote('')
+    setFeedbackSent(false)
+  }
   const started = useRef(0)
   const onAnalysisIdChangeRef = useRef(onAnalysisIdChange)
   useEffect(() => {
@@ -79,6 +90,24 @@ export function SpendDecisionAnalysis({
   }, [analysisId])
 
   const pairs = analysis && 'pairs' in analysis && Array.isArray(analysis.pairs) ? analysis.pairs : []
+  const feedbackTargets: Array<{ value: string; kind: 'finding' | 'fact'; code: string; label: string }> = analysis
+    ? [
+        ...analysis.findings.map((finding) => ({
+          value: `finding:${finding.code}`,
+          kind: 'finding' as const,
+          code: finding.code,
+          label: finding.sentence
+        })),
+        ...analysis.facts.map((fact) => ({
+          value: `fact:${fact.code}`,
+          kind: 'fact' as const,
+          code: fact.code,
+          label: fact.label
+        }))
+      ]
+    : []
+  const activeTarget =
+    feedbackTargets.find((target) => target.value === selectedTarget) ?? feedbackTargets[0] ?? null
 
   return (
     <section className='space-y-3 rounded-lg bg-surface-subtle p-4' aria-label={translate('decisionAnalysis.result')}>
@@ -204,7 +233,7 @@ export function SpendDecisionAnalysis({
                   </ul>
                 </details>
               )}
-              {!ticket && (
+              {!ticket && activeTarget && (
                 <div className='space-y-2 border-t border-border/60 pt-3'>
                   <p className='text-xs font-semibold text-muted-foreground'>
                     {translate('decisionAnalysis.feedbackTitle')}
@@ -215,6 +244,14 @@ export function SpendDecisionAnalysis({
                     </p>
                   ) : (
                     <div className='space-y-2'>
+                      {feedbackTargets.length > 1 && (
+                        <ApprovalsSelect
+                          label={translate('decisionAnalysis.feedbackTarget')}
+                          value={activeTarget.value}
+                          options={feedbackTargets.map((target) => ({ value: target.value, label: target.label }))}
+                          onChange={setSelectedTarget}
+                        />
+                      )}
                       <div className='flex flex-wrap gap-2'>
                         <ApprovalsButton
                           variant={verdict === FEEDBACK_VERDICT.USEFUL ? 'primary' : 'secondary'}
@@ -255,6 +292,9 @@ export function SpendDecisionAnalysis({
                                 params,
                                 data: {
                                   verdict,
+                                  ...(activeTarget.kind === 'finding'
+                                    ? { findingCode: activeTarget.code as DecisionAnalysisFeedbackBodyDtoFindingCode }
+                                    : { factCode: activeTarget.code }),
                                   ...(feedbackNote.trim() ? { note: feedbackNote.trim() } : {})
                                 }
                               })
