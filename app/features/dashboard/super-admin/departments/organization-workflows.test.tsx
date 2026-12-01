@@ -163,6 +163,9 @@ describe('Organization workflows through HTTP', () => {
     const pages: string[] = []
     server.use(
       http.get(`${base}/departments/${department.id}`, () => envelope(department)),
+      http.get(`${base}/department-it-substitutes`, () =>
+        envelope({ items: [], pagination: { page: 1, pageSize: 20, totalItems: 0, totalPages: 1 } })
+      ),
       http.get(`${base}/departments/${department.id}/employees`, ({ request }) => {
         const page = new URL(request.url).searchParams.get('page') ?? '1'
         pages.push(page)

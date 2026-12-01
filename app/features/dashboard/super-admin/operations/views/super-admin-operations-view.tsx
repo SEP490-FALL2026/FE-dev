@@ -13,8 +13,9 @@ import { useAdminMutationFeedback } from '../../shared/hooks/use-admin-mutation-
 import { useDashboardFormat } from '../../../dashboard-ui'
 import { CongestionDetails } from '../components/congestion-details'
 import { OperationsReports } from '../components/operations-reports'
+import { UnplacedWorkDesignationsPanel } from '../components/unplaced-work-designations-panel'
 
-const MONITORING_VIEWS = ['workflow', 'sla', 'kpi2', 'auditFlags', 'deadlines'] as const
+const MONITORING_VIEWS = ['workflow', 'unplacedWork', 'sla', 'kpi2', 'auditFlags', 'deadlines'] as const
 type MonitoringView = (typeof MONITORING_VIEWS)[number]
 
 export function SuperAdminOperationsView() {
@@ -61,7 +62,13 @@ export function SuperAdminOperationsView() {
         </div>
       </AdminPageHeader>
       <div id={panelId} role='tabpanel'>
-        {report === 'workflow' ? <WorkflowMonitoring /> : <OperationsReports key={report} report={report} />}
+        {report === 'workflow' ? (
+          <WorkflowMonitoring />
+        ) : report === 'unplacedWork' ? (
+          <UnplacedWorkDesignationsPanel />
+        ) : (
+          <OperationsReports key={report} report={report} />
+        )}
       </div>
     </div>
   )

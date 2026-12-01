@@ -5,6 +5,7 @@ export const adminOversight = {
     sla: 'Thời hạn thu hồi quyền',
     auditFlags: 'Yêu cầu không qua duyệt nhu cầu',
     deadlines: 'Mốc thuê bao bị bỏ lỡ',
+    unplacedWork: 'Chỉ định việc chưa xếp phòng',
     groupBy: 'Nhóm kết quả theo',
     itAdmin: 'Quản trị viên công nghệ thông tin',
     department: 'Phòng ban',

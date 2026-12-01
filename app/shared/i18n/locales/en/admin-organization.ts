@@ -9,6 +9,40 @@ export const adminOrganization = {
     SUBSTITUTE: 'Handled by the appointed substitute',
     NONE: 'No IT Admin available'
   },
+  itSubstitutes: {
+    title: 'IT Admin substitutes',
+    hint: 'Appoint a temporary IT Admin substitute when the responsible IT Admin is unavailable.',
+    appoint: 'Appoint IT substitute',
+    appointTitle: 'Appoint department IT Admin substitute',
+    appointSubmit: 'Appoint substitute',
+    end: 'End substitute',
+    endTitle: 'End IT Admin substitute appointment',
+    endConfirm: 'End {{name}}’s temporary IT substitute appointment for this department?',
+    endSubmit: 'End substitute',
+    stateFilter: 'Appointment status',
+    states: {
+      ALL: 'All',
+      ACTIVE: 'Active',
+      ENDED: 'Ended'
+    },
+    substituteLabel: 'Substitute IT Admin',
+    substitutePlaceholder: 'Choose an active IT Admin',
+    reasonLabel: 'Reason',
+    reasonPlaceholder: 'Explain why a temporary IT Admin substitute is needed (1–500 characters)',
+    replacedLabel: 'Covering for',
+    appointedAt: 'Appointed',
+    endedAt: 'Ended',
+    endCause: 'End reason',
+    endCauses: {
+      MANUAL: 'Ended manually',
+      IN_CHARGE_RECOVERED: 'Responsible IT Admin recovered',
+      IN_CHARGE_CHANGED: 'Responsible IT Admin changed',
+      SUBSTITUTE_UNUSABLE: 'Substitute became unavailable',
+      DEPARTMENT_DEACTIVATED: 'Department retired'
+    },
+    emptyTitle: 'No IT substitute appointments',
+    emptyHint: 'Temporary IT Admin substitute appointments for this department will appear here.'
+  },
   ...adminDepartmentEditor,
   title: 'Organization',
   subtitle: 'Manage departments and leadership.',

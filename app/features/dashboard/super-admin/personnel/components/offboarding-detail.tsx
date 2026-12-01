@@ -1,13 +1,28 @@
 import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { useOffboardingCaseGet } from '~/shared/api/generated/operations/offboarding-cases/offboarding-case-get'
+import { toast } from 'sonner'
+import type { ItHandoverResultResponseDtoData } from '~/shared/api/generated/model'
+import { getSuperAdminDashboardGetQueryKey } from '~/shared/api/generated/operations/dashboards/super-admin-dashboard-get'
+import { useOffboardingCaseItAdminHandover } from '~/shared/api/generated/operations/it-admin-handover/offboarding-case-it-admin-handover'
+import {
+  getOffboardingCaseGetQueryKey,
+  useOffboardingCaseGet
+} from '~/shared/api/generated/operations/offboarding-cases/offboarding-case-get'
+import { getOffboardingCaseListQueryKey } from '~/shared/api/generated/operations/offboarding-cases/offboarding-case-list'
 import { useOffboardingCaseRightList } from '~/shared/api/generated/operations/offboarding-cases/offboarding-case-right-list'
-import { useOffboardingCaseChangeList } from '~/shared/api/generated/operations/offboarding-cases/offboarding-case-change-list'
+import {
+  getOffboardingCaseChangeListQueryKey,
+  useOffboardingCaseChangeList
+} from '~/shared/api/generated/operations/offboarding-cases/offboarding-case-change-list'
 import { useDashboardFormat } from '../../../dashboard-ui'
 import { adminButtonClass } from '../../shared/components/admin-form'
 import { AdminQueryState } from '../../shared/components/admin-query-state'
 import { AdminPagination } from '../../shared/components/admin-pagination'
+import { ItAdminHandoverDialog, ItAdminHandoverSummary } from '../../shared/components/it-admin-handover-dialog'
 import { PersonnelCard, PersonnelList } from '../../shared/components/personnel-list'
+import { getAdminError } from '../../shared/hooks/admin-errors'
+import { recordAdminRetryDelay } from '../../shared/hooks/use-admin-retry-delay'
 
 export function OffboardingDetail({
   id,
@@ -19,17 +34,60 @@ export function OffboardingDetail({
   onAction: (kind: 'change' | 'left' | 'cancel') => void
 }) {
   const { t: translate } = useTranslation('adminPersonnel')
+  const { t: translateAdmin } = useTranslation('admin')
   const { formatDate, formatDateTime } = useDashboardFormat()
+  const queryClient = useQueryClient()
   const [rightsPage, setRightsPage] = useState(1)
   const [changesPage, setChangesPage] = useState(1)
+  const [handoverOpen, setHandoverOpen] = useState(false)
+  const [handoverResult, setHandoverResult] = useState<ItHandoverResultResponseDtoData>(null)
   const query = useOffboardingCaseGet(id, { query: { retry: false } })
   const rights = useOffboardingCaseRightList(id, { page: rightsPage, pageSize: 20 })
   const changes = useOffboardingCaseChangeList(id, { page: changesPage, pageSize: 20 })
+  const handoverMutation = useOffboardingCaseItAdminHandover({
+    mutation: {
+      retry: false,
+      onSuccess: async (response) => {
+        const result = response.data ?? null
+        setHandoverResult(result)
+        setHandoverOpen(false)
+        await Promise.all(
+          [
+            getOffboardingCaseGetQueryKey(id),
+            getOffboardingCaseListQueryKey(),
+            getOffboardingCaseChangeListQueryKey(id),
+            getSuperAdminDashboardGetQueryKey()
+          ].map((queryKey) => queryClient.invalidateQueries({ queryKey }))
+        )
+        if (result) {
+          toast.success(
+            translate('itAdminHandover.resultSummary', {
+              subscriptions: result.subscriptions,
+              applications: result.applications,
+              workspaces: result.workspaces,
+              licenseLots: result.licenseLots
+            })
+          )
+        } else {
+          toast.success(translateAdmin('saved'))
+        }
+      },
+      onError: (error) => {
+        recordAdminRetryDelay(queryClient, error)
+        const failure = getAdminError(error)
+        toast.error(translateAdmin(`errors.${failure.key}`))
+      }
+    }
+  })
   const data = query.data?.data
   const code = (value: string) =>
     translate(`eventCodes.${value}`, {
       defaultValue: translate(`codes.${value}`, { defaultValue: translate('unknown') })
     })
+  const canHandover =
+    Boolean(data && !data.closed && data.itHandover?.state === 'PENDING') && !query.isFetching && !query.isError
+  const canManageCase =
+    Boolean(data && data.state === 'HANDING_OVER' && !data.closed) && !query.isFetching && !query.isError
   return (
     <section className='space-y-5'>
       <header className='flex flex-wrap items-center justify-between gap-3'>
@@ -46,22 +104,31 @@ export function OffboardingDetail({
             <PersonnelCard
               title={data.employee.fullName}
               actions={
-                data.state === 'HANDING_OVER' && !data.closed && !query.isFetching && !query.isError ? (
+                canManageCase || canHandover ? (
                   <>
-                    <button
-                      type='button'
-                      className={adminButtonClass}
-                      disabled={data.pastLastDay}
-                      onClick={() => onAction('change')}
-                    >
-                      {translate('changeLastDay')}
-                    </button>
-                    <button type='button' className={adminButtonClass} onClick={() => onAction('left')}>
-                      {translate('markLeft')}
-                    </button>
-                    <button type='button' className={adminButtonClass} onClick={() => onAction('cancel')}>
-                      {translate('cancelEvent')}
-                    </button>
+                    {canHandover && (
+                      <button type='button' className={adminButtonClass} onClick={() => setHandoverOpen(true)}>
+                        {translate('itAdminHandover.action')}
+                      </button>
+                    )}
+                    {canManageCase && (
+                      <>
+                        <button
+                          type='button'
+                          className={adminButtonClass}
+                          disabled={data.pastLastDay}
+                          onClick={() => onAction('change')}
+                        >
+                          {translate('changeLastDay')}
+                        </button>
+                        <button type='button' className={adminButtonClass} onClick={() => onAction('left')}>
+                          {translate('markLeft')}
+                        </button>
+                        <button type='button' className={adminButtonClass} onClick={() => onAction('cancel')}>
+                          {translate('cancelEvent')}
+                        </button>
+                      </>
+                    )}
                   </>
                 ) : undefined
               }
@@ -138,6 +205,7 @@ export function OffboardingDetail({
                 </p>
               )}
               {data.cancellation && <p>{translate('details.cancelledReason', { reason: data.cancellation.reason })}</p>}
+              <ItAdminHandoverSummary itHandover={data.itHandover} result={handoverResult} stateLabel={code} />
               {data.checklist && (
                 <dl className='grid gap-3 border-t border-border pt-4 sm:grid-cols-2'>
                   {Object.entries(data.checklist).map(([key, item]) => (
@@ -149,6 +217,18 @@ export function OffboardingDetail({
                 </dl>
               )}
             </PersonnelCard>
+            {handoverOpen && (
+              <ItAdminHandoverDialog
+                title={translate('itAdminHandover.titleOffboarding')}
+                description={translate('itAdminHandover.helpOffboarding')}
+                excludeEmployeeId={data.employee.id}
+                pending={handoverMutation.isPending}
+                onClose={() => setHandoverOpen(false)}
+                onSubmit={(toItAdminEmployeeId) =>
+                  handoverMutation.mutate({ id, data: { toItAdminEmployeeId } })
+                }
+              />
+            )}
           </>
         )}
       </AdminQueryState>

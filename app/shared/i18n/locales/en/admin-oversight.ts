@@ -5,6 +5,7 @@ export const adminOversight = {
     sla: 'Revocation deadlines',
     auditFlags: 'Requests without a need approver',
     deadlines: 'Missed subscription milestones',
+    unplacedWork: 'Unplaced work designations',
     groupBy: 'Group results by',
     itAdmin: 'Technology administrator',
     department: 'Department',
