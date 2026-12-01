@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { collectTicketRows } from '~/entities/request/tickets/group-ticket-rows'
+import { sumDecimalMoney } from '~/shared/lib/sum-decimal-money'
 import { useTranslation } from 'react-i18next'
 import { useSpendApprovalList } from '~/shared/api/generated/operations/spend-approvals/spend-approval-list'
 import { useDashboardFormat } from '../../../dashboard-ui'
@@ -39,6 +40,7 @@ export function SpendApprovalList({
   onOpen: (requestId: string, batchId: string | null, ticketId?: string) => void
 }) {
   const { t: translate, i18n } = useTranslation('approvalsSpend')
+  const { t: employee } = useTranslation('employee')
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
   const { formatDate } = useDashboardFormat()
@@ -123,40 +125,33 @@ export function SpendApprovalList({
               key: 'amount',
               label: translate('amount'),
               numeric: true,
-              render: (group) => (
-                <div className='space-y-1'>
-                  {group.map((item) => (
-                    <div key={item.stepId}>
-                      {group.length > 1 && (
-                        <span className='block text-xs text-muted-foreground'>
-                          {item.plan?.applicationName ?? item.softwareName}
-                        </span>
-                      )}
-                      {item.amount ? formatMoney(item.amount, i18n.language) : translate('unavailable')}
-                    </div>
-                  ))}
-                </div>
-              )
+              render: (group) => {
+                const complete = !group[0].ticketRef || group.length === group[0].ticketRef.itemCount
+                const total = complete ? sumDecimalMoney(group.map((item) => item.amount)) : null
+                return total ? formatMoney(total, i18n.language) : employee('requestBundle.unavailable')
+              }
             },
             {
               key: 'check',
               label: translate('check'),
               render: (group) => (
                 <div className='flex flex-wrap items-center gap-1'>
-                  {group.map((item) => (
-                    <span key={item.stepId} className='flex flex-wrap items-center gap-1'>
-                      {group.length > 1 && (
-                        <span className='text-xs text-muted-foreground'>
-                          {item.plan?.applicationName ?? item.softwareName}
-                        </span>
-                      )}
-                      <ApprovalsStatus value={item.primaryCode} />
-                      {item.outcome === BUDGET_CHECK_OUTCOME.USES_RESERVE && (
-                        <Flag tone='warning'>{translate('reserveFlag')}</Flag>
-                      )}
-                      {item.nextYearBudget?.warning && <Flag tone='warning'>{translate('nextYearFlag')}</Flag>}
-                    </span>
-                  ))}
+                  {group.every(
+                    (item) =>
+                      item.primaryCode === group[0].primaryCode &&
+                      item.outcome === group[0].outcome &&
+                      Boolean(item.nextYearBudget?.warning) === Boolean(group[0].nextYearBudget?.warning)
+                  ) ? (
+                    <ApprovalsStatus value={group[0].primaryCode} />
+                  ) : (
+                    <Flag tone='neutral'>{employee('requestBundle.mixedStates')}</Flag>
+                  )}
+                  {group.some((item) => item.outcome === BUDGET_CHECK_OUTCOME.USES_RESERVE) && (
+                    <Flag tone='warning'>{translate('reserveFlag')}</Flag>
+                  )}
+                  {group.some((item) => item.nextYearBudget?.warning) && (
+                    <Flag tone='warning'>{translate('nextYearFlag')}</Flag>
+                  )}
                 </div>
               )
             },
@@ -167,10 +162,10 @@ export function SpendApprovalList({
               align: 'center',
               render: (group) => (
                 <div className='space-y-1'>
-                  {group.map((item) => (
-                    <div key={item.stepId}>
-                      <div>{formatDate(item.dueOn)}</div>
-                      {item.dueOn < today && <Flag tone='danger'>{translate('overdue')}</Flag>}
+                  {[...new Set(group.map((item) => item.dueOn))].map((dueOn) => (
+                    <div key={dueOn}>
+                      <div>{formatDate(dueOn)}</div>
+                      {dueOn < today && <Flag tone='danger'>{translate('overdue')}</Flag>}
                     </div>
                   ))}
                 </div>

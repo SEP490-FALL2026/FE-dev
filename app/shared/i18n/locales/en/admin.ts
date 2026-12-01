@@ -185,6 +185,8 @@ export const admin = {
     unit: 'Unit',
     history: 'History',
     edit: 'Update parameter',
+    reason: 'Reason for the change',
+    reasonHint: 'Required, 1–500 characters after trimming spaces.',
     numericArray: 'Enter numbers separated by commas.',
     invalid: 'Enter a value matching this parameter’s type.',
     olderHistory: 'Earlier changes are not included in this response.',

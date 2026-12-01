@@ -24,6 +24,7 @@ export function CatalogEnumFilter<Value extends string>({
     <div className={className}>
       <FinanceField label={label}>
         <FinanceSelect
+          aria-label={label}
           value={value}
           onChange={(event) => onChange(values.find((option) => option === event.target.value) ?? '')}
         >

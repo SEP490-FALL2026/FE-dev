@@ -6,6 +6,7 @@ export const APPROVAL_TAB_KEYS = [
   'annual-budget',
   'in-year',
   'monitor',
+  'policies',
   'version-history'
 ] as const
 

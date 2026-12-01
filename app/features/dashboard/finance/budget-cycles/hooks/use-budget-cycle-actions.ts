@@ -22,7 +22,7 @@ export function useBudgetCycleActions(year: number | undefined, onCreated?: (cre
     create: useBudgetCycleCreate({
       mutation: {
         onSuccess: async (response, variables) => {
-          await listFeedback.onSuccess()
+          await listFeedback.onSuccess(response)
           onCreated?.(response.data?.year ?? variables.data.year)
         },
         onError: listFeedback.onError

@@ -6,6 +6,7 @@ import type { useBudgetScope } from '../hooks/use-budget-scope'
 import { ManagerBudgetReviews } from '../components/manager-budget-reviews'
 import { ManagerSeatMonthCharges } from '../components/manager-seat-month-charges'
 import { ManagerBudgetAdjustments } from '../components/manager-budget-adjustments'
+import { ManagerLongTermCommitments } from '../components/manager-long-term-commitments'
 
 export function ManagerInYearBudget({
   year,
@@ -30,5 +31,6 @@ export function ManagerInYearBudget({
   if (!costCenterId) return null
   if (view === 'reviews') return <ManagerBudgetReviews year={year} costCenterId={costCenterId} />
   if (view === 'charges') return <ManagerSeatMonthCharges year={year} costCenterId={costCenterId} />
+  if (view === 'commitments') return <ManagerLongTermCommitments year={year} costCenterId={costCenterId} />
   return <ManagerBudgetAdjustments year={year} costCenterId={costCenterId} />
 }

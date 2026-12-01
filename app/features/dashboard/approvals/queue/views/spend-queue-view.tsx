@@ -6,7 +6,6 @@ import { ApprovalsPage, ApprovalsSection } from '../../shared/components/approva
 import { ApprovalsSegmented } from '../../shared/components/approvals-segmented'
 import { SpendApprovalList } from '../components/spend-approval-list'
 import { SpendBatchList } from '../components/spend-batch-list'
-import { SpendQueueAiSummary } from '../components/spend-queue-ai-summary'
 
 type QueueView = 'requests' | 'batches'
 
@@ -40,7 +39,6 @@ export function ApprovalQueueView({
               }
             />
           </ApprovalsSection>
-          <SpendQueueAiSummary onOpen={(requestId) => onSelectTab('request', { id: requestId })} />
         </>
       ) : (
         <ApprovalsSection title={translate('layout.batchesTitle')} description={translate('layout.batchesDescription')}>

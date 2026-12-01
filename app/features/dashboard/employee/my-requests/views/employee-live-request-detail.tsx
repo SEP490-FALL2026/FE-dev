@@ -99,8 +99,8 @@ function EmployeeSingleRequestDetail({
     mutation: {
       ...feedback,
       retry: false,
-      onSuccess: async () => {
-        await feedback.onSuccess()
+      onSuccess: async (response) => {
+        await feedback.onSuccess(response)
         setConfirming(false)
       }
     }

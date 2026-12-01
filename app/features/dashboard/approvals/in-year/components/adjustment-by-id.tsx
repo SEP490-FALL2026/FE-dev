@@ -10,10 +10,9 @@ import { ApprovalsButton, ApprovalsPage } from '../../shared/components/approval
 import { ApprovalsQueryState } from '../../shared/components/approvals-query-state'
 import { AdjustmentDecisionDialog } from './adjustment-decision'
 import { adjustmentState } from '../enums/in-year'
+import { formatMoney } from '../../shared/approvals-money'
 
 const PAGE_SIZE = 100
-/** There is no get-by-id route: look through the pages of the list, newest first, up to this many. */
-const MAX_PAGES = 10
 
 /** The id of a deep link to one adjustment (for example from a notification) rides in the `id` route parameter. */
 export const ADJUSTMENT_ID_PREFIX = 'adjustment:'
@@ -22,19 +21,23 @@ async function findAdjustment(
   id: string,
   signal?: AbortSignal
 ): Promise<AdjustmentListResponseDtoDataItemsItem | null> {
-  for (let page = 1; page <= MAX_PAGES; page += 1) {
+  // There is no get-by-id operation. Follow server pagination instead of treating older records as missing.
+  let totalPages = 1
+  for (let page = 1; page <= totalPages; page += 1) {
     const response = await budgetAdjustmentList({ page, pageSize: PAGE_SIZE }, undefined, signal)
     const data = response.data
     const found = data?.items.find((item) => item.id === id)
     if (found) return found
     if (!data || page >= data.pagination.totalPages) return null
+    totalPages = data.pagination.totalPages
   }
   return null
 }
 
 /** Opens one adjustment by id: a pending one goes straight to the decision, any other is shown as read-only facts. */
 export function AdjustmentById({ id, onBack }: { id: string; onBack: () => void }) {
-  const { t: translate } = useTranslation('approvalsBudget')
+  const { t: translate, i18n } = useTranslation('approvalsBudget')
+  const { t: translateApprovals } = useTranslation('approvals')
   const query = useQuery({
     queryKey: [...getBudgetAdjustmentListQueryKey(), 'by-id', id],
     queryFn: ({ signal }) => findAdjustment(id, signal)
@@ -50,9 +53,39 @@ export function AdjustmentById({ id, onBack }: { id: string; onBack: () => void 
             <div role='status' className='space-y-3 rounded-xl border border-border/70 bg-surface p-5 text-sm'>
               <p>
                 {translate('inYear.adjustmentAlreadyDecided', {
-                  state: translate(`inYear.states.${adjustment.state}`)
+                  state: translate(`inYear.states.${adjustment.state}`, { defaultValue: translateApprovals('unknown') })
                 })}
               </p>
+              <dl className='grid gap-3 sm:grid-cols-2'>
+                <div>
+                  <dt className='text-muted-foreground'>{translate('inYear.amount')}</dt>
+                  <dd className='text-right font-mono tabular-nums'>{formatMoney(adjustment.amount, i18n.language)}</dd>
+                </div>
+                <div>
+                  <dt className='text-muted-foreground'>{translate('inYear.kind')}</dt>
+                  <dd>
+                    {translate(`inYear.kinds.${adjustment.kind}`, { defaultValue: translateApprovals('unknown') })}
+                  </dd>
+                </div>
+                <div>
+                  <dt className='text-muted-foreground'>{translate('inYear.from')}</dt>
+                  <dd>{adjustment.from?.name ?? translate('inYear.none')}</dd>
+                </div>
+                <div>
+                  <dt className='text-muted-foreground'>{translate('inYear.to')}</dt>
+                  <dd>{adjustment.to?.name ?? translate('inYear.none')}</dd>
+                </div>
+                <div className='sm:col-span-2'>
+                  <dt className='text-muted-foreground'>{translate('inYear.createdReason')}</dt>
+                  <dd className='whitespace-pre-wrap [overflow-wrap:anywhere]'>{adjustment.reason}</dd>
+                </div>
+                {adjustment.decisionReason && (
+                  <div className='sm:col-span-2'>
+                    <dt className='text-muted-foreground'>{translate('inYear.decisionReason')}</dt>
+                    <dd className='whitespace-pre-wrap [overflow-wrap:anywhere]'>{adjustment.decisionReason}</dd>
+                  </div>
+                )}
+              </dl>
               <ApprovalsButton variant='ghost' onClick={onBack}>
                 {translate('inYear.backToAdjustments')}
               </ApprovalsButton>

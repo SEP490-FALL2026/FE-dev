@@ -17,6 +17,7 @@ import { LoginPage } from './login-page'
 
 const activated = {
   success: true,
+  messageText: null,
   message: 'AUTH.ACCOUNT_ACTIVATED',
   data: { activated: true }
 } satisfies AuthRedeemInvitation200

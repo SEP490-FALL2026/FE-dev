@@ -10,9 +10,9 @@ export function useSpendDecision() {
   const feedback = useApprovalsFeedback([])
   const recover = () => queryClient.invalidateQueries({ predicate: (query) => isApprovalRelatedKey(query.queryKey) })
   const mutation = {
-    onSuccess: async () => {
+    onSuccess: async (response: unknown) => {
       await recover()
-      await feedback.onSuccess()
+      await feedback.onSuccess(response)
     },
     onError: async (error: unknown) => {
       if (getApprovalsError(error).key !== 'rateLimit') await recover()

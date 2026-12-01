@@ -110,7 +110,7 @@ export function CatalogPurchaseForm({
             )
             const name = String(values.get('name') ?? '').trim()
             const rules = provisioningType ? readPlanRules(values, provisioningType) : null
-            if (provisioningType && provisioningType !== 'K3' && name && rules)
+            if (provisioningType && name && rules)
               plan.mutate({
                 data: {
                   applicationId,
@@ -164,12 +164,8 @@ export function CatalogPurchaseForm({
               </legend>
               <p className='text-xs font-normal text-muted-foreground'>{translate('help.provisioning')}</p>
               {Object.values(CatalogProvisioningType)
-                .filter(
-                  (value) =>
-                    value !== 'K3' &&
-                    (applicationKind === 'INTERNAL'
-                      ? value === 'K5'
-                      : value === 'K1' || value === 'K2' || value === 'K4')
+                .filter((value) =>
+                  applicationKind === 'INTERNAL' ? value === 'K5' : value === 'K1' || value === 'K2' || value === 'K4'
                 )
                 .map((value) => (
                   <label key={value} className='flex min-h-11 items-center gap-2'>

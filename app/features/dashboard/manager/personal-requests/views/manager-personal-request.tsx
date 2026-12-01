@@ -77,7 +77,7 @@ export function ManagerPersonalRequest({ onOpen }: { onOpen: (id: string) => voi
         ...termMonthsPayload(termMonths)
       })
       if (!response.data?.request.id) throw new Error('Missing request result')
-      return response.data.request.id
+      return response
     },
     invalidate: [
       getMeAccessRequestListQueryKey(),
@@ -85,7 +85,9 @@ export function ManagerPersonalRequest({ onOpen }: { onOpen: (id: string) => voi
       getMeSoftwareRightListQueryKey(),
       getManagerDashboardGetQueryKey()
     ],
-    onSuccess: onOpen,
+    onSuccess: (response) => {
+      if (response.data?.request.id) onOpen(response.data.request.id)
+    },
     onError: () => preview.reset()
   })
   const busy = action.blocked || preview.isPending

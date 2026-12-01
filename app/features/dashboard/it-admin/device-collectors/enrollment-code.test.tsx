@@ -12,6 +12,7 @@ afterEach(() => {
 })
 const response = {
   success: true as const,
+  messageText: null,
   message: 'DEVICE.ENROLLMENT_CODE_CREATED',
   data: {
     code: 'ABCD-EFGH-IJKL',

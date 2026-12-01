@@ -127,6 +127,7 @@ export const financeReview: Shape<typeof en> = {
     withoutCostCenter: 'Trong đó chưa có trung tâm chi phí'
   },
   adjustments: {
+    verificationRequired: 'Cần kiểm tra danh sách điều chỉnh',
     title: 'Điều chỉnh ngân sách',
     description:
       'Đề nghị Người duyệt chi bổ sung, chuyển, trả lại hoặc giảm ngân sách trong năm. Chỉ lập được khi kỳ lập ngân sách của năm đã khóa.',
@@ -165,6 +166,8 @@ export const financeReview: Shape<typeof en> = {
     cycleNotLockedOn: 'Lập được điều chỉnh từ ngày sau hạn nộp ({{date}}).'
   },
   parameters: {
+    reason: 'Lý do thay đổi',
+    reasonHint: 'Nêu lý do thay đổi trong 1–500 ký tự.',
     items: {
       BUDGET_RESERVE_DEFAULT_PERCENT: {
         label: 'Tỷ lệ dự phòng mặc định của ngân sách năm',
@@ -191,6 +194,8 @@ export const financeReview: Shape<typeof en> = {
     editTitle: 'Đổi {{label}}',
     save: 'Lưu giá trị',
     history: 'Lịch sử',
+    changedBy: 'Người thay đổi (mã tài khoản)',
+    notRecorded: 'Chưa ghi nhận',
     historyEmpty: 'Chưa đổi lần nào.',
     historyMore: 'Còn các giá trị cũ hơn chưa hiển thị.',
     range: 'Từ {{min}} đến {{max}}',

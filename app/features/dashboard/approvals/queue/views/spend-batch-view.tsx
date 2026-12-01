@@ -3,6 +3,7 @@ import { useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { localizedSuccessMessage } from '~/shared/api/localized-messages'
 import type { BatchDecisionBodyDtoDecision } from '~/shared/api/generated/model/spend-approvals/batchDecisionBodyDtoDecision'
 import type { BatchDecisionBodyDto } from '~/shared/api/generated/model/spend-approvals/batchDecisionBodyDto'
 import type { BatchDecisionResponseDtoDataResultsItem } from '~/shared/api/generated/model/spend-approvals/batchDecisionResponseDtoDataResultsItem'
@@ -134,7 +135,7 @@ function BatchWorkspace({
           )
         ) {
           toast.warning(translate('batchPartial'), { id: 'approvals-batch' })
-        } else toast.success(translateCommon('saved'), { id: 'approvals-batch' })
+        } else toast.success(localizedSuccessMessage(response) ?? translateCommon('saved'), { id: 'approvals-batch' })
       },
       onError: async (error) => {
         checklist.handleError(error)

@@ -3,6 +3,7 @@ import axios from 'axios'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { localizedErrorMessage, localizedSuccessMessage } from './localized-messages'
 
 /** Technical mutation feedback for shared domain components. Callers own API operations and error copy. */
 export function useApiWrite<Result, Variables>(options: {
@@ -32,7 +33,9 @@ export function useApiWrite<Result, Variables>(options: {
       setFields([])
       options.onSuccess?.(result)
       await refresh()
-      toast.success(options.successMessage ?? t('selfService.saved'), { id: 'self-service-write' })
+      toast.success(localizedSuccessMessage(result) ?? options.successMessage ?? t('selfService.saved'), {
+        id: 'self-service-write'
+      })
     },
     onError: async (error) => {
       const response = axios.isAxiosError(error) ? error.response : undefined
@@ -52,7 +55,9 @@ export function useApiWrite<Result, Variables>(options: {
         setSeconds(Number.isFinite(delay) ? Math.max(1, Math.ceil(delay)) : 60)
       } else await refresh()
       toast.error(
-        unknown ? t('selfService.uncertain') : (options.errorMessage?.(code, error) ?? t('selfService.failed')),
+        unknown
+          ? t('selfService.uncertain')
+          : (localizedErrorMessage(error) ?? options.errorMessage?.(code, error) ?? t('selfService.failed')),
         {
           id: 'self-service-write'
         }

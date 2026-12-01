@@ -2,6 +2,7 @@ import { useQueryClient, type QueryKey } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { localizedErrorMessage, localizedSuccessMessage } from '~/shared/api/localized-messages'
 import { getMeGetQueryOptions } from '~/shared/api/generated/operations/me/me-get'
 import { getEmployeeError } from './employee-errors'
 import { requestContractErrorKey } from '~/entities/request/request-contract-errors'
@@ -40,9 +41,13 @@ export function useEmployeeFeedback(queryKeys: readonly QueryKey[]) {
         .fetchQuery({ ...getMeGetQueryOptions(), staleTime: 0, retry: false, networkMode: 'always' })
         .catch(() => undefined)
     const contractKey = requestContractErrorKey(error)
-    toast.error(contractKey ? flow(contractKey) : translate(`errors.${key}`), {
-      id: 'employee-write'
-    })
+    toast.error(
+      (key === 'unknownOutcome' ? undefined : localizedErrorMessage(error)) ??
+        (contractKey ? flow(contractKey) : translate(`errors.${key}`)),
+      {
+        id: 'employee-write'
+      }
+    )
   }
   return {
     isActive: () => active.current,
@@ -56,10 +61,10 @@ export function useEmployeeFeedback(queryKeys: readonly QueryKey[]) {
     unknownOutcome,
     blocked: retrySeconds > 0 || unknownOutcome,
     onReadError: (error: unknown) => handleError(error, false),
-    onSuccess: async () => {
+    onSuccess: async (result?: unknown) => {
       setInvalidFields([])
       await invalidate()
-      toast.success(translate('saved'), { id: 'employee-write' })
+      toast.success(localizedSuccessMessage(result) ?? translate('saved'), { id: 'employee-write' })
     },
     onError: (error: unknown) => handleError(error, true)
   }

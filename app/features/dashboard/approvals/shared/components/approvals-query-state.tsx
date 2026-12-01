@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { getMeGetQueryKey, getMeGetQueryOptions } from '~/shared/api/generated/operations/me/me-get'
 import { getApprovalsError } from '../approvals-errors'
+import { localizedErrorMessage } from '~/shared/api/localized-messages'
 import { recordApprovalsRetry, useApprovalsRetry } from '../hooks/use-approvals-retry'
 import { ApprovalsSkeleton } from './approvals-skeleton'
 
@@ -36,7 +37,7 @@ export function ApprovalsQueryState({
     const failure = getApprovalsError(query.error)
     return (
       <div role='alert' className='space-y-3 rounded-lg border border-border bg-surface p-6'>
-        <p className='text-sm'>{translate(`errors.${failure.key}`)}</p>
+        <p className='text-sm'>{localizedErrorMessage(query.error) ?? translate(`errors.${failure.key}`)}</p>
         {failure.key !== 'forbidden' && (
           <button
             type='button'

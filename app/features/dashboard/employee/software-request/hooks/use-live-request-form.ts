@@ -24,6 +24,7 @@ import axios from 'axios'
 import { getMeDepartmentTransferGetQueryKey } from '~/shared/api/generated/operations/me/me-department-transfer-get'
 import { readTermMonths, termMonthsPayload } from '~/entities/request/term-months'
 import { requestTicketSubmit } from '~/shared/api/generated/operations/request-tickets/request-ticket-submit'
+import { localizedSuccessMessage } from '~/shared/api/localized-messages'
 
 export type RequestMode = 'individual' | 'group' | 'proposal' | 'renewal' | 'return'
 export type GroupSelection = {
@@ -152,9 +153,12 @@ export function useLiveRequestForm(
       const payload = requestPayload(fields)
       if (draft) {
         if (fields.additionalSoftware?.length) throw new Error('Multiple drafts are not supported')
-        if (mode === 'group') await accessRequestDraftSave({ ...groupPayload(fields), kind: DRAFT_KIND.GROUP })
-        else await accessRequestDraftSave({ ...payload, kind: DRAFT_KIND.INDIVIDUAL })
-        return { draft: true, id: undefined }
+        const response = await accessRequestDraftSave(
+          mode === 'group'
+            ? { ...groupPayload(fields), kind: DRAFT_KIND.GROUP }
+            : { ...payload, kind: DRAFT_KIND.INDIVIDUAL }
+        )
+        return { draft: true, id: undefined, messageText: localizedSuccessMessage(response) }
       }
       if (
         (mode === 'individual' || mode === 'group') &&
@@ -165,8 +169,9 @@ export function useLiveRequestForm(
         const items = [payload, ...(fields.additionalSoftware ?? [])]
         if (items.length > 1 && mode === 'individual' && fields.ticketEligible) {
           const response = await requestTicketSubmit({ items })
-          return { id: response.data?.ticket.id, ticket: true }
+          return { id: response.data?.ticket.id, ticket: true, messageText: localizedSuccessMessage(response) }
         }
+        let messageText: string | undefined
         for (const item of items) {
           if (sent.current.has(item.planId)) continue
           const response =
@@ -175,42 +180,38 @@ export function useLiveRequestForm(
               : await accessRequestSubmit(item)
           const id = response.data?.request.id
           if (!id) return { id: undefined }
+          if (items.length === 1) messageText = localizedSuccessMessage(response)
           sent.current.set(item.planId, id)
           setSentCount(sent.current.size)
         }
-        return { id: sent.current.get(payload.planId), multiple: items.length > 1 }
+        return { id: sent.current.get(payload.planId), multiple: items.length > 1, messageText }
       }
       if (mode === 'proposal') {
         const { softwareName, homepageUrl, purpose, dataDescription, expectedUsers, termMonths } = fields
-        return {
-          id: (
-            await accessRequestPropose({
-              softwareName,
-              homepageUrl,
-              purpose,
-              dataDescription,
-              expectedUsers,
-              ...termMonthsPayload(termMonths)
-            })
-          ).data?.request.id
-        }
+        const response = await accessRequestPropose({
+          softwareName,
+          homepageUrl,
+          purpose,
+          dataDescription,
+          expectedUsers,
+          ...termMonthsPayload(termMonths)
+        })
+        return { id: response.data?.request.id, messageText: localizedSuccessMessage(response) }
       }
       if (mode === 'renewal') {
         const { assignmentId, extensionMonths, longTerm, businessReason } = fields
-        return {
-          id: (
-            await accessRequestRenewalSubmit({
-              assignmentId,
-              businessReason,
-              ...(longTerm ? { longTerm: true as const } : { extensionMonths })
-            })
-          ).data?.request.id
-        }
+        const response = await accessRequestRenewalSubmit({
+          assignmentId,
+          businessReason,
+          ...(longTerm ? { longTerm: true as const } : { extensionMonths })
+        })
+        return { id: response.data?.request.id, messageText: localizedSuccessMessage(response) }
       }
+      const response = await returnRequestSubmit({ assignmentId: fields.assignmentId, reason: fields.businessReason })
       return {
-        id: (await returnRequestSubmit({ assignmentId: fields.assignmentId, reason: fields.businessReason })).data
-          ?.returnRequest.id,
-        returned: true
+        id: response.data?.returnRequest.id,
+        returned: true,
+        messageText: localizedSuccessMessage(response)
       }
     },
     onSuccess: async (result) => {
@@ -218,7 +219,7 @@ export function useLiveRequestForm(
         feedback.markUnknownOutcome()
         return
       }
-      await feedback.onSuccess()
+      await feedback.onSuccess(result)
       if (!feedback.isActive()) return
       if (result.draft) onDraftSaved()
       else if (result.id) onCreated(result.id, result.returned, result.ticket, result.multiple)

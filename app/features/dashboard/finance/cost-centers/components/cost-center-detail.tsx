@@ -33,6 +33,7 @@ export function CostCenterDetail({
   onSelectTab?: (tab: FinanceTabKey, extraParams?: Record<string, string>) => void
 }) {
   const { t: translate, i18n } = useTranslation('financeSettings')
+  const { t: translateCommon } = useTranslation('common')
   const label = useCostCenterLabel()
   const budgets = useCurrentBudgetsByCostCenter(year)
   const budget = budgets.data?.byCostCenter.get(item.id)
@@ -60,11 +61,17 @@ export function CostCenterDetail({
           {currentBudget ? (
             <div className='space-y-4'>
               <FinanceStatGrid columns={4}>
-                <FinanceStat label={translate('kpis.total')} value={formatMoney(currentBudget.total, i18n.language)} />
-                <FinanceStat label={translate('kpis.base')} value={formatMoney(currentBudget.base, i18n.language)} />
+                <FinanceStat
+                  label={translate('kpis.total')}
+                  value={formatMoney(currentBudget.effectiveBudget?.total ?? currentBudget.total, i18n.language)}
+                />
+                <FinanceStat
+                  label={translate('kpis.base')}
+                  value={formatMoney(currentBudget.effectiveBudget?.base ?? currentBudget.base, i18n.language)}
+                />
                 <FinanceStat
                   label={translate('kpis.reserve')}
-                  value={formatMoney(currentBudget.reserve, i18n.language)}
+                  value={formatMoney(currentBudget.effectiveBudget?.reserve ?? currentBudget.reserve, i18n.language)}
                 />
                 <FinanceStat
                   label={translate('kpis.held')}
@@ -73,6 +80,14 @@ export function CostCenterDetail({
               </FinanceStatGrid>
 
               <FinanceStatGrid columns={3}>
+                <FinanceStat
+                  label={translate('kpis.pending')}
+                  value={formatMoney(currentBudget.pendingSpend, i18n.language)}
+                />
+                <FinanceStat
+                  label={translateCommon('budgetCosts.runningUncommitted')}
+                  value={formatMoney(currentBudget.runningUncommitted, i18n.language)}
+                />
                 <FinanceStat label={translate('kpis.spent')} value={formatMoney(currentBudget.spent, i18n.language)} />
                 <FinanceStat
                   emphasis
@@ -85,7 +100,7 @@ export function CostCenterDetail({
                   </dt>
                   <dd className='font-mono text-lg font-bold tabular-nums'>
                     <BudgetUtilization
-                      total={currentBudget.total}
+                      total={currentBudget.effectiveBudget?.total ?? currentBudget.total}
                       committed={currentBudget.committed}
                       spent={currentBudget.spent}
                       overCommitted={currentBudget.overCommitted}

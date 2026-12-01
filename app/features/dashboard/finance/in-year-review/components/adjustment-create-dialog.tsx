@@ -1,5 +1,5 @@
 import { isAxiosError } from 'axios'
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   CreateAdjustmentBodyDtoKind,
@@ -14,6 +14,7 @@ import { formatMoney } from '../../shared/finance-money'
 import { isDecimal } from '../../shared/finance-money'
 import { useAdjustmentActions } from '../hooks/use-in-year-actions'
 import { CostCenterPicker } from './cost-center-picker'
+import { getFinanceError } from '../../shared/finance-errors'
 
 type Kind = CreateAdjustmentBodyDto['kind']
 
@@ -39,6 +40,8 @@ export function cycleNotLockedDeadline(error: unknown): string | null {
 
 export function AdjustmentCreateDialog({ onClose }: { onClose: () => void }) {
   const { t: translate, i18n } = useTranslation('financeReview')
+  const submissionLocked = useRef(false)
+  const [uncertain, setUncertain] = useState(false)
   const [year, setYear] = useState(String(new Date().getFullYear()))
   const [kind, setKind] = useState<Kind>(CreateAdjustmentBodyDtoKind.SUPPLEMENT)
   const [fromId, setFromId] = useState('')
@@ -76,7 +79,8 @@ export function AdjustmentCreateDialog({ onClose }: { onClose: () => void }) {
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (!valid || create.isPending) return
+    if (!valid || create.isPending || submissionLocked.current || uncertain) return
+    submissionLocked.current = true
     setDeadline(null)
     create.mutate(
       {
@@ -92,7 +96,15 @@ export function AdjustmentCreateDialog({ onClose }: { onClose: () => void }) {
             : {})
         }
       },
-      { onError: (error) => setDeadline(cycleNotLockedDeadline(error)) }
+      {
+        onError: (error) => {
+          setDeadline(cycleNotLockedDeadline(error))
+          setUncertain(getFinanceError(error).ambiguous === true)
+        },
+        onSettled: () => {
+          submissionLocked.current = false
+        }
+      }
     )
   }
 
@@ -112,8 +124,8 @@ export function AdjustmentCreateDialog({ onClose }: { onClose: () => void }) {
     <AdminFormDialog
       title={translate('adjustments.createTitle')}
       pending={create.isPending}
-      submitLabel={translate('adjustments.createSubmit')}
-      submitDisabled={!valid}
+      submitLabel={translate(uncertain ? 'adjustments.verificationRequired' : 'adjustments.createSubmit')}
+      submitDisabled={!valid || uncertain}
       onClose={onClose}
       onSubmit={submit}
     >

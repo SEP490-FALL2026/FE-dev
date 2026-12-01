@@ -41,4 +41,22 @@ describe('CostCenterCharts', () => {
     render(<CostCenterCharts totals={{ ...totals, remaining: vnd('-5000000'), overBudgetCount: 1 }} />)
     expect(screen.getByText('Thực chi và cam kết đã vượt tổng ngân sách.')).toBeTruthy()
   })
+  it('shows the effective base and total after an approved adjustment instead of the original version', () => {
+    render(
+      <CostCenterCharts
+        totals={{
+          ...totals,
+          effectiveBudget: {
+            ...totals.effectiveBudget,
+            base: vnd('858000000'),
+            total: vnd('933800000'),
+            adjustment: vnd('100000000')
+          }
+        }}
+      />
+    )
+    expect(screen.getAllByText((text) => text.includes('858.000.000')).length).toBeGreaterThan(0)
+    expect(screen.getAllByText((text) => text.includes('933.800.000')).length).toBeGreaterThan(0)
+    expect(screen.queryByText((text) => text.includes('758.000.000'))).not.toBeInTheDocument()
+  })
 })

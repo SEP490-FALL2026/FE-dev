@@ -1,4 +1,12 @@
 export const policy = {
+  download: {
+    label: 'Tải chính sách',
+    markdown: 'Tải Markdown',
+    html: 'Tải HTML',
+    saved: 'Tệp chính sách đã sẵn sàng.',
+    failed: 'Không tải được chính sách. Vui lòng thử lại.',
+    unavailable: 'Phiên bản chính sách đã xuất bản này không còn khả dụng. Vui lòng quay lại thư viện chính sách.'
+  },
   library: {
     eyebrow: 'Tuân thủ',
     description: 'Các chính sách đang có hiệu lực và lịch sử phiên bản bạn đã xác nhận.',
