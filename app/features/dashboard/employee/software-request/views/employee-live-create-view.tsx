@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom'
 import { FilePlus2, Repeat, Undo2, UserRound, UsersRound, Lightbulb } from 'lucide-react'
 import { EmployeeSegmented } from '../../shared/components/employee-layout'
 import { EmployeePageHeader } from '../../shared/components/employee-page-header'
-import { EmployeeRequestGuide } from '../components/employee-request-guide'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useLocation, useSearchParams } from 'react-router'
 import { EmployeeButton } from '../../shared/components/employee-api-ui'
@@ -65,10 +64,7 @@ export function EmployeeLiveCreateView({
           disabled={busy}
           onChange={(option) => requestMode({ mode: option })}
         />
-        <div
-          onChangeCapture={() => setDirty(true)}
-          className='grid items-start gap-5 2xl:grid-cols-[minmax(0,1fr)_300px]'
-        >
+        <div onChangeCapture={() => setDirty(true)}>
           {mode === 'proposal' ? (
             <SoftwareProposalForm
               onCreated={(id) => onSelectTab('request-detail', { id })}
@@ -88,9 +84,6 @@ export function EmployeeLiveCreateView({
               onBusyChange={setBusy}
             />
           )}
-          <aside className='hidden min-w-0 2xl:block'>
-            <EmployeeRequestGuide needsPreview={mode === 'individual' || mode === 'group'} group={mode === 'group'} />
-          </aside>
         </div>
       </>
       {nextMode &&

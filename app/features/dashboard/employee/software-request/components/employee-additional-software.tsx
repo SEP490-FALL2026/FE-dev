@@ -73,6 +73,7 @@ export function EmployeeAdditionalSoftware({
       <EmployeeCatalogPlanDetails selection={selection} />
       <div className='grid items-start gap-5 sm:grid-cols-2'>
         <TermMonthsField
+          allowLongTerm={false}
           key={plan?.id ?? 'none'}
           subject={plan?.provisioningType}
           name={`software-term-${rowKey}`}

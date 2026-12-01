@@ -43,7 +43,7 @@ function mount() {
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })}
     >
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[`/?tab=weekly-batch&batchId=${otherId}`]}>
         <ManagerLiveBatch onOpen={vi.fn()} />
       </MemoryRouter>
     </QueryClientProvider>
@@ -98,7 +98,7 @@ it('requires a reply and submits it together with the reserve confirmation and c
   )
 })
 
-it('reports a stopped item separately and preserves it for another submission', async () => {
+it('warns about a partial submission and preserves stopped items without rendering item results or IDs', async () => {
   const warning = vi.spyOn(toast, 'warning')
   const success = vi.spyOn(toast, 'success')
   server.use(
@@ -143,13 +143,12 @@ it('reports a stopped item separately and preserves it for another submission', 
     target: { value: 'Updated justification' }
   })
   fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm' }))
-  await screen.findByText(/Add a reply before resubmitting this request\./)
-  expect(warning).toHaveBeenCalled()
+  await waitFor(() => expect(warning).toHaveBeenCalled())
   expect(success).not.toHaveBeenCalled()
   expect(screen.getByRole('checkbox', { name: 'Test Software' })).toBeChecked()
   await waitFor(() => expect(screen.queryByRole('checkbox', { name: 'Editor' })).not.toBeInTheDocument())
-  const results = within(screen.getByRole('region', { name: 'Result for each item' }))
-  expect(results.getByText(/Test Software.*Item 2/)).toBeInTheDocument()
-  expect(results.getByText(/Editor.*Item 4/)).toBeInTheDocument()
+  expect(screen.queryByRole('region', { name: 'Result for each item' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: 'Result of the submitted batch' })).not.toBeInTheDocument()
+  expect(screen.queryByText(new RegExp(`${requestId}|${otherId}`))).not.toBeInTheDocument()
   expect(written.mock.calls[0][0].replyNotes).toEqual([{ requestId, note: 'Updated justification' }])
 })
