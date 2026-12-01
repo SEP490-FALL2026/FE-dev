@@ -1,3 +1,4 @@
+import { ManagerAnalysisQueue } from './manager-analysis-queue'
 import { Boxes, ClockAlert, Filter } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
@@ -51,6 +52,7 @@ export function ManagerNeedQueue({ onOpen, employeeId }: { onOpen: (id: string) 
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
   return (
     <ManagerSection title={translate('needQueue')}>
+      <ManagerAnalysisQueue requests={visible} />
       <div className='soft-panel flex flex-wrap items-center justify-between gap-4 p-3.5'>
         <div className='flex items-center gap-2'>
           <span

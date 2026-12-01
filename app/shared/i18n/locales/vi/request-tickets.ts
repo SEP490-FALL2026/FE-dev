@@ -86,6 +86,8 @@ export const requestTickets = {
   priceRequired:
     'Có mục cần IT bổ sung giá. Các mục đứng trước có thể đã được quyết; hãy xem phiếu vừa tải lại trước khi tiếp tục.',
   resultReasons: {
+    CROSS_CHECK_UNCONFIRMED: 'Cần xác nhận lệch đối chiếu chính sách trước khi duyệt',
+    CROSS_CHECK_PENDING: 'Đang chờ xác nhận các mục khác trong lần duyệt này',
     NOT_IN_TICKET: 'Yêu cầu không thuộc phiếu này',
     OWN_REQUEST: 'Không được tự duyệt yêu cầu của mình',
     NOT_THE_ASSIGNEE: 'Bước này giao cho người khác',

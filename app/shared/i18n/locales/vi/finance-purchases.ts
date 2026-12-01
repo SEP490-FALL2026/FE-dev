@@ -3,6 +3,28 @@ import type { financePurchases as english } from '../en/finance-purchases'
 type Translation<T> = { [K in keyof T]: T[K] extends string ? string : Translation<T[K]> }
 
 export const financePurchases: Translation<typeof english> = {
+  reconciliation: {
+    title: 'Đối chiếu hóa đơn',
+    open: 'Xem đối chiếu',
+    hide: 'Ẩn đối chiếu',
+    field: 'Thông tin',
+    entered: 'IT nhập',
+    approved: 'Được duyệt / cam kết',
+    file: 'Trên tệp PDF',
+    unavailable: 'Chưa có dữ liệu',
+    mismatch: 'Lệch so với số được duyệt',
+    fileMismatch: 'Lệch so với IT nhập',
+    empty: 'Chưa có phiếu đối chiếu.',
+    fields: {
+      quantity: 'Số lượng',
+      unitPriceOriginal: 'Đơn giá gốc',
+      net: 'Số tiền chưa thuế',
+      deductibleTax: 'Thuế được khấu trừ',
+      nonDeductibleTax: 'Thuế không được khấu trừ',
+      issuedOn: 'Ngày hóa đơn',
+      serviceMonth: 'Tháng dịch vụ'
+    }
+  },
   all: 'Tất cả',
   back: 'Quay lại',
   none: '—',

@@ -86,6 +86,8 @@ export const requestTickets = {
   priceRequired:
     'An item needs pricing information from IT. Earlier items may already have been decided; review the refreshed ticket before continuing.',
   resultReasons: {
+    CROSS_CHECK_UNCONFIRMED: 'Confirm the policy mismatch before approving',
+    CROSS_CHECK_PENDING: 'Waiting for confirmation of other items in this selection',
     NOT_IN_TICKET: 'This request is not in the ticket',
     OWN_REQUEST: 'You cannot decide your own request',
     NOT_THE_ASSIGNEE: 'This step is assigned to another person',
