@@ -8,6 +8,7 @@ import { setAppLanguage } from '~/shared/i18n/i18n'
 import { ApprovalScreen } from '../approval-screen'
 import { ApprovalQueueView } from './views/spend-queue-view'
 import { ApprovalBatchView } from './views/spend-batch-view'
+import { SpendCrossCheckDialog } from './components/spend-cross-check-dialog'
 
 const batchId = '81000000-0000-4000-8000-000000000001'
 const ticketId = '91000000-0000-4000-8000-000000000001'
@@ -19,6 +20,7 @@ const ticketDecideCalls: unknown[] = []
 const batchDecideCalls: unknown[] = []
 let batchCrossCheckOnce = false
 let batchRetryableOnce = false
+let batchTwoRetryableOnce = false
 let ticketCrossCheckOnce = false
 
 const server = setupServer(
@@ -171,6 +173,17 @@ const server = setupServer(
         }
       })
     }
+    if (batchTwoRetryableOnce && batchDecideCalls.length === 1) {
+      return HttpResponse.json({
+        success: true,
+        data: {
+          results: [
+            { requestId: reqTwoStep, outcome: 'RETRYABLE', reason: 'TRANSIENT_FAILURE' },
+            { requestId: reqSingle, outcome: 'RETRYABLE', reason: 'TRANSIENT_FAILURE' }
+          ]
+        }
+      })
+    }
     if (batchRetryableOnce && batchDecideCalls.length === 1) {
       return HttpResponse.json({
         success: true,
@@ -284,6 +297,7 @@ beforeEach(async () => {
   batchDecideCalls.length = 0
   batchCrossCheckOnce = false
   batchRetryableOnce = false
+  batchTwoRetryableOnce = false
   ticketCrossCheckOnce = false
   await setAppLanguage('en', false)
 })
@@ -410,5 +424,64 @@ describe('Wave 1 Spending Approver flows', () => {
     fireEvent.click(retryButtons[0])
     await waitFor(() => expect(batchDecideCalls).toHaveLength(2))
     expect(batchDecideCalls[1]).toMatchObject({ requestIds: [reqSingle] })
+  })
+
+  it('keeps retryDecision alive for remaining RETRYABLE rows after retrying one row succeeds', async () => {
+    batchTwoRetryableOnce = true
+    renderWithProviders(<ApprovalBatchView itemId={batchId} onSelectTab={vi.fn()} />)
+    fireEvent.click((await screen.findAllByRole('checkbox', { name: 'Select request #1' }))[0])
+    fireEvent.click(screen.getAllByRole('checkbox', { name: 'Select request #2' })[0])
+    fireEvent.click(
+      screen.getByRole('checkbox', {
+        name: 'I have read and agree to everything (answers Yes to every checklist question).'
+      })
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }))
+
+    const initialRetryButtons = await screen.findAllByRole('button', { name: 'Retry' })
+    expect(initialRetryButtons.length).toBeGreaterThanOrEqual(2)
+
+    // Retry first row -> succeeds, second row must remain retryable
+    fireEvent.click(initialRetryButtons[0])
+    await waitFor(() => expect(batchDecideCalls).toHaveLength(2))
+    expect(batchDecideCalls[1]).toMatchObject({ requestIds: [reqTwoStep] })
+
+    const remainingRetryButtons = await screen.findAllByRole('button', { name: 'Retry' })
+    expect(remainingRetryButtons.length).toBeGreaterThanOrEqual(1)
+    expect(remainingRetryButtons[0]).toBeEnabled()
+
+    // Retry second row -> succeeds
+    fireEvent.click(remainingRetryButtons[0])
+    await waitFor(() => expect(batchDecideCalls).toHaveLength(3))
+    expect(batchDecideCalls[2]).toMatchObject({ requestIds: [reqSingle] })
+  })
+
+  it('resets SpendCrossCheckDialog checkboxes and notes when items prop changes while mounted', () => {
+    const firstItems = [{ requestId: reqTwoStep, questionCode: '1.7-08', heldPlanName: 'Sketch', groupName: 'Design' }]
+    const secondItems = [{ requestId: reqSingle, questionCode: '1.7-08', heldPlanName: 'Miro', groupName: 'Whiteboard' }]
+    const { rerender } = renderWithProviders(
+      <SpendCrossCheckDialog items={firstItems} busy={false} onClose={vi.fn()} onConfirm={vi.fn()} />
+    )
+    const checkbox = screen.getByRole('checkbox', {
+      name: 'I have reviewed this mismatch and confirm proceeding with approval.'
+    })
+    const note = screen.getByRole('textbox', { name: 'Confirmation note (optional)' })
+    fireEvent.click(checkbox)
+    fireEvent.change(note, { target: { value: 'Old note' } })
+    expect(checkbox).toBeChecked()
+    expect(note).toHaveValue('Old note')
+
+    rerender(
+      <QueryClientProvider client={new QueryClient()}>
+        <SpendCrossCheckDialog items={secondItems} busy={false} onClose={vi.fn()} onConfirm={vi.fn()} />
+      </QueryClientProvider>
+    )
+    expect(
+      screen.getByRole('checkbox', {
+        name: 'I have reviewed this mismatch and confirm proceeding with approval.'
+      })
+    ).not.toBeChecked()
+    expect(screen.getByRole('textbox', { name: 'Confirmation note (optional)' })).toHaveValue('')
+    expect(screen.getByRole('button', { name: 'Confirm and submit' })).toBeDisabled()
   })
 })

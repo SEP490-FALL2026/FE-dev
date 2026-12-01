@@ -184,8 +184,6 @@ export const approvalsBudget = {
     seats: 'Suất',
     software: 'Chi tiết phần mềm',
     softwareCount: '{{shown}} / {{total}} gói',
-    monthlyUnitPrice: 'Giá tháng',
-    monthsRunning: 'Số tháng chạy',
     estimatedAnnualCost: 'Chi phí ước tính cả năm',
     spentThisYear: 'Thực chi năm nay',
     carriedOver: 'Chuyển sang năm sau'

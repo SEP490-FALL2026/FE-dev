@@ -43,8 +43,15 @@ export function SpendCrossCheckDialog({
   onConfirm: (notes: string[]) => void
 }) {
   const { t: translate } = useTranslation('approvalsSpend')
+  const [prevItems, setPrevItems] = useState(items)
   const [checked, setChecked] = useState<boolean[]>(() => items.map(() => false))
   const [notes, setNotes] = useState<string[]>(() => items.map(() => ''))
+
+  if (prevItems !== items) {
+    setPrevItems(items)
+    setChecked(items.map(() => false))
+    setNotes(items.map(() => ''))
+  }
 
   const formatHeldPlan = (item: SpendCrossCheckMismatch) => {
     if (item.heldPlanName) return item.heldPlanName

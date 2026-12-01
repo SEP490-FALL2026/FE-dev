@@ -180,8 +180,6 @@ export const approvalsBudget = {
     seats: 'Seats',
     software: 'Software breakdown',
     softwareCount: '{{shown}} / {{total}} plans',
-    monthlyUnitPrice: 'Monthly price',
-    monthsRunning: 'Months running',
     estimatedAnnualCost: 'Estimated annual cost',
     spentThisYear: 'Spent this year',
     carriedOver: 'Carried into next year'

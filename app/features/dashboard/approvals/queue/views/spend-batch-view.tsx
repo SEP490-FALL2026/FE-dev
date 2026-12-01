@@ -83,6 +83,7 @@ function BatchWorkspace({
   // A new key gives the decision form back empty once a decision went through.
   const [formKey, setFormKey] = useState(0)
   const [results, setResults] = useState<BatchDecisionResponseDtoDataResultsItem[] | null>(null)
+  const resultsRef = useRef<BatchDecisionResponseDtoDataResultsItem[] | null>(null)
   const [retryDecision, setRetryDecision] = useState<BatchDecisionBodyDto | null>(null)
   const [crossCheck, setCrossCheck] = useState<{
     body: BatchDecisionBodyDto
@@ -99,12 +100,14 @@ function BatchWorkspace({
       },
       onSuccess: async (response, variables) => {
         const returnedResults = response.data?.results
-        if (returnedResults)
-          setResults((previous) => {
-            const combined = new Map(previous?.map((result) => [result.requestId, result]))
-            for (const result of returnedResults) combined.set(result.requestId, result)
-            return [...combined.values()]
-          })
+        let mergedResults = resultsRef.current
+        if (returnedResults) {
+          const combined = new Map(resultsRef.current?.map((result) => [result.requestId, result]))
+          for (const result of returnedResults) combined.set(result.requestId, result)
+          mergedResults = [...combined.values()]
+          resultsRef.current = mergedResults
+          setResults(mergedResults)
+        }
         await invalidate()
         const sentIds = variables.data.requestIds ?? []
         const returnedIds = new Set(returnedResults?.map((result) => result.requestId))
@@ -121,7 +124,7 @@ function BatchWorkspace({
           toast.error(translateCommon('errors.ambiguous'), { id: 'approvals-batch' })
           return
         }
-        const retryIds = returnedResults
+        const retryIds = (mergedResults ?? returnedResults)
           .filter((result) => result.outcome === BATCH_RESULT_OUTCOME.RETRYABLE)
           .map((result) => result.requestId)
         setRetryDecision(
@@ -149,11 +152,7 @@ function BatchWorkspace({
           return
         }
         setCrossCheck(null)
-        setSelectedIds(
-          returnedResults
-            .filter((result) => result.outcome === BATCH_RESULT_OUTCOME.RETRYABLE)
-            .map((result) => result.requestId)
-        )
+        setSelectedIds(retryIds)
         setFormKey((key) => key + 1)
         checklist.setAll(null)
         if (
@@ -200,6 +199,7 @@ function BatchWorkspace({
     if (!checklistPayload) return
     submissionLocked.current = true
     setRetryDecision(null)
+    resultsRef.current = null
     setResults(null)
     mutation.mutate({
       id: batchId,

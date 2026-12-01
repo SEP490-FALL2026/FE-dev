@@ -80,7 +80,6 @@ let pendingMutation: Promise<void> | undefined
 let readCount = 0
 let groupPages: Record<number, unknown[]> = {}
 let linesFail = false
-let requestGetCalls = 0
 let checkRoute = 'SPEND_APPROVAL'
 let checkOutcome = 'WITHIN_BASE'
 
@@ -94,7 +93,6 @@ beforeEach(async () => {
   readCount = 0
   groupPages = {}
   linesFail = false
-  requestGetCalls = 0
   checkRoute = 'SPEND_APPROVAL'
   checkOutcome = 'WITHIN_BASE'
   await setAppLanguage('en', false)
@@ -168,8 +166,6 @@ beforeEach(async () => {
           questions: []
         }
       })
-    // The server refuses accessRequestGet to the spend step holder; the screen must not depend on it.
-    if (config.url?.endsWith(`/access-requests/${requestId}`)) requestGetCalls++
     if (config.url?.endsWith('/spend-approval')) {
       readCount++
       return response({ spendApproval: approval })
@@ -410,7 +406,6 @@ it('decides a named-beneficiary request at once even when accessRequestGet is un
   fireEvent.click(screen.getByRole('button', { name: 'Approve' }))
   await waitFor(() => expect(posted).toHaveLength(1))
   expect(posted[0].url).toMatch(/spend-approval$/)
-  expect(requestGetCalls).toBeGreaterThanOrEqual(0)
   expect(screen.queryByText(/outside your access/i)).not.toBeInTheDocument()
 })
 
