@@ -19,7 +19,8 @@ export const admin = {
     personnel: 'Nhân sự',
     reminders: 'Tham số vận hành',
     policies: 'Thư viện chính sách',
-    operations: 'Giám sát quy trình'
+    operations: 'Giám sát quy trình',
+    audit: 'Nhật ký kiểm toán'
   },
   loading: 'Đang tải…',
   saving: 'Đang lưu…',
@@ -189,12 +190,18 @@ export const admin = {
     unit: 'Đơn vị',
     history: 'Lịch sử',
     edit: 'Cập nhật tham số',
-    reason: 'Lý do thay đổi',
-    reasonHint: 'Bắt buộc, 1–500 ký tự sau khi bỏ khoảng trắng hai đầu.',
     numericArray: 'Nhập các số cách nhau bằng dấu phẩy.',
     invalid: 'Nhập giá trị đúng kiểu dữ liệu của tham số.',
     olderHistory: 'Phản hồi này chưa bao gồm các thay đổi cũ hơn.',
-    changed: 'Thời điểm thay đổi'
+    changed: 'Thời điểm thay đổi',
+    reason: 'Lý do thay đổi',
+    reasonHint: 'Bắt buộc, 1–500 ký tự sau khi bỏ khoảng trắng hai đầu.',
+    reasonPlaceholder: 'Nêu rõ căn cứ hoặc lý do điều chỉnh tham số (1–500 ký tự)…',
+    reasonHelp: 'Bắt buộc ghi nhận vào lịch sử và nhật ký kiểm toán.',
+    reasonRequired: 'Nhập lý do thay đổi từ 1 đến 500 ký tự.',
+    reasonCounter: '{{count}}/500',
+    changedBy: 'Người thay đổi',
+    legacyNoReason: 'Thay đổi trước khi áp dụng ghi lý do'
   },
   policies: {
     title: 'Thư viện chính sách',
@@ -234,6 +241,10 @@ export const admin = {
     state_PENDING: 'Chưa đọc',
     ackVersion: 'Bản đã đọc',
     acknowledgedAt: 'Thời điểm xác nhận',
+    downloadMarkdown: 'Tải Markdown (.md)',
+    downloadHtml: 'Tải HTML (.html)',
+    downloading: 'Đang tải tệp…',
+    downloadError: 'Không thể tải tệp chính sách đã xuất bản.',
     ...policyLibrary
   },
   operations: {
@@ -268,6 +279,7 @@ export const admin = {
     operationsHint: {
       workflow: 'Theo dõi các bước đang chờ, quá hạn và trách nhiệm bị tắc nghẽn.',
       sla: 'Xem thời gian xử lý so với cam kết theo từng nhóm.',
+      kpi2: 'Đo thời gian trung vị từ lúc gửi yêu cầu tới khi hoàn tất cấp quyền (KPI-2).',
       auditFlags: 'Các cảnh báo kiểm soát cần được rà soát.',
       deadlines: 'Các hạn xử lý sắp đến và đã quá hạn.'
     },
@@ -290,5 +302,66 @@ export const admin = {
       checklistText: 'Ví dụ: Tôi đã đọc và hiểu quy định sử dụng phần mềm',
       policyTitle: 'Ví dụ: Chính sách vận hành chung, phiên bản bổ sung'
     }
+  },
+  kpi2: {
+    tab: 'Thời gian xử lý (KPI-2)',
+    title: 'Thời gian xử lý yêu cầu (KPI-2)',
+    subtitle: 'Trung vị thời gian theo cửa sổ ngày nghiệp vụ, đã trừ thời gian chờ phòng chưa có trưởng phòng.',
+    department: 'Phòng ban',
+    allDepartments: 'Tất cả phòng ban',
+    rangeTooLong: 'Khoảng ngày không được vượt quá 366 ngày.',
+    counted: 'Yêu cầu cấp quyền đã hoàn tất',
+    medianTotal: 'Trung vị tổng thời gian',
+    medianApproval: 'Trung vị gửi → duyệt xong',
+    medianGrant: 'Trung vị duyệt xong → cấp xong',
+    excludedHeadWait: 'Tổng thời gian chờ trưởng phòng đã trừ',
+    segmentsTitle: 'Phân rã theo từng chặng (không trừ chờ trưởng phòng)',
+    segment: 'Chặng xử lý',
+    sampleCount: 'Số mẫu',
+    medianDuration: 'Trung vị',
+    segments: {
+      NEED: 'Duyệt nhu cầu',
+      IT_ASSESSMENT: 'Đánh giá IT',
+      QUEUE_WAIT: 'Chờ trình / hàng đợi',
+      SPEND_DECISION: 'Duyệt chi',
+      GRANT: 'Cấp quyền'
+    },
+    renewalsTitle: 'Yêu cầu gia hạn đã hoàn tất (tính riêng)',
+    renewalCount: 'Số yêu cầu gia hạn',
+    unclosedCaveat:
+      'Có {{unclosed}} khoảng chờ chưa đóng và {{becameHead}} bước người xin lên trưởng phòng — số trung vị thực tế có thể thấp hơn.',
+    noData: 'Chưa có mẫu hoàn tất trong khoảng ngày này.'
+  },
+  audit: {
+    title: 'Nhật ký kiểm toán & Bằng chứng',
+    subtitle:
+      'Tra cứu toàn bộ thao tác hệ thống theo mã hành động tiếng Việt, tài nguyên và tệp bằng chứng cấp/thu hồi.',
+    filterMode: 'Chế độ lọc hành động',
+    modeActions: 'Chọn hành động cụ thể',
+    modePrefix: 'Lọc theo nhóm họ (prefix)',
+    actionsLabel: 'Hành động (tối đa 20)',
+    actionsPlaceholder: 'Chọn hoặc tìm hành động…',
+    prefixLabel: 'Nhóm hành động',
+    prefixPlaceholder: 'Tất cả nhóm hành động',
+    resourceType: 'Loại tài nguyên',
+    resourceId: 'Mã tài nguyên',
+    resourceIdPlaceholder: 'UUID / ID…',
+    occurredFrom: 'Từ thời điểm',
+    occurredTo: 'Đến thời điểm',
+    occurredAt: 'Thời điểm',
+    actor: 'Người thực hiện',
+    action: 'Hành động',
+    resource: 'Tài nguyên',
+    detailTitle: 'Chi tiết sự kiện kiểm toán',
+    beforeState: 'Trạng thái trước',
+    afterState: 'Trạng thái sau',
+    evidenceTitle: 'Tệp bằng chứng tác vụ cấp/thu hồi',
+    evidenceHint: 'Danh sách tệp đính kèm khi hoàn tất hoặc ghi nhận cắt truy cập (link tải có hiệu lực 5 phút).',
+    evidenceEmpty: 'Tác vụ này chưa có tệp bằng chứng nào được đính kèm.',
+    stageCompletion: 'Hoàn tất cấp/thu hồi',
+    stageAccessCut: 'Ghi nhận cắt truy cập',
+    downloadEvidence: 'Tải xuống',
+    taskRef: 'Tác vụ cấp quyền · {{id}}',
+    correlationId: 'Mã tương quan'
   }
 } as const

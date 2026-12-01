@@ -1,4 +1,4 @@
-import { Activity, BellRing, BookOpen, Building2, Grid2X2, UserCheck } from 'lucide-react'
+import { Activity, BellRing, BookOpen, Building2, FileSearch, Grid2X2, UserCheck } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 export const SUPER_ADMIN_TAB_KEYS = [
@@ -8,7 +8,8 @@ export const SUPER_ADMIN_TAB_KEYS = [
   'personnel',
   'reminders',
   'policies',
-  'operations'
+  'operations',
+  'audit'
 ] as const
 
 export type SuperAdminTabKey = (typeof SUPER_ADMIN_TAB_KEYS)[number]
@@ -48,7 +49,8 @@ export const superAdminNavItems: SuperAdminNavItem[] = [
     key: 'policies',
     translationKey: 'policies'
   },
-  { icon: Activity, key: 'operations', translationKey: 'operations' }
+  { icon: Activity, key: 'operations', translationKey: 'operations' },
+  { icon: FileSearch, key: 'audit', translationKey: 'audit' }
 ]
 
 export function isValidSuperAdminTab(value: string | null): value is SuperAdminTabKey {

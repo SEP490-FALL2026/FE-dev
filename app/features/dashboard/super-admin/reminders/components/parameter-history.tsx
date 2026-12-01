@@ -54,6 +54,17 @@ export function ParameterHistory({
                   </dd>
                 </div>
               </dl>
+              <div className='mt-3 space-y-1.5 text-xs'>
+                <p className='font-medium text-foreground'>{translate('parameters.reason')}</p>
+                <p className='leading-relaxed text-muted-foreground [overflow-wrap:anywhere]'>
+                  {item.reason ?? translate('parameters.legacyNoReason')}
+                </p>
+                {item.changedByAppUserId && (
+                  <p className='font-mono tabular-nums text-muted-foreground'>
+                    {translate('parameters.changedBy')}: {item.changedByAppUserId}
+                  </p>
+                )}
+              </div>
             </div>
             <dl className='grid gap-2 text-right text-xs'>
               <div>
