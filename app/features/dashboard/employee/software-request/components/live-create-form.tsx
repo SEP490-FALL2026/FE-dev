@@ -183,6 +183,7 @@ export function LiveCreateForm({
                 <EmployeeCatalogPlanDetails selection={selection} />
                 <div className='grid items-start gap-5 sm:grid-cols-2'>
                   <TermMonthsField
+                    allowLongTerm={false}
                     key={plan?.id ?? 'none'}
                     subject={plan?.provisioningType}
                     refusal={preview?.preview?.termRefusal ?? preview?.groupCheck?.termRefusal}
@@ -356,7 +357,7 @@ export function LiveCreateForm({
               {translate('errors.unknownOutcome')}
             </p>
           )}
-          <div className='sticky bottom-0 flex flex-wrap justify-end gap-3 border-t border-border/60 bg-surface pt-5 pb-[calc(1rem+env(safe-area-inset-bottom))]'>
+          <div className='flex flex-wrap justify-end gap-3 border-t border-border/60 pt-5'>
             {needsPreview && softwareRows.length === 0 && (
               <EmployeeButton
                 type='button'

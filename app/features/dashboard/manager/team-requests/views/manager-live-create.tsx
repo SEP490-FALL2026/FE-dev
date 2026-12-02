@@ -120,7 +120,7 @@ export function ManagerLiveCreate({ onOpen }: { onOpen: (id: string) => void }) 
               </div>
             </fieldset>
             <ManagerActionState action={action} />
-            <div className='sticky bottom-0 flex justify-end border-t border-border/60 bg-surface py-4 pb-[calc(1rem+env(safe-area-inset-bottom))]'>
+            <div className='flex justify-end border-t border-border/60 pt-4'>
               <ManagerButton primary type='submit' disabled={locked || !ready} busy={action.isPending}>
                 {action.retrySeconds ? translate('retryAfter', { seconds: action.retrySeconds }) : translate('submit')}
               </ManagerButton>
