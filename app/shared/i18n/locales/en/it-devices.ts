@@ -120,6 +120,7 @@ export const itDevices = {
   bundledNoKeyHint: 'Device-bundled plans (DEVICE_BUNDLED) do not take a license lot or key.',
   bundledPlans: 'Bundled software plans (optional)',
   bundledPlansHint: 'Select up to 20 device-bundled software plans pre-installed with this machine.',
+  staleRemoteChanged: 'Device data changed on the server. Reload the latest data before saving.',
   staleReload: 'Reload latest data',
   saveChanges: 'Save changes',
   legacyAssetCode: 'Legacy asset code (optional)',

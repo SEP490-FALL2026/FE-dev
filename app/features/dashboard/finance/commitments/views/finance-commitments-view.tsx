@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useCostCenterList } from '~/shared/api/generated/operations/cost-centers'
 import {
   FinanceField,
   FinancePage,
@@ -12,10 +11,12 @@ import {
   financeInputClass
 } from '../../shared/components/finance-ui'
 import { FinanceTable } from '../../shared/components/finance-table'
-import { useFinanceCommitments, type CommitmentItem } from '../hooks/use-finance-commitments'
+import { useAllCostCenters } from '../../shared/hooks/use-finance-departments'
+import { useFinanceCommitments, useFinanceCommitmentsAll, type CommitmentItem } from '../hooks/use-finance-commitments'
 import type { FinanceTabKey } from '../../enums'
 import { CommitmentRowActions } from '../components/commitment-row-actions'
 
+const PAGE_SIZE = 20
 const validYear = (value: string) => /^\d{4}$/.test(value) && Number(value) >= 2000 && Number(value) <= 2200
 
 export function FinanceCommitmentsView({
@@ -33,24 +34,34 @@ export function FinanceCommitmentsView({
   const [attached, setAttached] = useState<'' | 'true' | 'false'>('')
   const [crossCheckOnly, setCrossCheckOnly] = useState(false)
 
-  const costCenters = useCostCenterList({ pageSize: 100 })
+  const costCenters = useAllCostCenters()
 
   const parsedYear = validYear(year) ? Number(year) : undefined
-
-  const query = useFinanceCommitments({
-    page,
-    pageSize: 20,
+  const baseParams = {
     costCenterId: costCenterId || undefined,
     state: state || undefined,
     attached: attached === '' ? undefined : attached,
     year: parsedYear
-  })
+  }
 
-  const allCommitments = query.data?.items ?? []
+  const pagedQuery = useFinanceCommitments({ ...baseParams, page, pageSize: PAGE_SIZE }, !crossCheckOnly)
+  const allQuery = useFinanceCommitmentsAll(baseParams, crossCheckOnly)
+  const query = crossCheckOnly ? allQuery : pagedQuery
+
+  const filteredAll = crossCheckOnly
+    ? (allQuery.data ?? []).filter((item) => item.flags?.includes('APPROVED_DESPITE_CROSS_CHECK'))
+    : []
   const commitments = crossCheckOnly
-    ? allCommitments.filter((item) => item.flags?.includes('APPROVED_DESPITE_CROSS_CHECK'))
-    : allCommitments
-  const pagination = query.data?.pagination
+    ? filteredAll.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+    : (pagedQuery.data?.items ?? [])
+  const pagination = crossCheckOnly
+    ? {
+        page,
+        pageSize: PAGE_SIZE,
+        totalItems: filteredAll.length,
+        totalPages: Math.max(1, Math.ceil(filteredAll.length / PAGE_SIZE))
+      }
+    : pagedQuery.data?.pagination
 
   return (
     <FinancePage title={translateFinance('commitments')} description={translateFinance('commitmentsDescription')}>
@@ -65,7 +76,7 @@ export function FinanceCommitmentsView({
               }}
             >
               <option value=''>{translate('all')}</option>
-              {costCenters.data?.data?.items.map((cc) => (
+              {(costCenters.data ?? []).map((cc) => (
                 <option key={cc.id} value={cc.id}>
                   {cc.code} · {cc.name}
                 </option>
@@ -114,7 +125,10 @@ export function FinanceCommitmentsView({
           <FinanceField label={translate('commitmentsList.crossCheckFilter')}>
             <FinanceSelect
               value={crossCheckOnly ? 'APPROVED_DESPITE_CROSS_CHECK' : ''}
-              onChange={(e) => setCrossCheckOnly(e.target.value === 'APPROVED_DESPITE_CROSS_CHECK')}
+              onChange={(e) => {
+                setCrossCheckOnly(e.target.value === 'APPROVED_DESPITE_CROSS_CHECK')
+                setPage(1)
+              }}
             >
               <option value=''>{translate('all')}</option>
               <option value='APPROVED_DESPITE_CROSS_CHECK'>{translate('commitmentsList.crossCheckOnly')}</option>

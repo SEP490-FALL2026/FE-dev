@@ -15,6 +15,7 @@ import {
 import { ApprovalsQueryState } from '../../shared/components/approvals-query-state'
 import { DecisionChecklistPanel } from '../../shared/components/decision-checklist'
 import { CHECKLIST_ANSWER, DECISION_STEP, useDecisionChecklist } from '../../shared/hooks/use-decision-checklist'
+import { useApprovalsRetry } from '../../shared/hooks/use-approvals-retry'
 import { useSpendBeneficiaries } from '../hooks/use-spend-beneficiaries'
 import { useSpendDecision } from '../hooks/use-spend-decision'
 import type { useSpendYears } from '../hooks/use-spend-years'
@@ -22,11 +23,7 @@ import { SPEND_DECISION } from '../enums/spend-decision'
 import { SPEND_STEP_STATE } from '../enums/spend-step-state'
 import { BENEFICIARY_STATE } from '../enums/beneficiary-state'
 import { DecisionDeclineDialog } from '../../shared/components/decision-decline-dialog'
-import {
-  SpendCrossCheckDialog,
-  readSpendCrossCheck,
-  type SpendCrossCheckMismatch
-} from './spend-cross-check-dialog'
+import { SpendCrossCheckDialog, readSpendCrossCheck, type SpendCrossCheckMismatch } from './spend-cross-check-dialog'
 import type { SpendApproval } from './spend-request-facts'
 import { SpendDecisionAnalysis } from './spend-decision-analysis'
 
@@ -67,6 +64,8 @@ export function SpendDecisionForm({
   const employeeId = me.data?.data?.employee?.id
   const beneficiaries = useSpendBeneficiaries(approval.requestId, isGroup, approval.request.lineCount)
   const mutations = useSpendDecision(onSingleSuccess)
+  const retrySeconds = useApprovalsRetry()
+  const retryMessage = retrySeconds > 0 ? translateChecklist('retryAfter', { seconds: retrySeconds }) : undefined
   const checklist = useDecisionChecklist(DECISION_STEP.SPEND)
   const [declining, setDeclining] = useState<'REJECT' | 'RETURN' | null>(null)
   const [crossCheck, setCrossCheck] = useState<CrossCheckState | null>(null)
@@ -112,6 +111,7 @@ export function SpendDecisionForm({
   const groupValid =
     isGroup &&
     canDecide &&
+    retrySeconds === 0 &&
     confirmed &&
     allLinesDecided &&
     returnAllOrNone &&
@@ -119,12 +119,9 @@ export function SpendDecisionForm({
     !(approving && checklist.hasNo)
   // One request: the three buttons are the decision. A No in the checklist blocks only the approval,
   // and rejecting or returning needs a reason.
-  const answered = canDecide && confirmed && checklist.complete
+  const answered = canDecide && retrySeconds === 0 && confirmed && checklist.complete
   const canApprove = answered && !checklist.hasNo
-  // Rejecting or returning needs a criterion answered No as its ground; with every answer Yes only the approval is open.
-  // A step with no question for the person has no such ground to wait for.
-  const hasPersonQuestions = checklist.items.some((item) => item.check === 'PERSON')
-  const canDecline = answered && (checklist.hasNo || !hasPersonQuestions)
+  const canDecline = answered
   const agreeAll = confirmed && checklist.complete && !checklist.hasNo
   const pendingDecision = mutations.single.isPending ? mutations.single.variables?.data.decision : undefined
   const options = [
@@ -140,7 +137,7 @@ export function SpendDecisionForm({
   ) => {
     const checklistPayload = checklist.payload()
     const allowed = decision === SPEND_DECISION.APPROVE ? canApprove : canDecline
-    if (!allowed || !checklistPayload || submissionLocked.current) return
+    if (!allowed || retrySeconds > 0 || !checklistPayload || submissionLocked.current) return
     submissionLocked.current = true
     const data: SpendDecisionBodyDto = {
       decision,
@@ -176,7 +173,7 @@ export function SpendDecisionForm({
     confirmations?: LineSpendDecisionBodyDtoConfirmationsItem[]
   ) => {
     const checklistPayload = checklist.payload()
-    if (!isGroup || !groupValid || !checklistPayload || submissionLocked.current) return
+    if (!isGroup || !groupValid || retrySeconds > 0 || !checklistPayload || submissionLocked.current) return
     submissionLocked.current = true
     const effectiveAnalysisId = groupAnalysisId ?? analysisId
     const data: LineSpendDecisionBodyDto = {
@@ -371,9 +368,9 @@ export function SpendDecisionForm({
             </div>
           )}
         </div>
-        {!isGroup && answered && !canDecline && (
-          <p role='note' className='text-xs text-muted-foreground'>
-            {translate('declineNeedsNo')}
+        {retryMessage && (
+          <p role='status' className='text-sm text-warning-ink'>
+            {retryMessage}
           </p>
         )}
       </form>
@@ -385,6 +382,8 @@ export function SpendDecisionForm({
           danger={declining === 'REJECT'}
           criteria={checklist.noItems.map((item) => item.text)}
           pending={mutations.single.isPending}
+          submitDisabled={retrySeconds > 0}
+          retryMessage={retryMessage}
           onSubmit={(reason) => submitSingle(declining, reason)}
           onClose={() => setDeclining(null)}
         />
@@ -392,7 +391,7 @@ export function SpendDecisionForm({
       {crossCheck && (
         <SpendCrossCheckDialog
           items={crossCheck.items}
-          busy={mutations.isPending}
+          busy={mutations.isPending || retrySeconds > 0}
           onClose={() => setCrossCheck(null)}
           onConfirm={(notes) => {
             if (crossCheck.kind === 'single') {

@@ -31,6 +31,28 @@ interface TicketCrossCheckItem {
   groupName?: string
 }
 
+function filterConfirmations(confirmations: TicketDecideBodyDto['confirmations'], requestId: string) {
+  const matched = confirmations?.filter((entry) => entry.requestId === requestId)
+  return matched?.length ? matched : undefined
+}
+
+function buildRetryBody(
+  retryMap: Map<string, TicketDecideBodyDto>,
+  orderedIds: string[],
+  fallback?: TicketDecideBodyDto
+): TicketDecideBodyDto | null {
+  const remainingIds = orderedIds.filter((requestId) => retryMap.has(requestId))
+  if (!remainingIds.length) return fallback ?? null
+  const first = retryMap.get(remainingIds[0])
+  if (!first) return fallback ?? null
+  const confirmations = remainingIds.flatMap((requestId) => retryMap.get(requestId)?.confirmations ?? [])
+  return {
+    ...first,
+    requestIds: remainingIds,
+    ...(confirmations.length ? { confirmations } : { confirmations: undefined })
+  }
+}
+
 export function TicketDecision({
   ticket,
   kind,
@@ -59,6 +81,8 @@ export function TicketDecision({
   const [decision, setDecision] = useState<TicketDecideBodyDtoDecision | ''>('')
   const [reason, setReason] = useState('')
   const [results, setResults] = useState<TicketResult[]>([])
+  const resultsRef = useRef<TicketResult[]>([])
+  const retryEntriesRef = useRef<Map<string, TicketDecideBodyDto>>(new Map())
   const [retryBody, setRetryBody] = useState<TicketDecideBodyDto | null>(null)
   const [crossCheck, setCrossCheck] = useState<{
     body: TicketDecideBodyDto
@@ -69,6 +93,16 @@ export function TicketDecision({
   const checklist = usePolicyChecklist(kind === 'need' ? POLICY_STEP.NEED_REVIEW : POLICY_STEP.SPEND_DECISION)
   const noReason = useChecklistNoReason(checklist)
   const lock = useRef(false)
+  const recordRetryEntries = (ids: string[], body: TicketDecideBodyDto) => {
+    ids.forEach((requestId) => {
+      retryEntriesRef.current.set(requestId, {
+        ...body,
+        requestIds: [requestId],
+        confirmations: filterConfirmations(body.confirmations, requestId)
+      })
+    })
+  }
+  const ticketOrder = ticket.items.map((item) => item.requestId)
   const mutation = useMutation({
     retry: false,
     mutationFn: async (
@@ -87,19 +121,26 @@ export function TicketDecision({
         new Set(items.map((item) => item.requestId)).size !== body.requestIds.length ||
         !body.requestIds.every((id) => items.some((item) => item.requestId === id))
       ) {
-        setRetryBody(body)
+        recordRetryEntries(body.requestIds, body)
+        setRetryBody(buildRetryBody(retryEntriesRef.current, ticketOrder, body))
         toast.error(t('ticket.unknown'), { id: 'ticket-decision' })
       } else {
-        setResults((previous) => {
-          const merged = new Map(previous.map((item) => [item.requestId, item]))
-          items.forEach((item) => merged.set(item.requestId, item))
-          return ticket.items.flatMap((item) => {
-            const result = merged.get(item.requestId)
-            return result ? [result] : []
-          })
+        const merged = new Map(resultsRef.current.map((item) => [item.requestId, item]))
+        items.forEach((item) => merged.set(item.requestId, item))
+        const mergedResults = ticket.items.flatMap((item) => {
+          const result = merged.get(item.requestId)
+          return result ? [result] : []
         })
-        const retryIds = items.filter((item) => item.outcome === 'RETRYABLE').map((item) => item.requestId)
-        setRetryBody(retryIds.length ? { ...body, requestIds: retryIds } : null)
+        resultsRef.current = mergedResults
+        setResults(mergedResults)
+        items.forEach((item) => {
+          if (item.outcome === 'RETRYABLE') recordRetryEntries([item.requestId], body)
+          else retryEntriesRef.current.delete(item.requestId)
+        })
+        const retryIds = mergedResults
+          .filter((item) => item.outcome === 'RETRYABLE' && retryEntriesRef.current.has(item.requestId))
+          .map((item) => item.requestId)
+        setRetryBody(buildRetryBody(retryEntriesRef.current, retryIds))
         const crossCheckResults = items.filter(
           (item) => item.reason === 'CROSS_CHECK_UNCONFIRMED' || item.reason === 'CROSS_CHECK_PENDING'
         )
@@ -126,7 +167,7 @@ export function TicketDecision({
         } else {
           setCrossCheck(null)
           setChosen(retryIds)
-          const partial = items.some((item) => item.outcome === 'SKIPPED' || item.outcome === 'RETRYABLE')
+          const partial = mergedResults.some((item) => item.outcome === 'SKIPPED' || item.outcome === 'RETRYABLE')
           if (partial) toast.warning(t('ticket.partial'), { id: 'ticket-decision' })
           else toast.success(t('ticket.saved'), { id: 'ticket-decision' })
         }
@@ -136,7 +177,12 @@ export function TicketDecision({
     onError: async (error, body) => {
       recordAdminRetryDelay(client, error)
       const unknown = axios.isAxiosError(error) && (!error.response || error.response.status >= 500)
-      setRetryBody(unknown ? body : null)
+      if (unknown) {
+        recordRetryEntries(body.requestIds, body)
+        setRetryBody(buildRetryBody(retryEntriesRef.current, ticketOrder, body))
+      } else if (retryEntriesRef.current.size === 0) {
+        setRetryBody(null)
+      }
       if (isPolicyVersionChanged(error)) checklist.reload()
       const key = policyErrorKey(error)
       const requestKey = requestContractErrorKey(error)
@@ -305,6 +351,9 @@ export function TicketDecision({
             className={ticketButtonClass}
             disabled={disabled}
             onClick={() => {
+              retryEntriesRef.current.clear()
+              resultsRef.current = []
+              setResults([])
               setRetryBody(null)
               setChosen(null)
               setDecision('')
@@ -391,12 +440,7 @@ export function TicketDecision({
             )
           })}
           <div className='flex justify-end gap-3'>
-            <button
-              type='button'
-              className={ticketButtonClass}
-              disabled={disabled}
-              onClick={() => setCrossCheck(null)}
-            >
+            <button type='button' className={ticketButtonClass} disabled={disabled} onClick={() => setCrossCheck(null)}>
               {t('ticket.cancel')}
             </button>
             <button

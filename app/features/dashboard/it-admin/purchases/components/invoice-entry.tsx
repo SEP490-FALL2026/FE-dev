@@ -215,9 +215,24 @@ export function InvoiceEntry({
           <section className='space-y-2'>
             <h2 className='font-medium'>{translate('uploaded')}</h2>
             {documents.map((document) => (
-              <p key={document.id} className='break-words text-sm'>
-                {document.name}
-              </p>
+              <div key={document.id} className='flex flex-wrap items-center justify-between gap-2 text-sm'>
+                <p className='min-w-0 flex-1 break-words'>{document.name}</p>
+                <button
+                  type='button'
+                  className={itButtonClass}
+                  disabled={pending || uploadPending || uncertain}
+                  onClick={() => {
+                    setDocuments((previous) => {
+                      const next = previous.filter((item) => item.id !== document.id)
+                      if (next.length === 0) setUploading(true)
+                      return next
+                    })
+                    setPreview(null)
+                  }}
+                >
+                  {translate('remove', { name: document.name })}
+                </button>
+              </div>
             ))}
             {documents.length < 20 && !uploading && (
               <button type='button' className={itButtonClass} onClick={() => setUploading(true)}>

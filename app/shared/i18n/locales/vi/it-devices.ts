@@ -120,6 +120,7 @@ export const itDevices = {
   bundledNoKeyHint: 'Gói phần mềm kèm theo máy không cần chọn lô hay khóa bản quyền.',
   bundledPlans: 'Phần mềm kèm theo máy (tùy chọn)',
   bundledPlansHint: 'Chọn tối đa 20 gói phần mềm kèm theo thiết bị được cài sẵn cùng máy này.',
+  staleRemoteChanged: 'Dữ liệu thiết bị trên máy chủ đã thay đổi. Hãy tải lại dữ liệu mới nhất trước khi lưu.',
   staleReload: 'Tải lại dữ liệu mới nhất',
   saveChanges: 'Lưu thay đổi',
   legacyAssetCode: 'Mã tài sản cũ (tùy chọn)',

@@ -111,8 +111,10 @@ describe('Finance Wave 2 audit fixes', () => {
     fireEvent.focus(filterInput)
     fireEvent.click(await screen.findByRole('option', { name: 'Approved despite cross-check' }))
 
-    await waitFor(() => expect(screen.queryByText('Slack')).not.toBeInTheDocument())
-    expect(screen.getAllByText('Figma').length).toBeGreaterThan(0)
+    await waitFor(() => {
+      expect(screen.getAllByText('Figma').length).toBeGreaterThan(0)
+      expect(screen.queryByText('Slack')).not.toBeInTheDocument()
+    })
   })
 
   it('shows APPROVED_DESPITE_CROSS_CHECK badge on commitment detail, release, and cost center views', async () => {

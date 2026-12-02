@@ -20,6 +20,11 @@ import { ProvisioningEvidencePanel } from '../components/provisioning-evidence-p
 
 type FilterMode = 'actions' | 'prefix'
 
+function localDateBoundaryIso(value: string, addDays = 0): string {
+  const [year, month, day] = value.split('-').map(Number)
+  return new Date(year, month - 1, day + addDays, 0, 0, 0, 0).toISOString()
+}
+
 export function SuperAdminAuditView() {
   const { t: translate } = useTranslation('admin')
   const { formatDateTime } = useDashboardFormat()
@@ -83,8 +88,8 @@ export function SuperAdminAuditView() {
       ...(filterMode === 'prefix' && actionPrefix ? { actionPrefix } : {}),
       ...(resourceType ? { resourceType } : {}),
       ...(resourceType && resourceId.trim() ? { resourceId: resourceId.trim() } : {}),
-      ...(occurredFrom ? { occurredFrom: new Date(occurredFrom).toISOString() } : {}),
-      ...(occurredTo ? { occurredTo: new Date(Date.parse(occurredTo) + 86_400_000).toISOString() } : {})
+      ...(occurredFrom ? { occurredFrom: localDateBoundaryIso(occurredFrom, 0) } : {}),
+      ...(occurredTo ? { occurredTo: localDateBoundaryIso(occurredTo, 1) } : {})
     },
     {
       request: {

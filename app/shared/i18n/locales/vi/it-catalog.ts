@@ -293,6 +293,7 @@ export const itCatalog = {
   importStates: { PREVIEW: 'Xem trước', COMPLETED: 'Hoàn tất', CANCELLED: 'Đã hủy' },
   importOutcomes: { VALID: 'Hợp lệ', ERROR: 'Lỗi' },
   editPlan: 'Sửa gói',
+  legacyK3ReadOnly: 'Gói K3 lịch sử chỉ được xem, không hỗ trợ chỉnh sửa hoặc tạo thuê bao mới.',
   editSubscription: 'Sửa thuê bao',
   dataLoss: 'Thu hồi làm mất dữ liệu',
   revocationNote: 'Hướng dẫn thu hồi',

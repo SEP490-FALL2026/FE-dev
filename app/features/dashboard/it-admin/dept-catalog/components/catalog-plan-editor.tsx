@@ -68,6 +68,7 @@ function PlanFields({
     plan.referenceCommitmentMonths ? String(plan.referenceCommitmentMonths) : ''
   )
   const pricePattern = itMoneyPattern(i18n.resolvedLanguage)
+  const isLegacyK3 = String(plan.provisioningType) === 'K3'
   const isBundled = plan.provisioningType === 'K4' && keyBinding === 'DEVICE_BUNDLED'
   const feedback = useItMutationFeedback([getPlanListQueryKey(), queryKey], onClose)
   const update = usePlanUpdate({ mutation: feedback })
@@ -76,12 +77,12 @@ function PlanFields({
       wide
       title={translate('editPlan')}
       pending={update.isPending}
-      submitDisabled={blocked}
+      submitDisabled={blocked || isLegacyK3}
       submitLabel={translate('save')}
       onClose={onClose}
       onSubmit={(event) => {
         event.preventDefault()
-        if (blocked || update.isPending) return
+        if (blocked || isLegacyK3 || update.isPending) return
         const values = new FormData(event.currentTarget)
         const controlLevel = Object.values(DeclarePlanBodyDtoControlLevel).find(
           (value) => value === values.get('controlLevel')
@@ -108,6 +109,14 @@ function PlanFields({
         })
       }}
     >
+      {isLegacyK3 && (
+        <p
+          role='status'
+          className='rounded-md border border-border bg-surface-subtle p-3 text-sm text-muted-foreground'
+        >
+          {translate('legacyK3ReadOnly')}
+        </p>
+      )}
       {changed && (
         <div className='space-y-2'>
           <p role='status'>{translate('remoteChanged')}</p>
@@ -116,7 +125,7 @@ function PlanFields({
           </button>
         </div>
       )}
-      <div className='contents' onChange={onDirty}>
+      <fieldset disabled={isLegacyK3} className='contents' onChange={onDirty}>
         <ItField label={translate('planName')} hint={translate('help.planName')}>
           <input
             placeholder={translate('placeholders.plan')}
@@ -206,7 +215,7 @@ function PlanFields({
             className={itInputClass}
           />
         </ItField>
-      </div>
+      </fieldset>
     </ItFormDialog>
   )
 }

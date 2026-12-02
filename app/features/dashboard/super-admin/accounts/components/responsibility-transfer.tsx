@@ -1,13 +1,11 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useDepartmentList } from '~/shared/api/generated/operations/departments/department-list'
-import {
-  useDepartmentSoftwareList,
-  getDepartmentSoftwareListQueryKey
-} from '~/shared/api/generated/operations/department-software-list/department-software-list'
 import { useItAdminList } from '~/shared/api/generated/operations/it-admins/it-admin-list'
 import { useApplicationResponsibilityTransfer } from '~/shared/api/generated/operations/applications/application-responsibility-transfer'
-import { getApplicationListQueryKey } from '~/shared/api/generated/operations/applications/application-list'
+import {
+  getApplicationListQueryKey,
+  useApplicationList
+} from '~/shared/api/generated/operations/applications/application-list'
 import { getApplicationGetQueryKey } from '~/shared/api/generated/operations/applications/application-get'
 import { getSuperAdminDashboardGetQueryKey } from '~/shared/api/generated/operations/dashboards/super-admin-dashboard-get'
 import {
@@ -39,15 +37,12 @@ export function ResponsibilityTransfer({ onClose }: { onClose: () => void }) {
   const { t: translate } = useTranslation('adminAccounts')
   const [resourceTab, setResourceTab] = useState<ResourceTab>('applications')
 
-  const [departmentId, setDepartmentId] = useState('')
-  const [departmentPage, setDepartmentPage] = useState(1)
-  const [softwarePage, setSoftwarePage] = useState(1)
+  const [appPage, setAppPage] = useState(1)
   const [adminPage, setAdminPage] = useState(1)
   const [application, setApplication] = useState<{ id: string; name: string } | null>(null)
   const [target, setTarget] = useState<{ id: string; name: string } | null>(null)
-  const [departmentSearch, setDepartmentSearch] = useState('')
-  const [departmentLabel, setDepartmentLabel] = useState('')
-  const debouncedDepartmentSearch = useDebouncedValue(departmentSearch, 300)
+  const [appSearch, setAppSearch] = useState('')
+  const debouncedAppSearch = useDebouncedValue(appSearch, 300)
 
   const [subscriptionPage, setSubscriptionPage] = useState(1)
   const [subscription, setSubscription] = useState<{ id: string; name: string } | null>(null)
@@ -57,18 +52,13 @@ export function ResponsibilityTransfer({ onClose }: { onClose: () => void }) {
   const [licenseLot, setLicenseLot] = useState<{ id: string; name: string } | null>(null)
   const [reason, setReason] = useState('')
 
-  const departments = useDepartmentList(
+  const applications = useApplicationList(
     {
-      page: departmentPage,
+      page: appPage,
       pageSize: 20,
-      ...(debouncedDepartmentSearch ? { search: debouncedDepartmentSearch } : {})
+      ...(debouncedAppSearch ? { search: debouncedAppSearch } : {})
     },
     { query: { enabled: resourceTab === 'applications' } }
-  )
-  const software = useDepartmentSoftwareList(
-    departmentId,
-    { page: softwarePage, pageSize: 20 },
-    { query: { enabled: resourceTab === 'applications' && Boolean(departmentId) } }
   )
   const subscriptions = useSubscriptionList(
     { page: subscriptionPage, pageSize: 20 },
@@ -86,7 +76,6 @@ export function ResponsibilityTransfer({ onClose }: { onClose: () => void }) {
 
   const appFeedback = useAdminMutationFeedback(
     [
-      getDepartmentSoftwareListQueryKey(departmentId),
       getSuperAdminDashboardGetQueryKey(),
       getApplicationListQueryKey(),
       ...(application ? [getApplicationGetQueryKey(application.id)] : [])
@@ -123,15 +112,6 @@ export function ResponsibilityTransfer({ onClose }: { onClose: () => void }) {
   const wsMutation = useWorkspaceResponsibleItAdminChange({ mutation: { ...wsFeedback, retry: false } })
   const lotMutation = useLicenseLotResponsibleItAdminChange({ mutation: { ...lotFeedback, retry: false } })
 
-  const apps = Array.from(
-    new Map(
-      (software.data?.data?.items ?? []).map((item) => [
-        item.applicationId,
-        { id: item.applicationId, name: item.applicationName }
-      ])
-    ).values()
-  )
-
   const trimmedReason = reason.trim()
   const pending = appMutation.isPending || subMutation.isPending || wsMutation.isPending || lotMutation.isPending
 
@@ -139,12 +119,11 @@ export function ResponsibilityTransfer({ onClose }: { onClose: () => void }) {
     !target ||
     admins.isFetching ||
     admins.isError ||
-    (resourceTab === 'applications' && (!application || software.isFetching || software.isError)) ||
+    (resourceTab === 'applications' && (!application || applications.isFetching || applications.isError)) ||
     (resourceTab === 'subscriptions' &&
       (!subscription || !trimmedReason || subscriptions.isFetching || subscriptions.isError)) ||
     (resourceTab === 'workspaces' && (!workspace || !trimmedReason || workspaces.isFetching || workspaces.isError)) ||
-    (resourceTab === 'licenseLots' &&
-      (!licenseLot || !trimmedReason || licenseLots.isFetching || licenseLots.isError))
+    (resourceTab === 'licenseLots' && (!licenseLot || !trimmedReason || licenseLots.isFetching || licenseLots.isError))
 
   return (
     <AdminFormDialog
@@ -192,72 +171,37 @@ export function ResponsibilityTransfer({ onClose }: { onClose: () => void }) {
       </p>
 
       {resourceTab === 'applications' && (
-        <>
-          <AdminQueryState query={departments}>
-            <AdminField
-              label={translate('applicationHandover.department')}
+        <AdminQueryState query={applications}>
+          <AdminField
+            label={translate('applicationHandover.application')}
+            required
+            description={translate('applicationHandover.applicationHelp')}
+          >
+            <AdminSelect
               required
-              description={translate('applicationHandover.departmentHelp')}
-            >
-              <AdminSelect
-                required
-                value={departmentId}
-                onChange={(next, option) => {
-                  setDepartmentId(next)
-                  setDepartmentLabel(option?.label ?? '')
-                  setApplication(null)
-                  setSoftwarePage(1)
-                }}
-                onSearchChange={(text) => {
-                  setDepartmentSearch(text)
-                  setDepartmentPage(1)
-                }}
-                selectedLabel={departmentLabel}
-                loading={departments.isFetching}
-                options={(departments.data?.data?.items ?? []).map((item) => ({
-                  value: item.id,
-                  label: item.name,
-                  description: item.code
-                }))}
-                placeholder={translate('ui.pickDepartment')}
-              />
-            </AdminField>
-            <AdminPagination
-              pagination={departments.data?.data?.pagination}
-              onPageChange={(page) => {
-                setDepartmentPage(page)
-                setDepartmentId('')
-                setApplication(null)
+              value={application?.id ?? ''}
+              onChange={(_, option) => setApplication(option ? { id: option.value, name: option.label } : null)}
+              onSearchChange={(text) => {
+                setAppSearch(text)
+                setAppPage(1)
               }}
-              disabled={departments.isFetching}
+              selectedLabel={application?.name}
+              loading={applications.isFetching}
+              options={(applications.data?.data?.items ?? []).map((item) => ({
+                value: item.id,
+                label: item.name,
+                description: item.responsibleItAdmin?.fullName
+              }))}
+              placeholder={translate('ui.pickApplication')}
+              emptyText={translate('ui.noApplications')}
             />
-          </AdminQueryState>
-          {departmentId && (
-            <AdminQueryState query={software}>
-              <AdminField
-                label={translate('applicationHandover.application')}
-                required
-                description={translate('applicationHandover.applicationHelp')}
-              >
-                <AdminSelect
-                  required
-                  value={application?.id ?? ''}
-                  onChange={(_, option) => setApplication(option ? { id: option.value, name: option.label } : null)}
-                  selectedLabel={application?.name}
-                  loading={software.isFetching}
-                  options={apps.map((item) => ({ value: item.id, label: item.name }))}
-                  placeholder={translate('ui.pickApplication')}
-                  emptyText={translate('ui.noApplications')}
-                />
-              </AdminField>
-              <AdminPagination
-                pagination={software.data?.data?.pagination}
-                onPageChange={setSoftwarePage}
-                disabled={software.isFetching}
-              />
-            </AdminQueryState>
-          )}
-        </>
+          </AdminField>
+          <AdminPagination
+            pagination={applications.data?.data?.pagination}
+            onPageChange={setAppPage}
+            disabled={applications.isFetching}
+          />
+        </AdminQueryState>
       )}
 
       {resourceTab === 'subscriptions' && (

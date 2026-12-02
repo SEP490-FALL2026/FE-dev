@@ -7,7 +7,7 @@ import { purchaseInvoiceReadingCreate } from '~/shared/api/generated/operations/
 import { usePurchaseInvoiceReadingGet } from '~/shared/api/generated/operations/purchase-invoice-readings/purchase-invoice-reading-get'
 import type { PurchaseInvoiceSubmitBodyDtoLink } from '~/shared/api/generated/model/purchase-invoices'
 import type { InvoiceReadingResponseDtoDataReadingResultFields } from '~/shared/api/generated/model/purchase-invoice-readings'
-import { itButtonClass } from '../../shared/components/it-form'
+import { itButtonClass, itInputClass } from '../../shared/components/it-form'
 import type { InvoiceDraft } from './invoice-fields'
 
 const POLL_INTERVAL_MS = 3_000
@@ -67,39 +67,55 @@ export function InvoiceAiReading({
   onApply: (patch: Partial<InvoiceDraft>) => void
 }) {
   const { t: translate } = useTranslation('itInvoices')
-  const pdf = documents.find((item) => item.name.toLowerCase().endsWith('.pdf'))
-  const [readingId, setReadingId] = useState('')
+  const pdfs = documents.filter((item) => item.name.toLowerCase().endsWith('.pdf'))
+  const latestPdfId = pdfs[pdfs.length - 1]?.id ?? ''
+  const [selection, setSelection] = useState<{ id: string; latestId: string } | null>(null)
+  const pdf =
+    (selection && selection.latestId === latestPdfId ? pdfs.find((item) => item.id === selection.id) : undefined) ??
+    pdfs[pdfs.length - 1]
+  const [readingTarget, setReadingTarget] = useState<{ id: string; documentId: string } | null>(null)
+  const [startErrorTarget, setStartErrorTarget] = useState<{
+    documentId: string
+    key: ReturnType<typeof resolveStartErrorKey>
+  } | null>(null)
   const [disabledByPolicy, setDisabledByPolicy] = useState(false)
-  const [timedOut, setTimedOut] = useState(false)
-  const [appliedCount, setAppliedCount] = useState<number | null>(null)
-  const [needsCheck, setNeedsCheck] = useState<(keyof InvoiceDraft)[]>([])
+  const [timedOutReadingId, setTimedOutReadingId] = useState('')
+  const [appliedState, setAppliedState] = useState<{
+    readingId: string
+    count: number
+    needsCheck: (keyof InvoiceDraft)[]
+  } | null>(null)
   const appliedReadingId = useRef('')
   const pollStartedAt = useRef(0)
 
+  const readingId = pdf && readingTarget?.documentId === pdf.id ? readingTarget.id : ''
+  const timedOut = Boolean(readingId && timedOutReadingId === readingId)
+
   const start = useMutation({
     retry: false,
-    mutationFn: () => {
-      if (!pdf) throw new Error('No PDF')
+    mutationFn: (documentId: string) => {
       const kind = link.licenseLotId ? 'LICENSE_LOT' : link.subscriptionId ? 'SUBSCRIPTION' : 'REQUEST'
       return purchaseInvoiceReadingCreate({
-        documentId: pdf.id,
+        documentId,
         kind,
         ...(link.subscriptionId ? { subscriptionId: link.subscriptionId } : {})
       })
     },
-    onSuccess: (response) => {
+    onSuccess: (response, documentId) => {
+      setStartErrorTarget(null)
       const id = response.data?.readingId
       if (id) {
         appliedReadingId.current = ''
         pollStartedAt.current = Date.now()
-        setTimedOut(false)
-        setAppliedCount(null)
-        setNeedsCheck([])
-        setReadingId(id)
+        setTimedOutReadingId('')
+        setAppliedState(null)
+        setReadingTarget({ id, documentId })
       }
     },
-    onError: (error) => {
-      if (resolveStartErrorKey(error) === 'disabled') setDisabledByPolicy(true)
+    onError: (error, documentId) => {
+      const key = resolveStartErrorKey(error)
+      if (key === 'disabled') setDisabledByPolicy(true)
+      else setStartErrorTarget({ documentId, key })
     }
   })
 
@@ -111,7 +127,7 @@ export function InvoiceAiReading({
         const status = query.state.data?.data?.reading.status
         if (status && status !== 'PENDING' && status !== 'RUNNING') return false
         if (pollStartedAt.current && Date.now() - pollStartedAt.current >= POLL_MAX_DURATION_MS) {
-          setTimedOut(true)
+          setTimedOutReadingId(readingId)
           return false
         }
         return POLL_INTERVAL_MS
@@ -119,31 +135,49 @@ export function InvoiceAiReading({
     }
   })
 
-  const reading = readingQuery.data?.data?.reading
+  const reading = readingId ? readingQuery.data?.data?.reading : undefined
   const isPolling = Boolean(
     readingId && !timedOut && (!reading || reading.status === 'PENDING' || reading.status === 'RUNNING')
   )
 
   useEffect(() => {
-    if (!reading || reading.status !== 'COMPLETED' || !reading.result) return
+    if (!reading || !readingId || reading.id !== readingId || reading.status !== 'COMPLETED' || !reading.result) return
     if (appliedReadingId.current === reading.id) return
     appliedReadingId.current = reading.id
-    const { patch, needsCheck: flagged } = extractDraftPatch(
-      reading.result.fields,
-      reading.result.lines?.length ?? 0
-    )
+    const { patch, needsCheck: flagged } = extractDraftPatch(reading.result.fields, reading.result.lines?.length ?? 0)
     const keys = Object.keys(patch)
-    setAppliedCount(keys.length)
-    setNeedsCheck(flagged)
+    setAppliedState({ readingId: reading.id, count: keys.length, needsCheck: flagged })
     if (keys.length > 0) onApply(patch)
-  }, [reading, onApply])
+  }, [reading, readingId, onApply])
 
   if (!pdf) return null
-  const startErrorKey = start.isError ? resolveStartErrorKey(start.error) : null
+  const startErrorKey = startErrorTarget?.documentId === pdf.id ? startErrorTarget.key : null
+  const appliedCount = reading && appliedState?.readingId === reading.id ? appliedState.count : null
+  const needsCheck = reading && appliedState?.readingId === reading.id ? appliedState.needsCheck : []
   const extractedLines = reading?.status === 'COMPLETED' ? (reading.result?.lines ?? []) : []
 
   return (
     <section className='space-y-2 rounded-lg border border-border/70 bg-surface-subtle/50 p-3'>
+      {pdfs.length > 1 && (
+        <label className='grid gap-1 text-xs font-medium text-foreground'>
+          <span>{translate('aiReading.selectFile')}</span>
+          <select
+            className={itInputClass}
+            disabled={disabled || start.isPending || isPolling}
+            value={pdf.id}
+            onChange={(event) => {
+              setSelection({ id: event.target.value, latestId: latestPdfId })
+              setStartErrorTarget(null)
+            }}
+          >
+            {pdfs.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <div className='flex flex-wrap items-center justify-between gap-2'>
         {!disabledByPolicy && (
           <button
@@ -151,7 +185,7 @@ export function InvoiceAiReading({
             className={itButtonClass}
             disabled={disabled || start.isPending || isPolling}
             aria-busy={start.isPending || isPolling}
-            onClick={() => start.mutate()}
+            onClick={() => start.mutate(pdf.id)}
           >
             <Sparkles aria-hidden='true' className='mr-1.5 inline size-4' strokeWidth={1.5} />
             {translate(start.isPending || isPolling ? 'aiReading.reading' : 'aiReading.action')}

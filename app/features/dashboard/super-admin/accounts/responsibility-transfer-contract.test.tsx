@@ -31,9 +31,8 @@ it('transfers the application using an employee ID and refreshes application cac
   const close = vi.fn()
   let received: unknown
   server.use(
-    http.get('*/api/v1/departments', () => page([{ id: 'dep-1', name: 'Engineering' }])),
-    http.get('*/api/v1/departments/:id/software-list', () =>
-      page([{ applicationId: 'app-1', applicationName: 'Jira' }])
+    http.get('*/api/v1/applications', () =>
+      page([{ id: 'app-1', name: 'Jira', responsibleItAdmin: null, needsResponsible: true }])
     ),
     http.get('*/api/v1/it-admins', () =>
       page([{ employeeId: 'employee-it', fullName: 'Taylor', appUserId: 'account-it' }])
@@ -48,8 +47,6 @@ it('transfers the application using an employee ID and refreshes application cac
       <ResponsibilityTransfer onClose={close} />
     </QueryClientProvider>
   )
-  fireEvent.click(await screen.findByRole('combobox', { name: /^Department using the application/ }))
-  fireEvent.click(await screen.findByRole('option', { name: 'Engineering' }))
   fireEvent.click(await screen.findByRole('combobox', { name: /^Application to transfer/ }))
   fireEvent.click(await screen.findByRole('option', { name: 'Jira' }))
   fireEvent.click(screen.getByRole('combobox', { name: /^Receiving administrator/ }))
@@ -67,7 +64,7 @@ it('changes responsible IT Admin for subscriptions, workspaces, and license lots
   const calls: Array<{ url: string; body: unknown }> = []
 
   server.use(
-    http.get('*/api/v1/departments', () => page([])),
+    http.get('*/api/v1/applications', () => page([])),
     http.get('*/api/v1/it-admins', () =>
       page([{ employeeId: 'employee-it', fullName: 'Taylor', appUserId: 'account-it' }])
     ),

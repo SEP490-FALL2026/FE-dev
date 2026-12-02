@@ -1,9 +1,8 @@
 import { useState } from 'react'
-import { Briefcase, Plus, Trash2, UserPlus, UserX } from 'lucide-react'
+import { Briefcase, Trash2, UserPlus, UserX } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type {
   AppointUnplacedWorkDesignationBodyDtoWorksItem,
-  AppointUnplacedWorkDesignationBodyDtoWorksItemWorkKind,
   UnplacedWorkDesignationListState,
   UnplacedWorkDesignationListWorkKind
 } from '~/shared/api/generated/model'
@@ -13,10 +12,9 @@ import {
   useUnplacedWorkDesignationEnd,
   useUnplacedWorkDesignationList
 } from '~/shared/api/generated/operations/departments'
-import { useDeviceReturnTaskList } from '~/shared/api/generated/operations/device-return-tasks/device-return-task-list'
 import { useEmployeeList } from '~/shared/api/generated/operations/employees/employee-list'
 import { useItAdminList } from '~/shared/api/generated/operations/it-admins/it-admin-list'
-import { useOffboardingCaseList } from '~/shared/api/generated/operations/offboarding-cases/offboarding-case-list'
+import { useUnplacedEmployeeWorks } from '../hooks/use-unplaced-employee-works'
 import { useDebouncedValue } from '~/shared/lib/use-debounced-value'
 import { WorkspaceEmptyState } from '~/shared/ui/workspace-empty-state'
 import { useDashboardFormat } from '../../../dashboard-ui'
@@ -154,7 +152,10 @@ export function UnplacedWorkDesignationsPanel() {
               {items.map((item) => {
                 const isEnded = Boolean(item.endedAt)
                 return (
-                  <li key={item.id} className='flex flex-wrap items-start justify-between gap-3 py-4 first:pt-0 last:pb-0'>
+                  <li
+                    key={item.id}
+                    className='flex flex-wrap items-start justify-between gap-3 py-4 first:pt-0 last:pb-0'
+                  >
                     <div className='min-w-0 space-y-1 text-sm'>
                       <div className='flex flex-wrap items-center gap-2'>
                         <p className='font-semibold'>{item.employee.fullName}</p>
@@ -172,7 +173,8 @@ export function UnplacedWorkDesignationsPanel() {
                         </span>
                       </div>
                       <p className='text-muted-foreground'>
-                        {translate('unplacedWork.designee')}: <span className='font-medium text-foreground'>{item.designee.fullName}</span>
+                        {translate('unplacedWork.designee')}:{' '}
+                        <span className='font-medium text-foreground'>{item.designee.fullName}</span>
                       </p>
                       <p className='whitespace-pre-wrap break-words text-muted-foreground'>{item.reason}</p>
                       <p className='text-xs text-muted-foreground'>
@@ -219,12 +221,7 @@ export function UnplacedWorkDesignationsPanel() {
         </AdminQueryState>
       </section>
 
-      {appointOpen && (
-        <AppointUnplacedWorkDialog
-          formatDate={formatDate}
-          onClose={() => setAppointOpen(false)}
-        />
-      )}
+      {appointOpen && <AppointUnplacedWorkDialog formatDate={formatDate} onClose={() => setAppointOpen(false)} />}
 
       {endingTarget && (
         <AdminFormDialog
@@ -261,8 +258,6 @@ function AppointUnplacedWorkDialog({
   const [adminPage, setAdminPage] = useState(1)
   const [reason, setReason] = useState('')
   const [selectedWorks, setSelectedWorks] = useState<SelectedWork[]>([])
-  const [manualKind, setManualKind] = useState<AppointUnplacedWorkDesignationBodyDtoWorksItemWorkKind>('PROVISIONING_TASK')
-  const [manualWorkId, setManualWorkId] = useState('')
 
   const employeesQuery = useEmployeeList({
     unplaced: 'true',
@@ -271,24 +266,11 @@ function AppointUnplacedWorkDialog({
     ...(debouncedEmployeeSearch ? { q: debouncedEmployeeSearch } : {})
   })
   const adminsQuery = useItAdminList({ page: adminPage, pageSize: 20 })
-  const offboardingsQuery = useOffboardingCaseList(
-    { page: 1, pageSize: 50, state: 'HANDING_OVER' },
-    { query: { enabled: Boolean(employee) } }
-  )
-  const deviceReturnTasksQuery = useDeviceReturnTaskList(
-    { scope: 'ALL', state: 'OPEN', page: 1, pageSize: 50 },
-    { query: { enabled: Boolean(employee) } }
-  )
+  const { offboardingsQuery, deviceReturnTasksQuery, matchingOffboardings, matchingDeviceTasks } =
+    useUnplacedEmployeeWorks(employee?.id)
 
   const feedback = useAdminMutationFeedback([getUnplacedWorkDesignationListQueryKey()], onClose)
   const mutation = useUnplacedWorkDesignationAppoint({ mutation: { ...feedback, retry: false } })
-
-  const matchingOffboardings = (offboardingsQuery.data?.data?.items ?? []).filter(
-    (item) => employee && item.employee.id === employee.id
-  )
-  const matchingDeviceTasks = (deviceReturnTasksQuery.data?.data?.items ?? []).filter(
-    (item) => employee && item.employee.id === employee.id
-  )
 
   const toggleWork = (work: SelectedWork) => {
     setSelectedWorks((previous) => {
@@ -296,23 +278,6 @@ function AppointUnplacedWorkDialog({
       if (exists) return previous.filter((item) => !(item.workKind === work.workKind && item.workId === work.workId))
       return [...previous, work]
     })
-  }
-
-  const addManualWork = () => {
-    const trimmedId = manualWorkId.trim()
-    if (!trimmedId) return
-    const exists = selectedWorks.some((item) => item.workKind === manualKind && item.workId === trimmedId)
-    if (!exists) {
-      setSelectedWorks((previous) => [
-        ...previous,
-        {
-          workKind: manualKind,
-          workId: trimmedId,
-          label: `${translate(`unplacedWork.workKinds.${manualKind}`)} · ${trimmedId}`
-        }
-      ])
-    }
-    setManualWorkId('')
   }
 
   const trimmedReason = reason.trim()
@@ -383,11 +348,11 @@ function AppointUnplacedWorkDialog({
 
           {matchingOffboardings.length > 0 && (
             <div className='space-y-1.5'>
-              <p className='text-xs font-medium text-muted-foreground'>{translate('unplacedWork.openOffboardingCases')}</p>
+              <p className='text-xs font-medium text-muted-foreground'>
+                {translate('unplacedWork.openOffboardingCases')}
+              </p>
               {matchingOffboardings.map((item) => {
-                const checked = selectedWorks.some(
-                  (w) => w.workKind === 'OFFBOARDING_CASE' && w.workId === item.id
-                )
+                const checked = selectedWorks.some((w) => w.workKind === 'OFFBOARDING_CASE' && w.workId === item.id)
                 const label = `${item.employee.fullName} · ${formatDate(item.lastWorkingDay)}`
                 return (
                   <label key={item.id} className='flex cursor-pointer items-center gap-2 text-sm'>
@@ -415,9 +380,7 @@ function AppointUnplacedWorkDialog({
                 {translate('unplacedWork.openDeviceReturnTasks')}
               </p>
               {matchingDeviceTasks.map((item) => {
-                const checked = selectedWorks.some(
-                  (w) => w.workKind === 'DEVICE_RETURN_TASK' && w.workId === item.id
-                )
+                const checked = selectedWorks.some((w) => w.workKind === 'DEVICE_RETURN_TASK' && w.workId === item.id)
                 const label = `${item.device.assetCode} (${item.device.hostname}) · ${formatDate(item.dueOn)}`
                 return (
                   <label key={item.id} className='flex cursor-pointer items-center gap-2 text-sm'>
@@ -450,45 +413,6 @@ function AppointUnplacedWorkDialog({
             matchingDeviceTasks.length === 0 && (
               <p className='text-xs text-muted-foreground'>{translate('unplacedWork.noMatchingWorks')}</p>
             )}
-
-          <div className='space-y-2 border-t border-border/60 pt-2'>
-            <p className='text-xs font-medium text-muted-foreground'>{translate('unplacedWork.manualWorkSection')}</p>
-            <div className='grid gap-2 sm:grid-cols-[1fr_1fr_auto] sm:items-end'>
-              <AdminField label={translate('unplacedWork.workKindLabel')}>
-                <AdminSelect
-                  value={manualKind}
-                  placeholder={translate('unplacedWork.workKindLabel')}
-                  onChange={(next) =>
-                    setManualKind(
-                      (next || 'PROVISIONING_TASK') as AppointUnplacedWorkDesignationBodyDtoWorksItemWorkKind
-                    )
-                  }
-                  options={WORK_KINDS.map((kind) => ({
-                    value: kind,
-                    label: translate(`unplacedWork.workKinds.${kind}`)
-                  }))}
-                />
-              </AdminField>
-              <AdminField label={translate('unplacedWork.workIdLabel')}>
-                <input
-                  type='text'
-                  className={adminInputClass}
-                  placeholder={translate('unplacedWork.workIdPlaceholder')}
-                  value={manualWorkId}
-                  onChange={(event) => setManualWorkId(event.target.value)}
-                />
-              </AdminField>
-              <button
-                type='button'
-                className={adminButtonClass}
-                disabled={!manualWorkId.trim()}
-                onClick={addManualWork}
-              >
-                <Plus aria-hidden className='size-4' strokeWidth={1.5} />
-                {translate('unplacedWork.addWork')}
-              </button>
-            </div>
-          </div>
 
           {selectedWorks.length > 0 && (
             <div className='space-y-1.5 border-t border-border/60 pt-2'>

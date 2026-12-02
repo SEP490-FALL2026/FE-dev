@@ -9,6 +9,7 @@ import { getBudgetProposalListQueryKey } from '~/shared/api/generated/operations
 import { useBudgetVersionDecide } from '~/shared/api/generated/operations/budget-versions/budget-version-decide'
 import { ApprovalsButton, ApprovalsSection } from '../../shared/components/approvals-ui'
 import { useApprovalsFeedback } from '../../shared/hooks/use-approvals-feedback'
+import { useApprovalsRetry } from '../../shared/hooks/use-approvals-retry'
 import { getApprovalsError } from '../../shared/approvals-errors'
 import { DecisionChecklistPanel } from '../../shared/components/decision-checklist'
 import { DecisionDeclineDialog } from '../../shared/components/decision-decline-dialog'
@@ -31,6 +32,8 @@ export function ApprovalAnnualBudgetDecision({ itemId, disabled }: { itemId: str
   const [confirmed, setConfirmed] = useState(false)
   const [returning, setReturning] = useState(false)
   const [permissionBlocked, setPermissionBlocked] = useState(false)
+  const retrySeconds = useApprovalsRetry()
+  const retryMessage = retrySeconds > 0 ? translateChecklist('retryAfter', { seconds: retrySeconds }) : undefined
   const feedback = useApprovalsFeedback([
     getBudgetVersionGetQueryKey(itemId),
     getBudgetVersionListQueryKey(),
@@ -68,16 +71,15 @@ export function ApprovalAnnualBudgetDecision({ itemId, disabled }: { itemId: str
   })
 
   const open = !disabled && !permissionBlocked && !mutation.isPending
-  const answered = open && confirmed && checklist.complete
-  const hasPersonQuestions = checklist.items.some((item) => item.check === 'PERSON')
+  const answered = open && retrySeconds === 0 && confirmed && checklist.complete
   const canApprove = answered && !checklist.hasNo
-  const canReturn = answered && (checklist.hasNo || !hasPersonQuestions)
+  const canReturn = answered
   const agreeAll = confirmed && checklist.complete && !checklist.hasNo
 
   const decide = (decision: typeof versionDecision.APPROVE | typeof versionDecision.RETURN, reason = '') => {
     const checklistPayload = checklist.payload()
     const allowed = decision === versionDecision.APPROVE ? canApprove : canReturn
-    if (submissionLocked.current || !allowed || !checklistPayload) return
+    if (submissionLocked.current || retrySeconds > 0 || !allowed || !checklistPayload) return
     submissionLocked.current = true
     mutation.mutate({
       id: itemId,
@@ -140,9 +142,9 @@ export function ApprovalAnnualBudgetDecision({ itemId, disabled }: { itemId: str
               </ApprovalsButton>
             </div>
           </div>
-          {answered && !canReturn && (
-            <p role='note' className='text-xs text-muted-foreground'>
-              {translate('returnNeedsNo')}
+          {retryMessage && (
+            <p role='status' className='text-sm text-warning-ink'>
+              {retryMessage}
             </p>
           )}
         </form>
@@ -153,6 +155,8 @@ export function ApprovalAnnualBudgetDecision({ itemId, disabled }: { itemId: str
             confirmLabel={translate('returnConfirm')}
             criteria={checklist.noItems.map((item) => item.text)}
             pending={mutation.isPending}
+            submitDisabled={retrySeconds > 0}
+            retryMessage={retryMessage}
             onSubmit={(reason) => decide(versionDecision.RETURN, reason)}
             onClose={() => setReturning(false)}
           />

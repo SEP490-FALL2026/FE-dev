@@ -27,6 +27,7 @@ import {
   ApprovalsStatGrid
 } from '../../shared/components/approvals-ui'
 import { useApprovalsFeedback } from '../../shared/hooks/use-approvals-feedback'
+import { useApprovalsRetry } from '../../shared/hooks/use-approvals-retry'
 import { SpendBatchDecision } from '../components/spend-batch-decision'
 import { SpendBatchItems, isBatchItemEligible } from '../components/spend-batch-items'
 import { SpendBatchResults } from '../components/spend-batch-results'
@@ -77,6 +78,7 @@ function BatchWorkspace({
   const { formatDate } = useDashboardFormat()
   const queryClient = useQueryClient()
   const feedback = useApprovalsFeedback([])
+  const retrySeconds = useApprovalsRetry()
   const submissionLocked = useRef(false)
   const [page, setPage] = useState(1)
   const [selectedIds, setSelectedIds] = useState<string[]>([])
@@ -179,6 +181,7 @@ function BatchWorkspace({
     .map((item) => item.requestId)
   const disabled =
     mutation.isPending || itemQuery.isFetching || itemQuery.isError || batchQuery.isFetching || batchQuery.isError
+  const retryBlocked = disabled || retrySeconds > 0
   const canRetry =
     retryDecision &&
     !checklist.query.isFetching &&
@@ -190,7 +193,7 @@ function BatchWorkspace({
   function submit(decision: BatchDecisionBodyDtoDecision, reason: string) {
     if (
       submissionLocked.current ||
-      disabled ||
+      retryBlocked ||
       (decision !== SPEND_DECISION.RETURN && (!eligibleIds.length || eligibleIds.length > BATCH_SELECTION_LIMIT)) ||
       (decision !== SPEND_DECISION.APPROVE && !reason.trim())
     )
@@ -258,6 +261,7 @@ function BatchWorkspace({
                   selectedCount={eligibleIds.length}
                   pending={mutation.isPending}
                   disabled={disabled}
+                  retrySeconds={retrySeconds}
                   checklist={checklist}
                   onSubmit={submit}
                 />
@@ -274,11 +278,11 @@ function BatchWorkspace({
           positions={positions}
           onOpen={openRequest}
           retryPending={mutation.isPending}
-          retryDisabled={disabled}
+          retryDisabled={retryBlocked}
           onRetry={
             canRetry
               ? () => {
-                  if (submissionLocked.current || disabled) return
+                  if (submissionLocked.current || retryBlocked) return
                   submissionLocked.current = true
                   mutation.mutate({ id: batchId, data: retryDecision })
                 }
@@ -287,7 +291,7 @@ function BatchWorkspace({
           onRetryItem={
             canRetry
               ? (requestId) => {
-                  if (submissionLocked.current || disabled) return
+                  if (submissionLocked.current || retryBlocked) return
                   submissionLocked.current = true
                   mutation.mutate({
                     id: batchId,
@@ -304,10 +308,10 @@ function BatchWorkspace({
       {crossCheck && (
         <SpendCrossCheckDialog
           items={crossCheck.items}
-          busy={mutation.isPending}
+          busy={mutation.isPending || retrySeconds > 0}
           onClose={() => setCrossCheck(null)}
           onConfirm={(notes) => {
-            if (submissionLocked.current || mutation.isPending) return
+            if (submissionLocked.current || mutation.isPending || retrySeconds > 0) return
             const confirmations: BatchDecisionBodyDtoConfirmationsItem[] = crossCheck.items
               .map((item, index) => ({
                 requestId: item.requestId ?? '',

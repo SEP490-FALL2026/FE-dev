@@ -293,6 +293,7 @@ export const itCatalog = {
   importStates: { PREVIEW: 'Preview', COMPLETED: 'Completed', CANCELLED: 'Cancelled' },
   importOutcomes: { VALID: 'Valid', ERROR: 'Error' },
   editPlan: 'Edit plan',
+  legacyK3ReadOnly: 'Historical K3 plans are read-only and cannot be edited or linked to new subscriptions.',
   editSubscription: 'Edit subscription',
   dataLoss: 'Removal causes data loss',
   revocationNote: 'Revocation instructions',
