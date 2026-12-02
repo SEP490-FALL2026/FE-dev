@@ -28,7 +28,7 @@ it('opens spending approvers directly and queries their actual account role', as
       <SuperAdminAccountsView section='responsibilities' />
     </QueryClientProvider>
   )
-  expect(screen.getByRole('tab', { name: 'Spending approver' })).toHaveAttribute('aria-selected', 'true')
+  expect(screen.getByRole('button', { name: 'Spending approver' })).toHaveAttribute('aria-pressed', 'true')
   await screen.findByText('No matching records')
   expect(roles).toEqual(['SPENDING_APPROVER'])
 })
@@ -71,9 +71,9 @@ it('opens an account linked from an employee profile and clears its selected URL
       <SuperAdminAccountsView accountId={accountId} onCloseAccount={onCloseAccount} />
     </QueryClientProvider>
   )
-  const dialog = await screen.findByRole('dialog', { name: 'View details' })
-  expect(await within(dialog).findByText('linked@example.invalid')).toBeInTheDocument()
-  fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+  const region = await screen.findByRole('region', { name: 'View details' })
+  expect(await within(region).findByText('linked@example.invalid')).toBeInTheDocument()
+  fireEvent.click(within(region).getByRole('button', { name: 'Cancel' }))
   expect(onCloseAccount).toHaveBeenCalledOnce()
-  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(screen.queryByRole('region', { name: 'View details' })).not.toBeInTheDocument()
 })

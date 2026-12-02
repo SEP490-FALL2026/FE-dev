@@ -45,6 +45,8 @@
   stepTitleHelp: 'Mô tả quyết định cần thực hiện tại bước cố định này của quy trình.',
   checklistText: 'Nội dung điều kiện {{number}}',
   checklistHelp: 'Viết rõ điều kiện mà người quyết định hoặc hệ thống phải kiểm tra.',
+  crossCheckLockedHelp:
+    'Mục đối chiếu này được hệ thống cố định nội dung và bắt buộc giữ cách kiểm tra bởi người quyết định.',
   checkType: 'Cách kiểm tra',
   checkTypeHelp: 'Điều kiện tự động giữ nguyên định danh. Điều kiện mới do người quyết định kiểm tra.',
   systemCheck: 'Hệ thống tự kiểm tra',

@@ -48,6 +48,8 @@ export const admin = {
     itAdminLimit: 'Quản trị viên công nghệ thông tin này đã phụ trách đủ số phòng ban cho phép. Chọn người khác.',
     policyStepsFixed:
       'Phải giữ nguyên các bước quyết định và mục kiểm tra tự động của hệ thống. Tải lại bản nháp và chỉ sửa nội dung hiển thị.',
+    policyCrossCheckTextFixed:
+      'Nội dung của mục đối chiếu 1.2-08 và 1.7-08 được hệ thống cố định và không thể chỉnh sửa.',
     duplicate: 'Mã, email hoặc ngày này đã tồn tại. Chọn giá trị khác.',
     financeAssigned: 'Đã có tài khoản giữ vai trò tài chính. Kiểm tra phân công hiện tại trước.',
     derivedRole: 'Vai này được suy ra từ trưởng phòng hoặc trách nhiệm phê duyệt.',
@@ -89,7 +91,15 @@ export const admin = {
     unknownOutcome: 'Chưa xác định được kết quả lưu. Kiểm tra dữ liệu vừa tải lại trước khi gửi tiếp.',
     lockedCurrency: 'Tiền tệ báo cáo đã bị khóa vì có dữ liệu tài chính sử dụng.',
     selfAction: 'Không thể dùng thao tác này với tài khoản của chính bạn.',
-    ineligible: 'Nhân sự chưa đủ điều kiện nhận trách nhiệm đã chọn.'
+    ineligible: 'Nhân sự chưa đủ điều kiện nhận trách nhiệm đã chọn.',
+    substituteAlreadyActive: 'Phòng ban này đã có IT Admin làm thay đang hiệu lực. Hãy kết thúc phân công hiện tại trước.',
+    substituteIsInCharge: 'Người được chọn hiện đã là IT Admin phụ trách của phòng ban này.',
+    departmentInactive: 'Không thể chỉ định IT làm thay cho phòng ban đã ngừng hoạt động.',
+    notUsableItAdmin: 'Chọn IT Admin đang làm việc có tài khoản đã kích hoạt và không bị khóa.',
+    substituteAlreadyEnded: 'Phân công IT làm thay này đã kết thúc trước đó.',
+    unplacedEmployeePlaced: 'Nhân sự này đã thuộc một phòng ban, không cần chỉ định xử lý công việc chưa xếp phòng.',
+    unplacedAlreadyActive: 'Một hoặc nhiều công việc đã chọn đang có IT Admin được chỉ định hiệu lực.',
+    unplacedAlreadyEnded: 'Chỉ định xử lý công việc chưa xếp phòng này đã kết thúc trước đó.'
   },
   overview: {
     metrics: overviewMetrics,
@@ -281,7 +291,13 @@ export const admin = {
       sla: 'Xem thời gian xử lý so với cam kết theo từng nhóm.',
       kpi2: 'Đo thời gian trung vị từ lúc gửi yêu cầu tới khi hoàn tất cấp quyền (KPI-2).',
       auditFlags: 'Các cảnh báo kiểm soát cần được rà soát.',
-      deadlines: 'Các hạn xử lý sắp đến và đã quá hạn.'
+      deadlines: 'Các hạn xử lý sắp đến và đã quá hạn.',
+      unplacedWork: 'Chỉ định IT Admin xử lý công việc đang mở của nhân sự chưa thuộc phòng ban nào.',
+      responsibilities: 'Chuyển IT Admin phụ trách cho ứng dụng, gói thuê bao, không gian làm việc và lô bản quyền.',
+      workspaces: 'Theo dõi chỉ đọc các không gian làm việc nhà cung cấp và cờ rủi ro quản trị.',
+      licenseLots: 'Theo dõi chỉ đọc các lô bản quyền vĩnh viễn và sổ biến động ghế của dòng thuê bao.',
+      deviceReturns: 'Theo dõi chỉ đọc các tác vụ thu hồi thiết bị khi nghỉ việc, làm nổi bật tác vụ đang chờ.',
+      saasIssues: 'Theo dõi chỉ đọc các báo lỗi phần mềm, làm nổi bật báo lỗi chưa có IT Admin tiếp nhận.'
     },
     congestionHint: 'Những người đang giữ nhiều bước chờ xử lý nhất.',
     noCongestionTitle: 'Không có tắc nghẽn',
@@ -363,5 +379,62 @@ export const admin = {
     downloadEvidence: 'Tải xuống',
     taskRef: 'Tác vụ cấp quyền · {{id}}',
     correlationId: 'Mã tương quan'
+  },
+  unplacedWork: {
+    title: 'Chỉ định việc chưa xếp phòng',
+    hint: 'Chỉ định IT Admin đang làm việc xử lý công việc đang mở của nhân sự chưa từng thuộc phòng ban nào.',
+    appoint: 'Chỉ định IT Admin',
+    appointTitle: 'Chỉ định IT Admin cho công việc chưa xếp phòng',
+    appointSubmit: 'Lưu chỉ định',
+    end: 'Kết thúc chỉ định',
+    endTitle: 'Kết thúc chỉ định công việc chưa xếp phòng',
+    endConfirm: 'Kết thúc chỉ định IT Admin này? Người được chỉ định sẽ không còn xử lý công việc này.',
+    endSubmit: 'Kết thúc chỉ định',
+    stateFilter: 'Trạng thái chỉ định',
+    states: {
+      ACTIVE: 'Đang hiệu lực',
+      ENDED: 'Đã kết thúc',
+      ALL: 'Tất cả'
+    },
+    workKindFilter: 'Loại công việc',
+    allWorkKinds: 'Tất cả loại công việc',
+    workKinds: {
+      PROVISIONING_TASK: 'Tác vụ cấp quyền',
+      OFFBOARDING_CASE: 'Hồ sơ nghỉ việc',
+      DEVICE_RETURN_TASK: 'Tác vụ thu hồi thiết bị',
+      DEVICE: 'Thiết bị'
+    },
+    endCauses: {
+      MANUAL: 'Kết thúc thủ công',
+      EMPLOYEE_PLACED: 'Nhân sự đã được xếp phòng',
+      WORK_CLOSED: 'Công việc đã đóng',
+      DESIGNEE_UNUSABLE: 'Người được chỉ định không còn khả dụng'
+    },
+    employee: 'Nhân sự chưa xếp phòng',
+    employeePlaceholder: 'Chọn nhân sự chưa xếp phòng',
+    employeeFilter: 'Lọc theo nhân sự',
+    allEmployees: 'Tất cả nhân sự',
+    designee: 'IT Admin được chỉ định',
+    designeePlaceholder: 'Chọn IT Admin đang làm việc',
+    reason: 'Lý do',
+    reasonPlaceholder: 'Nêu rõ lý do chỉ định IT Admin này (1–500 ký tự)',
+    works: 'Công việc đang mở cần chỉ định',
+    worksHelp: 'Chọn một hoặc nhiều công việc đang mở của nhân sự này.',
+    openOffboardingCases: 'Hồ sơ nghỉ việc đang mở',
+    openDeviceReturnTasks: 'Tác vụ thu hồi thiết bị đang mở',
+    manualWorkSection: 'Thêm mục công việc khác',
+    workKindLabel: 'Loại công việc',
+    workIdLabel: 'Mã công việc',
+    workIdPlaceholder: 'Nhập UUID công việc',
+    addWork: 'Thêm công việc',
+    selectedWorks: 'Công việc đã chọn ({{count}})',
+    removeWork: 'Bỏ chọn',
+    noMatchingWorks: 'Không tìm thấy hồ sơ nghỉ việc hoặc tác vụ thu hồi thiết bị đang mở của nhân sự này.',
+    appointedAt: 'Thời điểm chỉ định',
+    endedAt: 'Thời điểm kết thúc',
+    endCause: 'Lý do kết thúc',
+    emptyTitle: 'Chưa có chỉ định công việc chưa xếp phòng',
+    emptyHint: 'Các chỉ định cho nhân sự chưa thuộc phòng ban sẽ hiển thị tại đây.',
+    waitingBadge: 'Đang chờ'
   }
 } as const

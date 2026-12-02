@@ -116,7 +116,7 @@ export function CycleEditDialog({ cycle, onClose }: { cycle: Cycle; onClose: () 
         >
           <MoneyInput
             maxLength={40}
-            aria-invalid={Boolean(reserve) && !reserveValid}
+            aria-invalid={(Boolean(reserve) && !reserveValid) || reserveOverCeiling}
             className={`${financeInputClass} font-mono tabular-nums`}
             placeholder={translate('placeholders.amount')}
             value={reserve}

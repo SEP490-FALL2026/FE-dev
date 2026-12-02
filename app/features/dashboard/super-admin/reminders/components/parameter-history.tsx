@@ -44,7 +44,9 @@ export function ParameterHistory({
                 <div className='flex items-center justify-between gap-3'>
                   <dt className='text-xs text-muted-foreground'>{translate('parameters.value')}</dt>
                   <dd className='min-w-0 text-right font-mono font-semibold tabular-nums [overflow-wrap:anywhere]'>
-                    {presentation.value(item.value)}
+                    {parameter.constraints?.kind === 'enum' && typeof item.value === 'string'
+                      ? presentation.option(item.value, parameter.constraints.optionLabels)
+                      : presentation.value(item.value)}
                   </dd>
                 </div>
                 <div className='flex items-center justify-between gap-3'>

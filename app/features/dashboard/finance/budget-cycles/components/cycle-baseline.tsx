@@ -40,6 +40,58 @@ export function CycleBaseline({ baseline }: { baseline: Baseline }) {
           {translate('budgetCycle.baseline.unknownCost')}
         </p>
       )}
+      {pool && pool.software.length > 0 && (
+        <div className='overflow-x-auto rounded-lg border border-border/70'>
+          <table className='w-full text-xs'>
+            <thead className='bg-surface-subtle text-muted-foreground'>
+              <tr>
+                <th scope='col' className='px-3 py-2 text-left'>
+                  {translate('budgetCycle.baseline.software')}
+                </th>
+                <th scope='col' className={head}>
+                  {translate('budgetCycle.baseline.poolIdle')}
+                </th>
+                <th scope='col' className={head}>
+                  {translate('budgetCycle.baseline.seats')}
+                </th>
+                <th scope='col' className={head}>
+                  {translate('budgetCycle.baseline.unitPrice')}
+                </th>
+                <th scope='col' className={head}>
+                  {translate('budgetCycle.baseline.months')}
+                </th>
+                <th scope='col' className={head}>
+                  {translate('budgetCycle.baseline.estimated')}
+                </th>
+              </tr>
+            </thead>
+            <tbody className='divide-y divide-border/40'>
+              {pool.software.map((item) => (
+                <tr key={`${item.subscriptionId}-${item.planId}`}>
+                  <td className='px-3 py-2'>
+                    {item.application} · {item.plan}
+                  </td>
+                  <td className={cell}>{item.seatsIdle}</td>
+                  <td className={cell}>
+                    {item.seatsAssigned} / {item.seatsPurchased}
+                  </td>
+                  <td className={cell}>{money(item.monthlyUnitPrice)}</td>
+                  <td className={cell}>{item.monthsRunning}</td>
+                  <td className={cell}>{money(item.estimatedAnnualCost)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {pool.softwareTotal > pool.software.length && (
+            <p className='px-3 py-2 text-xs text-muted-foreground'>
+              {translate('budgetCycle.baseline.truncated', {
+                shown: pool.software.length,
+                total: pool.softwareTotal
+              })}
+            </p>
+          )}
+        </div>
+      )}
       <div className='overflow-x-auto rounded-lg border border-border/70'>
         <table className='w-full text-sm'>
           <thead className='bg-surface-subtle text-xs tracking-wider text-muted-foreground uppercase'>

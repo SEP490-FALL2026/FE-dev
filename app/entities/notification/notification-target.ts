@@ -14,6 +14,17 @@ export function notificationTarget(
   // Newer contracts provide an authorization-aware target. Explicit null means no destination.
   if (Object.hasOwn(notification, 'target')) {
     const target = (notification as typeof notification & { target?: unknown }).target
+    if (
+      target === null &&
+      notification.code === 'IT_ADMIN_SELF_EXECUTED' &&
+      role === 'super-admin' &&
+      uuid(notification.subject?.id)
+    ) {
+      return { tab: 'audit', params: { taskId: notification.subject.id } }
+    }
+    if (target === null && notification.code === 'BUDGET_NEXT_YEAR_MISSING' && !notification.subject) {
+      return budgetNextYearMissingTarget(notification.params, role)
+    }
     const destination = serverNotificationTarget(target, role)
     if (destination?.tab === 'annual-budget' && role === 'manager') {
       const year = notification.params.year
@@ -24,13 +35,38 @@ export function notificationTarget(
     }
     return destination
   }
+  if (role === 'super-admin') {
+    if (notification.code === 'IT_ADMIN_SELF_EXECUTED' && uuid(notification.subject?.id))
+      return { tab: 'audit', params: { taskId: notification.subject.id } }
+    return
+  }
+  const { subject, params, code } = notification
+  if (code === 'BUDGET_NEXT_YEAR_MISSING' && !subject) {
+    return budgetNextYearMissingTarget(params, role)
+  }
   if (role === 'it-admin') {
-    if (notification.subject?.type === 'PURCHASE_INVOICE' && uuid(notification.subject.id))
-      return { tab: 'purchase-invoices', params: { invoiceId: notification.subject.id } }
+    if (subject?.type === 'PURCHASE_INVOICE' && uuid(subject.id))
+      return { tab: 'purchase-invoices', params: { invoiceId: subject.id } }
+    if (
+      subject?.type === SUBJECT.POLICY_VERSION &&
+      typeof params.policyCode === 'string' &&
+      /^POL-[A-Z0-9]+$/.test(params.policyCode)
+    ) {
+      return {
+        tab: 'policies',
+        params: {
+          policyCode: params.policyCode,
+          ...(typeof params.versionNumber === 'number' &&
+          Number.isInteger(params.versionNumber) &&
+          params.versionNumber > 0
+            ? { version: String(params.versionNumber) }
+            : {})
+        }
+      }
+    }
     return
   }
   if (!['employee', 'manager', 'finance', 'spending-approver'].includes(role)) return
-  const { subject, params, code } = notification
   const id = uuid(subject?.id) ? subject.id : undefined
   const manager = role === 'manager'
   if (
@@ -77,4 +113,24 @@ export function notificationTarget(
   if (code === 'USAGE_TRACKING_NOTICE') return { tab: manager ? 'profile' : 'privacy', params: {} }
   if (!subject && uuid(params.requestId) && /^(REQUEST_|STEP_|COMMITMENT_)/.test(code))
     return { tab: manager ? 'request-approval' : 'request-detail', params: { id: params.requestId } }
+}
+
+function budgetNextYearMissingTarget(
+  params: Record<string, unknown>,
+  role: UserRole
+): NotificationTarget | undefined {
+  const year = params.year
+  const validYear = typeof year === 'number' && Number.isInteger(year) && year >= 2000 && year <= 2200
+  if (role === 'manager') {
+    const nextParams: Record<string, string> = validYear ? { year: String(year) } : {}
+    if (uuid(params.departmentId)) nextParams.departmentId = params.departmentId
+    return { tab: 'annual-budget', params: nextParams }
+  }
+  if (role === 'finance') {
+    return { tab: 'budget-cycles', params: validYear ? { id: String(year) } : {} }
+  }
+  if (role === 'spending-approver') {
+    return { tab: 'annual-budget', params: validYear ? { id: `cycle:${year}` } : {} }
+  }
+  return undefined
 }

@@ -10,11 +10,11 @@ import {
 } from '~/shared/api/generated/model/device-return-tasks'
 import { deviceReturnTaskComplete } from '~/shared/api/generated/operations/device-return-tasks/device-return-task-complete'
 import { useDeviceHolderSoftwareList } from '~/shared/api/generated/operations/devices/device-holder-software-list'
-import { useDeviceActivationList } from '~/shared/api/generated/operations/devices/device-activation-list'
 import { ItField, ItFormDialog, itInputClass } from '../../shared/components/it-form'
 import { ItQueryState } from '../../shared/components/it-query-state'
 import { useDeviceAccess } from '../hooks/use-device-access'
 import { useDeviceFeedback } from '../hooks/use-device-feedback'
+import { RETIREMENT_ACTIVATION_DECISION_LIMIT, useRetirementActivations } from '../hooks/use-retirement-activations'
 
 export function DeviceReturnCompletion({
   task,
@@ -40,18 +40,23 @@ export function DeviceReturnCompletion({
   >({})
 
   const holderSoftware = useDeviceHolderSoftwareList(task.device.id, { page: 1, pageSize: 50 })
-  const activations = useDeviceActivationList({ deviceId: task.device.id, state: 'OPEN', page: 1, pageSize: 50 })
-  const keyedActivations = (activations.data?.data?.items ?? []).filter((item) => item.plan.keyBinding === 'DEVICE_KEY')
+  const activations = useRetirementActivations(
+    task.device.id,
+    access.authorized && outcome === DeviceReturnTaskCompleteBodyDtoOutcome.NOT_RECOVERED
+  )
+  const keyedActivations = (activations.data ?? []).filter((item) => item.plan.keyBinding === 'DEVICE_KEY')
 
   const feedback = useDeviceFeedback(task.device.id, undefined, onClose)
   const canComplete = access.canCompleteTask(task)
   const isReceived = outcome === DeviceReturnTaskCompleteBodyDtoOutcome.RECEIVED
-  const allDecisionsChosen = keyedActivations.every((item) => !!decisions[item.id])
+  const allDecisionsChosen =
+    keyedActivations.length <= RETIREMENT_ACTIVATION_DECISION_LIMIT &&
+    keyedActivations.every((item) => !!decisions[item.id])
   const valid =
     canComplete &&
     (isReceived
       ? !!removal && (removal !== 'NOT_REMOVABLE' || !!removalNote.trim())
-      : !!reason.trim() && !activations.isPending && !activations.isError && allDecisionsChosen)
+      : !!reason.trim() && activations.isSuccess && !activations.isFetching && allDecisionsChosen)
 
   const mutation = useMutation({
     mutationFn: () =>
@@ -206,6 +211,11 @@ export function DeviceReturnCompletion({
             {keyedActivations.length > 0 && (
               <div className='space-y-3 rounded-md border border-border p-3'>
                 <p className='text-sm font-medium'>{translate('activationDecisions')}</p>
+                {keyedActivations.length > RETIREMENT_ACTIVATION_DECISION_LIMIT && (
+                  <p role='status' className='text-sm text-warning-ink'>
+                    {translate('retirementActivationLimit')}
+                  </p>
+                )}
                 {keyedActivations.map((item) => (
                   <ItField key={item.id} label={`${item.application.name} · ${item.plan.name}`}>
                     <select

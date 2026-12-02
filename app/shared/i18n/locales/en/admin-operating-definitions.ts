@@ -119,8 +119,16 @@ export const operatingDefinitions = {
     name: 'Enable artificial intelligence features',
     description: 'Turn off to stop all calls to the artificial intelligence service.'
   },
-  AI_ACCESS_REQUEST_SUMMARY_ENABLED: {
-    name: 'Approval queue summaries',
+  AI_APPROVER_ASSIST_ENABLED: {
+    name: 'AI approver assistance',
     description: 'Available only while the system artificial intelligence switch is enabled.'
+  },
+  AI_INVOICE_READING_ENABLED: {
+    name: 'AI invoice reading',
+    description: 'Extract fields from uploaded purchase invoices while system AI is enabled.'
+  },
+  AI_FINANCE_RECONCILIATION_ENABLED: {
+    name: 'AI finance reconciliation',
+    description: 'Assist Finance with invoice and commitment reconciliation while system AI is enabled.'
   }
 } as const

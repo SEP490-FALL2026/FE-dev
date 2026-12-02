@@ -10,7 +10,31 @@ export const adminAccounts = {
     applicationHelp:
       'Choose the application whose administrator will change. Only software registered for the selected department is listed.',
     target: 'Receiving administrator',
-    targetHelp: 'Choose a current technology administrator to take responsibility for the application.'
+    targetHelp: 'Choose a current technology administrator to take responsibility for the application.',
+    resourceTabsLabel: 'Resource type',
+    tabs: {
+      applications: 'Applications',
+      subscriptions: 'Subscriptions',
+      workspaces: 'Workspaces',
+      licenseLots: 'License lots'
+    },
+    subscriptionLabel: 'Subscription',
+    subscriptionHelp: 'Choose the subscription whose responsible IT Admin will change.',
+    subscriptionPlaceholder: 'Choose a subscription',
+    noSubscriptions: 'No subscriptions found',
+    workspaceLabel: 'Workspace',
+    workspaceHelp: 'Choose the workspace whose responsible IT Admin will change.',
+    workspacePlaceholder: 'Choose a workspace',
+    noWorkspaces: 'No workspaces found',
+    licenseLotLabel: 'License lot',
+    licenseLotHelp: 'Choose the license lot whose responsible IT Admin will change.',
+    licenseLotPlaceholder: 'Choose a license lot',
+    noLicenseLots: 'No license lots found',
+    reasonLabel: 'Reason for change',
+    reasonHelp: 'Explain why the responsible IT Admin is changing (1–500 characters).',
+    reasonPlaceholder: 'Explain why the responsible IT Admin is changing',
+    resourceHelp:
+      'Assign an active IT Admin to answer for this resource. A reason is required and recorded in the audit trail.'
   },
   releaseDepartureBlock: 'Release access block after cancelled departure',
   roleHelp: 'Choose the role that will replace the current role. New access permissions apply from the next request.',

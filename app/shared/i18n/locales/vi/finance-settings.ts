@@ -31,6 +31,8 @@ export const financeSettings = {
     attachedFilter: 'Gắn ngân sách',
     attachedYes: 'Đã gắn ngân sách',
     attachedNo: 'Chờ ngân sách',
+    crossCheckFilter: 'Cờ đối chiếu',
+    crossCheckOnly: 'Duyệt dù lệch đối chiếu',
     invoiced: 'Chi phí từ hóa đơn',
     invoiceCount: '{{count}} hóa đơn',
     discrepancy: '· có sai lệch',

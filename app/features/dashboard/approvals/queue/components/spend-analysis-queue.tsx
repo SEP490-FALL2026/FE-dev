@@ -1,17 +1,39 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { collectTicketRows } from '~/entities/request/tickets/group-ticket-rows'
+import { useDecisionAnalysisList } from '~/shared/api/generated/operations/ai-assist/decision-analysis-list'
+import { DecisionAnalysisListResponseDtoDataItemsItemLevel as ANALYSIS_LEVEL } from '~/shared/api/generated/model/ai-assist/decisionAnalysisListResponseDtoDataItemsItemLevel'
 import { Dialog } from '../../../dashboard-ui'
-import { ApprovalsButton } from '../../shared/components/approvals-ui'
+import { ApprovalsButton, ApprovalsPagination, ApprovalsSelect } from '../../shared/components/approvals-ui'
 import { ApprovalsQueryState } from '../../shared/components/approvals-query-state'
-import { usePendingSpendItems } from '../hooks/use-pending-spend-items'
 import { SpendDecisionAnalysis } from './spend-decision-analysis'
+
+type LevelFilter = 'ALL' | (typeof ANALYSIS_LEVEL)[keyof typeof ANALYSIS_LEVEL]
 
 export function SpendAnalysisQueue() {
   const { t: translate } = useTranslation('approvalsSpend')
   const [open, setOpen] = useState(false)
-  const queue = usePendingSpendItems(open)
-  const groups = collectTicketRows(queue.data ?? [])
+  const [page, setPage] = useState(1)
+  const [level, setLevel] = useState<LevelFilter>('ALL')
+  const query = useDecisionAnalysisList(
+    { page, pageSize: 20, ...(level !== 'ALL' ? { level } : {}) },
+    { query: { enabled: open, retry: false } }
+  )
+  const data = query.data?.data
+  const rawItems = data?.items ?? []
+  const seenTickets = new Set<string>()
+  const items = rawItems.filter((item) => {
+    if (!item.ticketRef) return true
+    if (seenTickets.has(item.ticketRef)) return false
+    seenTickets.add(item.ticketRef)
+    return true
+  })
+  const levelOptions = [
+    { value: 'ALL', label: translate('decisionAnalysis.allLevels') },
+    { value: ANALYSIS_LEVEL.ASK_MORE, label: translate('decisionAnalysis.levels.ASK_MORE') },
+    { value: ANALYSIS_LEVEL.CONSIDER, label: translate('decisionAnalysis.levels.CONSIDER') },
+    { value: ANALYSIS_LEVEL.NO_ISSUE_FOUND, label: translate('decisionAnalysis.levels.NO_ISSUE_FOUND') }
+  ]
+
   return (
     <section className='flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-4'>
       <div>
@@ -28,41 +50,59 @@ export function SpendAnalysisQueue() {
           onClose={() => setOpen(false)}
           size='lg'
         >
-          <ApprovalsQueryState query={queue}>
-            {groups.length ? (
-              <ul className='divide-y divide-border/60'>
-                {groups.map((group) => {
-                  const first = group[0]
-                  const names = Object.fromEntries(
-                    group.map((item) => [
-                      item.requestId,
-                      item.plan?.applicationName ?? item.softwareName ?? translate('software')
-                    ])
-                  )
-                  const isGroup = !first.ticketRef && first.beneficiary === null
-                  return (
-                    <li key={first.ticketRef?.id ?? first.stepId} className='space-y-3 py-4 first:pt-0'>
-                      <p className='font-semibold [overflow-wrap:anywhere]'>
-                        {group.map((item) => names[item.requestId]).join(', ')}
-                      </p>
-                      <p className='text-sm text-muted-foreground'>{first.requester.fullName}</p>
-                      {isGroup ? (
-                        <p className='text-sm text-muted-foreground'>{translate('decisionAnalysis.groupHint')}</p>
-                      ) : (
+          <div className='space-y-4'>
+            <ApprovalsSelect
+              label={translate('decisionAnalysis.filterLevel')}
+              value={level}
+              options={levelOptions}
+              onChange={(next) => {
+                setLevel(next as LevelFilter)
+                setPage(1)
+              }}
+            />
+            <ApprovalsQueryState query={query}>
+              {data?.truncated && (
+                <p role='status' className='rounded-md bg-warning/10 p-3 text-sm text-warning-ink'>
+                  {translate('decisionAnalysis.truncatedWarning')}
+                </p>
+              )}
+              {items.length ? (
+                <ul className='divide-y divide-border/60'>
+                  {items.map((item) => {
+                    const key = item.ticketRef ? `ticket:${item.ticketRef}` : `${item.requestId}-${item.employeeId ?? ''}`
+                    return (
+                      <li key={key} className='space-y-3 py-4 first:pt-0'>
+                        <div className='flex flex-wrap items-center justify-between gap-2'>
+                          <p className='font-semibold [overflow-wrap:anywhere]'>
+                            {item.levelLabel ??
+                              translate(`decisionAnalysis.levels.${item.level}`, {
+                                defaultValue: translate('decisionAnalysis.unknown')
+                              })}
+                            {item.provisional && (
+                              <span className='ml-2 text-xs font-normal text-muted-foreground'>
+                                ({translate('decisionAnalysis.provisional')})
+                              </span>
+                            )}
+                          </p>
+                        </div>
+                        {item.mainFinding && (
+                          <p className='text-sm text-muted-foreground'>{item.mainFinding.label}</p>
+                        )}
                         <SpendDecisionAnalysis
-                          id={first.ticketRef?.id ?? first.requestId}
-                          ticket={!!first.ticketRef}
-                          names={names}
+                          id={item.ticketRef ?? item.requestId}
+                          employeeId={item.employeeId ?? undefined}
+                          ticket={Boolean(item.ticketRef)}
                         />
-                      )}
-                    </li>
-                  )
-                })}
-              </ul>
-            ) : (
-              <p className='text-sm text-muted-foreground'>{translate('decisionAnalysis.noRequests')}</p>
-            )}
-          </ApprovalsQueryState>
+                      </li>
+                    )
+                  })}
+                </ul>
+              ) : (
+                <p className='text-sm text-muted-foreground'>{translate('decisionAnalysis.noRequests')}</p>
+              )}
+              <ApprovalsPagination pagination={data?.pagination} onPageChange={setPage} />
+            </ApprovalsQueryState>
+          </div>
         </Dialog>
       )}
     </section>

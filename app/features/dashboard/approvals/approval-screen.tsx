@@ -1,15 +1,18 @@
-import type { ApprovalTabKey } from './enums'
-import { PolicyLibrary } from '~/entities/policy/components/policy-library'
+import { useState } from 'react'
 import { useSearchParams } from 'react-router'
+import { PolicyLibrary } from '~/entities/policy/components/policy-library'
+import { TicketView } from '~/entities/request/tickets/ticket-view'
+import type { ApprovalTabKey } from './enums'
 import { ApprovalAnnualBudgetView } from './annual-budget/views/approval-annual-budget-view'
 import { ApprovalMonitorView } from './monitor/views/approval-monitor-view'
 import { ApprovalInYearView } from './in-year/views/approval-in-year-view'
 import { ApprovalVersionHistoryView } from './annual-budget/views/approval-version-history-view'
+import { ApprovalBatchView } from './queue/views/spend-batch-view'
 import { ApprovalQueueView } from './queue/views/spend-queue-view'
 import { ApprovalRequestView } from './queue/views/spend-request-view'
-import { ApprovalsOverviewView } from './overview/views/approvals-overview-view'
+import { SpendDecisionAnalysis } from './queue/components/spend-decision-analysis'
 import { usePendingSpendItems } from './queue/hooks/use-pending-spend-items'
-import { ApprovalsQueryState } from './shared/components/approvals-query-state'
+import { ApprovalsOverviewView } from './overview/views/approvals-overview-view'
 
 interface ApprovalScreenProps {
   displayName: string
@@ -22,7 +25,7 @@ interface ApprovalScreenProps {
 export function ApprovalScreen({ itemId, onSelectTab, tab }: ApprovalScreenProps) {
   const [params] = useSearchParams()
   const ticketId = params.get('ticketId')
-  if (ticketId) return <ApprovalTicketSequence ticketId={ticketId} onSelectTab={onSelectTab} />
+  if (ticketId) return <ApprovalTicketView key={ticketId} ticketId={ticketId} onSelectTab={onSelectTab} />
   switch (tab) {
     case 'overview':
       return <ApprovalsOverviewView onSelectTab={onSelectTab} />
@@ -31,7 +34,7 @@ export function ApprovalScreen({ itemId, onSelectTab, tab }: ApprovalScreenProps
     case 'request':
       return <ApprovalRequestView itemId={itemId} onSelectTab={onSelectTab} />
     case 'batch':
-      return <ApprovalQueueView onSelectTab={onSelectTab} />
+      return <ApprovalBatchView itemId={itemId} onSelectTab={onSelectTab} />
     case 'annual-budget':
       return <ApprovalAnnualBudgetView itemId={itemId} onSelectTab={onSelectTab} />
     case 'in-year':
@@ -45,24 +48,33 @@ export function ApprovalScreen({ itemId, onSelectTab, tab }: ApprovalScreenProps
   }
 }
 
-function ApprovalTicketSequence({
+function ApprovalTicketView({
   ticketId,
   onSelectTab
 }: {
   ticketId: string
   onSelectTab: ApprovalScreenProps['onSelectTab']
 }) {
-  const query = usePendingSpendItems()
-  const first = query.data
-    ?.filter((item) => item.ticketRef?.id === ticketId)
-    .sort((a, b) => (a.ticketRef?.position ?? 0) - (b.ticketRef?.position ?? 0))[0]
+  const [analysisId, setAnalysisId] = useState<string | null>(null)
+  const pending = usePendingSpendItems()
+  const names = Object.fromEntries(
+    (pending.data ?? [])
+      .filter((item) => item.ticketRef?.id === ticketId)
+      .map((item) => [item.requestId, item.plan?.applicationName ?? item.softwareName ?? item.requestId])
+  )
   return (
-    <ApprovalsQueryState query={query}>
-      {first ? (
-        <ApprovalRequestView itemId={first.requestId} onSelectTab={onSelectTab} />
-      ) : (
-        <ApprovalQueueView onSelectTab={onSelectTab} />
-      )}
-    </ApprovalsQueryState>
+    <TicketView
+      id={ticketId}
+      decisionKind='spend'
+      analysisId={analysisId}
+      beforeDecision={
+        <SpendDecisionAnalysis id={ticketId} ticket names={names} onAnalysisIdChange={setAnalysisId} />
+      }
+      onOpenRequest={(requestId) => onSelectTab('request', { id: requestId })}
+      onOpenBatch={(requestId) => {
+        const batchId = pending.data?.find((item) => item.requestId === requestId)?.batchId
+        onSelectTab('batch', batchId ? { id: batchId } : undefined)
+      }}
+    />
   )
 }

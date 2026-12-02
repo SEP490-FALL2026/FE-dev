@@ -10,7 +10,31 @@ export const adminAccounts = {
     applicationHelp:
       'Chọn ứng dụng cần đổi người phụ trách. Danh sách chỉ gồm phần mềm đã được ghi nhận tại phòng ban đã chọn.',
     target: 'Người tiếp nhận',
-    targetHelp: 'Chọn quản trị viên công nghệ thông tin đang làm việc để tiếp nhận trách nhiệm ứng dụng.'
+    targetHelp: 'Chọn quản trị viên công nghệ thông tin đang làm việc để tiếp nhận trách nhiệm ứng dụng.',
+    resourceTabsLabel: 'Loại tài nguyên',
+    tabs: {
+      applications: 'Ứng dụng',
+      subscriptions: 'Thuê bao',
+      workspaces: 'Workspace',
+      licenseLots: 'Lô bản quyền'
+    },
+    subscriptionLabel: 'Thuê bao',
+    subscriptionHelp: 'Chọn thuê bao cần thay đổi IT Admin phụ trách.',
+    subscriptionPlaceholder: 'Chọn thuê bao',
+    noSubscriptions: 'Không có thuê bao nào',
+    workspaceLabel: 'Workspace',
+    workspaceHelp: 'Chọn workspace cần thay đổi IT Admin phụ trách.',
+    workspacePlaceholder: 'Chọn workspace',
+    noWorkspaces: 'Không có workspace nào',
+    licenseLotLabel: 'Lô bản quyền',
+    licenseLotHelp: 'Chọn lô bản quyền cần thay đổi IT Admin phụ trách.',
+    licenseLotPlaceholder: 'Chọn lô bản quyền',
+    noLicenseLots: 'Không có lô bản quyền nào',
+    reasonLabel: 'Lý do thay đổi',
+    reasonHelp: 'Nêu rõ lý do thay đổi IT Admin phụ trách (1–500 ký tự).',
+    reasonPlaceholder: 'Nhập lý do thay đổi IT Admin phụ trách',
+    resourceHelp:
+      'Chỉ định IT Admin đang làm việc chịu trách nhiệm cho tài nguyên này. Bắt buộc nhập lý do để ghi nhật ký kiểm toán.'
   },
   releaseDepartureBlock: 'Gỡ chặn truy cập sau hủy nghỉ việc',
   roleHelp: 'Chọn vai trò thay thế vai trò hiện tại. Quyền truy cập mới có hiệu lực từ yêu cầu tiếp theo.',

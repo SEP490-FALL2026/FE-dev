@@ -92,6 +92,8 @@ export const itDevices = {
     'Device return tasks are tracked independently and do not block closing the offboarding case.',
   collectorNotRequired: 'Collector is not installed on this registration, so holder acknowledgement is not required.',
   activationDecisions: 'Device license decisions',
+  retirementActivationLimit:
+    'This device has more than 50 keyed activations. Record the license outcome for some activations before retiring it.',
   activationMoveChoice: { MOVE: 'Move to replacement device', STAY: 'Stay on current device' },
   activationReleaseChoice: { RETURN_TO_LOT: 'Return license to lot', LOST_WITH_DEVICE: 'Lost with device' },
   activateSoftware: 'Activate device software',
@@ -116,6 +118,8 @@ export const itDevices = {
   overActivationCapWarning:
     'Activated successfully, but the key exceeded its activation cap ({{used}}/{{max}}). Raise the cap in the key vault.',
   bundledNoKeyHint: 'Device-bundled plans (DEVICE_BUNDLED) do not take a license lot or key.',
+  bundledPlans: 'Bundled software plans (optional)',
+  bundledPlansHint: 'Select up to 20 device-bundled software plans pre-installed with this machine.',
   staleReload: 'Reload latest data',
   saveChanges: 'Save changes',
   legacyAssetCode: 'Legacy asset code (optional)',

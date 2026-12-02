@@ -125,7 +125,8 @@ export function IssueDetail({ id, onClose }: { id: string; onClose: () => void }
                   className='space-y-3'
                   onSubmit={(event) => {
                     event.preventDefault()
-                    if (!message.isPending && body.trim()) message.mutate({ id, data: { body: body.trim() } })
+                    if (canManage && !message.isPending && body.trim())
+                      message.mutate({ id, data: { body: body.trim() } })
                   }}
                 >
                   <p className='text-xs text-muted-foreground'>{translate('secretHint')}</p>
@@ -137,14 +138,14 @@ export function IssueDetail({ id, onClose }: { id: string; onClose: () => void }
                       placeholder={translate('messagePlaceholder')}
                       value={body}
                       onChange={(event) => setBody(event.target.value)}
-                      disabled={message.isPending}
+                      disabled={!canManage || message.isPending}
                     />
                   </ItField>
                   <button
                     className={itPrimaryClass}
                     type='submit'
                     aria-busy={message.isPending}
-                    disabled={message.isPending || !body.trim()}
+                    disabled={!canManage || message.isPending || !body.trim()}
                   >
                     <ItPendingIcon pending={message.isPending} />
                     {translate('send')}

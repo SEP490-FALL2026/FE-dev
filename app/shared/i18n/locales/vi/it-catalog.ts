@@ -156,6 +156,17 @@ export const itCatalog = {
     '1': '1 tháng',
     '12': '12 tháng'
   },
+  keyWithdrawal: {
+    actions: 'Thao tác với khóa',
+    button: 'Rút khóa khỏi kho',
+    title: 'Rút khóa bản quyền',
+    warning: 'Không thể hoàn tác việc rút khóa. Khóa này sẽ không bao giờ được cấp hoặc xem lại.',
+    reason: 'Lý do rút khóa',
+    reasonHint: 'Nhập 1–500 ký tự giải thích lý do loại khóa khỏi kho có thể cấp.',
+    confirm: 'Tôi hiểu khóa này sẽ bị rút vĩnh viễn.',
+    submit: 'Xác nhận rút khóa',
+    withdrawn: 'Đã rút khỏi kho'
+  },
   keyCap: {
     usage: 'Lượt kích hoạt: {{used}} / {{max}} (đang mở: {{open}})',
     capReached: 'Đã đạt trần lượt kích hoạt',
@@ -235,7 +246,11 @@ export const itCatalog = {
     limit: '1–1.000 khóa, mỗi khóa tối đa 512 ký tự. Giá trị nhập được xóa sau khi thành công.',
     import: 'Nhập khóa',
     importing: 'Đang nhập khóa…',
-    result: 'Đã nhập: {{count}}'
+    result: 'Đã nhập: {{count}}',
+    maxActivations: 'Số lượt kích hoạt tối đa mỗi khóa (tùy chọn)',
+    maxActivationsHint: 'Để trống để dùng giới hạn cài đặt của gói (hoặc 1). Giá trị từ 1 đến 100.000.',
+    initialActivationsUsed: 'Số lượt kích hoạt đã dùng ban đầu (tùy chọn)',
+    initialActivationsUsedHint: 'Chỉ nhập trong giai đoạn khởi tạo (0–100.000). Để trống hoặc 0 nếu không áp dụng.'
   },
   keyStates: { IN_STORE: 'Trong kho', ASSIGNED: 'Đã cấp', RETIRED: 'Đã ngừng' },
   keyErrors: {

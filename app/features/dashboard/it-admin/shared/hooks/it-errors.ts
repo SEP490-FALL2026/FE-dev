@@ -85,11 +85,19 @@ const errors = {
   'SUBSCRIPTION.STALE': 'subscriptionStale',
   'SUBSCRIPTION.DUPLICATE_PLAN': 'subscriptionDuplicate',
   'SUBSCRIPTION.VENDOR_ADMINS_REQUIRED': 'subscriptionWorkspaceAdmins',
-  'SUBSCRIPTION.RESPONSIBLE_REQUIRED': 'subscriptionResponsibleRequired',
-  'SUBSCRIPTION.RESPONSIBLE_NOT_IT_ADMIN': 'subscriptionResponsibleInvalid',
+  'SUBSCRIPTION.WORKSPACE_REQUIRED': 'subscriptionWorkspaceRequired',
+  'SUBSCRIPTION.K1_HAS_NO_SUBSCRIPTION': 'subscriptionK1HasNoSubscription',
+  'SUBSCRIPTION.PERPETUAL_IS_LICENSE_LOT': 'subscriptionPerpetualIsLicenseLot',
+  'SUBSCRIPTION.PRIMARY_RETIRED': 'subscriptionPrimaryRetired',
   'SUBSCRIPTION.K1_MONTHLY_ONLY': 'subscriptionK1Terms',
-  'SUBSCRIPTION.K4_PERPETUAL_ONLY': 'subscriptionK4Kind',
   'SUBSCRIPTION.BILLING_LONGER_THAN_COMMITMENT': 'subscriptionBillingTerm',
+  'LICENSE_LOT.KEYS_EXCEED_LICENSES': 'lotKeysExceedLicenses',
+  'LICENSE_KEY.INITIALIZATION_CLOSED': 'licenseKeyInitializationClosed',
+  'CONTRACT.SUBSCRIPTION_NOT_K2': 'contractSubscriptionNotK2',
+  'PROVISIONING.PLAN_BOUND_TO_DEVICE': 'planBoundToDevice',
+  'ACCESS_REQUEST.PLAN_BOUND_TO_DEVICE': 'planBoundToDevice',
+  'DEPARTMENT_TRANSFER.REVOCATION_NOT_DUE': 'transferRevocationNotDue',
+  'DEPARTMENT_TRANSFER.NOTHING_TO_REVOKE': 'transferNothingToRevoke',
   'SUBSCRIPTION_RENEWAL.BEFORE_ADJUSTMENT_POINT': 'beforeAdjustment',
   'SUBSCRIPTION_RENEWAL.QUANTITY_NOT_SEATS_NEEDED': 'adjustmentChanged',
   'SUBSCRIPTION_RENEWAL.CANCEL_NOT_ALLOWED': 'cancelNotAllowed',
@@ -116,7 +124,6 @@ const errors = {
   'DEPARTMENT_SOFTWARE.NOT_IN_CATALOG': 'softwareNotInCatalog',
   'PURCHASE_INVOICE.NUMBER_TAKEN': 'invoiceNumberTaken',
   'SUBSCRIPTION.PRICE_NOT_VND': 'priceNotVnd',
-  'PROVISIONING.ANOTHER_IT_ADMIN_NEEDED': 'anotherAdmin',
   'PROVISIONING_TASK.NOT_CLAIMABLE': 'conflict',
   'PROVISIONING_TASK.NOT_IN_PROGRESS': 'conflict',
   'PROVISIONING_TASK.NOT_FAILED': 'conflict',
@@ -164,12 +171,16 @@ const errors = {
 
 export function getItError(error: unknown) {
   const response = axios.isAxiosError<{
-    error?: { code?: string; requestId?: string; details?: { problem?: string } }
+    error?: { code?: string; requestId?: string; details?: { problem?: string; revocationTaskId?: string } }
   }>(error)
     ? error.response
     : undefined
   const code = response?.data?.error?.code ?? ''
   const problem = response?.data?.error?.details?.problem
+  const revocationTaskId =
+    typeof response?.data?.error?.details?.revocationTaskId === 'string'
+      ? response.data.error.details.revocationTaskId
+      : undefined
   const detailCode = code === 'PROVISIONING_TASK.EVIDENCE_FILE_INVALID' && problem ? `${code}.${problem}` : code
   let key:
     | (typeof errors)[keyof typeof errors]
@@ -192,5 +203,5 @@ export function getItError(error: unknown) {
     (!response || response.status >= 500)
   )
     key = 'unknownOutcome'
-  return { key, code, requestId: response?.data?.error?.requestId }
+  return { key, code, requestId: response?.data?.error?.requestId, revocationTaskId }
 }

@@ -1,4 +1,5 @@
 import { useId, useState, type KeyboardEvent } from 'react'
+import { useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { useStepCongestionList } from '~/shared/api/generated/operations/step-congestion/step-congestion-list'
 import { getStepCongestionIncidentListQueryKey } from '~/shared/api/generated/operations/step-congestion/step-congestion-incident-list'
@@ -13,13 +14,51 @@ import { useAdminMutationFeedback } from '../../shared/hooks/use-admin-mutation-
 import { useDashboardFormat } from '../../../dashboard-ui'
 import { CongestionDetails } from '../components/congestion-details'
 import { OperationsReports } from '../components/operations-reports'
+import { UnplacedWorkDesignationsPanel } from '../components/unplaced-work-designations-panel'
+import { ResponsibilityTransfer } from '../../accounts/components/responsibility-transfer'
+import {
+  DeviceReturnsMonitoringPanel,
+  LicenseLotsMonitoringPanel,
+  SaasIssuesMonitoringPanel,
+  WorkspacesMonitoringPanel
+} from '../components/read-only-monitoring-panels'
 
-const MONITORING_VIEWS = ['workflow', 'sla', 'kpi2', 'auditFlags', 'deadlines'] as const
+const MONITORING_VIEWS = [
+  'workflow',
+  'unplacedWork',
+  'responsibilities',
+  'workspaces',
+  'licenseLots',
+  'deviceReturns',
+  'saasIssues',
+  'sla',
+  'kpi2',
+  'auditFlags',
+  'deadlines'
+] as const
 type MonitoringView = (typeof MONITORING_VIEWS)[number]
+
+function isMonitoringView(value: string | null): value is MonitoringView {
+  return value !== null && (MONITORING_VIEWS as readonly string[]).includes(value)
+}
 
 export function SuperAdminOperationsView() {
   const { t: translate } = useTranslation('admin')
-  const [report, setReport] = useState<MonitoringView>('workflow')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const requestedView = searchParams.get('view')
+  const report: MonitoringView = isMonitoringView(requestedView) ? requestedView : 'workflow'
+  const setReport = (next: MonitoringView) => {
+    setSearchParams(
+      (previous) => {
+        const updated = new URLSearchParams(previous)
+        if (next === 'workflow') updated.delete('view')
+        else updated.set('view', next)
+        if (next !== 'workspaces') updated.delete('flag')
+        return updated
+      },
+      { replace: true }
+    )
+  }
   const panelId = useId()
   const moveFocus = (event: KeyboardEvent<HTMLDivElement>) => {
     const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
@@ -61,7 +100,23 @@ export function SuperAdminOperationsView() {
         </div>
       </AdminPageHeader>
       <div id={panelId} role='tabpanel'>
-        {report === 'workflow' ? <WorkflowMonitoring /> : <OperationsReports key={report} report={report} />}
+        {report === 'workflow' ? (
+          <WorkflowMonitoring />
+        ) : report === 'unplacedWork' ? (
+          <UnplacedWorkDesignationsPanel />
+        ) : report === 'responsibilities' ? (
+          <ResponsibilityTransfer onClose={() => setReport('workflow')} />
+        ) : report === 'workspaces' ? (
+          <WorkspacesMonitoringPanel />
+        ) : report === 'licenseLots' ? (
+          <LicenseLotsMonitoringPanel />
+        ) : report === 'deviceReturns' ? (
+          <DeviceReturnsMonitoringPanel />
+        ) : report === 'saasIssues' ? (
+          <SaasIssuesMonitoringPanel />
+        ) : (
+          <OperationsReports key={report} report={report} />
+        )}
       </div>
     </div>
   )

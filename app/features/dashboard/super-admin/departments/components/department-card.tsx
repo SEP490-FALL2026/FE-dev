@@ -39,17 +39,32 @@ export function DepartmentCard({
       <div className='relative flex min-w-0 flex-1 flex-col'>
         <div className='flex items-start justify-between gap-3'>
           <span
-            className={`grid size-11 shrink-0 place-items-center rounded-md border border-border/70 bg-surface ${tone.icon}`}
+            className={`grid size-11 shrink-0 place-items-center overflow-hidden rounded-md border border-border/70 bg-surface ${tone.icon}`}
           >
-            <Building2 aria-hidden className='size-5' strokeWidth={1.5} />
+            {department.avatarUrl ? (
+              <img
+                src={department.avatarUrl}
+                alt={translate('avatarAlt', { name: department.name })}
+                className='size-full object-cover'
+              />
+            ) : (
+              <Building2 aria-hidden className='size-5' strokeWidth={1.5} />
+            )}
           </span>
-          <span className='inline-flex items-center gap-1.5 rounded-md bg-surface/80 px-2 py-1 text-xs font-medium'>
-            <span
-              aria-hidden
-              className={`size-1.5 rounded-full ${!knownStatus ? 'bg-warning' : active ? 'bg-success' : 'bg-muted-foreground'}`}
-            />
-            {knownStatus ? translate(`departmentStatus.${department.status}`) : translate('unknown')}
-          </span>
+          <div className='flex flex-wrap items-center justify-end gap-1.5'>
+            {department.starting && (
+              <span className='inline-flex items-center rounded-md bg-info/15 px-2 py-1 text-xs font-medium text-info-ink'>
+                {translate('startingBadge')}
+              </span>
+            )}
+            <span className='inline-flex items-center gap-1.5 rounded-md bg-surface/80 px-2 py-1 text-xs font-medium'>
+              <span
+                aria-hidden
+                className={`size-1.5 rounded-full ${!knownStatus ? 'bg-warning' : active ? 'bg-success' : 'bg-muted-foreground'}`}
+              />
+              {knownStatus ? translate(`departmentStatus.${department.status}`) : translate('unknown')}
+            </span>
+          </div>
         </div>
         <p className='mt-5 truncate font-mono text-xs text-muted-foreground' title={department.code}>
           {department.code}

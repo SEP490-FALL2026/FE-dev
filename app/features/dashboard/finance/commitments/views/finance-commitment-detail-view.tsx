@@ -102,7 +102,15 @@ export function FinanceCommitmentDetailView({
               <div>
                 <dt className='text-muted-foreground'>{translate('commitmentDetail.state')}</dt>
                 <dd className='space-y-1'>
-                  <FinanceStatus value={commitment.state} />
+                  <div className='flex flex-wrap items-center gap-1.5'>
+                    <FinanceStatus value={commitment.state} />
+                    {commitment.flags?.includes('APPROVED_DESPITE_CROSS_CHECK') && (
+                      <FinanceStatus
+                        value='PENDING'
+                        label={translate('commitmentFlags.APPROVED_DESPITE_CROSS_CHECK')}
+                      />
+                    )}
+                  </div>
                   {!commitment.attached && (
                     <p className='text-xs text-warning-ink'>{translate('commitmentDetail.unattached')}</p>
                   )}

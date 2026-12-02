@@ -59,6 +59,9 @@ export const financePurchases = {
   },
   errors: {
     lotAlreadyInvoiced: 'This license lot already has an invoice. Reload the invoice list before continuing.',
+    numberTaken: 'This vendor already has an invoice with the same number.',
+    noPlace: 'No budget or shared-pool target is available to book this invoice.',
+    seatPurchaseInvoiced: 'This seat purchase already has an invoice.',
     sameDecider: 'You submitted this invoice yourself, so another person must sign it.',
     notSubmitted: 'The invoice is no longer waiting for a decision. The list has been reloaded.',
     alreadyClosed: 'The case is already closed. The list has been reloaded.',
@@ -141,6 +144,10 @@ export const financePurchases = {
     spendAmount: 'Spend booked on signing',
     linkedTo: 'Linked to',
     openRequest: 'Open Request',
+    openSubscription: 'Open subscription',
+    subscriptionId: 'Subscription ID',
+    seatPurchaseId: 'Seat purchase ID',
+    licenseLotId: 'License lot ID',
     chargedTo: 'Cost Center charged',
     chargedCostCenter: 'Cost Center of the department that held the right',
     chargedNone: {
@@ -204,6 +211,7 @@ export const financePurchases = {
     onInvoice: 'On the invoice',
     expectedRequest: 'Approved',
     expectedSubscription: 'Bought',
+    expectedLicenseLot: 'License lot',
     quantityRow: 'Quantity',
     unitPriceRow: 'Original unit price',
     vndNote:

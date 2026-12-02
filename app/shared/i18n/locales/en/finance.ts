@@ -134,6 +134,9 @@ export const finance = {
     },
     system: 'System'
   },
+  commitmentFlags: {
+    APPROVED_DESPITE_CROSS_CHECK: 'Approved despite cross-check'
+  },
   commitmentDetail: {
     title: 'Commitment detail',
     spent: 'Spent (by invoices)',

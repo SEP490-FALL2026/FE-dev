@@ -133,8 +133,8 @@ export function CatalogApplicationDetail({ id, onBack }: { id: string; onBack: (
                   <button
                     className={itButtonClass}
                     disabled={
-                      plan.provisioningType === 'K5' ||
-                      plan.provisioningType === 'K3' ||
+                      plan.provisioningType === CatalogProvisioningType.K1 ||
+                      plan.provisioningType === CatalogProvisioningType.K5 ||
                       application.data?.data?.status !== CatalogApplicationStatus.APPROVED
                     }
                     onClick={() => {

@@ -38,7 +38,33 @@ export const itAdmin = {
       termsToReview: 'Điều khoản cần rà soát',
       cancellationDeadlines: 'Hạn báo hủy thuê bao',
       discrepancies: 'Chênh lệch dữ liệu sử dụng',
-      unconfirmedDevices: 'Thiết bị chưa xác nhận'
+      unconfirmedDevices: 'Thiết bị chưa xác nhận',
+      deviceReturnTasksOpen: 'Việc thu máy đang mở',
+      deviceReturnTasksOverdue: 'Việc thu máy quá hạn',
+      transferRevocationFailed: 'Thu hồi điều chuyển thất bại',
+      workspacesBelowVendorAdminMinimum: 'Workspace thiếu quản trị viên tối thiểu',
+      plansBelowVendorAdminMinimum: 'Gói thiếu quản trị viên tối thiểu',
+      outOfProcessRevocationsDue: 'Thu hồi ngoài quy trình tới hạn'
+    },
+    calendarTitle: 'Lịch 10 ngày làm việc tới',
+    calendarRange: 'Từ {{from}} đến {{to}}',
+    calendarOffboarding: 'Xem hồ sơ nghỉ việc sắp tới',
+    calendarTransfers: 'Xem điều chuyển sắp hết ân hạn',
+    substitutes: {
+      title: 'Phân công IT làm thay',
+      hint: 'Các phân công làm thay đang hiệu lực và đã kết thúc trong phạm vi của bạn.',
+      empty: 'Chưa có phân công làm thay nào.',
+      active: 'Đang hiệu lực',
+      ended: 'Đã kết thúc',
+      department: 'Phòng ban',
+      substitute: 'Quản trị viên IT làm thay',
+      replaced: 'Làm thay cho',
+      reason: 'Lý do',
+      appointedAt: 'Ngày phân công',
+      endedAt: 'Ngày kết thúc',
+      all: 'Tất cả',
+      activeOnly: 'Đang hiệu lực',
+      endedOnly: 'Đã kết thúc'
     }
   },
   retryIn: 'Thử lại sau {{count}} giây',
@@ -125,7 +151,8 @@ export const itAdmin = {
     offboarding: 'Thu hồi khi nghỉ việc',
     saasIssues: 'Báo lỗi phần mềm trực tuyến',
     identities: 'Ghép danh tính',
-    renewals: 'Gia hạn và điều chỉnh thuê bao'
+    renewals: 'Gia hạn và điều chỉnh thuê bao',
+    policies: 'Chính sách'
   },
   title: 'Trung tâm điều hành công nghệ thông tin',
   loading: 'Đang tải dữ liệu',
@@ -194,8 +221,9 @@ export const itAdmin = {
   itHandover: {
     title: 'Trách nhiệm của Quản trị viên IT',
     states: { PENDING: 'Còn đứng tên', DONE: 'Đã bàn giao', UNKNOWN: 'Trạng thái chưa xác định' },
-    remaining: 'Còn đứng tên: {{subscriptions}} thuê bao, {{applications}} ứng dụng',
-    done: 'Đã bàn giao lúc {{at}}: {{subscriptions}} thuê bao, {{applications}} ứng dụng',
+    remaining:
+      'Còn đứng tên: {{subscriptions}} thuê bao, {{applications}} ứng dụng, {{workspaces}} không gian làm việc, {{licenseLots}} lô khóa bản quyền',
+    done: 'Đã bàn giao lúc {{at}}: {{subscriptions}} thuê bao, {{applications}} ứng dụng, {{workspaces}} không gian làm việc, {{licenseLots}} lô khóa bản quyền',
     hint: 'Chỉ Super Admin được chuyển người phụ trách IT. Việc bàn giao này không chặn đóng hồ sơ nghỉ việc.',
     action: 'Bàn giao trách nhiệm',
     dialogHint: 'Mọi thuê bao và ứng dụng Quản trị viên IT này đứng tên sẽ được chuyển cho người bạn chọn.',
@@ -327,6 +355,16 @@ export const itAdmin = {
     handoverNotYetYours: 'Trước mốc chặn truy cập, chỉ chính Quản trị viên IT rời đi mới có thể thực hiện bàn giao.',
     handoverNothing: 'Quản trị viên IT này không còn đứng tên thuê bao hay ứng dụng nào.',
     handoverSamePerson: 'Vui lòng chọn một Quản trị viên IT khác để nhận bàn giao.',
-    handoverTargetInvalid: 'Người được chọn không phải Quản trị viên IT đang làm việc. Vui lòng chọn người khác.'
+    handoverTargetInvalid: 'Người được chọn không phải Quản trị viên IT đang làm việc. Vui lòng chọn người khác.',
+    planBoundToDevice: 'Gói này gắn theo thiết bị. Hãy kích hoạt trực tiếp trên thiết bị thay vì cấp theo cá nhân.',
+    subscriptionWorkspaceRequired: 'Chọn không gian làm việc trước khi lưu thuê bao này.',
+    subscriptionK1HasNoSubscription: 'Gói tài khoản cá nhân không sử dụng thuê bao dùng chung.',
+    subscriptionPerpetualIsLicenseLot: 'Khoản mua khóa bản quyền vĩnh viễn được quản lý theo lô khóa, không tạo thuê bao.',
+    subscriptionPrimaryRetired: 'Ứng dụng hoặc gói chính đã ngừng sử dụng nên không thể cập nhật thuê bao này.',
+    lotKeysExceedLicenses: 'Số lượng khóa vượt quá số bản quyền của lô khóa này.',
+    contractSubscriptionNotK2: 'Hợp đồng chỉ có thể gắn với thuê bao không gian làm việc dùng chung.',
+    transferRevocationNotDue: 'Chưa thể mở lại tác vụ thu hồi điều chuyển trước khi hết thời gian ân hạn.',
+    transferNothingToRevoke: 'Không còn quyền cũ nào bị lỗi hoặc bỏ sót để mở lại thu hồi.',
+    licenseKeyInitializationClosed: 'Chỉ được nhập số lượt kích hoạt ban đầu khi giai đoạn khởi tạo còn mở.'
   }
 } as const

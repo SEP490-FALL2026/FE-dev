@@ -1,6 +1,7 @@
 export const overviewMetrics = {
   title: 'Operational overview',
   asOf: 'As of {{date}}',
+  calendarRange: '10-working-day window: {{from}} – {{to}}',
   atSource: 'View at source',
   unavailable: 'Not available',
   noSource: 'No data source yet',
@@ -14,6 +15,31 @@ export const overviewMetrics = {
     departmentsWithoutHead: 'departments without a head',
     departmentsWithoutItAdmin: 'departments without an information technology administrator',
     accountCandidates: 'account candidates',
-    personnelNotices: 'personnel notices'
+    personnelNotices: 'personnel notices',
+    workspacesBelowVendorAdminMinimum: 'workspaces below vendor admin minimum',
+    plansBelowVendorAdminMinimum: 'plans below vendor admin minimum'
+  },
+  groups: {
+    departures: 'Departures',
+    transfers: 'Department transfers',
+    seatsReturned: 'Shared seats returned'
+  },
+  departures: {
+    upcoming: 'Upcoming (next 10 working days)',
+    awaitingRevocation: 'Awaiting revocation',
+    revocationOverdue: 'Revocation overdue',
+    closedThisMonth: 'Closed this month',
+    itHandoverPending: 'IT handover pending',
+    mailboxLockPending: 'Mailbox lock pending'
+  },
+  transfers: {
+    inGrace: 'In grace period',
+    graceEndingSoon: 'Grace ending soon',
+    revoking: 'Revoking old access',
+    revocationFailed: 'Revocation failed'
+  },
+  seatsReturned: {
+    thisMonth: 'Returned this month',
+    reusedThisMonth: 'Reused this month'
   }
 }

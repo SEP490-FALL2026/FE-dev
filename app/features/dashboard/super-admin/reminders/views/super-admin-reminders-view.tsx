@@ -97,7 +97,9 @@ export function SuperAdminRemindersView() {
           }}
         >
           <p className='text-sm font-semibold'>{presentation.name(editing.key, editing.label)}</p>
-          <p className='text-sm text-muted-foreground'>{presentation.description(editing.key)}</p>
+          <p className='text-sm text-muted-foreground'>
+            {presentation.description(editing.key, editing.description)}
+          </p>
           <p className='text-xs text-muted-foreground'>
             {translate('parameters.unit')}: {presentation.unit(editing.unit, editing.unitLabel)}
           </p>

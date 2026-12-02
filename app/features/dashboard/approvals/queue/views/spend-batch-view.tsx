@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { localizedSuccessMessage } from '~/shared/api/localized-messages'
 import type { BatchDecisionBodyDtoDecision } from '~/shared/api/generated/model/spend-approvals/batchDecisionBodyDtoDecision'
 import type { BatchDecisionBodyDto } from '~/shared/api/generated/model/spend-approvals/batchDecisionBodyDto'
+import type { BatchDecisionBodyDtoConfirmationsItem } from '~/shared/api/generated/model/spend-approvals/batchDecisionBodyDtoConfirmationsItem'
 import type { BatchDecisionResponseDtoDataResultsItem } from '~/shared/api/generated/model/spend-approvals/batchDecisionResponseDtoDataResultsItem'
 import { useSpendBatchDecide } from '~/shared/api/generated/operations/spend-approvals/spend-batch-decide'
 import { useSpendBatchGet } from '~/shared/api/generated/operations/spend-submission/spend-batch-get'
@@ -30,6 +31,7 @@ import { SpendBatchDecision } from '../components/spend-batch-decision'
 import { SpendBatchItems, isBatchItemEligible } from '../components/spend-batch-items'
 import { SpendBatchResults } from '../components/spend-batch-results'
 import { SpendBatchList } from '../components/spend-batch-list'
+import { SpendCrossCheckDialog, type SpendCrossCheckMismatch } from '../components/spend-cross-check-dialog'
 import { BATCH_SELECTION_LIMIT } from '../batch-constraints'
 import { BATCH_RESULT_OUTCOME } from '../enums/batch-result-outcome'
 import { SPEND_DECISION } from '../enums/spend-decision'
@@ -81,7 +83,12 @@ function BatchWorkspace({
   // A new key gives the decision form back empty once a decision went through.
   const [formKey, setFormKey] = useState(0)
   const [results, setResults] = useState<BatchDecisionResponseDtoDataResultsItem[] | null>(null)
+  const resultsRef = useRef<BatchDecisionResponseDtoDataResultsItem[] | null>(null)
   const [retryDecision, setRetryDecision] = useState<BatchDecisionBodyDto | null>(null)
+  const [crossCheck, setCrossCheck] = useState<{
+    body: BatchDecisionBodyDto
+    items: SpendCrossCheckMismatch[]
+  } | null>(null)
   const batchQuery = useSpendBatchGet(batchId)
   const itemQuery = useSpendBatchItemList(batchId, { page, pageSize: BATCH_SELECTION_LIMIT })
   const invalidate = () => queryClient.invalidateQueries({ predicate: (query) => isApprovalRelatedKey(query.queryKey) })
@@ -93,12 +100,14 @@ function BatchWorkspace({
       },
       onSuccess: async (response, variables) => {
         const returnedResults = response.data?.results
-        if (returnedResults)
-          setResults((previous) => {
-            const combined = new Map(previous?.map((result) => [result.requestId, result]))
-            for (const result of returnedResults) combined.set(result.requestId, result)
-            return [...combined.values()]
-          })
+        let mergedResults = resultsRef.current
+        if (returnedResults) {
+          const combined = new Map(resultsRef.current?.map((result) => [result.requestId, result]))
+          for (const result of returnedResults) combined.set(result.requestId, result)
+          mergedResults = [...combined.values()]
+          resultsRef.current = mergedResults
+          setResults(mergedResults)
+        }
         await invalidate()
         const sentIds = variables.data.requestIds ?? []
         const returnedIds = new Set(returnedResults?.map((result) => result.requestId))
@@ -115,17 +124,35 @@ function BatchWorkspace({
           toast.error(translateCommon('errors.ambiguous'), { id: 'approvals-batch' })
           return
         }
-        const retryIds = returnedResults
+        const retryIds = (mergedResults ?? returnedResults)
           .filter((result) => result.outcome === BATCH_RESULT_OUTCOME.RETRYABLE)
           .map((result) => result.requestId)
         setRetryDecision(
           retryIds.length ? { ...variables.data, ...(wholeBatch ? {} : { requestIds: retryIds }) } : null
         )
-        setSelectedIds(
-          returnedResults
-            .filter((result) => result.outcome === BATCH_RESULT_OUTCOME.RETRYABLE)
-            .map((result) => result.requestId)
+        const crossCheckResults = returnedResults.filter(
+          (result) => result.reason === 'CROSS_CHECK_UNCONFIRMED' || result.reason === 'CROSS_CHECK_PENDING'
         )
+        const crossCheckMismatches: SpendCrossCheckMismatch[] = crossCheckResults.flatMap((result) =>
+          (result.mismatches ?? []).map((mismatch) => {
+            const position = positions.get(result.requestId)
+            return {
+              ...mismatch,
+              requestId: result.requestId,
+              requestLabel: position !== undefined ? `#${position}` : undefined
+            }
+          })
+        )
+        if (crossCheckMismatches.length > 0) {
+          const crossCheckIds = crossCheckResults.map((result) => result.requestId)
+          setCrossCheck({
+            body: { ...variables.data, ...(wholeBatch ? {} : { requestIds: crossCheckIds }) },
+            items: crossCheckMismatches
+          })
+          return
+        }
+        setCrossCheck(null)
+        setSelectedIds(retryIds)
         setFormKey((key) => key + 1)
         checklist.setAll(null)
         if (
@@ -172,6 +199,7 @@ function BatchWorkspace({
     if (!checklistPayload) return
     submissionLocked.current = true
     setRetryDecision(null)
+    resultsRef.current = null
     setResults(null)
     mutation.mutate({
       id: batchId,
@@ -256,6 +284,46 @@ function BatchWorkspace({
                 }
               : undefined
           }
+          onRetryItem={
+            canRetry
+              ? (requestId) => {
+                  if (submissionLocked.current || disabled) return
+                  submissionLocked.current = true
+                  mutation.mutate({
+                    id: batchId,
+                    data: {
+                      ...retryDecision,
+                      ...(retryDecision.decision === SPEND_DECISION.RETURN ? {} : { requestIds: [requestId] })
+                    }
+                  })
+                }
+              : undefined
+          }
+        />
+      )}
+      {crossCheck && (
+        <SpendCrossCheckDialog
+          items={crossCheck.items}
+          busy={mutation.isPending}
+          onClose={() => setCrossCheck(null)}
+          onConfirm={(notes) => {
+            if (submissionLocked.current || mutation.isPending) return
+            const confirmations: BatchDecisionBodyDtoConfirmationsItem[] = crossCheck.items
+              .map((item, index) => ({
+                requestId: item.requestId ?? '',
+                questionCode: item.questionCode,
+                ...(notes[index]?.trim() ? { note: notes[index].trim() } : {})
+              }))
+              .filter((item) => Boolean(item.requestId))
+            submissionLocked.current = true
+            mutation.mutate({
+              id: batchId,
+              data: {
+                ...crossCheck.body,
+                confirmations
+              }
+            })
+          }}
         />
       )}
     </div>

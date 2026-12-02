@@ -21,7 +21,8 @@ const line: SubscriptionResponseDtoDataLinesItem = {
   assignedToday: 3,
   freeToday: 2,
   closedOn: null,
-  closedReason: null
+  closedReason: null,
+  updatedAt: '2026-11-28T00:00:00.000Z'
 }
 
 beforeEach(async () => {

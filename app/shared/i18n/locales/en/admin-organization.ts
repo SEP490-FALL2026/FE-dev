@@ -9,6 +9,40 @@ export const adminOrganization = {
     SUBSTITUTE: 'Handled by the appointed substitute',
     NONE: 'No IT Admin available'
   },
+  itSubstitutes: {
+    title: 'IT Admin substitutes',
+    hint: 'Appoint a temporary IT Admin substitute when the responsible IT Admin is unavailable.',
+    appoint: 'Appoint IT substitute',
+    appointTitle: 'Appoint department IT Admin substitute',
+    appointSubmit: 'Appoint substitute',
+    end: 'End substitute',
+    endTitle: 'End IT Admin substitute appointment',
+    endConfirm: 'End {{name}}’s temporary IT substitute appointment for this department?',
+    endSubmit: 'End substitute',
+    stateFilter: 'Appointment status',
+    states: {
+      ALL: 'All',
+      ACTIVE: 'Active',
+      ENDED: 'Ended'
+    },
+    substituteLabel: 'Substitute IT Admin',
+    substitutePlaceholder: 'Choose an active IT Admin',
+    reasonLabel: 'Reason',
+    reasonPlaceholder: 'Explain why a temporary IT Admin substitute is needed (1–500 characters)',
+    replacedLabel: 'Covering for',
+    appointedAt: 'Appointed',
+    endedAt: 'Ended',
+    endCause: 'End reason',
+    endCauses: {
+      MANUAL: 'Ended manually',
+      IN_CHARGE_RECOVERED: 'Responsible IT Admin recovered',
+      IN_CHARGE_CHANGED: 'Responsible IT Admin changed',
+      SUBSTITUTE_UNUSABLE: 'Substitute became unavailable',
+      DEPARTMENT_DEACTIVATED: 'Department retired'
+    },
+    emptyTitle: 'No IT substitute appointments',
+    emptyHint: 'Temporary IT Admin substitute appointments for this department will appear here.'
+  },
   ...adminDepartmentEditor,
   title: 'Organization',
   subtitle: 'Manage departments and leadership.',
@@ -49,6 +83,9 @@ export const adminOrganization = {
   hrBasis: 'Personnel authorization',
   basis: { type: 'Document type', reference: 'Reference', issuer: 'Issuer', issuedOn: 'Issued on' },
   departmentStatus: { ACTIVE: 'Active', INACTIVE: 'Retired' },
+  startingBadge: 'Starting',
+  avatarAlt: '{{name}} avatar',
+  inUseSummary: 'Cannot retire while these dependencies remain active:',
   memberStatus: { ACTIVE: 'Active', TERMINATED: 'Terminated' },
   workState: { WORKING: 'Working', ON_LONG_LEAVE: 'On long leave', HANDING_OVER: 'Handing over', LEFT: 'Left' },
   warnings: {
@@ -87,6 +124,9 @@ export const adminOrganization = {
   membersHelp: 'Membership is read from the personnel record. Record a personnel event to change departments.',
   hasEmail: 'Work email recorded',
   noEmail: 'No work email',
+  avatarUpload: 'Change photo',
+  avatarRemove: 'Remove photo',
+  avatarTooLarge: 'Image must be 1 MiB or smaller (PNG, JPEG, or WebP).',
   ui: {
     eyebrow: 'Organization structure',
     listCount: '{{count}} departments',

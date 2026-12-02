@@ -17,7 +17,7 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
   const validYear = /^\d{4}$/.test(year) && Number(year) >= 2000 && Number(year) <= 2200
   if (
     target.operationId === 'policyGet' &&
-    ['employee', 'manager', 'finance', 'spending-approver', 'super-admin'].includes(role)
+    ['employee', 'manager', 'finance', 'spending-approver', 'super-admin', 'it-admin'].includes(role)
   ) {
     const code = params.code
     return typeof code === 'string' && /^POL-[A-Z0-9]+$/.test(code)
@@ -72,6 +72,7 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
         case 'ghostSeatRecommendationGet':
           return id ? { tab: 'license-optimization', params: { recommendation: id } } : undefined
         case 'provisioningTaskGet':
+        case 'provisioningTaskEvidenceFileList':
           return detail('provisioning', { queue: 'tasks' })
         case 'offboardingCaseGet':
           return detail('offboarding')
@@ -85,14 +86,24 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
           return { tab: 'usage-import', params: {} }
         case 'deviceStopRequestList':
           return { tab: 'device-collectors', params: { deviceView: 'stopRequests' } }
+        case 'deviceReturnTaskList':
+          return { tab: 'device-collectors', params: { deviceView: 'returns' } }
         case 'subscriptionGet':
           return id ? { tab: 'dept-catalog', params: { subscriptionId: id } } : undefined
+        case 'workspaceGet':
+          return detail('workspaces')
+        case 'licenseLotGet':
+          return id ? { tab: 'shared-stock', params: {} } : undefined
       }
       break
     case 'finance':
       switch (target.operationId) {
         case 'subscriptionGet':
           return id ? { tab: 'saas-cost', params: { id: `subscription:${id}` } } : undefined
+        case 'workspaceGet':
+          return id ? { tab: 'saas-cost', params: { catalogView: 'workspaces' } } : undefined
+        case 'licenseLotGet':
+          return id ? { tab: 'saas-cost', params: {} } : undefined
         case 'accessRequestGet':
           return detail('request-monitor')
         case 'budgetProposalGet':
@@ -156,6 +167,12 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
           return id ? { tab: 'personnel', params: { section: 'offboarding', offboardingId: id } } : undefined
         case 'stepCongestionList':
           return { tab: 'operations', params: {} }
+        case 'departmentItSubstituteList':
+          return { tab: 'departments', params: id ? { departmentId: id } : {} }
+        case 'unplacedWorkDesignationList':
+          return { tab: 'departments', params: {} }
+        case 'provisioningTaskEvidenceFileList':
+          return id ? { tab: 'audit', params: { taskId: id } } : undefined
       }
       break
   }

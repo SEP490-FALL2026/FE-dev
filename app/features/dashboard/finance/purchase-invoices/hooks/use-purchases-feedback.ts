@@ -9,6 +9,9 @@ import { recordFinanceRetry } from '../../shared/hooks/use-finance-retry'
 
 type PurchaseErrorKey =
   | 'lotAlreadyInvoiced'
+  | 'numberTaken'
+  | 'noPlace'
+  | 'seatPurchaseInvoiced'
   | 'sameDecider'
   | 'notSubmitted'
   | 'alreadyClosed'
@@ -31,6 +34,9 @@ type PurchaseErrorKey =
 
 const purchaseErrorKeys: Partial<Record<string, PurchaseErrorKey>> = {
   'PURCHASE_INVOICE.LOT_ALREADY_INVOICED': 'lotAlreadyInvoiced',
+  'PURCHASE_INVOICE.NUMBER_TAKEN': 'numberTaken',
+  'PURCHASE_INVOICE.NO_PLACE': 'noPlace',
+  'PURCHASE_INVOICE.SEAT_PURCHASE_INVOICED': 'seatPurchaseInvoiced',
   'PURCHASE_INVOICE.SAME_PERSON': 'sameDecider',
   'PURCHASE_INVOICE.NOT_SUBMITTED': 'notSubmitted',
   'PURCHASE_INVOICE.DOCUMENT_INVALID': 'documentInvalid',

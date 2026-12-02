@@ -85,7 +85,9 @@ export function DiscrepancyDetail({
                           {translate(
                             item.purchaseInvoice.linkKind === 'REQUEST'
                               ? 'discrepancy.expectedRequest'
-                              : 'discrepancy.expectedSubscription'
+                              : item.purchaseInvoice.linkKind === 'LICENSE_LOT'
+                                ? 'discrepancy.expectedLicenseLot'
+                                : 'discrepancy.expectedSubscription'
                           )}
                         </th>
                       </tr>

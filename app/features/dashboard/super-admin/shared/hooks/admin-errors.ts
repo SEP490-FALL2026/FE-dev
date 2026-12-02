@@ -3,12 +3,25 @@ import axios from 'axios'
 const contractErrorKeys = {
   'APPLICATION.RESPONSIBLE_NOT_IT_ADMIN': 'ineligible',
   'APPLICATION.RESPONSIBILITY_NOT_YOURS': 'forbidden',
+  'SUBSCRIPTION.RESPONSIBLE_NOT_IT_ADMIN': 'ineligible',
+  'WORKSPACE.RESPONSIBLE_NOT_IT_ADMIN': 'ineligible',
+  'LICENSE_LOT.RESPONSIBLE_NOT_IT_ADMIN': 'ineligible',
+  'DEPARTMENT_IT_SUBSTITUTE.ALREADY_ACTIVE': 'substituteAlreadyActive',
+  'DEPARTMENT_IT_SUBSTITUTE.IS_IN_CHARGE': 'substituteIsInCharge',
+  'DEPARTMENT_IT_SUBSTITUTE.DEPARTMENT_INACTIVE': 'departmentInactive',
+  'DEPARTMENT_IT_SUBSTITUTE.NOT_USABLE_IT_ADMIN': 'notUsableItAdmin',
+  'DEPARTMENT_IT_SUBSTITUTE.ALREADY_ENDED': 'substituteAlreadyEnded',
+  'UNPLACED_WORK_DESIGNATION.EMPLOYEE_PLACED': 'unplacedEmployeePlaced',
+  'UNPLACED_WORK_DESIGNATION.ALREADY_ACTIVE': 'unplacedAlreadyActive',
+  'UNPLACED_WORK_DESIGNATION.NOT_USABLE_IT_ADMIN': 'notUsableItAdmin',
+  'UNPLACED_WORK_DESIGNATION.ALREADY_ENDED': 'unplacedAlreadyEnded',
   'IMPORT.FILE_FORMAT_UNSUPPORTED': 'fileInvalid',
   'PERSONNEL.SUCCESSOR_REQUIRED': 'successorRequired',
   'APP_USER.ACCESS_BLOCK_NOT_RELEASABLE': 'activeDepartureBlock',
   'DEPARTMENT.IT_ADMIN_LIMIT_REACHED': 'itAdminLimit',
   'POLICY.STEP_SET_FIXED': 'policyStepsFixed',
   'POLICY.SYSTEM_ITEM_UNKNOWN': 'policyStepsFixed',
+  'POLICY_LIBRARY.CROSS_CHECK_TEXT_FIXED': 'policyCrossCheckTextFixed',
   'APP_USER.ALREADY_EXISTS_FOR_EMPLOYEE': 'duplicate',
   'APP_USER.LOGIN_EMAIL_TAKEN': 'duplicate',
   'APP_USER.FINANCE_ALREADY_ASSIGNED': 'financeAssigned',
@@ -97,7 +110,11 @@ type ContractErrorKey = (typeof contractErrorKeys)[keyof typeof contractErrorKey
 
 export function getAdminError(error: unknown) {
   const response = axios.isAxiosError<{
-    error?: { code?: string; requestId?: string; details?: { issues?: { path?: unknown }[] } }
+    error?: {
+      code?: string
+      requestId?: string
+      details?: Record<string, unknown> & { issues?: { path?: unknown }[] }
+    }
   }>(error)
     ? error.response
     : undefined
@@ -140,5 +157,11 @@ export function getAdminError(error: unknown) {
         })
       : []
   )
-  return { key, code, invalidFields, requestId: response?.data?.error?.requestId }
+  return {
+    key,
+    code,
+    invalidFields,
+    requestId: response?.data?.error?.requestId,
+    details: response?.data?.error?.details
+  }
 }

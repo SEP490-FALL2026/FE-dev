@@ -237,7 +237,9 @@ it('shows a case closed by the system without any action buttons', async () => {
 it('shows IT responsibility handover as read-only because only Super Admin may transfer it', async () => {
   caseOverrides = { itHandover: { state: 'PENDING', subscriptions: 3, applications: 1, handedOver: null } }
   mount()
-  expect(await screen.findByText('Still in their name: 3 subscriptions, 1 applications')).toBeInTheDocument()
+  expect(
+    await screen.findByText('Still in their name: 3 subscriptions, 1 applications, 0 workspaces, 0 license lots')
+  ).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Hand over responsibilities' })).not.toBeInTheDocument()
   expect(screen.getByText(/Only a Super Admin/)).toBeInTheDocument()
   expect(request.mock.calls.some(([config]) => config.url?.includes('/it-admin-handover'))).toBe(false)

@@ -2,6 +2,7 @@ import { ArrowLeft, ClipboardList } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useBudgetReviewPeriodGet } from '~/shared/api/generated/operations/budget-review-periods/budget-review-period-get'
+import { PoolCostBreakdown } from '~/entities/budget/components/pool-cost-breakdown'
 import { useDashboardFormat } from '../../../dashboard-ui'
 import {
   ApprovalsButton,
@@ -108,6 +109,7 @@ export function ReviewPeriodDetail({ itemId, onSelectTab }: ApprovalBudgetViewPr
                 {translate('inYear.sharedPoolOver')}
               </p>
             )}
+            {company.sharedPoolLines && <PoolCostBreakdown pool={company.sharedPoolLines} />}
           </ApprovalsSection>
         )}
 

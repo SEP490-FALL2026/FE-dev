@@ -14,6 +14,7 @@ beforeEach(async () => {
     if (config.method === 'POST') return { data: deviceRecord }
     if (config.url?.endsWith('/me')) return { data: { employee: { id: 'it-1' }, roles: ['IT_ADMIN'] } }
     if (config.url?.endsWith('/departments')) return devicePage([managedDepartment])
+    if (config.url?.includes('/device-activations')) return devicePage([])
     if (config.url?.includes('/technical-members'))
       return devicePage([{ id: 'new-holder', fullName: 'New holder', code: 'E2', employmentStatus: 'WORKING' }])
     return { data: deviceRecord }

@@ -38,7 +38,33 @@ export const itAdmin = {
       termsToReview: 'Terms to review',
       cancellationDeadlines: 'Cancellation deadlines',
       discrepancies: 'Usage discrepancies',
-      unconfirmedDevices: 'Unconfirmed devices'
+      unconfirmedDevices: 'Unconfirmed devices',
+      deviceReturnTasksOpen: 'Open device return tasks',
+      deviceReturnTasksOverdue: 'Overdue device returns',
+      transferRevocationFailed: 'Failed transfer revocations',
+      workspacesBelowVendorAdminMinimum: 'Workspaces below admin minimum',
+      plansBelowVendorAdminMinimum: 'Plans below admin minimum',
+      outOfProcessRevocationsDue: 'Out-of-process revocations due'
+    },
+    calendarTitle: 'Upcoming 10-working-day schedule',
+    calendarRange: '{{from}} to {{to}}',
+    calendarOffboarding: 'View upcoming departures',
+    calendarTransfers: 'View transfers in grace',
+    substitutes: {
+      title: 'IT Admin substitute assignments',
+      hint: 'Active and ended substitute assignments visible in your scope.',
+      empty: 'No substitute assignments recorded.',
+      active: 'Active',
+      ended: 'Ended',
+      department: 'Department',
+      substitute: 'Substitute IT Admin',
+      replaced: 'Covering for',
+      reason: 'Reason',
+      appointedAt: 'Appointed',
+      endedAt: 'Ended at',
+      all: 'All',
+      activeOnly: 'Active only',
+      endedOnly: 'Ended only'
     }
   },
   retryIn: 'Try again in {{count}} seconds',
@@ -67,7 +93,8 @@ export const itAdmin = {
     offboarding: 'Offboarding',
     saasIssues: 'SaaS issues',
     identities: 'Identity matching',
-    renewals: 'Renewals'
+    renewals: 'Renewals',
+    policies: 'Policies'
   },
   title: 'IT operations',
   stock: {
@@ -195,8 +222,9 @@ export const itAdmin = {
   itHandover: {
     title: 'IT Admin responsibilities',
     states: { PENDING: 'Still in their name', DONE: 'Handed over', UNKNOWN: 'Unknown status' },
-    remaining: 'Still in their name: {{subscriptions}} subscriptions, {{applications}} applications',
-    done: 'Handed over on {{at}}: {{subscriptions}} subscriptions, {{applications}} applications',
+    remaining:
+      'Still in their name: {{subscriptions}} subscriptions, {{applications}} applications, {{workspaces}} workspaces, {{licenseLots}} license lots',
+    done: 'Handed over on {{at}}: {{subscriptions}} subscriptions, {{applications}} applications, {{workspaces}} workspaces, {{licenseLots}} license lots',
     hint: 'Only a Super Admin can transfer IT responsibilities. This handover does not block closing the case.',
     action: 'Hand over responsibilities',
     dialogHint: 'Every subscription and application in this IT Admin’s name moves to the person you choose.',
@@ -328,6 +356,16 @@ export const itAdmin = {
     handoverNotYetYours: 'Until access is blocked, only the leaving IT Admin can hand over their responsibilities.',
     handoverNothing: 'This IT Admin no longer answers for any subscription or application.',
     handoverSamePerson: 'Choose a different IT Admin to receive the responsibilities.',
-    handoverTargetInvalid: 'The selected person is not an IT Admin who works now. Choose another.'
+    handoverTargetInvalid: 'The selected person is not an IT Admin who works now. Choose another.',
+    planBoundToDevice: 'This plan is bound to a company device. Activate it on the device instead of granting per person.',
+    subscriptionWorkspaceRequired: 'Select a workspace before saving this subscription.',
+    subscriptionK1HasNoSubscription: 'Individual K1 plans do not use shared subscriptions.',
+    subscriptionPerpetualIsLicenseLot: 'Perpetual license key purchases are managed as license lots, not subscriptions.',
+    subscriptionPrimaryRetired: 'The primary application or plan is retired and cannot accept this subscription change.',
+    lotKeysExceedLicenses: 'The number of keys exceeds the license count of this lot.',
+    contractSubscriptionNotK2: 'Contracts can only be linked to K2 workspace subscriptions.',
+    transferRevocationNotDue: 'Transfer revocations cannot be reopened before the grace period ends.',
+    transferNothingToRevoke: 'No failed or missed old rights remain to reopen for revocation.',
+    licenseKeyInitializationClosed: 'Initial activation counts can only be imported while the initialization phase is open.'
   }
 } as const

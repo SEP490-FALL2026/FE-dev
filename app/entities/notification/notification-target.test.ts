@@ -139,4 +139,83 @@ describe('notification target', () => {
     expect(notificationTarget(item, 'employee')).toBeUndefined()
     expect(notificationTarget(item, 'manager')).toBeUndefined()
   })
+  it('routes IT_ADMIN_SELF_EXECUTED with target null to Super Admin audit evidence view', () => {
+    const item = {
+      ...notification(null),
+      code: 'IT_ADMIN_SELF_EXECUTED',
+      subject: { type: 'PROVISIONING_TASK', id }
+    } as NotificationListResponseDtoDataItemsItem
+    expect(notificationTarget(item, 'super-admin')).toEqual({ tab: 'audit', params: { taskId: id } })
+    expect(notificationTarget(item, 'it-admin')).toBeUndefined()
+  })
+  it('allows IT Admin to navigate to policies on policyGet and legacy POLICY_VERSION', () => {
+    expect(
+      notificationTarget(notification({ operationId: 'policyGet', pathParams: { code: 'POL-01' } }), 'it-admin')
+    ).toEqual({ tab: 'policies', params: { policyCode: 'POL-01' } })
+    const legacy = {
+      id,
+      code: 'POLICY_PUBLISHED',
+      subject: { type: 'POLICY_VERSION', id },
+      params: { policyCode: 'POL-02', versionNumber: 3 },
+      createdAt: '',
+      readAt: null
+    } as unknown as NotificationListResponseDtoDataItemsItem
+    expect(notificationTarget(legacy, 'it-admin')).toEqual({
+      tab: 'policies',
+      params: { policyCode: 'POL-02', version: '3' }
+    })
+  })
+  it('maps W1-W3 operations for super-admin, it-admin and finance', () => {
+    expect(notificationTarget(notification({ operationId: 'workspaceGet', pathParams: { id } }), 'it-admin')).toEqual({
+      tab: 'workspaces',
+      params: { id }
+    })
+    expect(notificationTarget(notification({ operationId: 'workspaceGet', pathParams: { id } }), 'finance')).toEqual({
+      tab: 'saas-cost',
+      params: { catalogView: 'workspaces' }
+    })
+    expect(notificationTarget(notification({ operationId: 'licenseLotGet', pathParams: { id } }), 'it-admin')).toEqual({
+      tab: 'shared-stock',
+      params: {}
+    })
+    expect(notificationTarget(notification({ operationId: 'licenseLotGet', pathParams: { id } }), 'finance')).toEqual({
+      tab: 'saas-cost',
+      params: {}
+    })
+    expect(
+      notificationTarget(notification({ operationId: 'deviceReturnTaskList', pathParams: {} }), 'it-admin')
+    ).toEqual({ tab: 'device-collectors', params: { deviceView: 'returns' } })
+    expect(
+      notificationTarget(notification({ operationId: 'departmentItSubstituteList', pathParams: { id } }), 'super-admin')
+    ).toEqual({ tab: 'departments', params: { departmentId: id } })
+    expect(
+      notificationTarget(notification({ operationId: 'unplacedWorkDesignationList', pathParams: {} }), 'super-admin')
+    ).toEqual({ tab: 'departments', params: {} })
+    expect(
+      notificationTarget(
+        notification({ operationId: 'provisioningTaskEvidenceFileList', pathParams: { id } }),
+        'super-admin'
+      )
+    ).toEqual({ tab: 'audit', params: { taskId: id } })
+    expect(
+      notificationTarget(
+        notification({ operationId: 'provisioningTaskEvidenceFileList', pathParams: { id } }),
+        'it-admin'
+      )
+    ).toEqual({ tab: 'provisioning', params: { id, queue: 'tasks' } })
+  })
+  it('routes BUDGET_NEXT_YEAR_MISSING when subject is null', () => {
+    const item = {
+      ...notification(null),
+      code: 'BUDGET_NEXT_YEAR_MISSING',
+      subject: null,
+      params: { year: 2027, costCenterCount: 2 }
+    } as unknown as NotificationListResponseDtoDataItemsItem
+    expect(notificationTarget(item, 'manager')).toEqual({ tab: 'annual-budget', params: { year: '2027' } })
+    expect(notificationTarget(item, 'finance')).toEqual({ tab: 'budget-cycles', params: { id: '2027' } })
+    expect(notificationTarget(item, 'spending-approver')).toEqual({
+      tab: 'annual-budget',
+      params: { id: 'cycle:2027' }
+    })
+  })
 })

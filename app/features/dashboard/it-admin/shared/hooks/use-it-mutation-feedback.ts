@@ -7,6 +7,7 @@ import { getItAdminDashboardGetQueryKey } from '~/shared/api/generated/operation
 import { getAssessmentQueueListQueryKey } from '~/shared/api/generated/operations/access-requests/assessment-queue-list'
 import { getSubscriptionRenewalListQueryKey } from '~/shared/api/generated/operations/subscription-renewals/subscription-renewal-list'
 import { getPlanWarningListQueryKey } from '~/shared/api/generated/operations/plan-terms/plan-warning-list'
+import { localizedErrorMessage, localizedSuccessMessage } from '~/shared/api/localized-messages'
 import { getItError } from './it-errors'
 import { refreshItWorkAccess } from './use-it-work-access'
 
@@ -52,9 +53,9 @@ export function useItMutationFeedback(queryKeys: readonly QueryKey[], onSuccess?
           ))
     })
   return {
-    onSuccess: async () => {
+    onSuccess: async (result?: unknown) => {
       await invalidate()
-      toast.success(translate('saved'), { id: 'it-admin-write' })
+      toast.success(localizedSuccessMessage(result) ?? translate('saved'), { id: 'it-admin-write' })
       onSuccess?.()
     },
     onError: async (error: unknown) => {
@@ -65,7 +66,7 @@ export function useItMutationFeedback(queryKeys: readonly QueryKey[], onSuccess?
       if (failure.key !== 'rateLimit') await invalidate()
       if (failure.key === 'forbidden')
         await queryClient.fetchQuery({ ...getMeGetQueryOptions(), staleTime: 0, retry: false }).catch(() => undefined)
-      toast.error(translate(`errors.${failure.key}`), {
+      toast.error(localizedErrorMessage(error) ?? translate(`errors.${failure.key}`), {
         id: 'it-admin-write'
       })
     }

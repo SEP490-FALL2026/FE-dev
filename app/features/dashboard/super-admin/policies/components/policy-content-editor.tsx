@@ -1,4 +1,4 @@
-﻿import { useTranslation } from 'react-i18next'
+import { useTranslation } from 'react-i18next'
 import type { DraftWriteBodyDtoContent } from '~/shared/api/generated/model/policies'
 import { AdminField, adminButtonClass, adminInputClass } from '../../shared/components/admin-form'
 import { AdminSelect } from '../../shared/components/admin-select'
@@ -90,61 +90,81 @@ export function PolicyContentEditor({ content, original, onChange }: Props) {
                   onChange={(event) => updateStep(index, { title: event.target.value })}
                 />
               </AdminField>
-              {step.checklist.map((item, itemIndex) => (
-                <div key={item.code} className='space-y-3 border-t border-border pt-4'>
-                  <AdminField
-                    required
-                    label={t('policies.checklistText', { number: itemIndex + 1 })}
-                    description={t('policies.checklistHelp')}
-                  >
-                    <textarea
+              {step.checklist.map((item, itemIndex) => {
+                const isLockedCrossCheck = item.code === '1.2-08' || item.code === '1.7-08'
+                return (
+                  <div key={item.code} className='space-y-3 border-t border-border pt-4'>
+                    <AdminField
                       required
-                      rows={2}
-                      maxLength={1000}
-                      className={adminInputClass}
-                      placeholder={t('ui.placeholders.checklistText')}
-                      value={item.text}
-                      onChange={(event) =>
-                        updateStep(index, {
-                          checklist: step.checklist.map((entry, i) =>
-                            i === itemIndex ? { ...entry, text: event.target.value } : entry
-                          )
-                        })
+                      label={t('policies.checklistText', { number: itemIndex + 1 })}
+                      description={
+                        isLockedCrossCheck ? t('policies.crossCheckLockedHelp') : t('policies.checklistHelp')
                       }
-                    />
-                  </AdminField>
-                  <AdminField required label={t('policies.checkType')} description={t('policies.checkTypeHelp')}>
-                    <AdminSelect
+                    >
+                      <textarea
+                        required
+                        rows={2}
+                        maxLength={1000}
+                        disabled={isLockedCrossCheck}
+                        readOnly={isLockedCrossCheck}
+                        className={adminInputClass}
+                        placeholder={t('ui.placeholders.checklistText')}
+                        value={item.text}
+                        onChange={(event) => {
+                          if (isLockedCrossCheck) return
+                          updateStep(index, {
+                            checklist: step.checklist.map((entry, i) =>
+                              i === itemIndex ? { ...entry, text: event.target.value } : entry
+                            )
+                          })
+                        }}
+                      />
+                    </AdminField>
+                    <AdminField
                       required
-                      value={item.check}
-                      onChange={(next) =>
-                        updateStep(index, {
-                          checklist: step.checklist.map((entry, i) =>
-                            i === itemIndex ? { ...entry, check: next === 'SYSTEM' ? 'SYSTEM' : 'PERSON' } : entry
-                          )
-                        })
+                      label={t('policies.checkType')}
+                      description={
+                        isLockedCrossCheck ? t('policies.crossCheckLockedHelp') : t('policies.checkTypeHelp')
                       }
-                      options={[
-                        { value: 'PERSON', label: t('policies.personCheck') },
-                        ...(original.steps
-                          .find((entry) => entry.code === step.code)
-                          ?.checklist.some((entry) => entry.code === item.code && entry.check === 'SYSTEM')
-                          ? [{ value: 'SYSTEM', label: t('policies.systemCheck') }]
-                          : [])
-                      ]}
-                      placeholder={t('ui.pickCheckType')}
-                    />
-                  </AdminField>
-                  <button
-                    type='button'
-                    className={adminButtonClass}
-                    disabled={step.checklist.length <= 1}
-                    onClick={() => updateStep(index, { checklist: step.checklist.filter((_, i) => i !== itemIndex) })}
-                  >
-                    {t('policies.removeItem', { number: itemIndex + 1 })}
-                  </button>
-                </div>
-              ))}
+                    >
+                      <AdminSelect
+                        required
+                        disabled={isLockedCrossCheck}
+                        value={isLockedCrossCheck ? 'PERSON' : item.check}
+                        onChange={(next) => {
+                          if (isLockedCrossCheck) return
+                          updateStep(index, {
+                            checklist: step.checklist.map((entry, i) =>
+                              i === itemIndex ? { ...entry, check: next === 'SYSTEM' ? 'SYSTEM' : 'PERSON' } : entry
+                            )
+                          })
+                        }}
+                        options={[
+                          { value: 'PERSON', label: t('policies.personCheck') },
+                          ...(!isLockedCrossCheck &&
+                          original.steps
+                            .find((entry) => entry.code === step.code)
+                            ?.checklist.some((entry) => entry.code === item.code && entry.check === 'SYSTEM')
+                            ? [{ value: 'SYSTEM', label: t('policies.systemCheck') }]
+                            : [])
+                        ]}
+                        placeholder={t('ui.pickCheckType')}
+                      />
+                    </AdminField>
+                    <button
+                      type='button'
+                      className={adminButtonClass}
+                      disabled={isLockedCrossCheck || step.checklist.length <= 1}
+                      onClick={() => {
+                        if (isLockedCrossCheck) return
+                        updateStep(index, { checklist: step.checklist.filter((_, i) => i !== itemIndex) })
+                      }}
+                    >
+                      {t('policies.removeItem', { number: itemIndex + 1 })}
+                    </button>
+                  </div>
+                )
+              })}
               <button
                 type='button'
                 className={adminButtonClass}

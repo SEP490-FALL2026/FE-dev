@@ -136,8 +136,8 @@ describe('Organization API integration', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Create department' }))
     fireEvent.change(screen.getByLabelText('Department code'), { target: { value: 'ENG' } })
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Engineering' } })
-    expect(await screen.findByRole('option', { name: 'IT-02 — Alex' })).toBeInTheDocument()
-    fireEvent.change(screen.getByLabelText('Information technology administrator'), { target: { value: 'employee-2' } })
+    fireEvent.click(screen.getByRole('combobox', { name: /^Information technology administrator/ }))
+    fireEvent.click(await screen.findByRole('option', { name: /Alex/ }))
     expect(screen.queryByRole('button', { name: 'Find employee' })).not.toBeInTheDocument()
     fireEvent.submit(screen.getByRole('dialog').querySelector('form')!)
     await waitFor(() =>

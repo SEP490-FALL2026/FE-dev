@@ -137,11 +137,12 @@ describe('finance annual budget API workflows', () => {
     await waitFor(() => expect(requests.some((request) => request.params?.page === 2)).toBe(true))
     expect(await screen.findAllByText('Second API page')).not.toHaveLength(0)
   })
-  it('loads proposal detail and separate paged lines before returning with a reason', async () => {
+  it('loads proposal detail before returning with a reason', async () => {
     mount(<FinanceAnnualProposalsView itemId='proposal-1' formatCurrency={() => ''} onSelectTab={vi.fn()} />)
-    await waitFor(() => expect(requests.some((request) => request.url?.endsWith('/proposal-1/lines'))).toBe(true))
-    await screen.findAllByText('API plan line')
-    fireEvent.click(screen.getByRole('button', { name: 'Return proposal' }))
+    await waitFor(() =>
+      expect(requests.some((request) => request.url?.endsWith('/budget-proposals/proposal-1'))).toBe(true)
+    )
+    fireEvent.click(await screen.findByRole('button', { name: 'Return proposal' }))
     fireEvent.change(screen.getByLabelText(/^Reason/), { target: { value: 'Please review seats' } })
     fireEvent.click(screen.getByRole('button', { name: 'Confirm return' }))
     await waitFor(() =>

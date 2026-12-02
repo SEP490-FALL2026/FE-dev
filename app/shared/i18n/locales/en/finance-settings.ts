@@ -31,6 +31,8 @@ export const financeSettings = {
     attachedFilter: 'Attached to budget',
     attachedYes: 'Attached to a budget',
     attachedNo: 'Waiting for a budget',
+    crossCheckFilter: 'Cross-check flag',
+    crossCheckOnly: 'Approved despite cross-check',
     invoiced: 'Cost from invoices',
     invoiceCount: '{{count}} invoice(s)',
     discrepancy: '· has a discrepancy',

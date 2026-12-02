@@ -5,7 +5,16 @@ export type ItHandoverSummary = {
   state: string
   subscriptions: number
   applications: number
-  handedOver: { at: string; toItAdminEmployeeId: string; subscriptions: number; applications: number } | null
+  workspaces?: number
+  licenseLots?: number
+  handedOver: {
+    at: string
+    toItAdminEmployeeId: string
+    subscriptions: number
+    applications: number
+    workspaces?: number
+    licenseLots?: number
+  } | null
 }
 
 /** IT can read handover progress; only Super Admin may transfer responsibility. */
@@ -23,7 +32,9 @@ export function ItHandoverPanel({ handover }: { handover: ItHandoverSummary }) {
       <p className='font-mono tabular-nums'>
         {translate('itHandover.remaining', {
           subscriptions: handover.subscriptions,
-          applications: handover.applications
+          applications: handover.applications,
+          workspaces: handover.workspaces ?? 0,
+          licenseLots: handover.licenseLots ?? 0
         })}
       </p>
       {handover.handedOver && (
@@ -31,7 +42,9 @@ export function ItHandoverPanel({ handover }: { handover: ItHandoverSummary }) {
           {translate('itHandover.done', {
             at: formatDateTime(handover.handedOver.at),
             subscriptions: handover.handedOver.subscriptions,
-            applications: handover.handedOver.applications
+            applications: handover.handedOver.applications,
+            workspaces: handover.handedOver.workspaces ?? 0,
+            licenseLots: handover.handedOver.licenseLots ?? 0
           })}
         </p>
       )}
