@@ -1,4 +1,3 @@
-import { useMeGet } from '~/shared/api/generated/operations/me/me-get'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSubscriptionList } from '~/shared/api/generated/operations/subscriptions/subscription-list'
@@ -12,7 +11,6 @@ export function CatalogPlanSubscriptions({ planId, onEdit }: { planId: string; o
   const { formatDate, formatNumber } = useWorkspaceFormat()
   const [page, setPage] = useState(1)
   const query = useSubscriptionList({ planId, page, pageSize: 20 })
-  const me = useMeGet()
   const data = query.data?.data
   return (
     <section className='space-y-3'>
@@ -43,15 +41,8 @@ export function CatalogPlanSubscriptions({ planId, onEdit }: { planId: string; o
                     {t('startDate')}: {item.startDate ? formatDate(item.startDate) : t('unknown')}
                   </p>
                 </div>
-                <button
-                  type='button'
-                  className={itButtonClass}
-                  disabled={
-                    !me.data?.data?.employee.id || me.data.data.employee.id !== item.responsibleItAdminEmployeeId
-                  }
-                  onClick={() => onEdit(item.id)}
-                >
-                  {t('editSubscription')}
+                <button type='button' className={itButtonClass} onClick={() => onEdit(item.id)}>
+                  {t('details')}
                 </button>
               </article>
             ))}

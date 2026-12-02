@@ -35,8 +35,8 @@ export function LiveRequestLines({ id, isRequester }: { id: string; isRequester:
     mutation: {
       ...feedback,
       retry: false,
-      onSuccess: async () => {
-        await feedback.onSuccess()
+      onSuccess: async (response) => {
+        await feedback.onSuccess(response)
         setSelected(null)
       }
     }

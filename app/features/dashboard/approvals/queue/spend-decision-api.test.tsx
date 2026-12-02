@@ -325,12 +325,12 @@ it('refreshes the active request once after a confirmed decision', async () => {
   expect(readCount).toBe(2)
 })
 
-it('offers the batch of the request only when the queue passed a valid batch id', () => {
+it('does not offer the old batch view even when a batch id is present', () => {
   const batchId = '81000000-0000-4000-8000-000000000001'
   const onSelectTab = vi.fn()
   mount(`/?tab=request&id=${requestId}&batch=${batchId}`, onSelectTab)
-  fireEvent.click(screen.getByRole('button', { name: 'View whole submission' }))
-  expect(onSelectTab).toHaveBeenCalledWith('batch', { id: batchId })
+  expect(screen.queryByRole('button', { name: 'View whole submission' })).not.toBeInTheDocument()
+  expect(onSelectTab).not.toHaveBeenCalled()
 })
 
 it('hides the batch action when the batch id is missing or malformed', () => {

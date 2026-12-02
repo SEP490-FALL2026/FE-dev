@@ -11,6 +11,7 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getEmployeeError } from '../hooks/employee-errors'
+import { localizedErrorMessage } from '~/shared/api/localized-messages'
 import { WorkspaceEmptyState } from '~/shared/ui/workspace-empty-state'
 
 export const employeeInputClass =
@@ -91,7 +92,7 @@ export function EmployeeQueryState({
     const failure = getEmployeeError(query.error)
     return (
       <div role='alert' className='space-y-3 py-4'>
-        <p>{translate(`errors.${failure.key}`)}</p>
+        <p>{localizedErrorMessage(query.error) ?? translate(`errors.${failure.key}`)}</p>
         <EmployeeButton busy={query.isFetching} onClick={() => void query.refetch()}>
           {translate('retry')}
         </EmployeeButton>

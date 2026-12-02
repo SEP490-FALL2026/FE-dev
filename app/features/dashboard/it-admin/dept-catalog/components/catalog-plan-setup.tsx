@@ -3,16 +3,16 @@ import { useTranslation } from 'react-i18next'
 import type { PlanResponseDtoData } from '~/shared/api/generated/model/plans'
 import { itButtonClass, itPrimaryClass } from '../../shared/components/it-form'
 import { CatalogPurchaseForm } from './catalog-purchase-form'
-import { CatalogSubscriptionEditor } from './catalog-subscription-editor'
+import { SubscriptionDetail } from './subscription-detail'
 import { CatalogWorkspaceSetup } from './catalog-workspace-setup'
 import { CatalogPlanTerms } from './catalog-plan-terms'
-import { CatalogLicenseLots } from './catalog-license-lots'
+import { CatalogLicenseLots } from '../../shared/components/catalog-license-lots'
 import { CatalogPlanSubscriptions } from './catalog-plan-subscriptions'
 
 export type SetupPlan = Pick<
   NonNullable<PlanResponseDtoData>,
   'id' | 'applicationId' | 'applicationName' | 'name' | 'provisioningType' | 'hasAdminConsole'
->
+> & { keyBinding?: NonNullable<PlanResponseDtoData>['keyBinding'] }
 export function CatalogPlanSetup({
   plan,
   applicationKind,
@@ -25,7 +25,8 @@ export function CatalogPlanSetup({
   const { t: translate } = useTranslation('itCatalog')
   const [view, setView] = useState<'summary' | 'subscription' | 'workspace' | 'terms'>('summary')
   const [subscriptionId, setSubscriptionId] = useState('')
-  if (subscriptionId) return <CatalogSubscriptionEditor id={subscriptionId} onClose={() => setSubscriptionId('')} />
+  const isBundled = plan.provisioningType === 'K4' && plan.keyBinding === 'DEVICE_BUNDLED'
+  if (subscriptionId) return <SubscriptionDetail id={subscriptionId} onBack={() => setSubscriptionId('')} />
   if (view === 'terms') return <CatalogPlanTerms planId={plan.id} onBack={() => setView('summary')} />
   if (view === 'workspace') return <CatalogWorkspaceSetup planId={plan.id} onClose={() => setView('summary')} />
   return (
@@ -39,12 +40,15 @@ export function CatalogPlanSetup({
         </h1>
         <p className='text-sm text-muted-foreground'>
           {translate(`applicationProvisionValues.${plan.provisioningType}`, { defaultValue: translate('unknown') })}
+          {plan.provisioningType === 'K4' && plan.keyBinding
+            ? ` · ${translate(`keyBindingValues.${plan.keyBinding}`, { defaultValue: plan.keyBinding })}`
+            : ''}
         </p>
       </header>
       <p className='text-sm text-muted-foreground'>{translate('setup.intro')}</p>
-      {plan.provisioningType === 'K4' && <CatalogLicenseLots planId={plan.id} />}
+      {plan.provisioningType === 'K4' && !isBundled && <CatalogLicenseLots planId={plan.id} />}
       {plan.provisioningType === 'K2' && <CatalogPlanSubscriptions planId={plan.id} onEdit={setSubscriptionId} />}
-      {(plan.provisioningType === 'K2' || plan.provisioningType === 'K4') && (
+      {(plan.provisioningType === 'K2' || (plan.provisioningType === 'K4' && !isBundled)) && (
         <article className='space-y-2 rounded-lg border border-border bg-surface p-4'>
           <h2 className='font-semibold'>
             {translate(plan.provisioningType === 'K4' ? 'licenseLots' : 'setup.subscription')}
@@ -55,7 +59,7 @@ export function CatalogPlanSetup({
           </button>
         </article>
       )}
-      {(plan.provisioningType === 'K2' || (plan.provisioningType === 'K4' && plan.hasAdminConsole)) && (
+      {(plan.provisioningType === 'K2' || (plan.provisioningType === 'K4' && plan.hasAdminConsole && !isBundled)) && (
         <article className='space-y-2 rounded-lg border border-border bg-surface p-4'>
           <h2 className='font-semibold'>{translate('setup.workspace')}</h2>
           <p className='text-sm text-muted-foreground'>{translate('setup.workspaceHint')}</p>

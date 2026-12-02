@@ -6,6 +6,7 @@ import type { SupportedLanguage, TranslationNamespace } from './resources'
 // Explicit imports keep each namespace independently cacheable in production.
 export const namespaceLoaders: Record<SupportedLanguage, Record<TranslationNamespace, () => Promise<ResourceKey>>> = {
   vi: {
+    itInventory: () => import('./locales/vi/it-inventory').then((module) => module.itInventory),
     itReconciliation: () => import('./locales/vi/it-reconciliation').then((module) => module.itReconciliation),
     itPlaceholders: () => import('./locales/vi/it-placeholders').then((module) => module.itPlaceholders),
     itOptimization: () => import('./locales/vi/it-optimization').then((module) => module.itOptimization),
@@ -53,6 +54,7 @@ export const namespaceLoaders: Record<SupportedLanguage, Record<TranslationNames
     theme: () => Promise.resolve(initialResources.vi.theme)
   },
   en: {
+    itInventory: () => import('./locales/en/it-inventory').then((module) => module.itInventory),
     itReconciliation: () => import('./locales/en/it-reconciliation').then((module) => module.itReconciliation),
     itPlaceholders: () => import('./locales/en/it-placeholders').then((module) => module.itPlaceholders),
     itOptimization: () => import('./locales/en/it-optimization').then((module) => module.itOptimization),

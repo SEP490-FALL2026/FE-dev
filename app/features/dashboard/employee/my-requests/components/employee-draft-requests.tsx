@@ -40,8 +40,8 @@ export function EmployeeDraftRequests({
     mutation: {
       ...feedback,
       retry: false,
-      onSuccess: async () => {
-        await feedback.onSuccess()
+      onSuccess: async (response) => {
+        await feedback.onSuccess(response)
         setAction(null)
       }
     }
@@ -51,7 +51,7 @@ export function EmployeeDraftRequests({
       ...feedback,
       retry: false,
       onSuccess: async (response) => {
-        await feedback.onSuccess()
+        await feedback.onSuccess(response)
         setAction(null)
         if (feedback.isActive() && response.data?.request.id)
           onSelectTab('request-detail', { id: response.data.request.id })

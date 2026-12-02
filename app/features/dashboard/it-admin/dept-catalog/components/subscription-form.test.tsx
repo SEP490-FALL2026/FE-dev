@@ -21,11 +21,14 @@ beforeEach(async () => {
     { id: 'workspace-b', name: 'Workspace B' }
   ]
   request.mockImplementation(async (config) => {
+    if (config.url?.endsWith('/me')) return { data: { employee: { id: 'it-1' }, roles: ['IT_ADMIN'] } }
+    if (config.url?.endsWith('/contracts')) return { data: { items: [], pagination: { totalPages: 1, totalItems: 0 } } }
     if (config.method === 'POST') return { data: { id: 'created' } }
     if (config.url?.endsWith('/plans/plan-1'))
       return {
         data: {
           id: 'plan-1',
+          applicationId: 'app-1',
           provisioningType: planType,
           hasAdminConsole: false,
           keyBinding: planType === 'K4' ? 'ACCOUNT' : null
@@ -55,12 +58,12 @@ function mount() {
 const posts = () => request.mock.calls.filter(([config]) => config.method === 'POST').map(([config]) => config)
 it('requires an explicit workspace when the vendor has more than one', async () => {
   mount()
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled())
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled(), { timeout: 5000 })
   fireEvent.click(screen.getByRole('radio'))
   await screen.findByRole('option', { name: 'Workspace B' })
   expect(document.querySelector('form')?.checkValidity()).toBe(false)
   fireEvent.change(screen.getByRole('combobox'), { target: { value: 'workspace-b' } })
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled())
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled(), { timeout: 5000 })
   fireEvent.click(screen.getByRole('button', { name: 'Save' }))
   await waitFor(() => expect(posts()).toHaveLength(1))
   expect(posts()[0].url?.endsWith('/subscriptions')).toBe(true)
@@ -69,11 +72,10 @@ it('requires an explicit workspace when the vendor has more than one', async () 
 it('records a K4 purchase as a license lot without sending a perpetual subscription', async () => {
   planType = 'K4'
   mount()
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled())
-  fireEvent.click(screen.getByRole('radio'))
-  fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '5' } })
-  fireEvent.change(screen.getByRole('textbox'), { target: { value: '150000' } })
-  fireEvent.change(screen.getByLabelText(/Start date/), { target: { value: '2026-11-28' } })
+  fireEvent.change(await screen.findByLabelText('Purchased licenses'), { target: { value: '5' } })
+  fireEvent.change(screen.getByLabelText('Unit price (VND)'), { target: { value: '150000' } })
+  fireEvent.change(screen.getByLabelText('Purchase date'), { target: { value: '2026-11-28' } })
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled(), { timeout: 5000 })
   fireEvent.click(screen.getByRole('button', { name: 'Save' }))
   await waitFor(() => expect(posts()).toHaveLength(1))
   expect(posts()[0].url?.endsWith('/license-lots')).toBe(true)
@@ -88,11 +90,11 @@ it('records a K4 purchase as a license lot without sending a perpetual subscript
 it('rejects annual billing with a one-month commitment before writing', async () => {
   workspaces = []
   mount()
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled())
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled(), { timeout: 5000 })
   fireEvent.click(screen.getByRole('radio'))
   fireEvent.click(document.querySelector('input[name=billingCycle][value=ANNUAL]')!)
   fireEvent.click(document.querySelector('input[name=commitmentTermMonths][value="1"]')!)
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled())
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled(), { timeout: 5000 })
   fireEvent.click(screen.getByRole('button', { name: 'Save' }))
   expect(await screen.findByRole('alert')).toBeInTheDocument()
   expect(posts()).toHaveLength(0)

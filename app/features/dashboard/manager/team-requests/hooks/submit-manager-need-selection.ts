@@ -1,3 +1,4 @@
+import { NeedCrossCheckRequired, readCrossCheck, type CrossCheckMismatch } from './need-cross-check'
 import type { NeedQueueResponseDtoDataItemsItem } from '~/shared/api/generated/model/need-decisions'
 import type { NeedDecisionBodyDto } from '~/shared/api/generated/model/access-requests'
 import type { TicketNeedDecisionResponseDtoDataResultsItem } from '~/shared/api/generated/model/request-tickets'
@@ -8,6 +9,8 @@ import { requestTicketNeedDecide } from '~/shared/api/generated/operations/reque
 import { accessRequestLineList } from '~/shared/api/generated/operations/group-requests/access-request-line-list'
 import { accessRequestLineNeedDecide } from '~/shared/api/generated/operations/group-requests/access-request-line-need-decide'
 import { GROUP_LINE_STATE, NEED_STEP_STATE, REQUEST_TYPE, NEED_DECISION } from '../enums/need-decision'
+
+export type NeedSelectionBody = Omit<NeedDecisionBodyDto, 'confirmations'> & { confirmations?: CrossCheckMismatch[] }
 
 export type NeedQueueItem = NeedQueueResponseDtoDataItemsItem
 export type NeedSelectionResult = {
@@ -20,7 +23,7 @@ export type NeedSelectionResult = {
 /** A ticket uses its batch route; standalone and group requests keep their own decision contracts. */
 export async function submitManagerNeedSelection(
   rows: readonly NeedQueueItem[],
-  body: NeedDecisionBodyDto,
+  body: NeedSelectionBody,
   employeeId: string | undefined,
   settled: Set<string>,
   onResult: (result: NeedSelectionResult) => void
@@ -40,11 +43,22 @@ export async function submitManagerNeedSelection(
           .filter((item) => item.ticketRef?.id === ticketId)
           .sort((a, b) => (a.ticketRef?.position ?? 0) - (b.ticketRef?.position ?? 0))
       : [row]
+    const people = new Map<string, string>()
     try {
       if (ticketId) {
         visitedTickets.add(ticketId)
         const ids = batch.map((item) => item.requestId)
-        const response = await requestTicketNeedDecide(ticketId, { ...body, requestIds: ids })
+        const response = await requestTicketNeedDecide(ticketId, {
+          ...body,
+          confirmations: body.confirmations
+            ?.filter((item) => ids.includes(item.requestId ?? '') && !item.employeeId)
+            .map((item) => ({
+              requestId: item.requestId!,
+              questionCode: item.questionCode,
+              ...(item.note ? { note: item.note } : {})
+            })),
+          requestIds: ids
+        })
         const results = response.data?.results
         if (
           !results ||
@@ -53,16 +67,26 @@ export async function submitManagerNeedSelection(
           results.some((item) => !ids.includes(item.requestId) || !Object.values(OUTCOME).includes(item.outcome))
         )
           return false
+        const mismatches = results.flatMap((result) =>
+          (result.mismatches ?? []).map((item) => ({ ...item, requestId: result.requestId }))
+        )
         for (const result of results) {
-          if (result.outcome !== OUTCOME.RETRYABLE) settled.add(result.requestId)
+          if (
+            result.outcome !== OUTCOME.RETRYABLE &&
+            result.reason !== RESULT_REASON.CROSS_CHECK_UNCONFIRMED &&
+            result.reason !== RESULT_REASON.CROSS_CHECK_PENDING
+          )
+            settled.add(result.requestId)
           onResult(result)
         }
+        if (mismatches.length) throw new NeedCrossCheckRequired(mismatches)
       } else if (row.type === REQUEST_TYPE.GROUP_GRANT) {
         if (!employeeId) return false
         const response = await accessRequestLineList(row.requestId, { page: 1, pageSize: 100 })
         const data = response.data
         // Refuse an incomplete group rather than silently deciding only one page of beneficiaries.
         if (!data || data.pagination.totalPages !== 1 || data.items.length !== data.pagination.totalItems) return false
+        data.items.forEach((line) => people.set(line.employee.employeeId, line.employee.fullName))
         const pending = data.items.filter(
           (line) =>
             line.state === GROUP_LINE_STATE.AWAITING_NEED &&
@@ -76,6 +100,13 @@ export async function submitManagerNeedSelection(
         }
         const result = await accessRequestLineNeedDecide(row.requestId, {
           checklist: body.checklist,
+          confirmations: body.confirmations
+            ?.filter((item) => item.requestId === row.requestId && item.employeeId)
+            .map((item) => ({
+              employeeId: item.employeeId!,
+              questionCode: item.questionCode,
+              ...(item.note ? { note: item.note } : {})
+            })),
           lines: pending.map((line) => ({
             employeeId: line.employee.employeeId,
             decision: body.decision,
@@ -86,12 +117,32 @@ export async function submitManagerNeedSelection(
         settled.add(row.requestId)
         onResult({ requestId: row.requestId, outcome: successOutcome })
       } else {
-        const response = await accessRequestNeedDecide(row.requestId, body)
+        const response = await accessRequestNeedDecide(row.requestId, {
+          ...body,
+          confirmations: body.confirmations
+            ?.filter((item) => item.requestId === row.requestId && !item.employeeId)
+            .map((item) => ({
+              requestId: row.requestId,
+              questionCode: item.questionCode,
+              ...(item.note ? { note: item.note } : {})
+            }))
+        })
         if (response.data?.request.id !== row.requestId) return false
         settled.add(row.requestId)
         onResult({ requestId: row.requestId, outcome: successOutcome })
       }
     } catch (error) {
+      const mismatches = readCrossCheck(error)
+      if (mismatches)
+        throw new NeedCrossCheckRequired(
+          mismatches.map((item) => ({
+            ...item,
+            requestId: item.requestId ?? row.requestId,
+            personName: item.employeeId
+              ? people.get(item.employeeId)
+              : (row.beneficiary?.fullName ?? row.requester.fullName)
+          }))
+        )
       batch.forEach((item) => onResult({ requestId: item.requestId, error }))
       throw error
     }

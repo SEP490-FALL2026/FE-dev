@@ -1,4 +1,37 @@
 export const approvalsSpend = {
+  decisionAnalysis: {
+    queue: 'Requests needing attention',
+    queueHint: 'Select a request to view decision assistance.',
+    openQueue: 'Analyze',
+    noRequests: 'No requests are awaiting a spend decision.',
+    groupHint: 'Open the group request in the queue and select a beneficiary to view its assessment.',
+    result: 'Result',
+    run: 'Run assessment',
+    hide: 'Hide assessment',
+    level: 'Assessment level',
+    provisional: 'provisional',
+    unknown: 'Unknown',
+    unknownSoftware: 'Software unavailable',
+    simulated: 'Simulated — not AI',
+    findings: 'Points to review',
+    policyFailed: 'Policy check {{question}} did not pass; approval may require confirmation.',
+    noFindings: 'No additional findings.',
+    questions: 'Suggested questions',
+    facts: 'View supporting facts',
+    empty: 'No assessment is available.',
+    levels: { NO_ISSUE_FOUND: 'No issue found', CONSIDER: 'Consider', ASK_MORE: 'Ask more' },
+    model: {
+      OFF: 'Model assistance is off; results are based on rules.',
+      PENDING: 'Analysis pending; you can still decide.',
+      FAILED: 'Model assistance is unavailable; you can still decide.',
+      DONE: 'Analysis complete'
+    }
+  },
+  softwareNavigation: 'Navigate software in this request',
+  previousSoftware: 'Previous software',
+  nextSoftware: 'Next software',
+  softwarePosition: '{{position}} / {{count}} awaiting decision',
+  sequenceLoadError: 'Could not load the next software. Return to the queue and try again.',
   retryFailedItems: 'Retry temporary failures',
   vendorChargeTitle: 'Vendor charge until renewal',
   vendorChargeUntil: 'Until',
@@ -83,7 +116,6 @@ export const approvalsSpend = {
   sensitivity: 'Data sensitivity',
   equivalent: 'Equivalent plan',
   decision: 'Decision',
-  views: { requests: 'By request', batches: 'By batch' },
   batches: {
     from: 'Sent from',
     to: 'Sent until',
@@ -288,10 +320,8 @@ export const approvalsSpend = {
     RECHECKED_RETURNED_TO_REQUESTER: 'Returned to the requester after recheck'
   },
   layout: {
-    queueDescription: 'Items waiting for your spend decision, by request or by the batch a department head sent.',
+    queueDescription: 'Review and decide each request waiting for spend approval.',
     requestsTitle: 'Requests waiting for a spend decision',
-    batchesTitle: 'Batches sent by department heads',
-    batchesDescription: 'Open a batch to see every request in it and decide for the whole batch.',
     queueEmpty: 'No request is waiting for your spend decision',
     queueEmptyHint:
       'New requests appear here when a department head sends a batch or a one-step request reaches the spend step.',

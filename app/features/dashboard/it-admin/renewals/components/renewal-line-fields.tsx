@@ -39,8 +39,8 @@ export function RenewalLineFields({ lines }: { lines: Line[] }) {
           <ItField label={t('monthlyUnitPrice')} hint={t('linePriceOptional')}>
             <input
               name={`lineAmount-${line.subscriptionLineId}`}
-              inputMode='decimal'
-              pattern='[0-9]+([.][0-9]{1,2})?'
+              inputMode='numeric'
+              pattern='[0-9]{1,16}'
               className={itInputClass}
             />
           </ItField>

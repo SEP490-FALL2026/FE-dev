@@ -1,4 +1,37 @@
 export const approvalsSpend = {
+  decisionAnalysis: {
+    queue: 'Hồ sơ cần chú ý',
+    queueHint: 'Chọn từng yêu cầu để xem đánh giá hỗ trợ duyệt chi.',
+    openQueue: 'Phân tích',
+    noRequests: 'Không có yêu cầu chờ duyệt chi.',
+    groupHint: 'Mở yêu cầu nhóm trong hàng chờ và chọn người thụ hưởng để xem đánh giá.',
+    result: 'Kết quả',
+    run: 'Chạy đánh giá',
+    hide: 'Ẩn đánh giá',
+    level: 'Mức đánh giá',
+    provisional: 'tạm thời',
+    unknown: 'Chưa xác định',
+    unknownSoftware: 'Phần mềm chưa xác định',
+    simulated: 'Giả lập — không phải AI',
+    findings: 'Điểm cần xem xét',
+    policyFailed: 'Đối chiếu câu {{question}} không đạt; khi duyệt có thể cần xác nhận.',
+    noFindings: 'Không có nhận xét bổ sung.',
+    questions: 'Câu hỏi gợi ý',
+    facts: 'Xem căn cứ',
+    empty: 'Chưa có kết quả đánh giá.',
+    levels: { NO_ISSUE_FOUND: 'Chưa thấy điểm vướng', CONSIDER: 'Cân nhắc', ASK_MORE: 'Cần hỏi thêm' },
+    model: {
+      OFF: 'Phần model đang tắt; kết quả được đối chiếu theo luật.',
+      PENDING: 'Đang phân tích; bạn vẫn có thể quyết định.',
+      FAILED: 'Chưa tải được phần model; bạn vẫn có thể quyết định.',
+      DONE: 'Phân tích hoàn tất'
+    }
+  },
+  softwareNavigation: 'Chuyển phần mềm trong yêu cầu',
+  previousSoftware: 'Phần mềm trước',
+  nextSoftware: 'Phần mềm tiếp theo',
+  softwarePosition: '{{position}} / {{count}} đang chờ duyệt',
+  sequenceLoadError: 'Không tải được phần mềm tiếp theo. Vui lòng trở về hàng đợi và thử lại.',
   retryFailedItems: 'Thử lại các mục lỗi tạm thời',
   vendorChargeTitle: 'Khoản trả nhà cung cấp đến kỳ gia hạn',
   vendorChargeUntil: 'Đến ngày',
@@ -82,7 +115,6 @@ export const approvalsSpend = {
   sensitivity: 'Độ nhạy cảm dữ liệu',
   equivalent: 'Gói tương đương',
   decision: 'Quyết định',
-  views: { requests: 'Theo yêu cầu', batches: 'Theo đợt' },
   batches: {
     from: 'Trình từ ngày',
     to: 'Trình đến ngày',
@@ -283,10 +315,8 @@ export const approvalsSpend = {
     RECHECKED_RETURNED_TO_REQUESTER: 'Đã trả về người yêu cầu sau kiểm tra lại'
   },
   layout: {
-    queueDescription: 'Hồ sơ đang chờ bạn quyết định chi, xem theo từng yêu cầu hoặc theo đợt trưởng phòng đã gửi.',
+    queueDescription: 'Xem xét và quyết định chi cho từng yêu cầu đang chờ duyệt.',
     requestsTitle: 'Yêu cầu chờ quyết định chi',
-    batchesTitle: 'Đợt trưởng phòng đã gửi',
-    batchesDescription: 'Mở một đợt để xem mọi yêu cầu trong đợt và quyết định cho cả đợt.',
     queueEmpty: 'Chưa có yêu cầu nào chờ bạn quyết định chi',
     queueEmptyHint: 'Yêu cầu mới sẽ xuất hiện tại đây khi trưởng phòng gửi đợt hoặc yêu cầu một bước tới bước chi.',
     noMatch: 'Không có yêu cầu khớp với nội dung lọc',

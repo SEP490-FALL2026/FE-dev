@@ -39,8 +39,11 @@ export function RequestRevision({
   const [replyNote, setReplyNote] = useState('')
   const [serverRequiresReply, setServerRequiresReply] = useState(false)
   const replyHintId = useId()
-  // The requester view has no replyNoteRequired flag. Let the server distinguish a human return from a system block.
-  const replyRequired = serverRequiresReply
+  const humanReturn =
+    request?.needDecision?.decision === 'RETURNED' &&
+    (!request.latestReply || Date.parse(request.needDecision.decidedAt) > Date.parse(request.latestReply.createdAt))
+  // Spend-only returns are not identified in this response; preserve the server-required fallback.
+  const replyRequired = serverRequiresReply || humanReturn
   const [uncertain, setUncertain] = useState(false)
   const [retrySeconds, setRetrySeconds] = useState(0)
   useEffect(() => {
@@ -89,7 +92,7 @@ export function RequestRevision({
   })
   const submit = (form?: SupplementBodyDto) => {
     if (!locked.current && !uncertain && !retrySeconds) {
-      if (!form && replyRequired && !replyNote.trim()) return
+      if (!form && ((replyRequired && !replyNote.trim()) || replyNote.trim().length > 1000)) return
       locked.current = true
       mutation.mutate(form)
     }

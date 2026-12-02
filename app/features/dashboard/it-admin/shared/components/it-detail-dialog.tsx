@@ -1,10 +1,9 @@
 import { useId, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useModalLayer } from '~/shared/ui/use-modal-layer'
+import { X } from 'lucide-react'
+import { ModalLayerDepth, useModalLayer } from '~/shared/ui/use-modal-layer'
 
-/** Compact read-only popup. Long histories and workflows use dedicated pages. */
 export function ItDetailDialog({
   title,
   onClose,
@@ -14,71 +13,60 @@ export function ItDetailDialog({
   onClose: () => void
   children: ReactNode
 }) {
-  const { t: translate } = useTranslation('admin')
+  const { t } = useTranslation('admin')
   const titleId = useId()
-  const layerRef = useRef<HTMLDivElement>(null)
-  const panelRef = useRef<HTMLDivElement>(null)
-  useModalLayer(layerRef)
+  const layer = useRef<HTMLDivElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
+  const depth = useModalLayer(layer)
+  if (typeof document === 'undefined') return null
   return createPortal(
-    <div
-      ref={layerRef}
-      className='fixed inset-0 z-50 flex items-center justify-center bg-foreground/40 p-3 md:p-5'
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose()
-      }}
-    >
-      <div
-        ref={panelRef}
-        role='dialog'
-        aria-modal='true'
-        aria-labelledby={titleId}
-        tabIndex={-1}
-        className='flex max-h-[90dvh] w-full max-w-xl flex-col rounded-lg border border-border bg-surface text-foreground shadow-xl outline-none'
-        onKeyDown={(event) => {
-          if (event.key === 'Escape') {
-            event.preventDefault()
+    <ModalLayerDepth value={depth + 1}>
+      <div ref={layer} className='fixed inset-0 z-50 flex justify-end bg-foreground/40'>
+        <div
+          ref={panel}
+          role='dialog'
+          aria-modal='true'
+          aria-labelledby={titleId}
+          tabIndex={-1}
+          className='flex max-h-dvh w-full flex-col border border-border bg-surface shadow-xl outline-none md:max-w-[640px]'
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              event.stopPropagation()
+              onClose()
+            }
+            if (event.key !== 'Tab') return
             event.stopPropagation()
-            onClose()
-            return
-          }
-          if (event.key !== 'Tab') return
-          const controls = Array.from(
-            panelRef.current?.querySelectorAll<HTMLElement>(
-              'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex="0"]'
-            ) ?? []
-          ).filter((element) => !element.closest('[hidden], [inert]'))
-          const first = controls[0]
-          const last = controls[controls.length - 1]
-          if (event.shiftKey && (document.activeElement === first || document.activeElement === panelRef.current)) {
-            event.preventDefault()
-            last?.focus()
-          } else if (
-            !event.shiftKey &&
-            (document.activeElement === last || document.activeElement === panelRef.current)
-          ) {
-            event.preventDefault()
-            first?.focus()
-          }
-        }}
-      >
-        <header className='flex items-center justify-between gap-4 border-b border-border p-5'>
-          <h2 id={titleId} className='text-lg font-semibold [text-wrap:balance]'>
-            {title}
-          </h2>
-          <button
-            type='button'
-            aria-label={translate('close')}
-            onClick={onClose}
-            className='grid size-11 shrink-0 place-items-center rounded-md hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-primary'
-          >
-            <X aria-hidden className='size-5' strokeWidth={1.5} />
-          </button>
-        </header>
-        <div className='min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain break-words p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]'>
-          {children}
+            const controls = panel.current?.querySelectorAll<HTMLElement>(
+              'button:not([disabled]),input:not([disabled]),[tabindex="0"]'
+            )
+            const first = controls?.[0],
+              last = controls?.[controls.length - 1]
+            if (event.shiftKey && (document.activeElement === first || document.activeElement === panel.current)) {
+              event.preventDefault()
+              last?.focus()
+            } else if (!event.shiftKey && document.activeElement === last) {
+              event.preventDefault()
+              first?.focus()
+            }
+          }}
+        >
+          <header className='flex shrink-0 items-center justify-between gap-3 border-b border-border p-5'>
+            <h2 id={titleId} className='font-semibold [text-wrap:balance]'>
+              {title}
+            </h2>
+            <button
+              type='button'
+              aria-label={t('close')}
+              className='grid size-11 place-items-center rounded-md hover:bg-surface-subtle'
+              onClick={onClose}
+            >
+              <X className='size-5' aria-hidden strokeWidth={1.5} />
+            </button>
+          </header>
+          <div className='min-h-0 flex-1 overflow-y-auto p-5'>{children}</div>
         </div>
       </div>
-    </div>,
+    </ModalLayerDepth>,
     document.body
   )
 }

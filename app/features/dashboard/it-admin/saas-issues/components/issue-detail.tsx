@@ -15,6 +15,7 @@ import { useItMutationFeedback } from '../../shared/hooks/use-it-mutation-feedba
 import { ISSUE_STATE, knownIssueState, nextIssueStates } from '../enums/issue-state'
 import { IssueTransitionDialog } from './issue-transition-dialog'
 import { ItPendingIcon } from '../../shared/components/it-pending-icon'
+import { useItWorkAccess } from '../../shared/hooks/use-it-work-access'
 
 export function IssueDetail({ id, onClose }: { id: string; onClose: () => void }) {
   const { t: translate } = useTranslation('itIssues')
@@ -25,6 +26,8 @@ export function IssueDetail({ id, onClose }: { id: string; onClose: () => void }
   const query = useSaasIssueGet(id)
   const entries = useSaasIssueEntryList(id, { page, pageSize: 20 })
   const issue = query.data?.data
+  const access = useItWorkAccess(issue?.department?.id)
+  const canManage = access.canAct && !query.isFetching && !query.isError
   const queryKeys = [getSaasIssueGetQueryKey(id), getSaasIssueEntryListQueryKey(id), getSaasIssueListQueryKey()]
   const feedback = useItMutationFeedback(queryKeys, () => setBody(''))
   const message = useSaasIssueAddMessage({ mutation: feedback })
@@ -59,12 +62,22 @@ export function IssueDetail({ id, onClose }: { id: string; onClose: () => void }
               {issue.resolution && <p className='text-sm whitespace-pre-wrap'>{issue.resolution}</p>}
               <div className='flex flex-wrap gap-3'>
                 {nextIssueStates(issue.state).length > 0 && (
-                  <button className={itButtonClass} type='button' onClick={() => setDialog('transition')}>
+                  <button
+                    className={itButtonClass}
+                    type='button'
+                    disabled={!canManage}
+                    onClick={() => setDialog('transition')}
+                  >
                     {translate('transition')}
                   </button>
                 )}
                 {!terminal && issue.state !== ISSUE_STATE.RESOLVED && (
-                  <button className={itButtonClass} type='button' onClick={() => setDialog('duplicate')}>
+                  <button
+                    className={itButtonClass}
+                    type='button'
+                    disabled={!canManage}
+                    onClick={() => setDialog('duplicate')}
+                  >
                     {translate('duplicate')}
                   </button>
                 )}
@@ -143,6 +156,7 @@ export function IssueDetail({ id, onClose }: { id: string; onClose: () => void }
               <IssueTransitionDialog
                 key={dialog}
                 issue={issue}
+                canAct={canManage}
                 mode={dialog}
                 queryKeys={queryKeys}
                 onClose={() => setDialog(null)}

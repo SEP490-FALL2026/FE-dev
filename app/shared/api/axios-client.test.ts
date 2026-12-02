@@ -1,6 +1,7 @@
 import { AxiosError, AxiosHeaders, type AxiosAdapter, type InternalAxiosRequestConfig } from 'axios'
 import { describe, expect, it, vi } from 'vitest'
 import { env } from '~/shared/config/env'
+import { setAppLanguage } from '~/shared/i18n/i18n'
 
 import { apiClient, createApiClient, type ApiAuthAdapter } from './axios-client'
 import { authLogin } from './generated/operations/auth/auth-login'
@@ -17,6 +18,24 @@ function unauthorized(config: InternalAxiosRequestConfig): AxiosError {
 }
 
 describe('Axios API client', () => {
+  it('uses the current app language on every request, including auth and downloads', async () => {
+    const client = createApiClient(() => null)
+    const languages: unknown[] = []
+    client.defaults.adapter = async (config) => {
+      languages.push(config.headers.get('Accept-Language'))
+      return { config, data: 'ok', headers: new AxiosHeaders(), status: 200, statusText: 'OK' }
+    }
+    try {
+      await setAppLanguage('vi', false)
+      await client.get('/api/v1/policies/POL-01/document', { headers: { 'Accept-Language': 'en-US' } })
+      await setAppLanguage('en', false)
+      await client.post('/api/v1/auth/login', {}, { skipAuth: true, skipAuthRefresh: true })
+      await client.get('/api/v1/me')
+      expect(languages).toEqual(['vi', 'en', 'en'])
+    } finally {
+      await setAppLanguage('vi', false)
+    }
+  })
   it('bounds requests by default so session initialization cannot wait indefinitely', async () => {
     const client = createApiClient(() => null)
     let timeout: number | undefined

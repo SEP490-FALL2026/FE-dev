@@ -4,8 +4,13 @@ export const managerBudgetWorkspace = {
     annual: 'Annual budget',
     reviews: 'Budget reviews',
     charges: 'Seat-month costs',
-    adjustments: 'Adjustments'
+    adjustments: 'Adjustments',
+    commitments: 'Long-term commitments'
   },
+  commitmentsHint:
+    'Commitments of the selected year that are still held. These figures are read-only and limited to your department.',
+  commitmentHeld: 'Still held',
+  commitmentInvoiced: 'Invoiced',
   currentOnly:
     'In-year figures are available for the department you currently manage. Select that department to continue.',
   unavailable: 'No budget data matches the selected department and year.',

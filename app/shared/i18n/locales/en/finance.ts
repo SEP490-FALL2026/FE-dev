@@ -1,4 +1,10 @@
 export const finance = {
+  policies: 'Policy library',
+  budgetAdjustments: 'Budget adjustments',
+  seatCharges: 'Seat-month costs',
+  outOfProcess: 'Out-of-process spending',
+  vendorTax: 'Vendor tax profiles',
+  budgetParameters: 'Budget parameters',
   budgetCycles: 'Budget cycles',
   requestMonitor: 'Request monitor',
   purchaseInvoices: 'Purchase invoices',
@@ -8,6 +14,7 @@ export const finance = {
     selectPlaceholder: 'Choose a value (type to search)'
   },
   areas: {
+    policies: 'Policies',
     overview: 'Overview',
     budget: 'Cost centers & budgets',
     planning: 'Annual budget planning',

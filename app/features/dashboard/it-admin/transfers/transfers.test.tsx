@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it } from 'vitest'
@@ -62,6 +63,7 @@ beforeEach(() => {
     http.get('*/api/v1/me', () =>
       HttpResponse.json({ success: true, data: { roles: ['IT_ADMIN'], employee: { id: 'it-user' } } })
     ),
+    http.get('*/api/v1/departments', () => HttpResponse.json(page([]))),
     http.get('*/api/v1/department-transfers/transfer-1', () => HttpResponse.json({ success: true, data: detail }))
   )
 })
@@ -73,7 +75,9 @@ async function mount(initialId?: string) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
   render(
     <QueryClientProvider client={client}>
-      <ItTransfersView initialId={initialId} />
+      <MemoryRouter>
+        <ItTransfersView initialId={initialId} />
+      </MemoryRouter>
     </QueryClientProvider>
   )
 }
@@ -150,23 +154,9 @@ it('says when a departure recorded in the grace period took over the transfer', 
   expect(await screen.findByText(/Taken over by a departure case/)).toBeInTheDocument()
 })
 
-it('hands the responsibilities of a transferred IT Admin to another IT Admin', async () => {
+it('shows pending IT handover read-only for IT Admin (only Super Admin transfers IT responsibilities)', async () => {
   detail = { ...transfer, itHandover: { state: 'PENDING', subscriptions: 2, applications: 0, handedOver: null } }
-  let payload: unknown
-  server.use(
-    http.get('*/api/v1/it-admins', () =>
-      HttpResponse.json(page([{ employeeId: 'it-2', employeeCode: 'IT02', fullName: 'Other IT Admin' }]))
-    ),
-    http.post('*/api/v1/department-transfers/transfer-1/it-admin-handover', async ({ request }) => {
-      payload = await request.json()
-      return HttpResponse.json({ success: true, data: null })
-    })
-  )
   await mount('transfer-1')
-  fireEvent.click(await screen.findByRole('button', { name: 'Hand over responsibilities' }))
-  const dialog = screen.getByRole('dialog')
-  fireEvent.click(await within(dialog).findByRole('combobox'))
-  fireEvent.click(await screen.findByRole('option', { name: /Other IT Admin/ }))
-  fireEvent.click(within(dialog).getByRole('button', { name: 'Hand over' }))
-  await waitFor(() => expect(payload).toEqual({ toItAdminEmployeeId: 'it-2' }))
+  expect(await screen.findByText('Alex Nguyen')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Hand over responsibilities' })).not.toBeInTheDocument()
 })

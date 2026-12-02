@@ -20,6 +20,7 @@ export const approvals = {
   next: 'Next page',
   requestId: 'Reference: {{value}}',
   nav: {
+    policies: 'Policy library',
     overview: 'Overview',
     queue: 'Approval queue',
     annualBudget: 'Annual budget approval',

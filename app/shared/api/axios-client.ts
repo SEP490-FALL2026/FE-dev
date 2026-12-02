@@ -1,4 +1,5 @@
 import axios, { type AxiosError, type AxiosInstance, type InternalAxiosRequestConfig } from 'axios'
+import { apiLanguage } from './localized-messages'
 
 declare module 'axios' {
   interface AxiosRequestConfig {
@@ -38,6 +39,13 @@ async function readAuthErrorCode(data: unknown): Promise<string | undefined> {
       return undefined
     }
   }
+  if (typeof data === 'string' && data.length <= 64 * 1024) {
+    try {
+      data = JSON.parse(data) as unknown
+    } catch {
+      return undefined
+    }
+  }
   return (data as { error?: { code?: string } } | null)?.error?.code
 }
 
@@ -47,6 +55,7 @@ export function createApiClient(getAuthAdapter: () => ApiAuthAdapter | null): Ax
 
   client.interceptors.request.use(
     (requestConfig) => {
+      requestConfig.headers.set('Accept-Language', apiLanguage())
       if (!requestConfig.skipAuth && !requestConfig.headers.has('Authorization')) {
         const accessToken = getAuthAdapter()?.getAccessToken()
         if (accessToken) requestConfig.headers.set('Authorization', `Bearer ${accessToken}`)

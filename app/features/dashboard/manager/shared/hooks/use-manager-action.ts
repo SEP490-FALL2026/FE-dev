@@ -2,6 +2,7 @@ import { useMutation, useQueryClient, type QueryKey } from '@tanstack/react-quer
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { localizedErrorMessage, localizedSuccessMessage } from '~/shared/api/localized-messages'
 import { getMeGetQueryOptions } from '~/shared/api/generated/operations/me/me-get'
 import { getManagerError } from './manager-errors'
 import { requestContractErrorKey } from '~/entities/request/request-contract-errors'
@@ -18,6 +19,8 @@ export function useManagerAction<Result, Variables = void>(options: {
   validateSuccess?: (result: Result) => boolean
   /** Runs after the shared error handling, e.g. to reload a policy checklist that changed version. */
   onError?: (error: unknown) => void
+  /** Expected business confirmation: caller owns the dialog and keeps the original payload. */
+  handleExpectedError?: (error: unknown) => boolean
 }) {
   const client = useQueryClient()
   const { t: translate } = useTranslation('manager')
@@ -51,12 +54,18 @@ export function useManagerAction<Result, Variables = void>(options: {
         toast.error(flow('ticket.unknown'), { id: 'manager-write' })
         return
       }
-      const message = options.successMessage?.(result) ?? translate('saved')
-      if (options.successTone?.(result) === 'warning') toast.warning(message, { id: 'manager-write' })
+      const warning = options.successTone?.(result) === 'warning'
+      const message =
+        (warning ? options.successMessage?.(result) : undefined) ??
+        localizedSuccessMessage(result) ??
+        options.successMessage?.(result) ??
+        translate('saved')
+      if (warning) toast.warning(message, { id: 'manager-write' })
       else toast.success(message, { id: 'manager-write' })
       if (active.current) options.onSuccess?.(result)
     },
     onError: async (error) => {
+      if (options.handleExpectedError?.(error)) return
       const failure = getManagerError(error, true)
       setFields(failure.fields)
       if (failure.key === 'unknownOutcome') setUncertain(true)
@@ -73,7 +82,7 @@ export function useManagerAction<Result, Variables = void>(options: {
         : contractKey
           ? flow(contractKey)
           : translate(`errors.${failure.key}`)
-      toast.error(message, {
+      toast.error((failure.key === 'unknownOutcome' ? undefined : localizedErrorMessage(error)) ?? message, {
         id: 'manager-write'
       })
       if (active.current) options.onError?.(error)

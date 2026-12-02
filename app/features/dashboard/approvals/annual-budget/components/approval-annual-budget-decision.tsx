@@ -53,9 +53,9 @@ export function ApprovalAnnualBudgetDecision({ itemId, disabled }: { itemId: str
       onSettled: () => {
         submissionLocked.current = false
       },
-      onSuccess: async () => {
+      onSuccess: async (response) => {
         await invalidateSpend()
-        await feedback.onSuccess()
+        await feedback.onSuccess(response)
         setReturning(false)
       },
       onError: async (error) => {

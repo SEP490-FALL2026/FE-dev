@@ -1,5 +1,6 @@
 export const DeviceSection = {
   DETAIL: 'detail',
+  ACTIVATIONS: 'activations',
   HISTORY: 'history',
   CREDENTIALS: 'credentials',
   USAGE: 'usage',

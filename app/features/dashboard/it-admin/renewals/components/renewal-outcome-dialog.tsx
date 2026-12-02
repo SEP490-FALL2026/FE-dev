@@ -28,7 +28,11 @@ export function RenewalOutcomeDialog({
   const [confirmedPeriod, setConfirmedPeriod] = useState(false)
   const me = useMeGet()
   const responsible =
-    !!me.data?.data?.employee.id && me.data.data.employee.id === renewal.subscription.responsibleItAdmin?.employeeId
+    !me.isFetching &&
+    !me.isError &&
+    me.data?.data?.roles?.includes('IT_ADMIN') === true &&
+    !!me.data?.data?.employee.id &&
+    me.data.data.employee.id === renewal.subscription.responsibleItAdmin?.employeeId
   const [note, setNote] = useState('')
   const needsNote = outcome === RenewalOutcome.VENDOR_REFUSED || outcome === RenewalOutcome.DIFFERENT
   const needsPeriod = outcome === RenewalOutcome.AS_DECIDED && renewal.decidedChoice !== 'CANCEL'
@@ -41,7 +45,7 @@ export function RenewalOutcomeDialog({
     ],
     onClose
   )
-  const mutation = useSubscriptionRenewalRecordOutcome({ mutation: feedback })
+  const mutation = useSubscriptionRenewalRecordOutcome({ mutation: { ...feedback, retry: false } })
   const cancellationBlocked =
     outcome === RenewalOutcome.AS_DECIDED && renewal.decidedChoice === 'CANCEL' && renewal.period.seatsInUse > 0
   return (

@@ -14,9 +14,9 @@ export const financeSettings = {
   kpis: {
     total: 'Ngân sách hiệu lực',
     totalCaption: 'Phiên bản cộng điều chỉnh đã duyệt · {{budgeted}}/{{total}} trung tâm chi phí đã có ngân sách',
-    base: 'Cơ sở (phiên bản)',
-    baseCaption: 'Số cơ sở các phòng, chưa tính điều chỉnh',
-    reserve: 'Dự phòng (phiên bản)',
+    base: 'Cơ sở hiệu lực',
+    baseCaption: 'Số cơ sở các phòng, đã tính điều chỉnh được duyệt',
+    reserve: 'Dự phòng hiệu lực',
     reserveCaption: 'Dự phòng các phòng, điều chỉnh không đổi số này',
     pending: 'Chờ duyệt chi',
     pendingCaption: 'Yêu cầu đang chờ Người duyệt chi',
@@ -54,7 +54,7 @@ export const financeSettings = {
     usage: 'Tình hình sử dụng ngân sách',
     usageHint: 'Ngân sách hiệu lực chia theo thực chi, cam kết đang giữ, chờ duyệt chi và phần còn lại.',
     structure: 'Cơ cấu ngân sách',
-    structureHint: 'Cơ sở và dự phòng trong số của các phiên bản.',
+    structureHint: 'Cơ sở và dự phòng của ngân sách hiệu lực, đã tính điều chỉnh được duyệt.',
     overBudget: 'Thực chi và cam kết đã vượt tổng ngân sách.',
     empty: 'Chưa có số liệu ngân sách để vẽ biểu đồ.'
   },

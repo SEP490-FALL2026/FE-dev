@@ -21,6 +21,11 @@ import { InvoiceEntry } from '../components/invoice-entry'
 import { InvoiceDetail } from '../components/invoice-detail'
 
 export function ItInvoicesView() {
+  const [params] = useSearchParams()
+  return <InvoicePage key={params.toString()} />
+}
+
+function InvoicePage() {
   const { t: translate, i18n } = useTranslation('itInvoices')
   const { formatDate } = useDashboardFormat()
   const [params, setParams] = useSearchParams()
@@ -28,11 +33,32 @@ export function ItInvoicesView() {
   const page = Math.max(1, Number(params.get('page')) || 1)
   const state = (['SUBMITTED', 'CONFIRMED', 'RETURNED'] as const).find((value) => value === params.get('state'))
   const [entry, setEntry] = useState<{ link: PurchaseInvoiceSubmitBodyDtoLink; month?: string } | undefined>(() =>
-    params.get('subscriptionId')
-      ? { link: { subscriptionId: params.get('subscriptionId') ?? undefined } }
-      : params.get('requestId')
-        ? { link: { requestId: params.get('requestId') ?? undefined } }
-        : undefined
+    params.get('licenseLotId')
+      ? {
+          link: { licenseLotId: params.get('licenseLotId') ?? undefined },
+          month: params.get('servicePeriodMonth') ?? ''
+        }
+      : params.get('subscriptionId')
+        ? {
+            link: {
+              subscriptionId: params.get('subscriptionId') ?? undefined,
+              ...(params.get('seatPurchaseId')
+                ? { seatPurchaseId: params.get('seatPurchaseId')! }
+                : params.getAll('subscriptionLineIds').length
+                  ? { subscriptionLineIds: params.getAll('subscriptionLineIds') }
+                  : {})
+            },
+            month: params.get('servicePeriodMonth') ?? ''
+          }
+        : params.get('requestId')
+          ? {
+              link: {
+                requestId: params.get('requestId')!,
+                ...(params.get('provisioningTaskId') ? { provisioningTaskId: params.get('provisioningTaskId')! } : {})
+              },
+              month: params.get('servicePeriodMonth') ?? ''
+            }
+          : undefined
   )
   const invoiceId = params.get('invoiceId') ?? ''
   const invoices = usePurchaseInvoiceList(
@@ -62,12 +88,23 @@ export function ItInvoicesView() {
       return next
     })
   }
-  if (entry)
+  if (entry && !invoiceId)
     return (
       <InvoiceEntry
         link={entry.link}
         month={entry.month}
-        onBack={() => setEntry(undefined)}
+        onBack={() => {
+          setEntry(undefined)
+          update({
+            subscriptionId: '',
+            seatPurchaseId: '',
+            subscriptionLineIds: '',
+            licenseLotId: '',
+            requestId: '',
+            provisioningTaskId: '',
+            servicePeriodMonth: ''
+          })
+        }}
         onSubmitted={(id) => {
           setEntry(undefined)
           update({ invoiceId: id })

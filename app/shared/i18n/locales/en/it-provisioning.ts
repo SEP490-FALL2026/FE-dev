@@ -1,5 +1,25 @@
 ﻿export const itProvisioning = {
   awaitingAssignment: 'This task is waiting for Super Admin to assign an IT Admin.',
+  evidenceFiles: {
+    title: 'Evidence files',
+    hint: 'Optional: up to 3 PDF, PNG, JPEG or WebP files, 10 MB per file. Evidence notes and checklists are still required.',
+    invalid: 'Choose up to 3 supported files, each non-empty and no larger than 10 MB, with matching file extensions.',
+    remove: 'Remove {{name}}',
+    clearSelection: 'Clear invalid selection',
+    states: {
+      uploading: 'Uploading',
+      ready: 'Ready to attach',
+      error: 'Upload failed. Remove and select the file again.'
+    },
+    stages: { COMPLETION: 'Completion evidence', ACCESS_CUT: 'Access cut evidence' },
+    download: 'Download file',
+    empty: 'No evidence files attached.',
+    unavailable: 'These files are no longer available in your current scope.',
+    rejected:
+      'No changes were saved. The server did not identify the invalid file. Review the files, remove invalid files and upload replacements before submitting.',
+    uncertain:
+      'The result is unknown. Close this form and review the task and attached files before taking another action.'
+  },
   readOnlyTask: 'You can view this task. Only its assigned IT Admin or appointed substitute can perform it.',
   directory: {
     chooseDepartment: 'Choose a department',

@@ -1,6 +1,7 @@
 import { useQueryClient, type QueryKey } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { localizedErrorMessage, localizedSuccessMessage } from '~/shared/api/localized-messages'
 import { getMeGetQueryOptions } from '~/shared/api/generated/operations/me/me-get'
 import { getApprovalsError } from '../approvals-errors'
 import { recordApprovalsRetry } from './use-approvals-retry'
@@ -12,9 +13,9 @@ export function useApprovalsFeedback(queryKeys: readonly QueryKey[], onSuccess?:
   const { t: flow } = useTranslation('requestFlow')
   const invalidate = () => Promise.all(queryKeys.map((queryKey) => queryClient.invalidateQueries({ queryKey })))
   return {
-    onSuccess: async () => {
+    onSuccess: async (result?: unknown) => {
       await invalidate()
-      toast.success(translate('saved'), { id: 'approvals-write' })
+      toast.success(localizedSuccessMessage(result) ?? translate('saved'), { id: 'approvals-write' })
       onSuccess?.()
     },
     onError: async (error: unknown) => {
@@ -27,7 +28,8 @@ export function useApprovalsFeedback(queryKeys: readonly QueryKey[], onSuccess?:
       }
       const contractKey = requestContractErrorKey(error)
       toast.error(
-        contractKey ? flow(contractKey) : translate(`errors.${failure.ambiguous ? 'ambiguous' : failure.key}`),
+        (failure.ambiguous ? undefined : localizedErrorMessage(error)) ??
+          (contractKey ? flow(contractKey) : translate(`errors.${failure.ambiguous ? 'ambiguous' : failure.key}`)),
         {
           id: 'approvals-write'
         }

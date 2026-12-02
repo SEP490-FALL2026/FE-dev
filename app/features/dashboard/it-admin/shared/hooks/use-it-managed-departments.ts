@@ -8,7 +8,7 @@ import { useMeGet } from '~/shared/api/generated/operations/me/me-get'
 export function useItManagedDepartments() {
   const me = useMeGet({ query: { staleTime: 60000 } })
   const employeeId = me.data?.data?.employee?.id
-  const authorized = me.data?.data?.roles.includes('IT_ADMIN') === true
+  const authorized = !me.isError && me.data?.data?.roles?.includes('IT_ADMIN') === true
   const departments = useQuery({
     queryKey: [...getDepartmentListQueryKey(), 'it-managed', employeeId],
     queryFn: async ({ signal }) => {

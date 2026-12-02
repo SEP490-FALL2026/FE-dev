@@ -13,6 +13,7 @@ it('copies the displayed one-time enrollment code on request', async () => {
   await setAppLanguage('en', false)
   vi.mocked(deviceEnrollmentCodeCreate).mockResolvedValue({
     success: true,
+    messageText: null,
     message: '',
     data: {
       code: 'ABCD-EFGH-IJKL',

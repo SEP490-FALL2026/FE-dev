@@ -19,7 +19,8 @@ export const admin = {
     personnel: 'Personnel',
     reminders: 'Operating parameters',
     policies: 'Policy library',
-    operations: 'Workflow monitoring'
+    operations: 'Workflow monitoring',
+    audit: 'Audit trail'
   },
   loading: 'Loading…',
   saving: 'Saving…',
@@ -188,7 +189,15 @@ export const admin = {
     numericArray: 'Enter numbers separated by commas.',
     invalid: 'Enter a value matching this parameter’s type.',
     olderHistory: 'Earlier changes are not included in this response.',
-    changed: 'Changed at'
+    changed: 'Changed at',
+    reason: 'Reason for the change',
+    reasonHint: 'Required, 1–500 characters after trimming spaces.',
+    reasonPlaceholder: 'Explain why this parameter is being updated (1–500 characters)…',
+    reasonHelp: 'Required and recorded in parameter history and the audit trail.',
+    reasonRequired: 'Enter a reason between 1 and 500 characters.',
+    reasonCounter: '{{count}}/500',
+    changedBy: 'Changed by',
+    legacyNoReason: 'Changed before reason tracking was introduced'
   },
   policies: {
     title: 'Policy library',
@@ -228,6 +237,10 @@ export const admin = {
     state_PENDING: 'Pending',
     ackVersion: 'Version read',
     acknowledgedAt: 'Acknowledged at',
+    downloadMarkdown: 'Download Markdown (.md)',
+    downloadHtml: 'Download HTML (.html)',
+    downloading: 'Downloading…',
+    downloadError: 'Unable to download the published policy document.',
     ...policyLibrary
   },
   operations: {
@@ -262,6 +275,7 @@ export const admin = {
     operationsHint: {
       workflow: 'Track waiting and overdue steps and congested responsibilities.',
       sla: 'Compare handling time against commitments by group.',
+      kpi2: 'Measure median request-to-grant duration over a business-date window (KPI-2).',
       auditFlags: 'Control flags that need review.',
       deadlines: 'Upcoming and overdue deadlines.'
     },
@@ -284,5 +298,65 @@ export const admin = {
       checklistText: 'Example: I have read and understood the software usage rules',
       policyTitle: 'Example: General operating policy, supplementary version'
     }
+  },
+  kpi2: {
+    tab: 'Request timing (KPI-2)',
+    title: 'Request-to-grant timing (KPI-2)',
+    subtitle: 'Median durations over a business-date window, excluding waits for a department head.',
+    department: 'Department',
+    allDepartments: 'All departments',
+    rangeTooLong: 'Date range cannot exceed 366 days.',
+    counted: 'Completed grant requests',
+    medianTotal: 'Median total duration',
+    medianApproval: 'Median submit → approved',
+    medianGrant: 'Median approved → granted',
+    excludedHeadWait: 'Excluded department-head wait',
+    segmentsTitle: 'Breakdown by stage (raw duration)',
+    segment: 'Stage',
+    sampleCount: 'Samples',
+    medianDuration: 'Median',
+    segments: {
+      NEED: 'Need decision',
+      IT_ASSESSMENT: 'IT assessment',
+      QUEUE_WAIT: 'Queue wait',
+      SPEND_DECISION: 'Spend decision',
+      GRANT: 'Provisioning'
+    },
+    renewalsTitle: 'Completed renewal requests (separate)',
+    renewalCount: 'Renewal count',
+    unclosedCaveat:
+      '{{unclosed}} unclosed wait(s) and {{becameHead}} step(s) where requester became department head — medians may read higher.',
+    noData: 'No completed samples in this date window.'
+  },
+  audit: {
+    title: 'Audit trail & Evidence',
+    subtitle: 'Search system audit events by action, resource, or inspect provisioning evidence files.',
+    filterMode: 'Action filter mode',
+    modeActions: 'Specific actions',
+    modePrefix: 'Action family (prefix)',
+    actionsLabel: 'Actions (up to 20)',
+    actionsPlaceholder: 'Select or search actions…',
+    prefixLabel: 'Action family',
+    prefixPlaceholder: 'All action families',
+    resourceType: 'Resource type',
+    resourceId: 'Resource ID',
+    resourceIdPlaceholder: 'UUID / ID…',
+    occurredFrom: 'Occurred from',
+    occurredTo: 'Occurred to',
+    occurredAt: 'Occurred at',
+    actor: 'Actor',
+    action: 'Action',
+    resource: 'Resource',
+    detailTitle: 'Audit event details',
+    beforeState: 'Before state',
+    afterState: 'After state',
+    evidenceTitle: 'Provisioning task evidence files',
+    evidenceHint: 'Files attached on completion or access cut (download links expire in 5 minutes).',
+    evidenceEmpty: 'No evidence files attached to this task.',
+    stageCompletion: 'Completion evidence',
+    stageAccessCut: 'Access-cut evidence',
+    downloadEvidence: 'Download',
+    taskRef: 'Provisioning task · {{id}}',
+    correlationId: 'Correlation ID'
   }
 } as const

@@ -52,9 +52,9 @@ export function useBudgetAttachmentUpload(versionId: string, queryKeys: readonly
       declaredId = declared.data.attachment.id
       await uploadToPresignedUrl(declared.data.upload, file)
       const attachmentId = declaredId
-      await completeUpload(() => complete.mutateAsync({ id: attachmentId }))
+      const completed = await completeUpload(() => complete.mutateAsync({ id: attachmentId }))
       declaredId = undefined
-      await feedback.onSuccess()
+      await feedback.onSuccess(completed)
     } catch (error) {
       // A file the storage still has not seen may yet arrive and is left to expire; any other failure discards the declaration.
       if (declaredId && !isUploadPending(error)) await discard.mutateAsync({ id: declaredId }).catch(() => undefined)

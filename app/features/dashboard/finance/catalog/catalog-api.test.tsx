@@ -82,6 +82,9 @@ it('reads plans and subscriptions for the chosen application without inventing m
   fireEvent.click((await screen.findAllByRole('button', { name: finance.open }))[0])
   // The detail replaces the list as its own screen; its outer region comes first.
   const detail = screen.getAllByRole('region')[0]
+  fireEvent.click(screen.getByRole('combobox', { name: financeSettings.provisioningType }))
+  expect(screen.queryByRole('option', { name: /K3/ })).not.toBeInTheDocument()
+  fireEvent.keyDown(screen.getByRole('combobox', { name: financeSettings.provisioningType }), { key: 'Escape' })
   expect(screen.queryByPlaceholderText(financeSettings.searchApplicationsPlaceholder)).not.toBeInTheDocument()
   await waitFor(() =>
     expect(requests.some((request) => request.url?.endsWith('/plans') && request.params?.applicationId === 'app')).toBe(

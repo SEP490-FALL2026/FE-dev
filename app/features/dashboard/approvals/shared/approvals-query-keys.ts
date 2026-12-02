@@ -8,6 +8,7 @@ export const approvalsListKeys = [getSpendApprovalListQueryKey(), getBudgetVersi
 export function isApprovalRelatedKey(queryKey: readonly unknown[]) {
   const path = queryKey[0]
   return (
+    path === 'approvals-pending-sequence' ||
     isRequestWorkflowKey(queryKey) ||
     isRequestFinancialKey(queryKey) ||
     (typeof path === 'string' &&

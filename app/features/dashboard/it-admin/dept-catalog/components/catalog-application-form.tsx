@@ -109,7 +109,7 @@ export function CatalogApplicationForm({
         const dataSensitivity = Object.values(CreateApplicationBodyDtoDataSensitivity).find(
           (value) => value === sensitivity
         )
-        if (!planName || !provision || provision === 'K3' || !rules) return
+        if (!planName || !provision || !rules) return
         create.mutate({
           data: {
             name,
@@ -247,14 +247,12 @@ export function CatalogApplicationForm({
               </span>
             </legend>
             <p className='text-sm text-muted-foreground'>{t('applicationProvisionHint')}</p>
-            {Object.values(CreateApplicationBodyDtoPlanProvisioningType)
-              .filter((value) => value !== 'K3')
-              .map((value) => (
-                <label key={value} className='flex min-h-11 items-center gap-3'>
-                  <input type='radio' name='provision' value={value} required onChange={() => setProvisioning(value)} />
-                  {t(`applicationProvisionValues.${value}`)}
-                </label>
-              ))}
+            {Object.values(CreateApplicationBodyDtoPlanProvisioningType).map((value) => (
+              <label key={value} className='flex min-h-11 items-center gap-3'>
+                <input type='radio' name='provision' value={value} required onChange={() => setProvisioning(value)} />
+                {t(`applicationProvisionValues.${value}`)}
+              </label>
+            ))}
           </fieldset>
           {provisioning && <CatalogPlanRules key={provisioning} provisioningType={provisioning} />}
         </>

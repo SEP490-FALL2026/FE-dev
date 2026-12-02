@@ -11,3 +11,5 @@ export {
 export { IT_ADMIN_TAB_KEYS, type ItAdminTabKey } from './enums'
 
 export { ItNotificationBell } from './shared/components/it-notification-bell'
+export { ItPersonalRequestsView } from './self-service/views/it-personal-requests-view'
+export { ItPersonalSoftwareRequestView } from './self-service/views/it-personal-software-request-view'

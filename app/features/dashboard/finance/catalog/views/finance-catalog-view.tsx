@@ -27,14 +27,29 @@ import { FinanceRenewalDeadlineEvents } from '../../subscription-renewals/compon
 
 type CatalogPart = 'applications' | 'contracts' | 'workspaces' | 'renewals'
 
-export function FinanceCatalogView({ itemId, onClose }: { itemId?: string; onClose?: () => void }) {
+export function FinanceCatalogView({
+  itemId,
+  onClose,
+  view,
+  onViewChange
+}: {
+  itemId?: string
+  onClose?: () => void
+  view?: CatalogPart
+  onViewChange?: (view: CatalogPart) => void
+}) {
   const { t: translate } = useTranslation('financeSettings')
   const { search, setSearch, debouncedSearch } = useFinanceSearch()
   const [kind, setKind] = useState<ApplicationListKind | ''>('')
   const [status, setStatus] = useState<ApplicationListStatus | ''>('')
   const [page, setPage] = useState(1)
   const [selected, setSelected] = useState<ApplicationPageResponseDtoDataItemsItem | null>(null)
-  const [part, setPart] = useState<CatalogPart>('applications')
+  const [localPart, setLocalPart] = useState<CatalogPart>('applications')
+  const part = view ?? localPart
+  const setPart = (value: CatalogPart) => {
+    setLocalPart(value)
+    onViewChange?.(value)
+  }
   const subscriptionId = itemId?.match(/^subscription:([\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})$/i)?.[1]
   const applications = useApplicationList(
     {

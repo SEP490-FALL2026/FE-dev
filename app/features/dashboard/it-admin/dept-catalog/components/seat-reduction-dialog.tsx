@@ -1,0 +1,149 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import {
+  useSubscriptionLineSeatChangeList,
+  useSubscriptionLineSeatReduction
+} from '~/shared/api/generated/operations/subscription-lines'
+import type {
+  SubscriptionResponseDtoData,
+  SubscriptionResponseDtoDataLinesItem
+} from '~/shared/api/generated/model/subscriptions'
+import { useWorkspaceFormat } from '~/shared/hooks/use-workspace-format'
+import { ItField, ItFormDialog, itButtonClass, itInputClass } from '../../shared/components/it-form'
+import { ItQueryState } from '../../shared/components/it-query-state'
+import { useSubscriptionLineFeedback } from '../hooks/use-subscription-line-feedback'
+
+export function SeatReductionDialog({
+  subscription,
+  line,
+  canEdit,
+  onClose
+}: {
+  subscription: NonNullable<SubscriptionResponseDtoData>
+  line: SubscriptionResponseDtoDataLinesItem
+  canEdit: boolean
+  onClose: () => void
+}) {
+  const { t: translate } = useTranslation('itInventory')
+  const { formatDate, formatNumber } = useWorkspaceFormat()
+  const [version, setVersion] = useState(line.updatedAt)
+  const [refundedSeatChangeId, setRefundedSeatChangeId] = useState('')
+  const [quantity, setQuantity] = useState('')
+  const [effectiveOn, setEffectiveOn] = useState('')
+  const [note, setNote] = useState('')
+  const changed = version !== line.updatedAt
+  const ledgerQuery = useSubscriptionLineSeatChangeList(line.id, { page: 1, pageSize: 100 })
+  const feedback = useSubscriptionLineFeedback(subscription.id, line.id, onClose)
+  const mutation = useSubscriptionLineSeatReduction({ mutation: { ...feedback, retry: false } })
+
+  const eligibleEntries = (ledgerQuery.data?.data?.items ?? []).filter((item) => item.delta > 0)
+  const parsedQty = Number(quantity.trim())
+  const qtyValid = quantity.trim() !== '' && Number.isInteger(parsedQty) && parsedQty >= 1 && parsedQty <= 10_000
+  const dateValid = /^\d{4}-\d{2}-\d{2}$/.test(effectiveOn)
+  const noteTrimmed = note.trim()
+  const noteValid = noteTrimmed.length >= 1 && noteTrimmed.length <= 500
+  const valid =
+    canEdit &&
+    !changed &&
+    !line.closedOn &&
+    subscription.status === 'ACTIVE' &&
+    Boolean(version) &&
+    eligibleEntries.some((item) => item.id === refundedSeatChangeId) &&
+    qtyValid &&
+    dateValid &&
+    noteValid
+
+  return (
+    <ItFormDialog
+      title={translate('reduction')}
+      pending={mutation.isPending}
+      submitDisabled={!valid}
+      onClose={onClose}
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (!valid || mutation.isPending) return
+        mutation.mutate({
+          id: line.id,
+          data: {
+            refundedSeatChangeId,
+            quantity: parsedQty,
+            effectiveOn,
+            note: noteTrimmed,
+            expectedUpdatedAt: version
+          }
+        })
+      }}
+    >
+      <p className='text-sm text-muted-foreground'>{line.plan.name}</p>
+      {changed && (
+        <div role='status' className='space-y-2 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm'>
+          <p>{translate('remoteChanged')}</p>
+          <button type='button' className={itButtonClass} onClick={() => setVersion(line.updatedAt)}>
+            {translate('reload')}
+          </button>
+        </div>
+      )}
+      <ItQueryState query={ledgerQuery}>
+        <ItField label={translate('refundedChange')} required>
+          <select
+            name='refundedSeatChangeId'
+            required
+            value={refundedSeatChangeId}
+            onChange={(event) => setRefundedSeatChangeId(event.target.value)}
+            className={itInputClass}
+          >
+            <option value=''>{translate('placeholders.refundedChange')}</option>
+            {eligibleEntries.map((item) => (
+              <option key={item.id} value={item.id}>
+                {`${formatDate(item.effectiveOn)} · +${formatNumber(item.delta)} · ${translate(`reason.${item.reason}`)}${
+                  item.seatPurchase ? ` (${item.seatPurchase.code})` : ''
+                }`}
+              </option>
+            ))}
+          </select>
+        </ItField>
+        {eligibleEntries.length === 0 && (
+          <p role='status' className='text-xs text-muted-foreground'>
+            {translate('noEligibleSeatChanges')}
+          </p>
+        )}
+      </ItQueryState>
+      <ItField label={translate('reductionQuantity')} required>
+        <input
+          name='reductionQuantity'
+          type='number'
+          required
+          min={1}
+          max={10_000}
+          step={1}
+          placeholder={translate('placeholders.reductionQuantity')}
+          value={quantity}
+          onChange={(event) => setQuantity(event.target.value)}
+          className={itInputClass}
+        />
+      </ItField>
+      <ItField label={translate('effectiveOn')} required>
+        <input
+          name='reductionEffectiveOn'
+          type='date'
+          required
+          value={effectiveOn}
+          onChange={(event) => setEffectiveOn(event.target.value)}
+          className={itInputClass}
+        />
+      </ItField>
+      <ItField label={translate('note')} required>
+        <textarea
+          name='reductionNote'
+          required
+          rows={3}
+          maxLength={500}
+          placeholder={translate('placeholders.reductionNote')}
+          value={note}
+          onChange={(event) => setNote(event.target.value)}
+          className={itInputClass}
+        />
+      </ItField>
+    </ItFormDialog>
+  )
+}

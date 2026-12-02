@@ -15,6 +15,14 @@ const notification = (target: unknown) =>
   }) as NotificationListResponseDtoDataItemsItem
 
 describe('notification target', () => {
+  it.each(['employee', 'manager', 'finance', 'spending-approver'] as const)(
+    'opens published policies in the %s workspace',
+    (role) => {
+      expect(
+        notificationTarget(notification({ operationId: 'policyGet', pathParams: { code: 'POL-01' } }), role)
+      ).toEqual({ tab: 'policies', params: { policyCode: 'POL-01' } })
+    }
+  )
   it('opens the authorized subscription for Finance without exposing it to request roles', () => {
     const item = notification({ operationId: 'subscriptionGet', pathParams: { id } })
     expect(notificationTarget(item, 'finance')).toEqual({ tab: 'saas-cost', params: { id: `subscription:${id}` } })
@@ -58,7 +66,7 @@ describe('notification target', () => {
   it('opens a policy where an existing policy screen is available', () => {
     const item = notification({ operationId: 'policyGet', pathParams: { code: 'POL-123' } })
     expect(notificationTarget(item, 'employee')).toEqual({ tab: 'policies', params: { policyCode: 'POL-123' } })
-    expect(notificationTarget(item, 'finance')).toBeUndefined()
+    expect(notificationTarget(item, 'finance')).toEqual({ tab: 'policies', params: { policyCode: 'POL-123' } })
     expect(notificationTarget(item, 'super-admin')).toEqual({
       tab: 'policies',
       params: { policy: 'POL-123', policyView: 'detail' }
@@ -81,15 +89,54 @@ describe('notification target', () => {
     ).toBeUndefined()
     expect(notificationTarget(notification({ operationId: 'unknown', pathParams: { id } }), 'it-admin')).toBeUndefined()
   })
-  it('does not offer links to unmounted Finance or approver workspaces', () => {
-    for (const operationId of ['budgetAdjustmentList', 'subscriptionRenewalGet']) {
-      expect(notificationTarget(notification({ operationId, pathParams: { id } }), 'finance')).toBeUndefined()
-    }
-    for (const operationId of ['budgetAdjustmentList', 'subscriptionDeadlineEventList']) {
-      expect(notificationTarget(notification({ operationId, pathParams: {} }), 'spending-approver')).toBeUndefined()
-    }
+  it('opens the mounted adjustment workspaces and keeps unsupported details closed', () => {
+    expect(
+      notificationTarget(notification({ operationId: 'budgetAdjustmentList', pathParams: {} }), 'finance')
+    ).toEqual({ tab: 'budget-adjustments', params: {} })
+    expect(
+      notificationTarget(notification({ operationId: 'subscriptionRenewalGet', pathParams: { id } }), 'finance')
+    ).toBeUndefined()
+    expect(
+      notificationTarget(notification({ operationId: 'budgetAdjustmentList', pathParams: {} }), 'spending-approver')
+    ).toEqual({ tab: 'in-year', params: { id: 'section:adjustments' } })
+    expect(
+      notificationTarget(
+        notification({ operationId: 'subscriptionDeadlineEventList', pathParams: {} }),
+        'spending-approver'
+      )
+    ).toEqual({ tab: 'in-year', params: { id: 'section:deadlines' } })
     expect(
       notificationTarget(notification({ operationId: 'purchaseInvoiceGet', pathParams: { id } }), 'finance')
     ).toEqual({ tab: 'purchase-invoices', params: { id } })
+  })
+  it('opens Manager review details with notification year and department context', () => {
+    const item = {
+      ...notification({ operationId: 'budgetReviewPeriodGet', pathParams: { id } }),
+      params: { year: 2025, departmentId: id }
+    }
+    expect(notificationTarget(item, 'manager')).toEqual({
+      tab: 'annual-budget',
+      params: {
+        budgetView: 'reviews',
+        reviewId: id,
+        year: '2025',
+        departmentId: id
+      }
+    })
+    expect(
+      notificationTarget(notification({ operationId: 'budgetAdjustmentList', pathParams: {} }), 'manager')
+    ).toEqual({ tab: 'annual-budget', params: { budgetView: 'adjustments' } })
+    expect(
+      notificationTarget(
+        notification({ operationId: 'budgetReviewPeriodGet', pathParams: { id: '../bad' } }),
+        'manager'
+      )
+    ).toBeUndefined()
+  })
+  it('opens the Finance renewal incidents section without offering request-role links', () => {
+    const item = notification({ operationId: 'subscriptionDeadlineEventList', pathParams: {} })
+    expect(notificationTarget(item, 'finance')).toEqual({ tab: 'saas-cost', params: { catalogView: 'renewals' } })
+    expect(notificationTarget(item, 'employee')).toBeUndefined()
+    expect(notificationTarget(item, 'manager')).toBeUndefined()
   })
 })

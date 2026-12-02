@@ -126,7 +126,26 @@ it('shows overdue stop requests and completes with an empty body only after conf
       })
     ),
     http.get('*/api/v1/devices/device', () =>
-      HttpResponse.json({ success: true, data: { assetCode: 'PC-01', hostname: 'workstation' } })
+      HttpResponse.json({
+        success: true,
+        data: {
+          id: 'device',
+          assetCode: 'PC-01',
+          hostname: 'workstation',
+          registrationId: 'registration',
+          holder: { id: 'holder' },
+          currentDepartment: { id: 'dept' }
+        }
+      })
+    ),
+    http.get('*/api/v1/me', () => HttpResponse.json({ data: { roles: ['IT_ADMIN'], employee: { id: 'it-1' } } })),
+    http.get('*/api/v1/departments', () =>
+      HttpResponse.json({
+        data: {
+          items: [{ id: 'dept', itAdmin: { usable: true, employeeId: 'it-1' } }],
+          pagination: { totalPages: 1 }
+        }
+      })
     ),
     http.post('*/api/v1/device-stop-requests/stop/completion', async ({ request }) => {
       posted.push(await request.json())
@@ -135,9 +154,13 @@ it('shows overdue stop requests and completes with an empty body only after conf
   )
   mount(<DeviceStopRequests />)
   await screen.findByText('Overdue')
-  fireEvent.click(screen.getByRole('button', { name: 'Complete collection stop' }))
+  const openButton = screen.getByRole('button', { name: 'Complete collection stop' })
+  await waitFor(() => expect(openButton).toBeEnabled())
+  fireEvent.click(openButton)
   expect(posted).toHaveLength(0)
-  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Complete collection stop' }))
+  const confirm = within(screen.getByRole('dialog')).getByRole('button', { name: 'Complete collection stop' })
+  await waitFor(() => expect(confirm).toBeEnabled())
+  fireEvent.click(confirm)
   await waitFor(() => expect(posted).toEqual([{}]))
 })
 

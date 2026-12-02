@@ -1,18 +1,19 @@
 import { useState, type ReactNode } from 'react'
 import { useQueries } from '@tanstack/react-query'
-import { ArrowLeft, Check, FileText, Layers } from 'lucide-react'
+import { ArrowLeft, ChevronDown, FileText } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useRequestTicketGet } from '~/shared/api/generated/operations/request-tickets/request-ticket-get'
 import { getAccessRequestGetQueryOptions } from '~/shared/api/generated/operations/access-requests/access-request-get'
 import { sumDecimalMoney } from '~/shared/lib/sum-decimal-money'
 import { TicketWithdraw } from '~/entities/request/tickets/ticket-withdraw'
-import { RequestEventTimeline } from '~/entities/request/components/request-event-timeline'
 import { isEmployeeResourceId } from '../../shared/employee-identifiers'
 import { EmployeePageHeader } from '../../shared/components/employee-page-header'
 import { EmployeeButton, EmployeeQueryState, EmployeeSection } from '../../shared/components/employee-api-ui'
 import { EmployeeMoney } from '../../shared/components/employee-money'
 import { useDashboardFormat } from '../../../dashboard-ui'
 import { EmployeeTicketSoftwareItem } from './employee-ticket-software-item'
+import { EmployeeTicketHistory } from './employee-ticket-history'
+import { EmployeeTicketProgress } from './employee-ticket-progress'
 
 export function EmployeeTicketRequestDetail({
   id,
@@ -70,6 +71,11 @@ export function EmployeeTicketRequestDetail({
       reason
     }))
   })
+  const groupedRefusals = Array.from(new Set(refusals.map((item) => item.reason)), (reason) => ({
+    reason,
+    names: Array.from(new Set(refusals.filter((item) => item.reason === reason).map((item) => item.name))),
+    ids: new Set(refusals.filter((item) => item.reason === reason).map((item) => item.id))
+  }))
   return (
     <div className='space-y-6'>
       <EmployeePageHeader
@@ -85,28 +91,16 @@ export function EmployeeTicketRequestDetail({
       {valid ? <EmployeeQueryState query={query} empty={!ticket} /> : <p role='alert'>{t('errors.missing')}</p>}
       {ticket && (
         <>
-          <EmployeeSection title={t('timeline')}>
-            <ol className='grid gap-5 sm:grid-cols-2'>
-              <li className='flex items-center gap-3'>
-                <span className='grid size-10 shrink-0 place-items-center rounded-full border border-primary/30 bg-primary-soft text-primary-ink'>
-                  <Check aria-hidden strokeWidth={1.5} className='size-5' />
-                </span>
-                <div>
-                  <p className='text-sm font-semibold'>{flow('progress.stages.SUBMITTED')}</p>
-                  <p className='text-xs text-muted-foreground'>{formatDateTime(ticket.submittedAt)}</p>
-                </div>
-              </li>
-              <li className='flex items-center gap-3'>
-                <span className='grid size-10 shrink-0 place-items-center rounded-full border border-primary/30 bg-primary-soft text-primary-ink'>
-                  <Layers aria-hidden strokeWidth={1.5} className='size-5' />
-                </span>
-                <div>
-                  <p className='text-sm font-semibold'>{t('state')}</p>
-                  <p className='text-xs text-muted-foreground'>{flow(`ticket.status.${ticket.status}`)}</p>
-                </div>
-              </li>
-            </ol>
-          </EmployeeSection>
+          <EmployeeTicketProgress
+            ticket={ticket}
+            requests={requests}
+            loading={loading}
+            incomplete={incomplete}
+            onRetryDetails={() => {
+              void query.refetch()
+              for (const detail of details) void detail.refetch()
+            }}
+          />
           <EmployeeSection title={t('redesign.requestSummary')}>
             <dl className='grid gap-5 sm:grid-cols-2'>
               <div className='min-w-0 space-y-2 sm:col-span-2'>
@@ -210,33 +204,38 @@ export function EmployeeTicketRequestDetail({
           </EmployeeSection>
           {refusals.length > 0 && (
             <EmployeeSection title={t('rejectionReason')}>
-              {refusals.map((item, index) => (
-                <div key={`${item.id}-${index}`} className='space-y-1'>
-                  <h3 className='text-sm font-medium'>{item.name}</h3>
+              {groupedRefusals.map((item) => (
+                <div key={item.reason} className='space-y-1'>
+                  {(groupedRefusals.length > 1 || item.ids.size !== items.length) && (
+                    <h3 className='text-sm font-medium'>{item.names.join(', ')}</h3>
+                  )}
                   <p className='whitespace-pre-wrap break-words text-sm'>{item.reason}</p>
                 </div>
               ))}
             </EmployeeSection>
           )}
-          <EmployeeSection title={flow('timeline')}>
-            <button
-              type='button'
-              aria-expanded={showHistory}
-              onClick={() => setShowHistory(!showHistory)}
-              className='min-h-11 text-sm font-medium text-primary-ink focus-visible:outline-2 focus-visible:outline-primary'
-            >
-              {flow('timeline')}
-            </button>
-            {showHistory &&
-              items.map((item, index) => (
-                <section key={item.requestId} className='space-y-3 border-t border-border/60 pt-4'>
-                  <h3 className='font-medium'>
-                    {requests[index]?.plan?.applicationName ?? item.plan.name} · {item.plan.name}
-                  </h3>
-                  <RequestEventTimeline id={item.requestId} bare />
-                </section>
-              ))}
-          </EmployeeSection>
+          <section className='min-w-0 rounded-2xl border border-border/60 bg-surface shadow-sm'>
+            <details onToggle={(event) => setShowHistory(event.currentTarget.open)}>
+              <summary className='flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-4 text-base font-semibold focus-visible:outline-2 focus-visible:outline-primary sm:px-5 [&::-webkit-details-marker]:hidden'>
+                <span className='section-accent'>{flow('timeline')}</span>
+                <ChevronDown
+                  aria-hidden
+                  strokeWidth={1.5}
+                  className={`size-4 shrink-0 text-muted-foreground transition-transform ${showHistory ? 'rotate-180' : ''}`}
+                />
+              </summary>
+              {showHistory && (
+                <div className='border-t border-border/50 p-4 sm:p-5'>
+                  <EmployeeTicketHistory
+                    items={items.map((item, index) => ({
+                      id: item.requestId,
+                      name: requests[index]?.plan?.applicationName ?? item.plan.name
+                    }))}
+                  />
+                </div>
+              )}
+            </details>
+          </section>
           {canRequest && employeeId === ticket.requester.employeeId && (
             <TicketWithdraw ticket={ticket} blocked={loading || incomplete} />
           )}

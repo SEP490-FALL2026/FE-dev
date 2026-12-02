@@ -16,6 +16,10 @@ import { ApprovalsTable } from '../../shared/components/approvals-table'
 import { formatMoney } from '../../shared/approvals-money'
 import type { ApprovalBudgetViewProps } from '../../annual-budget/budget-view-props'
 import { ReviewPeriodDetail } from '../components/review-period-detail'
+import { AdjustmentList } from '../components/adjustment-list'
+import { AdjustmentById, ADJUSTMENT_ID_PREFIX } from '../components/adjustment-by-id'
+import { DeadlineEvents } from '../components/deadline-events'
+import { IN_YEAR_SECTIONS } from '../enums/in-year'
 
 /** The API takes a four-digit year; anything else in the box means "every year". */
 const parseYear = (value: string): number | undefined => {
@@ -23,14 +27,42 @@ const parseYear = (value: string): number | undefined => {
   return /^\d{4}$/.test(value) && year >= 2000 && year <= 2999 ? year : undefined
 }
 
-/** A period detail uses `period:<id>`; all other links open the review list. */
+/** The URL identifies the section or detail, so notifications and browser back retain their destination. */
 export function ApprovalInYearView(props: ApprovalBudgetViewProps) {
   const { t: translate } = useTranslation('approvalsBudget')
   if (props.itemId?.startsWith('period:'))
     return <ReviewPeriodDetail {...props} key={props.itemId} itemId={props.itemId.slice('period:'.length)} />
+  if (props.itemId?.startsWith(ADJUSTMENT_ID_PREFIX))
+    return (
+      <AdjustmentById
+        key={props.itemId}
+        id={props.itemId.slice(ADJUSTMENT_ID_PREFIX.length)}
+        onBack={() => props.onSelectTab('in-year', { id: 'section:adjustments' })}
+      />
+    )
+  const section = IN_YEAR_SECTIONS.find((value) => props.itemId === `section:${value}`) ?? 'adjustments'
   return (
     <ApprovalsPage icon={CalendarClock} title={translate('inYear.title')} description={translate('inYear.description')}>
-      <PeriodList onOpen={(id) => props.onSelectTab('in-year', { id: `period:${id}` })} />
+      <nav aria-label={translate('inYear.title')} className='flex gap-2 overflow-x-auto border-b border-border/60 pb-3'>
+        {IN_YEAR_SECTIONS.map((value) => (
+          <button
+            key={value}
+            type='button'
+            aria-pressed={section === value}
+            className='min-h-11 shrink-0 rounded-md px-4 text-sm font-medium whitespace-nowrap transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-primary aria-pressed:bg-primary-soft aria-pressed:text-primary-ink'
+            onClick={() => props.onSelectTab('in-year', { id: `section:${value}` })}
+          >
+            {translate(`inYear.${value}`)}
+          </button>
+        ))}
+      </nav>
+      {section === 'periods' ? (
+        <PeriodList onOpen={(id) => props.onSelectTab('in-year', { id: `period:${id}` })} />
+      ) : section === 'deadlines' ? (
+        <DeadlineEvents />
+      ) : (
+        <AdjustmentList onOpen={(id) => props.onSelectTab('in-year', { id: `${ADJUSTMENT_ID_PREFIX}${id}` })} />
+      )}
     </ApprovalsPage>
   )
 }

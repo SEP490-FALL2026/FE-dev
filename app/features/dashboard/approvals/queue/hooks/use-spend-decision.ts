@@ -5,21 +5,29 @@ import { useApprovalsFeedback } from '../../shared/hooks/use-approvals-feedback'
 import { isApprovalRelatedKey } from '../../shared/approvals-query-keys'
 import { getApprovalsError } from '../../shared/approvals-errors'
 
-export function useSpendDecision() {
+export function useSpendDecision(onSingleSuccess?: () => void | Promise<void>) {
   const queryClient = useQueryClient()
   const feedback = useApprovalsFeedback([])
   const recover = () => queryClient.invalidateQueries({ predicate: (query) => isApprovalRelatedKey(query.queryKey) })
   const mutation = {
-    onSuccess: async () => {
+    onSuccess: async (response: unknown) => {
       await recover()
-      await feedback.onSuccess()
+      await feedback.onSuccess(response)
     },
     onError: async (error: unknown) => {
       if (getApprovalsError(error).key !== 'rateLimit') await recover()
       await feedback.onError(error)
     }
   }
-  const single = useSpendApprovalDecide({ mutation })
+  const single = useSpendApprovalDecide({
+    mutation: {
+      ...mutation,
+      onSuccess: async (response) => {
+        await onSingleSuccess?.()
+        await mutation.onSuccess(response)
+      }
+    }
+  })
   const group = useSpendApprovalLineDecide({ mutation })
   return { single, group, isPending: single.isPending || group.isPending }
 }

@@ -15,17 +15,25 @@ vi.mock('~/shared/api/generated/operations/offboarding-cases/offboarding-case-op
 vi.mock('~/shared/api/generated/operations/access-requests/access-request-cancel-for-departure', () => ({
   useAccessRequestCancelForDeparture: () => ({ isPending: false })
 }))
-function setup() {
+function setup(canAct = true) {
   const close = vi.fn()
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <OffboardingActionDialog action={{ kind: 'lock', caseId: 'case-1' }} onClose={close} />
+      <OffboardingActionDialog action={{ kind: 'lock', caseId: 'case-1' }} canAct={canAct} onClose={close} />
     </QueryClientProvider>
   )
   return close
 }
 describe('account lock evidence', () => {
   beforeEach(() => vi.clearAllMocks())
+  it('keeps a read-only case from submitting even through a direct form event', () => {
+    setup(false)
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Evidence retained' } })
+    expect(screen.getByRole('button', { name: 'confirm' })).toBeDisabled()
+    fireEvent.submit(screen.getByRole('textbox').closest('form')!)
+    expect(mocks.lock).not.toHaveBeenCalled()
+    expect(mocks.toastSuccess).not.toHaveBeenCalled()
+  })
   it('requires evidence and blocks rapid duplicate submissions', async () => {
     let resolve!: () => void
     mocks.lock.mockImplementation(

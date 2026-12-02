@@ -48,7 +48,7 @@ export function InvoiceDetail({
     me.data?.data?.employee.id === responsibleId &&
     !subscription.isFetching &&
     !lot.isFetching
-  if (resubmitting && invoice && canResubmit)
+  if (resubmitting && invoice)
     return (
       <InvoiceEntry
         resubmissionId={invoice.id}

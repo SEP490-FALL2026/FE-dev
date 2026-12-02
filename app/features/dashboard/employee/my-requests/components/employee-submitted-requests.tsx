@@ -21,6 +21,7 @@ import { REQUEST_LIST_TYPE } from '../enums/request-list-type'
 import { REQUEST_LIST_VIEW } from '../enums/request-list-view'
 import { MeAccessRequestListInvolvement } from '~/shared/api/generated/model/me/meAccessRequestListInvolvement'
 import { EmployeeRequestPagination, REQUEST_PAGE_SIZES } from './employee-request-pagination'
+import { EmployeeTicketStatus } from './employee-ticket-status'
 
 export function EmployeeSubmittedRequests({ onOpen }: { onOpen: (id: string) => void }) {
   const { t: translate } = useTranslation('employee')
@@ -200,26 +201,24 @@ export function EmployeeSubmittedRequests({ onOpen }: { onOpen: (id: string) => 
             {
               key: 'state',
               label: translate('requestList.state'),
-              render: (group) => (
-                <div className='space-y-1'>
-                  {group.map((item) => (
-                    <div key={item.id}>
-                      {group.length > 1 && (
-                        <p className='text-xs text-muted-foreground'>
-                          {item.plan?.applicationName ?? item.softwareName}
-                        </p>
-                      )}
-                      <EmployeeStatus value={item.myLine?.state ?? item.state} />
-                      <p className='text-xs text-muted-foreground'>{flow(item.involvement)}</p>
-                      {item.myLine?.outcomeReason && (
-                        <p className='max-w-60 text-xs whitespace-pre-wrap [overflow-wrap:anywhere]'>
-                          {item.myLine.outcomeReason}
-                        </p>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )
+              render: (group) =>
+                group[0].ticketRef ? (
+                  <EmployeeTicketStatus rows={group} />
+                ) : (
+                  <div className='space-y-1'>
+                    {group.map((item) => (
+                      <div key={item.id}>
+                        <EmployeeStatus value={item.myLine?.state ?? item.state} />
+                        <p className='text-xs text-muted-foreground'>{flow(item.involvement)}</p>
+                        {item.myLine?.outcomeReason && (
+                          <p className='max-w-60 text-xs whitespace-pre-wrap [overflow-wrap:anywhere]'>
+                            {item.myLine.outcomeReason}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )
             },
             {
               key: 'submitted',

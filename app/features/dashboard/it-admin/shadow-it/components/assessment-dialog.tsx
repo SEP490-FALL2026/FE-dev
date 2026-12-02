@@ -16,14 +16,22 @@ import { AssessmentFields } from './assessment-fields'
 import { ItQueryState } from '../../shared/components/it-query-state'
 import { canSubmitAssessmentDecision } from '../hooks/assessment-decision'
 import { CatalogLinkPlanPicker } from './catalog-link-plan-picker'
+import { refreshItWorkAccess } from '../../shared/hooks/use-it-work-access'
+import type { AccessRequestResponseDtoDataRequest } from '~/shared/api/generated/model/access-requests'
+import { TicketReference } from '~/entities/request/tickets/ticket-reference'
+import { RequestReply } from '~/entities/request/tickets/request-reply'
 
 export function AssessmentDialog({
   item,
+  request,
   mode,
+  canAct,
   onClose
 }: {
   item: AssessmentResponseDtoDataAssessment
+  request?: AccessRequestResponseDtoDataRequest
   mode: 'save' | 'complete' | 'reject' | 'return'
+  canAct: boolean
   onClose: () => void
 }) {
   const { t: translate } = useTranslation('itNewSoftware')
@@ -68,7 +76,7 @@ export function AssessmentDialog({
       (mode !== 'reject' || kind !== 'UNCONTROLLABLE' || !!alternative.trim() || !!alternativePlan))
   const pending = save.isPending || complete.isPending || reject.isPending
   async function submit() {
-    if (lock.current || pending || (mode !== 'save' && (!decisionReady || !checklist))) return
+    if (!canAct || lock.current || pending || (mode !== 'save' && (!decisionReady || !checklist))) return
     lock.current = true
     try {
       if (mode === 'save') await save.mutateAsync({ id: item.requestId, data: draft })
@@ -102,6 +110,7 @@ export function AssessmentDialog({
       onClose()
     } catch (error) {
       recordAdminRetryDelay(client, error)
+      if (['notInCharge', 'employeeNotStarted'].includes(getItError(error).key)) await refreshItWorkAccess(client)
       if (mode !== 'save') {
         await policy.refetch()
       }
@@ -125,12 +134,14 @@ export function AssessmentDialog({
       pending={pending}
       onClose={onClose}
       submitLabel={translate('confirm')}
-      submitDisabled={mode === 'save' ? Object.keys(draft).length === 0 : !decisionReady}
+      submitDisabled={!canAct || (mode === 'save' ? Object.keys(draft).length === 0 : !decisionReady)}
       onSubmit={(event) => {
         event.preventDefault()
         void submit()
       }}
     >
+      <TicketReference reference={request?.ticketRef} />
+      <RequestReply reply={request?.latestReply} />
       {mode === 'complete' && <p className='text-sm'>{translate('completeHint')}</p>}
       {mode === 'save' && <AssessmentFields item={item} draft={draft} onChange={setDraft} />}
       {mode !== 'save' && (

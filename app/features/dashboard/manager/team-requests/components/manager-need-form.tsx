@@ -1,3 +1,4 @@
+import { ManagerDecisionAnalysis } from './manager-decision-analysis'
 import { getAccessRequestTimingsGetQueryKey } from '~/shared/api/generated/operations/access-requests/access-request-timings-get'
 import { getNeedDecisionListQueryKey } from '~/shared/api/generated/operations/need-decisions/need-decision-list'
 import { getManagerDashboardGetQueryKey } from '~/shared/api/generated/operations/dashboards/manager-dashboard-get'
@@ -22,6 +23,8 @@ import { POLICY_STEP } from '~/entities/policy/policy-steps'
 import { usePolicyChecklist } from '~/entities/policy/hooks/use-policy-checklist'
 import { PolicyChecklist, useChecklistNoReason } from '~/entities/policy/components/policy-checklist'
 import { isPolicyVersionChanged } from '~/entities/policy/policy-errors'
+import { ManagerCrossCheck } from './manager-cross-check'
+import { readCrossCheck, type CrossCheckMismatch } from '../hooks/need-cross-check'
 
 type NeedDecision = NeedDecisionBodyDto['decision']
 
@@ -43,6 +46,7 @@ export function ManagerNeedForm({ id }: { id: string }) {
   const [decision, setDecision] = useState<NeedDecision>(NEED_DECISION.APPROVE)
   const [reason, setReason] = useState('')
   const [confirmation, setConfirmation] = useState<NeedDecisionBodyDto | null>(null)
+  const [mismatches, setMismatches] = useState<CrossCheckMismatch[] | null>(null)
   const checklist = usePolicyChecklist(POLICY_STEP.NEED_REVIEW)
   const noReason = useChecklistNoReason(checklist)
   const action = useManagerAction({
@@ -54,8 +58,20 @@ export function ManagerNeedForm({ id }: { id: string }) {
       getNeedDecisionListQueryKey(),
       getManagerDashboardGetQueryKey()
     ],
-    onSuccess: () => setConfirmation(null),
+    onSuccess: () => {
+      setConfirmation(null)
+      setMismatches(null)
+    },
+    handleExpectedError: (error) => {
+      const found = readCrossCheck(error)
+      if (found && found.every((item) => item.requestId === id)) {
+        setMismatches(found)
+        return true
+      }
+      return false
+    },
     onError: (error) => {
+      setMismatches(null)
       if (!isPolicyVersionChanged(error)) return
       setConfirmation(null)
       checklist.reload()
@@ -80,6 +96,7 @@ export function ManagerNeedForm({ id }: { id: string }) {
         }}
       >
         <fieldset disabled={action.blocked} className='space-y-4'>
+          <ManagerDecisionAnalysis id={id} />
           <PolicyChecklist checklist={checklist} disabled={action.blocked} />
           <div className='grid gap-2 @min-[36rem]:grid-cols-3'>
             {decisionOptions.map((option) => {
@@ -151,7 +168,26 @@ export function ManagerNeedForm({ id }: { id: string }) {
           </ManagerButton>
         </div>
       </form>
-      {confirmation && (
+      {confirmation && mismatches && (
+        <ManagerCrossCheck
+          key={JSON.stringify(mismatches)}
+          items={mismatches}
+          busy={action.isPending}
+          onClose={() => setMismatches(null)}
+          onConfirm={(notes) => {
+            if (!action.blocked && checklist.matches(confirmation.checklist))
+              action.mutate({
+                ...confirmation,
+                confirmations: mismatches.map((item, index) => ({
+                  requestId: id,
+                  questionCode: item.questionCode,
+                  ...(notes[index].trim() ? { note: notes[index].trim() } : {})
+                }))
+              })
+          }}
+        />
+      )}
+      {confirmation && !mismatches && (
         <Dialog
           presentation='sheet'
           title={translate('decision')}

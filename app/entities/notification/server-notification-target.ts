@@ -15,7 +15,10 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
     id ? { tab, params: { id, ...extra } } : undefined
   const year = String(params.year ?? '')
   const validYear = /^\d{4}$/.test(year) && Number(year) >= 2000 && Number(year) <= 2200
-  if (target.operationId === 'policyGet' && (role === 'employee' || role === 'manager' || role === 'super-admin')) {
+  if (
+    target.operationId === 'policyGet' &&
+    ['employee', 'manager', 'finance', 'spending-approver', 'super-admin'].includes(role)
+  ) {
     const code = params.code
     return typeof code === 'string' && /^POL-[A-Z0-9]+$/.test(code)
       ? {
@@ -52,10 +55,20 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
         case 'budgetMine':
         case 'budgetMineVersionList':
           return { tab: 'annual-budget', params: {} }
+        case 'budgetReviewPeriodGet':
+          return id ? { tab: 'annual-budget', params: { budgetView: 'reviews', reviewId: id } } : undefined
+        case 'budgetReviewPeriodList':
+          return { tab: 'annual-budget', params: { budgetView: 'reviews' } }
+        case 'budgetAdjustmentList':
+          return { tab: 'annual-budget', params: { budgetView: 'adjustments' } }
+        case 'budgetCommitmentList':
+          return { tab: 'annual-budget', params: { budgetView: 'commitments' } }
       }
       break
     case 'it-admin':
       switch (target.operationId) {
+        case 'purchaseInvoiceGet':
+          return id ? { tab: 'purchase-invoices', params: { invoiceId: id } } : undefined
         case 'ghostSeatRecommendationGet':
           return id ? { tab: 'license-optimization', params: { recommendation: id } } : undefined
         case 'provisioningTaskGet':
@@ -70,6 +83,10 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
           return detail('renewals')
         case 'usageSourceList':
           return { tab: 'usage-import', params: {} }
+        case 'deviceStopRequestList':
+          return { tab: 'device-collectors', params: { deviceView: 'stopRequests' } }
+        case 'subscriptionGet':
+          return id ? { tab: 'dept-catalog', params: { subscriptionId: id } } : undefined
       }
       break
     case 'finance':
@@ -92,6 +109,19 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
           return validYear ? { tab: 'budget-cycles', params: { id: year } } : undefined
         case 'budgetReviewPeriodList':
           return { tab: 'period-close', params: {} }
+        case 'budgetAdjustmentList':
+          return { tab: 'budget-adjustments', params: {} }
+        case 'seatMonthChargeList':
+          return { tab: 'seat-charges', params: {} }
+        case 'outOfProcessCaseList':
+          return { tab: 'out-of-process', params: {} }
+        case 'vendorTaxProfileGet':
+          return detail('vendor-tax')
+        case 'operatingParameterList':
+          return { tab: 'budget-parameters', params: {} }
+        case 'subscriptionDeadlineEventList':
+        case 'subscriptionRenewalList':
+          return { tab: 'saas-cost', params: { catalogView: 'renewals' } }
       }
       break
     case 'spending-approver':
@@ -108,6 +138,10 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
           return validYear ? { tab: 'annual-budget', params: { id: `cycle:${year}` } } : undefined
         case 'budgetReviewPeriodList':
           return { tab: 'in-year', params: { id: 'section:periods' } }
+        case 'budgetAdjustmentList':
+          return { tab: 'in-year', params: { id: 'section:adjustments' } }
+        case 'subscriptionDeadlineEventList':
+          return { tab: 'in-year', params: { id: 'section:deadlines' } }
       }
       break
     case 'super-admin':

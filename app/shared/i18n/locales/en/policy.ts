@@ -1,4 +1,12 @@
 export const policy = {
+  download: {
+    label: 'Download policy',
+    markdown: 'Download Markdown',
+    html: 'Download HTML',
+    saved: 'The policy file is ready.',
+    failed: 'The policy could not be downloaded. Try again.',
+    unavailable: 'This published policy version is no longer available. Return to the policy library.'
+  },
   library: {
     eyebrow: 'Compliance',
     description: 'Policies currently in force and the version history you have acknowledged.',

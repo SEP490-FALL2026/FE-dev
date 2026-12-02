@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { ManagerDepartmentRequests } from '../components/manager-department-requests'
 import { ManagerPageHeader } from '../../shared/components/manager-page-header'
 import { ManagerNeedQueue } from '../components/manager-need-queue'
-import { SpendQueueAiSummary } from '~/features/dashboard/approvals/queue/components/spend-queue-ai-summary'
 
 export function ManagerRequestLookup({
   history,
@@ -18,12 +17,7 @@ export function ManagerRequestLookup({
   return (
     <div className='space-y-5'>
       <ManagerPageHeader title={translate('requests')} icon={ClipboardCheck} />
-      {!history && (
-        <>
-          <ManagerNeedQueue onOpen={onOpen} employeeId={employeeId} />
-          <SpendQueueAiSummary onOpen={onOpen} />
-        </>
-      )}
+      {!history && <ManagerNeedQueue onOpen={onOpen} employeeId={employeeId} />}
       <ManagerDepartmentRequests ended={history} onOpen={onOpen} />
     </div>
   )

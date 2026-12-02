@@ -4,7 +4,6 @@ import { ItPageHeader } from '../../shared/components/it-page-header'
 import { useTranslation } from 'react-i18next'
 import { useItManagedDepartments } from '../../shared/hooks/use-it-managed-departments'
 import { useDepartmentGet } from '~/shared/api/generated/operations/departments/department-get'
-import { useMeGet } from '~/shared/api/generated/operations/me/me-get'
 import { ItQueryState, ItEmpty } from '../../shared/components/it-query-state'
 import { ItPagination } from '../../shared/components/it-pagination'
 import { ItDepartmentCards } from '../../shared/components/it-department-cards'
@@ -14,9 +13,8 @@ export function ItDepartmentSoftwareView() {
   const { t: translate } = useTranslation('itDepartmentSoftware')
   const [params, setParams] = useSearchParams()
   const departmentId = params.get('departmentId') ?? ''
-  const me = useMeGet()
   const page = Math.max(1, Number(params.get('page')) || 1)
-  const { departments: query } = useItManagedDepartments()
+  const { me, departments: query } = useItManagedDepartments()
   const items = query.data ?? []
   const visible = items.slice((page - 1) * 20, page * 20)
   const department = useDepartmentGet(departmentId, { query: { enabled: !!departmentId } })
@@ -37,10 +35,12 @@ export function ItDepartmentSoftwareView() {
             departmentId={departmentId}
             departmentName={department.data.data.name}
             canManage={
-              me.isSuccess &&
-              me.data.data?.roles.includes('IT_ADMIN') === true &&
-              (!department.data.data.itAdmin?.usable ||
-                department.data.data.itAdmin.employeeId === me.data.data.employee.id)
+              !me.isError &&
+              !me.isFetching &&
+              !query.isError &&
+              !query.isFetching &&
+              !department.isFetching &&
+              items.some((item) => item.id === departmentId)
             }
             onBack={() => update('departmentId', '')}
           />

@@ -41,7 +41,7 @@ export function EmployeeReportIssue({ onCreated, onBack }: { onCreated: (id: str
           feedback.markUnknownOutcome()
           return
         }
-        await feedback.onSuccess()
+        await feedback.onSuccess(response)
         if (feedback.isActive()) onCreated(response.data.id)
       },
       onSettled: () => {

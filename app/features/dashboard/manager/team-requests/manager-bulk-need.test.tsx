@@ -11,6 +11,7 @@ import { employeeId, pageResponse, person, planId, requestId } from '../../../..
 import { answerChecklist, checklistBody, policyStepHandlers } from '../../../../../test/fixtures/policy'
 import { ManagerNeedQueue } from './components/manager-need-queue'
 import { submitManagerNeedSelection, type NeedQueueItem } from './hooks/submit-manager-need-selection'
+import { readCrossCheck } from './hooks/need-cross-check'
 
 const otherId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 const ticketId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
@@ -55,6 +56,59 @@ const decision = {
     answers: checklistBody('1.2').answers.map((item) => ({ ...item, answer: 'YES' as const }))
   }
 }
+
+it('keeps cross-check pending ticket items retryable and resends the original selection with confirmations', async () => {
+  const rows = [needItem, second].map((row, index) => ({
+    ...row,
+    ticketRef: { id: ticketId, position: index + 1, itemCount: 2 }
+  })) as NeedQueueItem[]
+  const calls: unknown[] = []
+  server.use(
+    http.post('*/api/v1/request-tickets/:id/need-decisions', async ({ request }) => {
+      const body = (await request.json()) as { confirmations?: unknown[] }
+      calls.push(body)
+      return HttpResponse.json({
+        success: true,
+        data: {
+          results: body.confirmations
+            ? rows.map((row) => ({ requestId: row.requestId, outcome: 'APPROVED', reason: null }))
+            : [
+                {
+                  requestId,
+                  outcome: 'SKIPPED',
+                  reason: 'CROSS_CHECK_UNCONFIRMED',
+                  mismatches: [
+                    {
+                      questionCode: '1.2-08',
+                      factCode: 'SAME_GROUP_HELD',
+                      heldPlanName: 'Existing',
+                      groupName: 'Design'
+                    }
+                  ]
+                },
+                { requestId: otherId, outcome: 'SKIPPED', reason: 'CROSS_CHECK_PENDING' }
+              ]
+        }
+      })
+    })
+  )
+  const settled = new Set<string>()
+  let mismatch: ReturnType<typeof readCrossCheck> = null
+  try {
+    await submitManagerNeedSelection(rows, decision, managerId, settled, vi.fn())
+  } catch (error) {
+    mismatch = readCrossCheck(error)
+  }
+  expect(mismatch).toHaveLength(1)
+  expect(settled.size).toBe(0)
+  await submitManagerNeedSelection(rows, { ...decision, confirmations: mismatch! }, managerId, settled, vi.fn())
+  expect(calls[1]).toEqual({
+    ...decision,
+    requestIds: [requestId, otherId],
+    confirmations: [{ requestId, questionCode: '1.2-08' }]
+  })
+  expect(settled.size).toBe(2)
+})
 
 it('removes the empty approval column and exposes selection plus a policy-gated bulk action', async () => {
   mount()

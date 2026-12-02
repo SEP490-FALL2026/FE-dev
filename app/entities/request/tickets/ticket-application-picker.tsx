@@ -8,11 +8,13 @@ import { SearchableSelect } from '~/shared/ui/searchable-select'
 export function TicketApplicationPicker({
   value,
   onChange,
-  disabled
+  disabled,
+  paidOnly = true
 }: {
   value: RequestableApplicationPageResponseDtoDataItemsItem | null
   onChange: (value: RequestableApplicationPageResponseDtoDataItemsItem | null) => void
   disabled: boolean
+  paidOnly?: boolean
 }) {
   const { t } = useTranslation('requestFlow')
   const [search, setSearch] = useState('')
@@ -32,7 +34,8 @@ export function TicketApplicationPicker({
     getNextPageParam: (last) =>
       last.pagination.page < last.pagination.totalPages ? last.pagination.page + 1 : undefined
   })
-  const applications = query.data?.pages.flatMap((page) => page.items).filter((item) => item.costsMoney) ?? []
+  const applications =
+    query.data?.pages.flatMap((page) => page.items).filter((item) => !paidOnly || item.costsMoney) ?? []
   return (
     <div className='min-w-0 space-y-2'>
       <p className='text-sm font-medium'>{t('ticket.application')}</p>

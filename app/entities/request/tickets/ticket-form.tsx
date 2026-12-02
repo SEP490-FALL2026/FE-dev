@@ -7,6 +7,7 @@ import { toast } from 'sonner'
 import { recordAdminRetryDelay, useAdminRetryDelay } from '~/shared/lib/use-retry-delay'
 import type { TicketSubmitBodyDtoItemsItem } from '~/shared/api/generated/model/request-tickets'
 import { requestTicketSubmit } from '~/shared/api/generated/operations/request-tickets/request-ticket-submit'
+import { getMeAccessRequestListQueryOptions } from '~/shared/api/generated/operations/me/me-access-request-list'
 import { refreshTicket } from './ticket-queries'
 import { requestContractErrorKey } from '../request-contract-errors'
 import { TicketItemFields } from './ticket-item-fields'
@@ -17,11 +18,15 @@ const emptyItem = (): TicketSubmitBodyDtoItemsItem => ({ planId: '', businessRea
 export function TicketForm({
   onCreated,
   onBusyChange,
-  onDirty
+  onDirty,
+  disabled = false,
+  onReview
 }: {
   onCreated: (id: string) => void
   onBusyChange?: (busy: boolean) => void
   onDirty?: () => void
+  disabled?: boolean
+  onReview?: () => void
 }) {
   const { t } = useTranslation('requestFlow')
   const client = useQueryClient()
@@ -42,6 +47,9 @@ export function TicketForm({
     onSuccess: async (response) => {
       if (!response.data?.ticket.id) {
         setUncertain(true)
+        await client
+          .fetchQuery({ ...getMeAccessRequestListQueryOptions({ page: 1, pageSize: 100 }), retry: false, staleTime: 0 })
+          .catch(() => undefined)
         toast.error(t('ticket.unknown'), { id: 'request-ticket-create' })
         return
       }
@@ -55,10 +63,13 @@ export function TicketForm({
       toast.success(t('ticket.created'), { id: 'request-ticket-create' })
       onCreated(response.data.ticket.id)
     },
-    onError: (error) => {
+    onError: async (error) => {
       recordAdminRetryDelay(client, error)
       if (axios.isAxiosError(error) && (!error.response || error.response.status >= 500)) {
         setUncertain(true)
+        await client
+          .fetchQuery({ ...getMeAccessRequestListQueryOptions({ page: 1, pageSize: 100 }), retry: false, staleTime: 0 })
+          .catch(() => undefined)
         toast.error(t('ticket.unknown'), { id: 'request-ticket-create' })
         return
       }
@@ -80,7 +91,7 @@ export function TicketForm({
       onBusyChange?.(false)
     }
   })
-  const blocked = mutation.isPending || uncertain || retrySeconds > 0
+  const blocked = disabled || mutation.isPending || uncertain || retrySeconds > 0
   const changeRows = (next: typeof rows) => {
     setRows(next)
     setErrors({})
@@ -187,7 +198,11 @@ export function TicketForm({
         {uncertain && (
           <div role='status' className='space-y-2 text-sm'>
             <p>{t('ticket.unknown')}</p>
-            <button type='button' className={ticketButtonClass} onClick={() => window.location.reload()}>
+            <button
+              type='button'
+              className={ticketButtonClass}
+              onClick={() => (onReview ? onReview() : window.location.reload())}
+            >
               {t('ticket.reload')}
             </button>
           </div>

@@ -79,7 +79,7 @@ it('shows an empty state without restoring demo queue rows', async () => {
     headers: {},
     data: { success: true, data: { items: [], pagination: { ...pagination, totalItems: 0, totalPages: 0 } } }
   }))
-  expect(await screen.findByText('No matching records.')).toBeInTheDocument()
+  expect(await screen.findByText('No request is waiting for your spend decision')).toBeInTheDocument()
   expect(screen.queryByText('REQ-2026-089')).not.toBeInTheDocument()
 })
 
@@ -91,7 +91,7 @@ it('shows a recoverable network error without demo fallback', async () => {
   expect(screen.queryByText('REQ-2026-089')).not.toBeInTheDocument()
 })
 
-it('keeps the queue compact and carries the batch into the request detail', async () => {
+it('keeps the queue compact and opens the request detail', async () => {
   const batchId = '81000000-0000-4000-8000-000000000001'
   const onSelectTab = vi.fn()
   setup(
@@ -110,10 +110,10 @@ it('keeps the queue compact and carries the batch into the request detail', asyn
   expect(screen.queryByRole('columnheader', { name: 'Opened' })).not.toBeInTheDocument()
   expect(screen.queryByText('Open by ID')).not.toBeInTheDocument()
   fireEvent.click(screen.getAllByRole('button', { name: 'View details' })[0])
-  expect(onSelectTab).toHaveBeenCalledWith('request', { id: item.requestId, batch: batchId })
+  expect(onSelectTab).toHaveBeenCalledWith('request', { id: item.requestId })
 })
 
-it('groups one-step items from a ticket and opens the ticket', async () => {
+it('groups one-step items from a ticket and opens the first request', async () => {
   const ticketId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
   const onSelectTab = vi.fn()
   const entries = [
@@ -138,74 +138,72 @@ it('groups one-step items from a ticket and opens the ticket', async () => {
     onSelectTab
   )
   expect((await screen.findAllByText('Live application, Second app')).length).toBeGreaterThan(0)
+  expect(screen.getAllByText(/18,014,398,509,481,986\.50/)).toHaveLength(2)
+  expect(screen.getAllByText('Within budget')).toHaveLength(2)
   fireEvent.click(screen.getAllByRole('button', { name: 'View details' })[0])
-  expect(onSelectTab).toHaveBeenCalledWith('request', { ticketId })
+  expect(onSelectTab).toHaveBeenCalledWith('request', { id: item.requestId })
 })
 
-const needItem = {
-  requestId: '12345678-1234-4234-8234-123456789012',
-  stepId: 'need-step',
-  stepKind: 'NEED',
-  deciderRole: 'SPENDING_APPROVER',
-  type: 'GROUP_GRANT',
-  openedAt: '2026-11-01T00:00:00Z',
-  assignedAt: '2026-11-01T00:00:00Z',
-  slaWorkingDays: 3,
-  dueOn: '2026-11-05',
-  plan: { planId: 'plan', planName: 'Team', applicationName: 'Need application' },
-  softwareName: null,
-  requester: { employeeId: 'head', employeeCode: 'H01', fullName: 'Department head' },
-  beneficiary: null,
-  lineCount: 1,
-  department: { id: 'dept', code: 'ENG', name: 'Engineering' },
-  businessReasonExcerpt: 'Project',
-  termMonths: 12,
-  pricing: { status: 'PRICED', amount: { amount: '120.00', currency: 'USD' } },
-  samePersonAsSpend: false
-}
-
-function bothQueues(): AxiosAdapter {
-  return async (config) => {
-    calls.push(config)
-    const isNeed = config.url?.endsWith('/need-decisions') ?? false
-    const total = isNeed ? 5 : 37
-    return {
-      config,
-      status: 200,
-      statusText: 'OK',
-      headers: {},
-      data: {
-        success: true,
-        data: {
-          items: isNeed ? [needItem] : [item],
-          pagination: { page: config.params?.page ?? 1, pageSize: 20, totalItems: total, totalPages: 2 }
-        }
-      }
+it('does not invent a total or a common budget status for incomplete or different ticket items', async () => {
+  const ticketId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+  const entries = [
+    { ...item, ticketRef: { id: ticketId, position: 1, itemCount: 3 }, routing: { mode: 'ONE_STEP' } },
+    {
+      ...item,
+      requestId: 'another-request',
+      stepId: 'step-2',
+      ticketRef: { id: ticketId, position: 2, itemCount: 3 },
+      routing: { mode: 'ONE_STEP' },
+      primaryCode: 'BUDGET_NOT_OK'
     }
+  ]
+  setup(async (config) => ({
+    config,
+    status: 200,
+    statusText: 'OK',
+    headers: {},
+    data: { success: true, data: { items: entries, pagination } }
+  }))
+  expect(await screen.findAllByText('Total unavailable')).toHaveLength(2)
+  expect(screen.getAllByText('Different statuses')).toHaveLength(2)
+})
+
+it.each([
+  {
+    language: 'en',
+    title: 'Spend approval queue',
+    description: 'Review and decide each request waiting for spend approval.'
+  },
+  {
+    language: 'vi',
+    title: 'Hàng đợi duyệt chi',
+    description: 'Xem xét và quyết định chi cho từng yêu cầu đang chờ duyệt.'
   }
-}
-
-it('shows both lists with server totals and switches through the URL', async () => {
-  const onSelectTab = vi.fn()
-  setup(bothQueues(), onSelectTab)
-  expect(await screen.findByRole('button', { name: /^Spend decisions\s*37$/ })).toHaveAttribute('aria-pressed', 'true')
-  expect(await screen.findByRole('button', { name: /^Department heads' requests\s*5$/ })).toHaveAttribute(
-    'aria-pressed',
-    'false'
-  )
-  fireEvent.click(screen.getByRole('button', { name: /Department heads' requests/ }))
-  expect(onSelectTab).toHaveBeenCalledWith('queue', { list: 'need' })
-})
-
-it('lists need confirmations on the server and opens the need detail', async () => {
-  const onSelectTab = vi.fn()
-  setup(bothQueues(), onSelectTab, '/?tab=queue&list=need')
-  expect((await screen.findAllByText('Need application')).length).toBeGreaterThan(0)
-  expect(screen.queryByText('Live application')).not.toBeInTheDocument()
-  fireEvent.click(screen.getAllByRole('button', { name: 'View details' })[0])
-  expect(onSelectTab).toHaveBeenCalledWith('need', { id: needItem.requestId })
-  fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
-  await waitFor(() =>
-    expect(calls.some((config) => config.url?.endsWith('/need-decisions') && config.params?.page === 2)).toBe(true)
-  )
-})
+] as const)(
+  'keeps only the request queue in $language, including old queue links',
+  async ({ language, title, description }) => {
+    await setAppLanguage(language, false)
+    setup(
+      async (config) => {
+        calls.push(config)
+        return {
+          config,
+          status: 200,
+          statusText: 'OK',
+          headers: {},
+          data: { success: true, data: { items: [item], pagination } }
+        }
+      },
+      vi.fn(),
+      '/?tab=queue&list=need'
+    )
+    expect((await screen.findAllByText('Live application')).length).toBeGreaterThan(0)
+    expect(screen.getByRole('heading', { name: title })).toBeInTheDocument()
+    expect(screen.getByText(description)).toBeInTheDocument()
+    expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument()
+    expect(screen.queryByText(/^(By batch|Theo đợt|By request|Theo yêu cầu)$/)).not.toBeInTheDocument()
+    expect(calls.length).toBeGreaterThan(0)
+    expect(calls.every((config) => config.url?.endsWith('/spend-approvals'))).toBe(true)
+  }
+)

@@ -1,6 +1,9 @@
+import { NEED_RESULT_REASON } from '../enums/decision-analysis'
+import { ManagerCrossCheck } from './manager-cross-check'
+import { readCrossCheck, type CrossCheckMismatch } from '../hooks/need-cross-check'
+import type { NeedSelectionBody } from '../hooks/submit-manager-need-selection'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { NeedDecisionBodyDto } from '~/shared/api/generated/model/access-requests'
 import { getNeedDecisionListQueryKey } from '~/shared/api/generated/operations/need-decisions/need-decision-list'
 import { PolicyChecklist, useChecklistNoReason } from '~/entities/policy/components/policy-checklist'
 import { usePolicyChecklist } from '~/entities/policy/hooks/use-policy-checklist'
@@ -32,11 +35,13 @@ export function ManagerNeedSelectionDialog({
   const { t: flow } = useTranslation('requestFlow')
   const [choice, setChoice] = useState<ManagerDecisionChoice>({ decision: '', reason: '' })
   const [results, setResults] = useState<Record<string, NeedSelectionResult>>({})
+  const [mismatches, setMismatches] = useState<CrossCheckMismatch[] | null>(null)
+  const [submitted, setSubmitted] = useState<NeedSelectionBody | null>(null)
   const settled = useRef(new Set<string>())
   const checklist = usePolicyChecklist(POLICY_STEP.NEED_REVIEW)
   const noReason = useChecklistNoReason(checklist)
   const action = useManagerAction({
-    mutationFn: (body: NeedDecisionBodyDto) =>
+    mutationFn: (body: NeedSelectionBody) =>
       submitManagerNeedSelection(rows, body, employeeId, settled.current, (result) =>
         setResults((previous) => ({ ...previous, [result.requestId]: result }))
       ),
@@ -47,12 +52,22 @@ export function ManagerNeedSelectionDialog({
       Object.values(results).some((item) => item.outcome === OUTCOME.RETRYABLE || item.outcome === OUTCOME.SKIPPED)
         ? 'warning'
         : 'success',
+    handleExpectedError: (error) => {
+      const items = readCrossCheck(error)
+      if (!items) return false
+      setMismatches(items)
+      return true
+    },
     onError: (error) => {
       if (isPolicyVersionChanged(error)) checklist.reload()
     }
   })
   const remaining = rows.filter(
-    (row) => !results[row.requestId]?.outcome || results[row.requestId]?.outcome === OUTCOME.RETRYABLE
+    (row) =>
+      !results[row.requestId]?.outcome ||
+      results[row.requestId]?.outcome === OUTCOME.RETRYABLE ||
+      results[row.requestId]?.reason === NEED_RESULT_REASON.CROSS_CHECK_UNCONFIRMED ||
+      results[row.requestId]?.reason === NEED_RESULT_REASON.CROSS_CHECK_PENDING
   )
   const reason = choice.reason.trim() || noReason
   const ready =
@@ -60,6 +75,27 @@ export function ManagerNeedSelectionDialog({
     !!checklist.body &&
     !(choice.decision === NEED_DECISION.APPROVE && checklist.hasNo) &&
     (choice.decision === NEED_DECISION.APPROVE || !!reason)
+  if (mismatches && submitted)
+    return (
+      <ManagerCrossCheck
+        key={JSON.stringify(mismatches)}
+        items={mismatches}
+        busy={action.isPending}
+        onClose={() => setMismatches(null)}
+        onConfirm={(notes) => {
+          const body = submitted
+          if (!body || action.blocked || !checklist.matches(body.checklist)) return
+          setMismatches(null)
+          action.mutate({
+            ...body,
+            confirmations: mismatches.map((item, index) => ({
+              ...item,
+              ...(notes[index].trim() ? { note: notes[index].trim() } : {})
+            }))
+          })
+        }}
+      />
+    )
   return (
     <Dialog
       presentation='sheet'
@@ -74,11 +110,13 @@ export function ManagerNeedSelectionDialog({
         onSubmit={(event) => {
           event.preventDefault()
           if (!ready || !choice.decision || !checklist.body || action.blocked || !remaining.length) return
-          action.mutate({
+          const body: NeedSelectionBody = {
             decision: choice.decision,
             checklist: checklist.body,
             ...(choice.decision !== NEED_DECISION.APPROVE ? { reason } : {})
-          })
+          }
+          setSubmitted(body)
+          action.mutate(body)
         }}
       >
         <ul className='divide-y divide-border/60'>

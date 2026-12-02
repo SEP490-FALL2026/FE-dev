@@ -50,6 +50,32 @@ function mount() {
   )
 }
 
+it('shows one checkbox and an exact total for a complete ticket', async () => {
+  server.use(
+    http.get('*/api/v1/spend-queue', () =>
+      HttpResponse.json(
+        pageResponse([
+          {
+            ...queueItem,
+            amount: { amount: '180000', currency: 'VND' },
+            ticketRef: { id: otherId, position: 1, itemCount: 2 }
+          },
+          {
+            ...queueItem,
+            requestId: otherId,
+            plan: { ...queueItem.plan, applicationName: 'Editor' },
+            amount: { amount: '100000', currency: 'VND' },
+            ticketRef: { id: otherId, position: 2, itemCount: 2 }
+          }
+        ])
+      )
+    )
+  )
+  mount()
+  const grouped = await screen.findByRole('checkbox', { name: 'Test Software, Editor' })
+  expect(within(grouped.closest('tr')!).getByText(/280,000/)).toBeInTheDocument()
+})
+
 it('requires a reply and submits it together with the reserve confirmation and current checklist', async () => {
   mount()
   fireEvent.click(await screen.findByRole('checkbox', { name: 'Test Software' }))
@@ -108,8 +134,9 @@ it('reports a stopped item separately and preserves it for another submission', 
     })
   )
   mount()
-  fireEvent.click(await screen.findByRole('checkbox', { name: 'Test Software' }))
-  fireEvent.click(screen.getByRole('checkbox', { name: 'Editor' }))
+  const groupedItems = await screen.findByRole('checkbox', { name: 'Test Software, Editor' })
+  expect(within(groupedItems.closest('tr')!).getByText('Total unavailable')).toBeInTheDocument()
+  fireEvent.click(groupedItems)
   fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
   const dialog = await screen.findByRole('dialog')
   fireEvent.change(within(dialog).getByRole('textbox', { name: /Reply to the reviewer/ }), {

@@ -18,7 +18,10 @@ import { AssessmentStatus } from '../enums/assessment-status'
 import { AssessmentClassification } from '../enums/assessment-classification'
 import { AssessmentStepState } from '../enums/assessment-step-state'
 import { canCompleteAssessment } from '../hooks/assessment-gates'
+import { useItWorkAccess } from '../../shared/hooks/use-it-work-access'
 import type { ItAdminTabKey } from '../../it-admin-nav'
+import { TicketReference } from '~/entities/request/tickets/ticket-reference'
+import { RequestReply } from '~/entities/request/tickets/request-reply'
 
 export function ItShadowItView({
   onSelectTab,
@@ -97,9 +100,10 @@ function AssessmentDetail({
   const query = useAccessRequestAssessmentGet(id)
   const me = useMeGet()
   const requestQuery = useAccessRequestGet(id)
-  const requestData = requestQuery.data?.data
+  const requestData = !requestQuery.isError ? requestQuery.data?.data : undefined
   const request = requestData && 'request' in requestData ? requestData.request : undefined
   const employeeId = me.data?.data?.employee?.id
+  const access = useItWorkAccess(request?.department?.id)
   const independent =
     request &&
     !requestQuery.isError &&
@@ -111,6 +115,7 @@ function AssessmentDetail({
   const [internalOpen, setInternalOpen] = useState(false)
   const item = query.data?.data?.assessment
   const authorized =
+    access.canAct &&
     (queueAllowsAction === true || (queueAllowsAction === undefined && !!independent)) &&
     !me.isError &&
     (me.data?.data?.roles.includes('IT_ADMIN') ?? false)
@@ -119,12 +124,20 @@ function AssessmentDetail({
     !query.isFetching &&
     item?.status === AssessmentStatus.DRAFT &&
     item.step?.state === AssessmentStepState.PENDING
-  if (item && mode === 'save') return <AssessmentDialog item={item} mode={mode} onClose={() => setMode(null)} />
-  if (item && internalOpen) return <InternalRegistrationDialog item={item} onClose={() => setInternalOpen(false)} />
+  if (item && mode === 'save')
+    return (
+      <AssessmentDialog item={item} request={request} mode={mode} canAct={editable} onClose={() => setMode(null)} />
+    )
+  if (item && internalOpen)
+    return <InternalRegistrationDialog item={item} canAct={editable} onClose={() => setInternalOpen(false)} />
   return (
     <ItQueryState query={query}>
       {item ? (
         <div className='space-y-4'>
+          <ItQueryState query={requestQuery}>
+            <TicketReference reference={request?.ticketRef} />
+            <RequestReply reply={request?.latestReply} />
+          </ItQueryState>
           {request && <RequestProgressPanel id={id} state={request.state} />}
           <div className='soft-panel flex flex-wrap items-center justify-between gap-3 p-4'>
             <div className='min-w-0'>
@@ -219,7 +232,15 @@ function AssessmentDetail({
               </button>
             )}
           </div>
-          {mode && <AssessmentDialog item={item} mode={mode} onClose={() => setMode(null)} />}
+          {mode && (
+            <AssessmentDialog
+              item={item}
+              request={request}
+              mode={mode}
+              canAct={editable}
+              onClose={() => setMode(null)}
+            />
+          )}
         </div>
       ) : (
         <ItEmpty />

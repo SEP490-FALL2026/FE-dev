@@ -85,6 +85,7 @@ function setup(authorized = true, initialTaskId: string | undefined = 'task-1') 
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
   client.setQueryData(getMeGetQueryKey(), {
     success: true,
+    messageText: null,
     data: {
       managerScope: null,
       appUserId: 'it-1',
@@ -113,11 +114,13 @@ beforeEach(async () => {
   } as never)
   vi.mocked(api.provisioningTaskList).mockResolvedValue({
     success: true,
+    messageText: null,
     message: 'TASK.LISTED',
     data: { items: [], pagination: { page: 1, pageSize: 20, totalItems: 0, totalPages: 0 } }
   })
   vi.mocked(api.provisioningTaskGet).mockResolvedValue({
     success: true,
+    messageText: null,
     message: 'TASK.FOUND',
     data: { task }
   } as Awaited<ReturnType<typeof api.provisioningTaskGet>>)
@@ -129,6 +132,7 @@ describe('Provisioning API integration', () => {
   ])('keeps a task outside the acting scope readable without write actions: %j', async (scope) => {
     vi.mocked(api.provisioningTaskGet).mockResolvedValue({
       success: true,
+      messageText: null,
       message: 'TASK.FOUND',
       data: { task: { ...task, ...scope, status: 'QUEUED' } }
     })
@@ -145,6 +149,7 @@ describe('Provisioning API integration', () => {
   it('shows task status without the manual channel in the queue', async () => {
     vi.mocked(api.provisioningTaskList).mockResolvedValue({
       success: true,
+      messageText: null,
       message: 'TASK.LISTED',
       data: {
         items: [{ ...task, kind: 'REVOKE' }],
@@ -160,6 +165,7 @@ describe('Provisioning API integration', () => {
   it('hides technical fields and does not offer another claim on a revocation held by the current admin', async () => {
     vi.mocked(api.provisioningTaskGet).mockResolvedValue({
       success: true,
+      messageText: null,
       message: 'TASK.FOUND',
       data: { task: { ...task, kind: 'REVOKE' } }
     })
@@ -172,6 +178,7 @@ describe('Provisioning API integration', () => {
   it('still permits taking over a revocation held by another admin', async () => {
     vi.mocked(api.provisioningTaskGet).mockResolvedValue({
       success: true,
+      messageText: null,
       message: 'TASK.FOUND',
       data: { task: { ...task, kind: 'REVOKE', claimedBy: 'other-admin' } }
     })
@@ -183,12 +190,13 @@ describe('Provisioning API integration', () => {
     let currentTask: TaskResponseDtoDataTask = { ...task, kind: 'REVOKE', status: 'QUEUED', claimedBy: null }
     vi.mocked(api.provisioningTaskGet).mockImplementation(async () => ({
       success: true,
+      messageText: null,
       message: 'TASK.FOUND',
       data: { task: currentTask }
     }))
     vi.mocked(api.provisioningTaskClaim).mockImplementation(async () => {
       currentTask = { ...currentTask, status: 'IN_PROGRESS', claimedBy: 'it-1' }
-      return { success: true, message: 'TASK.CLAIMED', data: { task: currentTask } }
+      return { success: true, messageText: null, message: 'TASK.CLAIMED', data: { task: currentTask } }
     })
     setup()
     fireEvent.click(await screen.findByRole('button', { name: 'Claim task' }))
@@ -201,6 +209,7 @@ describe('Provisioning API integration', () => {
   it('explains when a revocation waiting for its grace period can be claimed', async () => {
     vi.mocked(api.provisioningTaskGet).mockResolvedValue({
       success: true,
+      messageText: null,
       message: 'TASK.FOUND',
       data: { task: { ...task, kind: 'REVOKE', status: 'QUEUED', claimableNow: false, notBefore: '2026-12-15' } }
     })
@@ -211,10 +220,16 @@ describe('Provisioning API integration', () => {
   it('requires selecting a masked available key when completing a K4 grant', async () => {
     vi.mocked(api.provisioningTaskGet).mockResolvedValue({
       success: true,
+      messageText: null,
       message: 'TASK.FOUND',
       data: { task: { ...task, subscriptionId: 'sub-1', plan: { ...task.plan!, provisioningType: 'K4' } } }
     })
-    vi.mocked(api.provisioningTaskComplete).mockResolvedValue({ success: true, message: 'TASK.COMPLETED', data: null })
+    vi.mocked(api.provisioningTaskComplete).mockResolvedValue({
+      success: true,
+      messageText: null,
+      message: 'TASK.COMPLETED',
+      data: null
+    })
     setup()
     fireEvent.click(await screen.findByRole('button', { name: 'Complete grant' }))
     fireEvent.change(screen.getByLabelText('Evidence'), { target: { value: 'Access granted' } })
@@ -233,11 +248,13 @@ describe('Provisioning API integration', () => {
   it('records key withdrawal with its reason for a K4 revocation', async () => {
     vi.mocked(api.provisioningTaskGet).mockResolvedValue({
       success: true,
+      messageText: null,
       message: 'TASK.FOUND',
       data: { task: { ...task, kind: 'REVOKE', claimableNow: true, plan: { ...task.plan!, provisioningType: 'K4' } } }
     })
     vi.mocked(api.provisioningTaskCompleteRevocation).mockResolvedValue({
       success: true,
+      messageText: null,
       message: 'TASK.COMPLETED',
       data: null
     })
@@ -268,6 +285,7 @@ describe('Provisioning API integration', () => {
   it('requires claiming work held by another administrator before completion', async () => {
     vi.mocked(api.provisioningTaskGet).mockResolvedValue({
       success: true,
+      messageText: null,
       message: 'TASK.FOUND',
       data: { task: { ...task, claimedBy: 'other-admin' } }
     })
@@ -278,11 +296,13 @@ describe('Provisioning API integration', () => {
   it('records K2 already-gone revocation with a note instead of grant evidence', async () => {
     vi.mocked(api.provisioningTaskGet).mockResolvedValue({
       success: true,
+      messageText: null,
       message: 'TASK.FOUND',
       data: { task: { ...task, kind: 'REVOKE' } }
     })
     vi.mocked(api.provisioningTaskCompleteRevocation).mockResolvedValue({
       success: true,
+      messageText: null,
       message: 'TASK.COMPLETED',
       data: null
     })
@@ -306,6 +326,7 @@ describe('Provisioning API integration', () => {
   it('sends a Drive evidence link for a departure revocation', async () => {
     vi.mocked(api.provisioningTaskGet).mockResolvedValue({
       success: true,
+      messageText: null,
       message: 'TASK.FOUND',
       data: {
         task: {
@@ -317,6 +338,7 @@ describe('Provisioning API integration', () => {
     })
     vi.mocked(api.provisioningTaskCompleteRevocation).mockResolvedValue({
       success: true,
+      messageText: null,
       message: 'TASK.COMPLETED',
       data: null
     })
@@ -338,6 +360,7 @@ describe('Provisioning API integration', () => {
   it('also sends the evidence link and required note when a departing employee account is already gone', async () => {
     vi.mocked(api.provisioningTaskGet).mockResolvedValue({
       success: true,
+      messageText: null,
       message: 'TASK.FOUND',
       data: {
         task: {
@@ -349,6 +372,7 @@ describe('Provisioning API integration', () => {
     })
     vi.mocked(api.provisioningTaskCompleteRevocation).mockResolvedValue({
       success: true,
+      messageText: null,
       message: 'TASK.COMPLETED',
       data: null
     })
@@ -373,11 +397,13 @@ describe('Provisioning API integration', () => {
   it('sends the account-removed result with evidence for K2', async () => {
     vi.mocked(api.provisioningTaskGet).mockResolvedValue({
       success: true,
+      messageText: null,
       message: 'TASK.FOUND',
       data: { task: { ...task, kind: 'REVOKE' } }
     })
     vi.mocked(api.provisioningTaskCompleteRevocation).mockResolvedValue({
       success: true,
+      messageText: null,
       message: 'TASK.COMPLETED',
       data: null
     })
@@ -405,7 +431,12 @@ describe('Provisioning API integration', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
   it('loads a linked task and sends entered evidence only after confirmation', async () => {
-    vi.mocked(api.provisioningTaskComplete).mockResolvedValue({ success: true, message: 'TASK.COMPLETED', data: null })
+    vi.mocked(api.provisioningTaskComplete).mockResolvedValue({
+      success: true,
+      messageText: null,
+      message: 'TASK.COMPLETED',
+      data: null
+    })
     setup()
     expect(await screen.findByText('employee@example.org')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Complete grant' }))
@@ -421,6 +452,7 @@ describe('Provisioning API integration', () => {
   it('only exposes failure decisions permitted by the server', async () => {
     vi.mocked(api.provisioningTaskGet).mockResolvedValue({
       success: true,
+      messageText: null,
       message: 'TASK.FOUND',
       data: { task: { ...task, status: 'FAILED', availableDecisions: ['HAND_OFF'] } }
     } as Awaited<ReturnType<typeof api.provisioningTaskGet>>)

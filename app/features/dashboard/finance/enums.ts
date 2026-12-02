@@ -23,6 +23,12 @@ export const FINANCE_TAB_KEYS = [
   'cost-analysis',
   'period-report',
   'cost-centers',
+  'budget-adjustments',
+  'seat-charges',
+  'out-of-process',
+  'vendor-tax',
+  'budget-parameters',
+  'policies',
   'request-monitor',
   'purchase-invoices',
   'invoice-discrepancies'

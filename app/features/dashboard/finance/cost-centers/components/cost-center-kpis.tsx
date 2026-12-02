@@ -111,14 +111,14 @@ export function CostCenterKpis({
       />
       <KpiCard
         label={translate('kpis.base')}
-        value={full(totals.base)}
+        value={full(totals.effectiveBudget.base)}
         caption={translate('kpis.baseCaption')}
         icon={Layers}
         tone='base'
       />
       <KpiCard
         label={translate('kpis.reserve')}
-        value={full(totals.reserve)}
+        value={full(totals.effectiveBudget.reserve)}
         caption={translate('kpis.reserveCaption')}
         icon={ShieldCheck}
         tone='reserve'

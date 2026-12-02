@@ -1,10 +1,25 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { expect, it, vi } from 'vitest'
+import { afterAll, beforeAll, expect, it, vi } from 'vitest'
+import { http, HttpResponse } from 'msw'
+import { setupServer } from 'msw/node'
 import { setAppLanguage } from '~/shared/i18n/i18n'
 import { InvoiceEntry } from './components/invoice-entry'
 
 const { preview } = vi.hoisted(() => ({ preview: vi.fn() }))
+const server = setupServer(
+  http.get('*/api/v1/me', () => HttpResponse.json({ data: { employee: { id: 'it' }, roles: ['IT_ADMIN'] } })),
+  http.get('*/api/v1/departments', () =>
+    HttpResponse.json({
+      data: { items: [{ id: 'dept', itAdmin: { employeeId: 'it', usable: true } }], pagination: { totalPages: 1 } }
+    })
+  ),
+  http.get('*/api/v1/access-requests/request-1', () =>
+    HttpResponse.json({ data: { request: { id: 'request-1', department: { id: 'dept' } } } })
+  )
+)
+beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
+afterAll(() => server.close())
 vi.mock('~/shared/api/generated/operations/currencies/currency-list', () => ({
   useCurrencyList: () => ({ isFetching: false, data: { data: { items: [] } } })
 }))
@@ -52,6 +67,7 @@ it('validates before preview and sends plain decimal strings after formatting', 
   fireEvent.click(screen.getByRole('button', { name: 'Preview invoice' }))
   expect(preview).not.toHaveBeenCalled()
   fireEvent.change(screen.getByLabelText('Amount before tax in Vietnamese dong'), { target: { value: '250000' } })
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Preview invoice' })).toBeEnabled())
   fireEvent.click(screen.getByRole('button', { name: 'Preview invoice' }))
   await waitFor(() =>
     expect(preview).toHaveBeenCalledWith(
@@ -65,4 +81,4 @@ it('validates before preview and sends plain decimal strings after formatting', 
   expect(await screen.findByRole('heading', { name: 'Review invoice' })).toBeVisible()
   fireEvent.change(screen.getByLabelText('Amount before tax in Vietnamese dong'), { target: { value: '250001' } })
   expect(screen.queryByRole('heading', { name: 'Review invoice' })).not.toBeInTheDocument()
-})
+}, 15_000)

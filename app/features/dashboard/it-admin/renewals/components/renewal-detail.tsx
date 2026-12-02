@@ -6,6 +6,8 @@ import { ItQueryState, ItEmpty } from '../../shared/components/it-query-state'
 import { itButtonClass, itPrimaryClass } from '../../shared/components/it-form'
 import { RenewalOutcomeDialog } from './renewal-outcome-dialog'
 import { RenewalState } from '../enums/renewal-state'
+import { RenewalSeatRanking } from './renewal-seat-ranking'
+import { ItDetailDialog } from '../../shared/components/it-detail-dialog'
 
 export function RenewalDetail({ id, onBack }: { id: string; onBack: () => void }) {
   const { t: translate } = useTranslation('itRenewals')
@@ -13,6 +15,7 @@ export function RenewalDetail({ id, onBack }: { id: string; onBack: () => void }
   const query = useSubscriptionRenewalGet(id)
   const item = query.data?.data?.renewal
   const [outcomeOpen, setOutcomeOpen] = useState(false)
+  const [rankingOpen, setRankingOpen] = useState(false)
   if (outcomeOpen && item) return <RenewalOutcomeDialog renewal={item} onClose={() => setOutcomeOpen(false)} />
 
   return (
@@ -70,6 +73,32 @@ export function RenewalDetail({ id, onBack }: { id: string; onBack: () => void }
                 <dd className='mt-1 font-mono text-sm tabular-nums'>{formatNumber(item.period.seatsInUse)}</dd>
               </div>
             </dl>
+            <p className='text-sm text-muted-foreground'>
+              {translate(item.period.autoRenew ? 'autoRenewEnabled' : 'autoRenewDisabled')}
+            </p>
+            {item.lines?.length > 0 && (
+              <section className='space-y-2'>
+                {item.lines.map((line) => (
+                  <div
+                    key={line.subscriptionLineId}
+                    className='flex flex-wrap justify-between gap-3 rounded-md border border-border p-3 text-sm'
+                  >
+                    <span>{line.plan.name}</span>
+                    <span className='text-right font-mono tabular-nums'>
+                      {translate('target')}: {formatNumber(line.target)}
+                    </span>
+                  </div>
+                ))}
+              </section>
+            )}
+            <button type='button' className={itButtonClass} onClick={() => setRankingOpen(true)}>
+              {translate('ranking')}
+            </button>
+            {rankingOpen && (
+              <ItDetailDialog title={translate('ranking')} onClose={() => setRankingOpen(false)}>
+                <RenewalSeatRanking id={id} />
+              </ItDetailDialog>
+            )}
             {item.waitingReason && (
               <p className='text-sm text-muted-foreground'>
                 {translate('waitingReason')}:{' '}

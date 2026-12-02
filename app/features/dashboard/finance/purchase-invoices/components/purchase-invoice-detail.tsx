@@ -26,6 +26,7 @@ import { formatMoney } from '../../shared/finance-money'
 import { invoiceLabelText, invoiceSpend } from '../invoice-label'
 import { useDocumentLink } from '../hooks/use-document-link'
 import { usePurchasesFeedback } from '../hooks/use-purchases-feedback'
+import { PurchaseInvoiceReconciliation } from './purchase-invoice-reconciliation'
 
 interface Props {
   id: string
@@ -115,6 +116,7 @@ export function PurchaseInvoiceDetail({ id, onBack, onOpenInvoice, onOpenRequest
                   {invoice.resubmittedAsId ? translate('invoice.resubmitted') : translate('invoice.notResubmitted')}
                 </p>
               )}
+              {invoice.state === 'SUBMITTED' && <PurchaseInvoiceReconciliation key={id} id={id} />}
               <FinanceSection title={translate('ui.amounts')}>
                 <FinanceStatGrid columns={4}>
                   <FinanceStat

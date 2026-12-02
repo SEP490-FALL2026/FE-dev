@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+﻿import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { http, HttpResponse } from 'msw'
@@ -170,6 +170,35 @@ it('shows the rejection reason under the business reason and labels the affected
   expect(within(rejection).getByText('Not needed')).toBeInTheDocument()
   expect(screen.getAllByRole('heading', { name: 'Processing timeline' })).toHaveLength(1)
 })
+it('shows a shared rejection reason once when every item has the same reason', async () => {
+  server.use(
+    http.get('*/api/v1/access-requests/:id', ({ params }) => {
+      const request = requests.find((item) => item.id === params.id)
+      return HttpResponse.json({
+        success: true,
+        data: {
+          request: request && {
+            ...request,
+            state: 'REJECTED',
+            needDecision: {
+              decision: 'REJECTED',
+              reason: 'Not needed',
+              decidedBy: null,
+              deciderRole: 'MANAGER',
+              decidedAt: '2026-11-30T09:00:00Z'
+            }
+          }
+        }
+      })
+    })
+  )
+  mount(true)
+  await screen.findByText(totalText)
+  const rejection = screen.getByRole('heading', { name: 'Rejection reason' }).closest('section')!
+  expect(within(rejection).getAllByText('Not needed')).toHaveLength(1)
+  expect(within(rejection).queryByText('Canva')).not.toBeInTheDocument()
+  expect(within(rejection).queryByText('Notion')).not.toBeInTheDocument()
+})
 it('keeps a single software request on the existing detail screen', async () => {
   server.use(
     http.get('*/api/v1/access-requests/:id', () =>
@@ -267,3 +296,58 @@ it('does not add a separate ticket link to the request list', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'View details' }))
   await waitFor(() => expect(navigate).toHaveBeenCalledWith('request-detail', { id: requestId }))
 })
+it('shows one connected timeline when all software share the same stages', async () => {
+  server.use(
+    http.get('*/api/v1/access-requests/:id/timings', ({ params }) =>
+      HttpResponse.json({
+        success: true,
+        data: {
+          timings: {
+            requestId: params.id,
+            submittedAt: ticket.submittedAt,
+            segments: {
+              NEED: { startedAt: ticket.submittedAt, endedAt: null },
+              IT_ASSESSMENT: null,
+              QUEUE_WAIT: null,
+              SPEND_DECISION: null,
+              GRANT: null
+            }
+          }
+        }
+      })
+    )
+  )
+  mount(true)
+  await screen.findByText('Need approval')
+  const timeline = screen.getByRole('list', { name: 'Processing progress' })
+  expect(within(timeline).getAllByRole('listitem')).toHaveLength(2)
+  expect(screen.queryByText(/software items are at different stages/i)).not.toBeInTheDocument()
+})
+
+it('keeps one honest summary when software processing diverges', async () => {
+  server.use(
+    http.get('*/api/v1/access-requests/:id/timings', ({ params }) =>
+      HttpResponse.json({
+        success: true,
+        data: {
+          timings: {
+            requestId: params.id,
+            submittedAt: ticket.submittedAt,
+            segments: {
+              NEED: { startedAt: ticket.submittedAt, endedAt: params.id === siblingId ? ticket.submittedAt : null },
+              IT_ASSESSMENT: null,
+              QUEUE_WAIT: null,
+              SPEND_DECISION: null,
+              GRANT: null
+            }
+          }
+        }
+      })
+    )
+  )
+  mount(true)
+  expect(await screen.findByText(/software items are at different stages/i)).toBeInTheDocument()
+  expect(screen.getAllByRole('list', { name: 'Processing timeline' })).toHaveLength(1)
+})
+
+

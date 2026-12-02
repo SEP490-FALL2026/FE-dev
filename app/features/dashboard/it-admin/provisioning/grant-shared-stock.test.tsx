@@ -1,4 +1,4 @@
-﻿import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 import { customAxios } from '~/shared/api/mutator/custom-axios'
@@ -13,14 +13,16 @@ it('requires a reason before buying when shared stock is being reclaimed', async
   request.mockReset()
   request.mockImplementation(async (config) => {
     if (config.method === 'POST') return { data: { task: { id: 'task-1' } } }
+    if (config.url?.endsWith('/plans/plan-1')) return { data: { provisioningType: 'K2' } }
     if (config.url?.endsWith('/grant-queue'))
       return {
         data: {
           items: [
             {
               requestId: 'request-1',
+              state: 'WAITING',
               type: 'GRANT',
-              beneficiary: { employeeId: 'employee-1', fullName: 'Employee' },
+              beneficiary: { employeeId: 'employee-1', fullName: 'Employee', workEmail: 'employee@company.example' },
               plan: { planId: 'plan-1', applicationName: 'Workspace', planName: 'Business' },
               stock: { kind: 'SEATS', free: 0, inRevocation: 2 }
             }

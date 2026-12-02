@@ -1,9 +1,9 @@
-﻿import { useQueries } from '@tanstack/react-query'
+import { ManagerTicketNeedDecision } from '../components/manager-ticket-need-decision'
+import { useQueries } from '@tanstack/react-query'
 import { ArrowLeft, Boxes, Building2, Calendar, UserRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useRequestTicketGet } from '~/shared/api/generated/operations/request-tickets/request-ticket-get'
 import { getAccessRequestGetQueryOptions } from '~/shared/api/generated/operations/access-requests/access-request-get'
-import { TicketDecision } from '~/entities/request/tickets/ticket-decision'
 import { RequestEventTimeline } from '~/entities/request/components/request-event-timeline'
 import { requestTermLabel } from '~/entities/request/term-months'
 import { useDashboardFormat } from '../../../dashboard-ui'
@@ -164,7 +164,7 @@ export function ManagerTicketDetail({
             </details>
           </ManagerSection>
           {canDecide && ticket.requester.employeeId !== employeeId && (
-            <TicketDecision key={ticket.id} ticket={ticket} kind='need' blocked={query.isFetching} managerLayout />
+            <ManagerTicketNeedDecision key={ticket.id} id={ticket.id} employeeId={employeeId} />
           )}
         </>
       )}

@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 import { toast } from 'sonner'
+import { localizedErrorMessage, localizedSuccessMessage } from '~/shared/api/localized-messages'
 import {
   FinanceButton,
   FinanceEmpty,
@@ -44,15 +45,21 @@ export function FinanceCommitmentReleaseView({ itemId, onSelectTab }: Commitment
     event.preventDefault()
     if (!releasable || !reason.trim() || mutation.isPending) return
     mutation.mutate(reason.trim(), {
-      onSuccess: () => {
-        toast.success(translate('commitmentRelease.success'), { id: 'finance-commitment-release' })
+      onSuccess: (response) => {
+        toast.success(localizedSuccessMessage(response) ?? translate('commitmentRelease.success'), {
+          id: 'finance-commitment-release'
+        })
         back()
       },
       onError: (error: unknown) => {
         const failure = getFinanceError(error)
-        toast.error(translate(`errors.${failure.ambiguous ? 'ambiguous' : failure.key}`), {
-          id: 'finance-commitment-release'
-        })
+        toast.error(
+          (failure.ambiguous ? undefined : localizedErrorMessage(error)) ??
+            translate(`errors.${failure.ambiguous ? 'ambiguous' : failure.key}`),
+          {
+            id: 'finance-commitment-release'
+          }
+        )
       }
     })
   }

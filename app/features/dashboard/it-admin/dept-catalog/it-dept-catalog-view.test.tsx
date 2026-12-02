@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { customAxios } from '~/shared/api/mutator/custom-axios'
 import { setAppLanguage } from '~/shared/i18n/i18n'
 import { ItDeptCatalogView } from './views/it-dept-catalog-view'
+import { MemoryRouter } from 'react-router'
 vi.mock('~/shared/api/mutator/custom-axios', () => ({ customAxios: vi.fn() }))
 const request = vi.mocked(customAxios)
 function mount() {
@@ -11,7 +12,9 @@ function mount() {
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })}
     >
-      <ItDeptCatalogView />
+      <MemoryRouter>
+        <ItDeptCatalogView />
+      </MemoryRouter>
     </QueryClientProvider>
   )
 }
@@ -47,20 +50,26 @@ describe('IT catalog API integration', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add application' }))
     fireEvent.change(screen.getByLabelText('Application name'), { target: { value: 'Draft application' } })
     fireEvent.change(screen.getByLabelText('Vendor name'), { target: { value: 'Vendor' } })
+    fireEvent.change(screen.getByLabelText('Plan name'), { target: { value: 'Team' } })
+    fireEvent.click(document.querySelector('input[name="provision"][value="K2"]')!)
+    fireEvent.click(document.querySelector('input[name="controlLevel"][value="FULL"]')!)
     expect(screen.queryByLabelText('Business owner employee ID')).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() =>
       expect(request).toHaveBeenCalledWith(
         expect.objectContaining({
           method: 'POST',
-          data: expect.objectContaining({ name: 'Draft application', kind: 'SAAS' })
+          data: expect.objectContaining({
+            name: 'Draft application',
+            plan: expect.objectContaining({ provisioningType: 'K2' })
+          })
         }),
         undefined
       )
     )
     expect(screen.getByDisplayValue('Draft application')).toBeInTheDocument()
   })
-  it('scopes plans and subscriptions to the selected application and gates retirement', async () => {
+  it('scopes plan queries to each application card without mounting retirement actions', async () => {
     request.mockImplementation(async (config) => {
       const url = config.url ?? ''
       if (url.endsWith('/applications/app-1'))
@@ -88,23 +97,17 @@ describe('IT catalog API integration', () => {
       }
     })
     mount()
-    fireEvent.click(await screen.findByRole('button', { name: 'Details' }))
-    expect(await screen.findByRole('button', { name: 'Retire application permanently' })).toBeDisabled()
+    await screen.findByText('Live application')
+    expect(screen.queryByRole('button', { name: 'Retire application permanently' })).not.toBeInTheDocument()
     await waitFor(() =>
       expect(request).toHaveBeenCalledWith(
         expect.objectContaining({
           url: expect.stringContaining('/plans'),
-          params: { applicationId: 'app-1', page: 1, pageSize: 20 }
+          params: { applicationId: 'app-1', page: 1, pageSize: 100 }
         }),
         undefined
       )
     )
-    expect(request).toHaveBeenCalledWith(
-      expect.objectContaining({
-        url: expect.stringContaining('/subscriptions'),
-        params: { applicationId: 'app-1', page: 1, pageSize: 20 }
-      }),
-      undefined
-    )
+    expect(request.mock.calls.some(([config]) => config.url?.endsWith('/retirement'))).toBe(false)
   })
 })

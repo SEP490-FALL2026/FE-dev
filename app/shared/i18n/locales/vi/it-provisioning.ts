@@ -1,5 +1,20 @@
 export const itProvisioning = {
-  awaitingAssignment: 'Tác vụ đang chờ Super Admin chỉ định IT xử lý.',
+  awaitingAssignment: 'Tác vụ đang chờ quản trị viên hệ thống chỉ định người xử lý.',
+  evidenceFiles: {
+    title: 'Tệp bằng chứng',
+    hint: 'Tùy chọn: tối đa 3 tệp PDF, PNG, JPEG hoặc WebP, mỗi tệp 10 MB. Vẫn cần ghi chú bằng chứng và danh sách kiểm tra.',
+    invalid: 'Chọn tối đa 3 tệp đúng định dạng và phần mở rộng, có nội dung và không quá 10 MB mỗi tệp.',
+    remove: 'Bỏ {{name}}',
+    clearSelection: 'Bỏ lựa chọn không hợp lệ',
+    states: { uploading: 'Đang tải lên', ready: 'Sẵn sàng đính kèm', error: 'Tải lên thất bại. Bỏ tệp và chọn lại.' },
+    stages: { COMPLETION: 'Bằng chứng hoàn tất', ACCESS_CUT: 'Bằng chứng cắt truy cập' },
+    download: 'Tải tệp',
+    empty: 'Chưa có tệp bằng chứng được đính kèm.',
+    unavailable: 'Các tệp này không còn trong phạm vi được xem hiện tại của bạn.',
+    rejected:
+      'Chưa lưu thay đổi. Máy chủ không xác định tệp lỗi. Kiểm tra, bỏ tệp không hợp lệ và tải tệp thay thế trước khi gửi.',
+    uncertain: 'Chưa rõ kết quả. Đóng biểu mẫu và kiểm tra tác vụ cùng danh sách tệp trước khi thao tác tiếp.'
+  },
   readOnlyTask: 'Bạn có thể xem tác vụ này. Chỉ IT phụ trách hoặc IT được chỉ định làm thay mới được thao tác.',
   directory: {
     chooseDepartment: 'Chọn phòng ban',
@@ -66,7 +81,7 @@ export const itProvisioning = {
       OPEN: 'Chờ xác nhận',
       CONFIRMED: 'Đã xác nhận',
       CANCELLED: 'Đã hủy',
-      IT_ADMIN: 'quản trị viên công nghệ thông tin',
+      IT_ADMIN: 'Quản trị viên IT',
       DEPARTMENT_HEAD: 'Trưởng phòng',
       REQUESTER: 'Người yêu cầu',
       NO_HEAD: 'Chờ trưởng phòng',
@@ -75,7 +90,7 @@ export const itProvisioning = {
   },
   placeholders: {
     account: 'Ví dụ: nhanvien@company.example',
-    employeeId: 'mã định danh nhân viên chịu trách nhiệm',
+    employeeId: 'Nhập mã định danh nhân viên chịu trách nhiệm',
     evidence: 'Ghi nơi thực hiện, thời điểm và cách cấp hoặc thu hồi quyền',
     reason: 'Mô tả lỗi và các bước đã thử xử lý',
     note: 'Nêu căn cứ xác nhận quyền truy cập đã kết thúc',
@@ -97,7 +112,7 @@ export const itProvisioning = {
   accessRequired: 'Cần vai trò quản trị viên công nghệ thông tin để thực hiện cấp quyền.',
   reviewBoundary: 'Kiểm tra ranh giới tài khoản dịch vụ',
   boundaryReviewHint:
-    'Xác nhận mục đích thuộc tài khoản phi con người. Từ chối sẽ kết thúc yêu cầu và hoàn trả khoản cam kết ngân sách. Máy chủ kiểm tra trường hợp cần quản trị viên công nghệ thông tin khác quyết định.',
+    'Xác nhận mục đích sử dụng thuộc tài khoản dịch vụ (phi cá nhân). Từ chối sẽ kết thúc yêu cầu và hoàn trả khoản cam kết ngân sách. Hệ thống kiểm tra trường hợp cần Quản trị viên IT khác quyết định.',
   servicePurpose: 'Mục đích tài khoản dịch vụ',
   accountOwner: 'Nhân viên chịu trách nhiệm',
   department: 'Phòng ban',
@@ -112,11 +127,14 @@ export const itProvisioning = {
   accountEmail: 'Email tài khoản',
   viewInvoice: 'Xem hóa đơn mua phần mềm',
   accountEmailHint: 'Dùng email công ty. Để trống để sử dụng email công việc của người thụ hưởng.',
-  missingWorkEmail: 'Hồ sơ nhân viên chưa có email công việc. Nhờ Super Admin bổ sung trước khi cấp quyền.',
+  missingWorkEmail: 'Hồ sơ nhân viên chưa có email công việc. Nhờ quản trị viên hệ thống bổ sung trước khi cấp quyền.',
   workEmail: 'Email công việc người thụ hưởng',
   approvedResponsible: 'Dùng nhân viên chịu trách nhiệm đã được duyệt',
   boundaryDecision: 'Quyết định ranh giới',
-  boundaryDecisions: { ACCEPT: 'Chấp nhận tài khoản phi con người', REJECT: 'Từ chối ranh giới' },
+  boundaryDecisions: {
+    ACCEPT: 'Xác nhận tài khoản dịch vụ (phi cá nhân)',
+    REJECT: 'Từ chối phạm vi tài khoản dịch vụ'
+  },
   boundaryNotReviewable: 'Yêu cầu tài khoản dịch vụ không còn chờ quyết định ranh giới. Hãy tải lại hàng đợi.',
   title: 'Thực thi cấp quyền',
   description: 'Thực hiện cấp và thu hồi đã duyệt, kèm bằng chứng.',
@@ -155,8 +173,8 @@ export const itProvisioning = {
       DEPARTURE: 'Thu hồi khi nghỉ việc',
       STILL_EMPLOYED: 'Thu hồi của người đang làm việc'
     },
-    hint: 'Hệ thống không điều khiển Google hay Microsoft 365. Làm từng bước ở đó rồi đánh dấu tại đây kèm giờ đã làm thật.',
-    doneAt: 'Giờ đã làm: {{step}}',
+    hint: 'Hệ thống không tự động thao tác trên Google hoặc Microsoft 365. Vui lòng thực hiện từng bước trên hệ thống nhà cung cấp, sau đó đánh dấu hoàn tất kèm thời điểm thực tế tại đây.',
+    doneAt: 'Thời điểm thực hiện: {{step}}',
     steps: {
       COMPANY_EMAIL_REGISTERED: 'Đăng ký bằng địa chỉ thư điện tử công ty của chính người được cấp',
       NO_PERSONAL_DEVICE_MFA: 'Xác nhận không gắn xác thực nhiều lớp với thiết bị cá nhân',
@@ -168,8 +186,8 @@ export const itProvisioning = {
       MAILBOX_LOCKED: 'Khóa hộp thư'
     },
     problems: {
-      incomplete: 'Tick đủ mọi bước và nhập giờ đã làm.',
-      order: 'Mỗi bước phải làm cùng lúc hoặc sau bước đứng trước.'
+      incomplete: 'Đánh dấu đầy đủ các bước và nhập thời điểm thực hiện.',
+      order: 'Mỗi bước phải được thực hiện cùng lúc hoặc sau bước liền trước.'
     }
   },
   note: 'Ghi chú',
@@ -214,7 +232,7 @@ export const itProvisioning = {
     complete: 'Hoàn tất cấp quyền',
     failure: 'Báo thất bại',
     retry: 'Thử lại tác vụ',
-    handOff: 'Chuyển sang làm tay',
+    handOff: 'Chuyển sang xử lý thủ công',
     closeFailed: 'Đóng thất bại',
     cancel: 'Hủy tác vụ của yêu cầu đã rút',
     revocation: 'Hoàn tất thu hồi',
@@ -231,7 +249,7 @@ export const itProvisioning = {
     COMPLETED: 'Hoàn tất',
     CLOSED_FAILED: 'Đã đóng thất bại',
     CANCELLED: 'Đã hủy',
-    MANUAL: 'Làm tay',
+    MANUAL: 'Thủ công',
     CONNECTOR: 'Bộ kết nối',
     GRANT: 'Cấp quyền',
     REVOKE: 'Thu hồi',

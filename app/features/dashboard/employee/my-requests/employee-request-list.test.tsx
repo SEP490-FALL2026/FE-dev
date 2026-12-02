@@ -85,6 +85,79 @@ async function pickFilter(container: ReturnType<typeof within>, label: string, o
 }
 
 describe('Employee submitted request list', () => {
+  it('shows one shared status for ticket items with the same state', async () => {
+    const ref = { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', position: 1, itemCount: 2 }
+    server.use(
+      http.get('*/api/v1/me/access-requests', () =>
+        HttpResponse.json(
+          pageResponse([
+            { ...item, state: 'REJECTED', ticketRef: ref },
+            { ...item, id: employeeId, state: 'REJECTED', ticketRef: { ...ref, position: 2 } }
+          ])
+        )
+      )
+    )
+    mount()
+    const list = section('Submitted requests')
+    expect(await list.findAllByText('Rejected')).toHaveLength(1)
+    expect(list.getAllByText('Sent by me').length).toBeGreaterThan(0)
+  })
+  it('does not present one item state as the status of a mixed ticket', async () => {
+    const ref = { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', position: 1, itemCount: 2 }
+    server.use(
+      http.get('*/api/v1/me/access-requests', () =>
+        HttpResponse.json(
+          pageResponse([
+            { ...item, state: 'REJECTED', ticketRef: ref },
+            { ...item, id: employeeId, state: 'PENDING', ticketRef: { ...ref, position: 2 } }
+          ])
+        )
+      )
+    )
+    mount()
+    const list = section('Submitted requests')
+    expect(await list.findByText('Different statuses')).toBeInTheDocument()
+    expect(list.queryByText('Rejected')).not.toBeInTheDocument()
+  })
+  it('reads the entire ticket before showing the status when only one item is on the page', async () => {
+    const ref = { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', position: 1, itemCount: 2 }
+    server.use(
+      http.get('*/api/v1/me/access-requests', () =>
+        HttpResponse.json(pageResponse([{ ...item, state: 'REJECTED', ticketRef: ref }]))
+      ),
+      http.get('*/api/v1/request-tickets/:id', () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            ticket: {
+              id: ref.id,
+              items: [
+                { requestId, state: 'REJECTED' },
+                { requestId: employeeId, state: 'PENDING' }
+              ]
+            }
+          }
+        })
+      )
+    )
+    mount()
+    expect(await section('Submitted requests').findByText('Different statuses')).toBeInTheDocument()
+  })
+  it('does not infer a ticket status if its missing items cannot be loaded', async () => {
+    const ref = { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', position: 1, itemCount: 2 }
+    server.use(
+      http.get('*/api/v1/me/access-requests', () =>
+        HttpResponse.json(pageResponse([{ ...item, state: 'REJECTED', ticketRef: ref }]))
+      ),
+      http.get('*/api/v1/request-tickets/:id', () =>
+        HttpResponse.json({ error: { code: 'TEMPORARY' } }, { status: 503 })
+      )
+    )
+    mount()
+    const list = section('Submitted requests')
+    expect(await list.findByText('Status unavailable')).toBeInTheDocument()
+    expect(list.queryByText('Rejected')).not.toBeInTheDocument()
+  })
   it('shows software from the same ticket in one row and opens its details', async () => {
     const ticketId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
     server.use(

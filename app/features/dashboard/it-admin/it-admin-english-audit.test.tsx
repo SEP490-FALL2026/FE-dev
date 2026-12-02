@@ -15,20 +15,20 @@ afterAll(() => server.close())
 afterEach(async () => {
   await setAppLanguage('vi', false)
 })
-it('translates every IT Admin screen including unavailable and forbidden states', async () => {
+it.each(IT_ADMIN_TAB_KEYS)('translates the %s screen including unavailable and forbidden states', async (tab) => {
   await setAppLanguage('en', false)
-  for (const tab of IT_ADMIN_TAB_KEYS) {
-    const view = render(
-      <MemoryRouter initialEntries={['/?tab=' + tab]}>
-        <AppProviders>
-          <DashboardPage role='it-admin' />
-        </AppProviders>
-      </MemoryRouter>
-    )
-    await waitFor(() => expect(view.container.textContent).not.toContain('Loading data'))
-    const visibleText = view.container.querySelector('main')?.textContent ?? ''
-    expect(visibleText).not.toMatch(/[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/iu)
-    expect(visibleText).not.toMatch(/(?:itAdmin|itCatalog|itProvisioning|itOffboarding|itIssues|itNewSoftware):/)
-    view.unmount()
-  }
+  const view = render(
+    <MemoryRouter initialEntries={['/?tab=' + tab]}>
+      <AppProviders>
+        <DashboardPage role='it-admin' />
+      </AppProviders>
+    </MemoryRouter>
+  )
+  await waitFor(() => expect(view.container.textContent).not.toContain('Loading data'))
+  const visibleText = view.container.querySelector('main')?.textContent ?? ''
+  expect(visibleText).not.toMatch(/[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/iu)
+  expect(visibleText).not.toMatch(
+    /(?:itAdmin|itCatalog|itInventory|itProvisioning|itOffboarding|itIssues|itNewSoftware):/
+  )
+  view.unmount()
 })

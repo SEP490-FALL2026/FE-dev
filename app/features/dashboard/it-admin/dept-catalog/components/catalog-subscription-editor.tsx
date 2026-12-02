@@ -10,10 +10,13 @@ import { usePlanGet } from '~/shared/api/generated/operations/plans/plan-get'
 import { useSubscriptionUpdate } from '~/shared/api/generated/operations/subscriptions/subscription-update'
 import { useSubscriptionComplete } from '~/shared/api/generated/operations/subscriptions/subscription-complete'
 import { getSubscriptionListQueryKey } from '~/shared/api/generated/operations/subscriptions/subscription-list'
+import { getStockSummaryListQueryKey } from '~/shared/api/generated/operations/stock-summary/stock-summary-list'
+import { getGrantQueueListQueryKey } from '~/shared/api/generated/operations/grant-queue/grant-queue-list'
 import { SubscriptionBillingFields } from './subscription-billing-fields'
 import type { SubscriptionResponseDtoData } from '~/shared/api/generated/model/subscriptions'
 import { buildSubscriptionUpdate } from '../subscription-update'
 import { SubscriptionExtraFields } from './subscription-extra-fields'
+import { SubscriptionPeriodFields } from './subscription-period-fields'
 import { CatalogSubscriptionStatus } from '../enums/subscription-status'
 import { ItQueryState } from '../../shared/components/it-query-state'
 import { ItField, ItFormDialog, itInputClass, itButtonClass } from '../../shared/components/it-form'
@@ -82,7 +85,13 @@ function SubscriptionFields({
     subscription.monthlyUnitPrice?.currency === 'VND' ? subscription.monthlyUnitPrice.amount : ''
   )
   const [termError, setTermError] = useState<'invalidTerms' | 'k1Terms'>()
-  const affected = [getSubscriptionListQueryKey(), queryKey, getSubscriptionSeatUsageQueryKey(subscription.id)]
+  const affected = [
+    getSubscriptionListQueryKey(),
+    queryKey,
+    getSubscriptionSeatUsageQueryKey(subscription.id),
+    getStockSummaryListQueryKey(),
+    getGrantQueueListQueryKey()
+  ]
   const feedback = useItMutationFeedback(affected, onClose)
   const update = useSubscriptionUpdate({ mutation: feedback })
   const completeFeedback = useItMutationFeedback(affected)
@@ -208,6 +217,13 @@ function SubscriptionFields({
         subscription={subscription}
         minimal
         allowPrimary={false}
+        onDirty={() => {
+          setDirty(true)
+          onDirty()
+        }}
+      />
+      <SubscriptionPeriodFields
+        subscription={subscription}
         onDirty={() => {
           setDirty(true)
           onDirty()
