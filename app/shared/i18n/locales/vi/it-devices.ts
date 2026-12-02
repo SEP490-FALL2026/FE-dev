@@ -92,6 +92,8 @@ export const itDevices = {
   returnNotBlockingOffboarding: 'Việc thu máy được theo dõi độc lập và không chặn đóng hồ sơ nghỉ việc.',
   collectorNotRequired: 'Đăng ký này không cài công cụ thu thập nên không cần người giữ xác nhận thu thập.',
   activationDecisions: 'Quyết định bản quyền gắn máy',
+  retirementActivationLimit:
+    'Máy có hơn 50 kích hoạt dùng khóa. Hãy ghi kết quả bản quyền cho một số kích hoạt trước khi ngừng dùng máy.',
   activationMoveChoice: { MOVE: 'Chuyển sang máy mới', STAY: 'Giữ trên máy cũ' },
   activationReleaseChoice: { RETURN_TO_LOT: 'Trả bản quyền về lô', LOST_WITH_DEVICE: 'Mất cùng thiết bị' },
   activateSoftware: 'Kích hoạt phần mềm gắn máy',

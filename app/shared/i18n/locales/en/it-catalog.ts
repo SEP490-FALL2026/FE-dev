@@ -156,6 +156,17 @@ export const itCatalog = {
     '1': '1 month',
     '12': '12 months'
   },
+  keyWithdrawal: {
+    actions: 'Key actions',
+    button: 'Withdraw key',
+    title: 'Withdraw license key',
+    warning: 'Withdrawal cannot be undone. This key can never be assigned or revealed again.',
+    reason: 'Withdrawal reason',
+    reasonHint: 'Enter 1–500 characters explaining why this key must leave usable stock.',
+    confirm: 'I understand this key will be permanently withdrawn.',
+    submit: 'Confirm withdrawal',
+    withdrawn: 'Withdrawn'
+  },
   keyCap: {
     usage: 'Activations: {{used}} / {{max}} (open: {{open}})',
     capReached: 'Activation cap reached',

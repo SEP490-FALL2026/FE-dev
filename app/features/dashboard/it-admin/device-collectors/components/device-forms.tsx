@@ -8,7 +8,6 @@ import {
   RetirementBodyDtoRetirementKind
 } from '~/shared/api/generated/model/devices'
 import { useDeviceGet } from '~/shared/api/generated/operations/devices/device-get'
-import { useDeviceActivationList } from '~/shared/api/generated/operations/devices/device-activation-list'
 import { deviceCreate } from '~/shared/api/generated/operations/devices/device-create'
 import { deviceHolderChange } from '~/shared/api/generated/operations/devices/device-holder-change'
 import { deviceRetire } from '~/shared/api/generated/operations/devices/device-retire'
@@ -17,6 +16,7 @@ import { ItField, ItFormDialog, itInputClass } from '../../shared/components/it-
 import { ItDirectoryLookup } from '../../shared/components/it-directory-lookup'
 import { useDeviceFeedback } from '../hooks/use-device-feedback'
 import { useDeviceAccess } from '../hooks/use-device-access'
+import { RETIREMENT_ACTIVATION_DECISION_LIMIT, useRetirementActivations } from '../hooks/use-retirement-activations'
 import { ItQueryState } from '../../shared/components/it-query-state'
 
 export function DeviceCreateDialog({ onClose }: { onClose: () => void }) {
@@ -181,20 +181,19 @@ export function DeviceActionDialog({
 
   const detail = useDeviceGet(device.id, { query: { staleTime: 0, refetchOnMount: 'always', retry: false } })
   const access = useDeviceAccess(detail.data?.data)
-  const activations = useDeviceActivationList(
-    { deviceId: device.id, state: 'OPEN', page: 1, pageSize: 50 },
-    { query: { enabled: action === 'retire', retry: false } }
-  )
-  const keyedActivations = (activations.data?.data?.items ?? []).filter((item) => item.plan.keyBinding === 'DEVICE_KEY')
+  const activations = useRetirementActivations(device.id, action === 'retire' && access.authorized)
+  const keyedActivations = (activations.data ?? []).filter((item) => item.plan.keyBinding === 'DEVICE_KEY')
   const needsRemoval = !!detail.data?.data?.holder
-  const decisionsReady = keyedActivations.every((item) => !!decisions[item.id])
+  const decisionsReady =
+    keyedActivations.length <= RETIREMENT_ACTIVATION_DECISION_LIMIT &&
+    keyedActivations.every((item) => !!decisions[item.id])
   const blocked =
     !value ||
     !detail.data?.data ||
     detail.isError ||
     detail.isFetching ||
     (action === 'retire'
-      ? !access.canRetire || (keyedActivations.length > 0 && !decisionsReady)
+      ? !access.canRetire || !activations.isSuccess || activations.isFetching || !decisionsReady
       : !access.canChangeHolder ||
         !access.managedDepartments.some((item) => item.id === departmentId) ||
         value === detail.data.data.holder?.id ||
@@ -242,6 +241,7 @@ export function DeviceActionDialog({
       <ItQueryState query={access.me}>{null}</ItQueryState>
       {access.authorized && <ItQueryState query={access.departments}>{null}</ItQueryState>}
       {access.unplaced && <ItQueryState query={access.designation}>{null}</ItQueryState>}
+      {action === 'retire' && access.authorized && <ItQueryState query={activations}>{null}</ItQueryState>}
       <p className='text-sm text-muted-foreground'>{translate(`hints.${action}`)}</p>
       {action === 'holder' ? (
         <>
@@ -321,6 +321,11 @@ export function DeviceActionDialog({
           {keyedActivations.length > 0 && (
             <div className='space-y-3 rounded-md border border-border p-3'>
               <p className='text-sm font-medium'>{translate('activationDecisions')}</p>
+              {keyedActivations.length > RETIREMENT_ACTIVATION_DECISION_LIMIT && (
+                <p role='status' className='text-sm text-warning-ink'>
+                  {translate('retirementActivationLimit')}
+                </p>
+              )}
               {keyedActivations.map((item) => (
                 <ItField key={item.id} label={`${item.application.name} · ${item.plan.name}`}>
                   <select

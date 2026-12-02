@@ -156,6 +156,17 @@ export const itCatalog = {
     '1': '1 tháng',
     '12': '12 tháng'
   },
+  keyWithdrawal: {
+    actions: 'Thao tác với khóa',
+    button: 'Rút khóa khỏi kho',
+    title: 'Rút khóa bản quyền',
+    warning: 'Không thể hoàn tác việc rút khóa. Khóa này sẽ không bao giờ được cấp hoặc xem lại.',
+    reason: 'Lý do rút khóa',
+    reasonHint: 'Nhập 1–500 ký tự giải thích lý do loại khóa khỏi kho có thể cấp.',
+    confirm: 'Tôi hiểu khóa này sẽ bị rút vĩnh viễn.',
+    submit: 'Xác nhận rút khóa',
+    withdrawn: 'Đã rút khỏi kho'
+  },
   keyCap: {
     usage: 'Lượt kích hoạt: {{used}} / {{max}} (đang mở: {{open}})',
     capReached: 'Đã đạt trần lượt kích hoạt',

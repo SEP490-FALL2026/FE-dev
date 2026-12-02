@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useCallback, useRef } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { MoreHorizontal } from 'lucide-react'
 import {
   useLicenseKeyList,
   getLicenseKeyListQueryKey
@@ -27,6 +28,7 @@ import { useItMutationFeedback } from '../../shared/hooks/use-it-mutation-feedba
 import { CatalogKeyStatus } from '../enums/license-key-status'
 import { ItPendingIcon } from '../../shared/components/it-pending-icon'
 import { LicenseKeyCapDialog } from './license-key-cap-dialog'
+import { LicenseKeyWithdrawDialog } from './license-key-withdraw-dialog'
 export function CatalogKeyVault({ subscriptionId, licenseLotId }: { subscriptionId?: string; licenseLotId?: string }) {
   const { t: translate } = useTranslation('itCatalog')
   const { t: common } = useTranslation('itAdmin')
@@ -34,6 +36,8 @@ export function CatalogKeyVault({ subscriptionId, licenseLotId }: { subscription
   const [secret, setSecret] = useState<{ id: string; value: string }>()
   const [revealId, setRevealId] = useState<string>()
   const [capKey, setCapKey] = useState<KeyPageResponseDtoDataItemsItem>()
+  const [withdrawKey, setWithdrawKey] = useState<KeyPageResponseDtoDataItemsItem>()
+  const [withdrawing, setWithdrawing] = useState(false)
   const [text, setText] = useState('')
   const [maxActivations, setMaxActivations] = useState('')
   const [initialActivationsUsed, setInitialActivationsUsed] = useState('')
@@ -50,6 +54,15 @@ export function CatalogKeyVault({ subscriptionId, licenseLotId }: { subscription
   const query = useLicenseKeyList({ ...(licenseLotId ? { licenseLotId } : { subscriptionId }), page, pageSize: 20 })
   const lot = useLicenseLotGet(licenseLotId ?? '', { query: { enabled: !!licenseLotId } })
   const me = useMeGet()
+  const canWithdraw = me.isSuccess && !me.isFetching && me.data?.data?.roles?.includes('IT_ADMIN') === true
+  const latestWithdrawKey = query.data?.data?.items.find((key) => key.id === withdrawKey?.id)
+  const withdrawalEligible =
+    canWithdraw &&
+    !query.isError &&
+    !query.isFetching &&
+    latestWithdrawKey?.status === CatalogKeyStatus.IN_STORE &&
+    !latestWithdrawKey.withdrawnAt &&
+    !latestWithdrawKey.assignmentId
   const canImport =
     !licenseLotId ||
     (me.isSuccess &&
@@ -184,17 +197,57 @@ export function CatalogKeyVault({ subscriptionId, licenseLotId }: { subscription
                       {translate('keyCap.capReached')}
                     </span>
                   )}
+                  {key.withdrawnAt && <span className='ml-2 text-danger'>{translate('keyWithdrawal.withdrawn')}</span>}
                 </p>
               </div>
               <div className='flex flex-wrap gap-2'>
-                {canImport && !key.withdrawnAt && typeof key.maxActivations === 'number' && key.updatedAt && (
-                  <button type='button' className={itButtonClass} onClick={() => setCapKey(key)}>
-                    {translate('keyCap.raiseButton')}
-                  </button>
+                {!key.withdrawnAt && (canImport || canWithdraw) && (
+                  <details className='relative'>
+                    <summary
+                      className={`${itButtonClass} cursor-pointer list-none`}
+                      aria-disabled={withdrawing}
+                      onClick={(event) => {
+                        if (withdrawing) event.preventDefault()
+                      }}
+                    >
+                      <MoreHorizontal aria-hidden className='size-4' strokeWidth={1.5} />
+                      <span className='sr-only'>{translate('keyWithdrawal.actions')}</span>
+                    </summary>
+                    <div className='absolute right-0 z-10 mt-1 grid min-w-48 gap-1 rounded-md border border-border bg-surface p-1 shadow-lg'>
+                      {canImport && !key.withdrawnAt && typeof key.maxActivations === 'number' && key.updatedAt && (
+                        <button
+                          type='button'
+                          className={itButtonClass}
+                          disabled={withdrawing}
+                          onClick={() => setCapKey(key)}
+                        >
+                          {translate('keyCap.raiseButton')}
+                        </button>
+                      )}
+                      {canWithdraw &&
+                        key.status === CatalogKeyStatus.IN_STORE &&
+                        !key.withdrawnAt &&
+                        !key.assignmentId && (
+                          <button
+                            type='button'
+                            className={itButtonClass}
+                            disabled={
+                              withdrawing || reveal.isPending || retrySeconds > 0 || query.isError || query.isFetching
+                            }
+                            aria-busy={withdrawing && withdrawKey?.id === key.id}
+                            onClick={() => setWithdrawKey(key)}
+                          >
+                            {retrySeconds > 0
+                              ? common('retryIn', { count: retrySeconds })
+                              : translate('keyWithdrawal.button')}
+                          </button>
+                        )}
+                    </div>
+                  </details>
                 )}
                 <button
                   className={itButtonClass}
-                  disabled={reveal.isPending || retrySeconds > 0}
+                  disabled={!!key.withdrawnAt || withdrawing || reveal.isPending || retrySeconds > 0}
                   aria-busy={reveal.isPending}
                   onClick={() => {
                     if (secret?.id === key.id) clearSecret()
@@ -224,7 +277,7 @@ export function CatalogKeyVault({ subscriptionId, licenseLotId }: { subscription
           clearSecret()
           setPage(value)
         }}
-        disabled={reveal.isPending}
+        disabled={reveal.isPending || withdrawing}
       />
       <form
         id='import-license-keys'
@@ -260,10 +313,7 @@ export function CatalogKeyVault({ subscriptionId, licenseLotId }: { subscription
               onChange={(event) => setMaxActivations(event.target.value)}
             />
           </ItField>
-          <ItField
-            label={translate('keys.initialActivationsUsed')}
-            hint={translate('keys.initialActivationsUsedHint')}
-          >
+          <ItField label={translate('keys.initialActivationsUsed')} hint={translate('keys.initialActivationsUsedHint')}>
             <input
               type='number'
               min={0}
@@ -319,6 +369,18 @@ export function CatalogKeyVault({ subscriptionId, licenseLotId }: { subscription
       )}
       {capKey && (
         <LicenseKeyCapDialog licenseKey={capKey} licenseLotId={licenseLotId} onClose={() => setCapKey(undefined)} />
+      )}
+      {withdrawKey && (
+        <LicenseKeyWithdrawDialog
+          licenseKey={withdrawKey}
+          eligible={withdrawalEligible}
+          licenseLotId={licenseLotId}
+          onClose={() => setWithdrawKey(undefined)}
+          onPendingChange={setWithdrawing}
+          onWithdrawn={() => {
+            if (secret?.id === withdrawKey.id) clearSecret()
+          }}
+        />
       )}
     </div>
   )
