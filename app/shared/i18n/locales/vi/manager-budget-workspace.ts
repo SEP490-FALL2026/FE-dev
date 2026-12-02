@@ -36,6 +36,8 @@ export const managerBudgetWorkspace = {
     forecast: 'Dự kiến cuối năm',
     priceIncrease: 'Tăng giá đã biết'
   },
+  pendingYearNote:
+    'Số chờ duyệt chi tại thời điểm chốt bao gồm yêu cầu còn chờ từ năm trước tính vào năm hiện tại theo số của lần kiểm ngân sách cuối; số này có thể thấp hơn chi phí cả năm sau khi định giá lại.',
   pace: 'Tốc độ sử dụng',
   explanation: 'Giải trình của phòng ban',
   explain: 'Gửi giải trình',

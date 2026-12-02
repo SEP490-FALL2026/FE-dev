@@ -126,6 +126,7 @@ export function ManagerBudgetUsage({
               : 'overviewBudget.incomparable'
         )}
       </p>
+      <p className='text-xs leading-relaxed text-muted-foreground'>{translate('overviewBudget.pendingYearNote')}</p>
     </section>
   )
 }

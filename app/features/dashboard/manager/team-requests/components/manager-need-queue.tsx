@@ -34,6 +34,7 @@ export function ManagerNeedQueue({ onOpen, employeeId }: { onOpen: (id: string) 
   const query = useNeedDecisionList({ page: paging.page, pageSize: paging.pageSize, ...(type ? { type } : {}) })
   const data = !query.isError ? query.data?.data : null
   const [selected, setSelected] = useState<NeedQueueItem[]>([])
+  const [viewedAnalyses, setViewedAnalyses] = useState<Record<string, string | null>>({})
   const [deciding, setDeciding] = useState(false)
   const eligible = (row: NeedQueueItem) =>
     row.stepKind === QUEUE_STEP.NEED &&
@@ -52,7 +53,14 @@ export function ManagerNeedQueue({ onOpen, employeeId }: { onOpen: (id: string) 
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
   return (
     <ManagerSection title={translate('needQueue')}>
-      <ManagerAnalysisQueue requests={visible} />
+      <ManagerAnalysisQueue
+        requests={visible}
+        onAnalysisId={(stepId, analysisId) =>
+          setViewedAnalyses((previous) =>
+            previous[stepId] === analysisId ? previous : { ...previous, [stepId]: analysisId }
+          )
+        }
+      />
       <div className='soft-panel flex flex-wrap items-center justify-between gap-4 p-3.5'>
         <div className='flex items-center gap-2'>
           <span
@@ -235,6 +243,7 @@ export function ManagerNeedQueue({ onOpen, employeeId }: { onOpen: (id: string) 
         <ManagerNeedSelectionDialog
           rows={selected}
           employeeId={employeeId}
+          requestAnalyses={viewedAnalyses}
           onClose={() => {
             setDeciding(false)
             setSelected([])

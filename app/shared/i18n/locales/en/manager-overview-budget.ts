@@ -16,6 +16,8 @@ export const managerOverviewBudget = {
   spent: 'Spent',
   committed: 'Committed',
   pending: 'Pending spending decision',
+  pendingYearNote:
+    'From January 1, requests still awaiting spend approval from the previous year count toward the current year at their last budget check amount; this may be lower than the full-year cost after repricing.',
   runningUncommitted: 'Running uncommitted cost',
   remaining: 'Remaining, including reserve',
   notAvailable: 'Not available',
