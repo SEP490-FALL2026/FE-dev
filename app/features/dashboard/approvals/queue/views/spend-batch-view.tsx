@@ -11,6 +11,7 @@ import type { BatchDecisionResponseDtoDataResultsItem } from '~/shared/api/gener
 import { useSpendBatchDecide } from '~/shared/api/generated/operations/spend-approvals/spend-batch-decide'
 import { useSpendBatchGet } from '~/shared/api/generated/operations/spend-submission/spend-batch-get'
 import { useSpendBatchItemList } from '~/shared/api/generated/operations/spend-submission/spend-batch-item-list'
+import { useSpendBatchList } from '~/shared/api/generated/operations/spend-submission/spend-batch-list'
 import { useDashboardFormat } from '../../../dashboard-ui'
 import type { ApprovalTabKey } from '../../approvals-nav'
 import { isApprovalRelatedKey } from '../../shared/approvals-query-keys'
@@ -81,7 +82,7 @@ function BatchWorkspace({
   const retrySeconds = useApprovalsRetry()
   const submissionLocked = useRef(false)
   const [page, setPage] = useState(1)
-  const [selectedIds, setSelectedIds] = useState<string[]>([])
+  const [selectedIds, setSelectedIds] = useState<string[] | null>(null)
   // A new key gives the decision form back empty once a decision went through.
   const [formKey, setFormKey] = useState(0)
   const [results, setResults] = useState<BatchDecisionResponseDtoDataResultsItem[] | null>(null)
@@ -92,6 +93,14 @@ function BatchWorkspace({
     items: SpendCrossCheckMismatch[]
   } | null>(null)
   const batchQuery = useSpendBatchGet(batchId)
+  const batch = batchQuery.data?.data?.batch
+  const departmentId = batch?.department.id
+  const departmentBatches = useSpendBatchList(
+    { departmentId, page: 1, pageSize: 1 },
+    { query: { enabled: Boolean(departmentId), retry: false } }
+  )
+  const departmentName = departmentBatches.data?.data?.items.find((item) => item.department.id === departmentId)
+    ?.department.name
   const itemQuery = useSpendBatchItemList(batchId, { page, pageSize: BATCH_SELECTION_LIMIT })
   const invalidate = () => queryClient.invalidateQueries({ predicate: (query) => isApprovalRelatedKey(query.queryKey) })
   const checklist = useDecisionChecklist(DECISION_STEP.SPEND)
@@ -175,9 +184,11 @@ function BatchWorkspace({
     }
   })
   const items = itemQuery.data?.data?.items ?? []
+  const defaultSelection =
+    batch?.itemCount === 1 && items.length === 1 && isBatchItemEligible(items[0]) ? [items[0].requestId] : []
   const positions = new Map(items.map((item) => [item.requestId, item.position]))
   const eligibleIds = items
-    .filter((item) => isBatchItemEligible(item) && selectedIds.includes(item.requestId))
+    .filter((item) => isBatchItemEligible(item) && (selectedIds ?? defaultSelection).includes(item.requestId))
     .map((item) => item.requestId)
   const disabled =
     mutation.isPending || itemQuery.isFetching || itemQuery.isError || batchQuery.isFetching || batchQuery.isError
@@ -187,7 +198,6 @@ function BatchWorkspace({
     !checklist.query.isFetching &&
     !checklist.query.isError &&
     retryDecision.checklist.policyVersionId === checklist.query.data?.data?.policyVersionId
-  const batch = batchQuery.data?.data?.batch
   const openRequest = (requestId: string) => onSelectTab('request', { id: requestId })
 
   function submit(decision: BatchDecisionBodyDtoDecision, reason: string) {
@@ -223,7 +233,19 @@ function BatchWorkspace({
             <ApprovalsStatGrid>
               <ApprovalsStat label={translate('batchItemCount')} value={batch.itemCount} emphasis />
               <ApprovalsStat label={translate('batchSubmittedAt')} value={formatDate(batch.submittedAt)} />
-              <ApprovalsStat label={translate('batchDepartment')} value={batch.department.code} />
+              <ApprovalsStat
+                label={translate('batchDepartment')}
+                value={
+                  departmentName ? (
+                    <>
+                      <span className='block font-sans text-base'>{departmentName}</span>
+                      <span className='block text-xs font-normal text-muted-foreground'>{batch.department.code}</span>
+                    </>
+                  ) : (
+                    batch.department.code
+                  )
+                }
+              />
               <ApprovalsStat
                 label={translate('batchSender')}
                 value={<span title={batch.submittedBy.fullName}>{batch.submittedBy.fullName}</span>}
@@ -239,13 +261,11 @@ function BatchWorkspace({
                   onToggle={(requestId) => {
                     if (disabled || !items.some((item) => item.requestId === requestId && isBatchItemEligible(item)))
                       return
-                    setSelectedIds((currentIds) =>
-                      currentIds.includes(requestId)
-                        ? currentIds.filter((currentId) => currentId !== requestId)
-                        : currentIds.length < BATCH_SELECTION_LIMIT
-                          ? [...currentIds, requestId]
-                          : currentIds
-                    )
+                    setSelectedIds((currentIds) => {
+                      const selection = currentIds ?? defaultSelection
+                      if (selection.includes(requestId)) return selection.filter((id) => id !== requestId)
+                      return selection.length < BATCH_SELECTION_LIMIT ? [...selection, requestId] : selection
+                    })
                   }}
                 />
                 <ApprovalsPagination

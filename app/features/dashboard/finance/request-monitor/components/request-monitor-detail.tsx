@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { requestTerm } from '~/entities/request/request-term'
 import { RequestProgressPanel } from '~/entities/request/components/request-progress-panel'
 import { RequestHistoryDisclosure } from '~/entities/request/components/request-history-disclosure'
+import { useBudgetCostCenterLabel } from '~/entities/budget/hooks/use-budget-cost-center-label'
 import { useAccessRequestGet } from '~/shared/api/generated/operations/access-requests/access-request-get'
 import {
   FinanceButton,
@@ -25,6 +26,7 @@ export function RequestMonitorDetail({ id, onBack }: { id: string; onBack: () =>
   const query = useAccessRequestGet(id)
   const data = query.data?.data
   const request = data && 'request' in data ? data.request : undefined
+  const costCenter = useBudgetCostCenterLabel(request?.costCenter, request?.budgetYear)
   const term = requestTerm(request?.termMonths, request?.cost ? request.cost.nextYear !== null : undefined)
   const termText =
     term.kind === 'MONTHS'
@@ -91,7 +93,7 @@ export function RequestMonitorDetail({ id, onBack }: { id: string; onBack: () =>
                     : request.beneficiary?.fullName
                 )}
                 {row(translate('department'), request.department.name)}
-                {row(translate('costCenter'), request.costCenter?.code)}
+                {row(translate('costCenter'), costCenter)}
                 {row(translate('budgetYear'), request.budgetYear)}
                 {request.vendorChargeUntilRenewal &&
                   row(

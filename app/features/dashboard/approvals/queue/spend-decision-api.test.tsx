@@ -170,6 +170,21 @@ beforeEach(async () => {
       readCount++
       return response({ spendApproval: approval })
     }
+    if (config.url?.endsWith('/budgets')) {
+      const budgetPage = config.params?.page ?? 1
+      return response({
+        items: [
+          {
+            costCenter: {
+              id: budgetPage === 1 ? 'another-center' : 'cc-1',
+              code: 'CC-01',
+              name: budgetPage === 1 ? 'Another department' : 'Design budget'
+            }
+          }
+        ],
+        pagination: { page: budgetPage, pageSize: 100, totalItems: 2, totalPages: 2 }
+      })
+    }
     if (config.url?.endsWith('/budget-check'))
       return response({
         budgetCheck: {
@@ -226,7 +241,7 @@ function mount(initialUrl = '/', onSelectTab = vi.fn()) {
   )
   return client
 }
-async function chooseLine(value: 'Approve' | 'Reject', index = 0) {
+async function chooseLine(value: 'Approve' | 'Reject' | 'Return', index = 0) {
   await waitFor(() => expect(screen.getAllByRole('combobox', { name: 'Decision' })[index]).toBeEnabled())
   fireEvent.click(screen.getAllByRole('combobox', { name: 'Decision' })[index])
   fireEvent.click(screen.getByRole('option', { name: value }))
@@ -248,6 +263,12 @@ async function answerChecklistNoAndConfirm() {
     screen.getByRole('checkbox', { name: 'I have reviewed the request, budget check and supporting information.' })
   )
 }
+
+it('shows the cost center name and code from the matching budget row', async () => {
+  mount()
+  expect(await screen.findByText('Design budget (CC-01)')).toBeInTheDocument()
+  expect(screen.queryByText(/Another department/)).not.toBeInTheDocument()
+})
 
 it('requires a rejection reason and sends only the strict rejection payload', async () => {
   mount()
@@ -303,7 +324,7 @@ it('keeps a failed decision draft and refreshes authoritative data after conflic
   expect(screen.queryByText('Internal message')).not.toBeInTheDocument()
 })
 
-it('loads all beneficiary pages and sends a decision for every confirmed person', async () => {
+function setGroupBeneficiaries() {
   approval.request.beneficiary = null
   approval.request.lineCount = 2
   const line = (employee: typeof beneficiary) => ({
@@ -325,6 +346,30 @@ it('loads all beneficiary pages and sends a decision for every confirmed person'
     1: [line(beneficiary)],
     2: [line({ ...beneficiary, employeeId: 'beneficiary-2', fullName: 'Second beneficiary' })]
   }
+}
+
+it('returns to the queue only after the server confirms returning the group', async () => {
+  setGroupBeneficiaries()
+  let finish: () => void = () => undefined
+  pendingMutation = new Promise<void>((resolve) => {
+    finish = resolve
+  })
+  const onSelectTab = vi.fn()
+  mount('/', onSelectTab)
+  await chooseLine('Return')
+  for (const input of screen.getAllByRole('textbox', { name: /Reason for returning/ })) {
+    fireEvent.change(input, { target: { value: 'Clarify the need' } })
+  }
+  await agreeAllAndReady()
+  fireEvent.click(screen.getByRole('button', { name: 'Confirm decision' }))
+  await waitFor(() => expect(posted).toHaveLength(1))
+  expect(onSelectTab).not.toHaveBeenCalled()
+  finish()
+  await waitFor(() => expect(onSelectTab).toHaveBeenCalledExactlyOnceWith('queue'))
+})
+
+it('loads all beneficiary pages and sends a decision for every confirmed person', async () => {
+  setGroupBeneficiaries()
   mount()
   await chooseLine('Approve', 0)
   await chooseLine('Reject', 1)

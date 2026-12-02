@@ -106,6 +106,15 @@ const server = setupServer(
       }
     })
   ),
+  http.get('*/api/v1/spend-batches', () =>
+    HttpResponse.json({
+      success: true,
+      data: {
+        items: [{ id: batchId, department: { id: 'dept-1', code: 'CC-ENG', name: 'Engineering' } }],
+        pagination: { page: 1, pageSize: 1, totalItems: 1, totalPages: 1 }
+      }
+    })
+  ),
   http.get(`*/api/v1/spend-batches/${batchId}`, () =>
     HttpResponse.json({
       success: true,

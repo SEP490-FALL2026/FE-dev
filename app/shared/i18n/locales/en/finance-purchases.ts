@@ -2,6 +2,7 @@ export const financePurchases = {
   reconciliation: {
     title: 'Invoice comparison',
     open: 'View comparison',
+    atConfirmation: 'Saved at confirmation',
     hide: 'Hide comparison',
     field: 'Information',
     entered: 'Entered by IT',

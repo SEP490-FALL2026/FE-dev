@@ -6,6 +6,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vite
 import { setAppLanguage } from '~/shared/i18n/i18n'
 import type { InvoiceReconciliationResponseDtoDataReconciliationRowsItem } from '~/shared/api/generated/model/purchase-invoices/invoiceReconciliationResponseDtoDataReconciliationRowsItem'
 import { PurchaseInvoiceReconciliation } from './components/purchase-invoice-reconciliation'
+import { PurchaseInvoiceDetail } from './components/purchase-invoice-detail'
 
 const invoiceId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 const reads = vi.fn()
@@ -129,4 +130,45 @@ it('allows retry when the comparison cannot be loaded', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'View comparison' }))
   fireEvent.click(await screen.findByRole('button', { name: 'Try again' }))
   await waitFor(() => expect(screen.getByRole('table')).toBeInTheDocument())
+})
+
+it('opens the comparison saved at confirmation from a confirmed invoice', async () => {
+  const amount = { amount: '100', currency: 'VND' }
+  server.use(
+    http.get('*/api/v1/purchase-invoices/:id', () =>
+      HttpResponse.json({
+        success: true,
+        data: {
+          id: invoiceId,
+          state: 'CONFIRMED',
+          vendorInvoiceNumber: 'INV-001',
+          matchResult: 'MATCHED',
+          paymentSource: 'COMPANY_CARD',
+          linkKind: 'SUBSCRIPTION',
+          quantity: 1,
+          flags: [],
+          documents: [],
+          netAmount: amount,
+          unitPriceOriginal: amount,
+          deductibleTax: { amount: '0', currency: 'VND' },
+          nonDeductibleTax: { amount: '0', currency: 'VND' },
+          issuedOn: '2026-11-30',
+          servicePeriodMonth: '2026-11',
+          submittedAt: '2026-11-30T09:00:00Z'
+        }
+      })
+    ),
+    http.get('*/api/v1/purchase-invoices/:id/reconciliation', () =>
+      HttpResponse.json({ success: true, data: { reconciliation: { rows, flags: [], basis: 'AT_CONFIRMATION' } } })
+    )
+  )
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <PurchaseInvoiceDetail id={invoiceId} onBack={() => {}} />
+    </QueryClientProvider>
+  )
+  fireEvent.click(await screen.findByRole('button', { name: 'View comparison' }))
+  const dialog = screen.getByRole('dialog', { name: 'Invoice comparison' })
+  expect(await within(dialog).findByText('Saved at confirmation')).toBeInTheDocument()
+  expect(within(dialog).getByRole('table')).toBeInTheDocument()
 })

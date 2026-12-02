@@ -2,6 +2,7 @@ import { formatDecimalMoney } from '~/shared/lib/format-decimal-money'
 import { AlertTriangle, Clock } from 'lucide-react'
 import { RequestProgressPanel } from '~/entities/request/components/request-progress-panel'
 import { RequestHistoryDisclosure } from '~/entities/request/components/request-history-disclosure'
+import { useBudgetCostCenterLabel } from '~/entities/budget/hooks/use-budget-cost-center-label'
 import { useTranslation } from 'react-i18next'
 import type { spendApprovalGet } from '~/shared/api/generated/operations/spend-approvals/spend-approval-get'
 import {
@@ -52,6 +53,7 @@ export function SpendRequestFacts({ approval, isGroup }: { approval: SpendApprov
     termCost,
     nextYearBudget
   } = approval
+  const costCenter = useBudgetCostCenterLabel(request.costCenter, request.budgetYear)
   const headlineCost = cost?.totalPayable ?? cost?.estimatedCost ?? null
   return (
     <div className='space-y-6'>
@@ -258,7 +260,7 @@ export function SpendRequestFacts({ approval, isGroup }: { approval: SpendApprov
                 label: translate('beneficiary'),
                 value: request.beneficiary?.fullName ?? translate(isGroup ? 'group' : 'unavailable')
               },
-              { label: translate('costCenter'), value: request.costCenter.code, numeric: true },
+              { label: translate('costCenter'), value: costCenter ?? translate('unavailable') },
               { label: translate('assignee'), value: step.assignee?.fullName ?? translate('unavailable') },
               { label: translate('need'), value: need?.decidedBy.fullName ?? translate('unavailable') }
             ]}
