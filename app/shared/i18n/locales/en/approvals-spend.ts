@@ -4,6 +4,9 @@ export const approvalsSpend = {
     queueHint: 'Select a request to view decision assistance.',
     openQueue: 'Analyze',
     noRequests: 'No requests are awaiting a spend decision.',
+    filterLevel: 'Filter by level',
+    allLevels: 'All levels',
+    truncatedWarning: 'Showing only the most recent analyses. Use the queue list to view all pending requests.',
     groupHint: 'Open the group request in the queue and select a beneficiary to view its assessment.',
     result: 'Result',
     run: 'Run assessment',
@@ -18,6 +21,16 @@ export const approvalsSpend = {
     noFindings: 'No additional findings.',
     questions: 'Suggested questions',
     facts: 'View supporting facts',
+    pairsTitle: 'Related items in this ticket',
+    feedbackTitle: 'Was this analysis helpful?',
+    feedbackTarget: 'Item to give feedback on',
+    feedbackUseful: 'Helpful',
+    feedbackWrong: 'Inaccurate',
+    feedbackNote: 'Feedback note (optional)',
+    feedbackNotePlaceholder: 'Briefly explain what was helpful or inaccurate',
+    feedbackSubmit: 'Send feedback',
+    feedbackSaved: 'Feedback recorded.',
+    feedbackError: 'Could not save feedback. Try again.',
     empty: 'No assessment is available.',
     levels: { NO_ISSUE_FOUND: 'No issue found', CONSIDER: 'Consider', ASK_MORE: 'Ask more' },
     model: {
@@ -33,6 +46,16 @@ export const approvalsSpend = {
   softwarePosition: '{{position}} / {{count}} awaiting decision',
   sequenceLoadError: 'Could not load the next software. Return to the queue and try again.',
   retryFailedItems: 'Retry temporary failures',
+  retryItem: 'Retry',
+  crossCheck: {
+    title: 'Confirm policy cross-check mismatch',
+    hint: 'Review each flagged policy mismatch and confirm before proceeding with approval.',
+    details: 'Question {{question}} · Held plan: {{plan}} · Group: {{group}}',
+    confirm: 'I have reviewed this mismatch and confirm proceeding with approval.',
+    note: 'Confirmation note (optional)',
+    submit: 'Confirm and submit',
+    cancel: 'Cancel'
+  },
   vendorChargeTitle: 'Vendor charge until renewal',
   vendorChargeUntil: 'Until',
   vendorChargeAmount: 'Amount',
@@ -123,27 +146,6 @@ export const approvalsSpend = {
     state: 'Progress',
     waiting: '{{count}} still waiting for a decision',
     done: 'All decided · {{count}} approved'
-  },
-  ai: {
-    title: 'AI summary',
-    readingAid:
-      'Only helps you read the queue quickly; it never decides for you. Open each request to see everything before deciding.',
-    ask: 'Summarise {{count}} requests',
-    again: 'Summarise again',
-    simulated: 'Simulated — not AI',
-    running: 'Summarising, please wait…',
-    omitted: '{{count}} more requests are not in the summary.',
-    changed: 'The queue changed after the summary. Press "Summarise again" for a new one.',
-    noLines: 'The requests in the summary were decided or no longer wait for you.',
-    disabled: 'The AI summary is switched off.',
-    noSteps: 'No request waits for your decision.',
-    sourceStale: 'The queue just changed. Press again to summarise the new queue.',
-    unavailable: 'The summary is not available right now. You can still decide in the list below.',
-    status: {
-      FAILED: 'The summary is not available right now. You can still decide in the list below.',
-      NO_VALID_OUTPUT: 'This queue could not be summarised.',
-      STALE: 'The summary is past its keeping time. Press "Summarise again" for a new one.'
-    }
   },
   monitor: {
     title: 'Requests with a spend step',
@@ -317,7 +319,10 @@ export const approvalsSpend = {
     OVERRIDE_REQUIRED: 'Insufficient budget must be corrected before approval',
     NOT_CHECKABLE: 'Budget cannot be checked',
     RECHECKED_RETURNED_TO_HEAD: 'Returned to the department head after recheck',
-    RECHECKED_RETURNED_TO_REQUESTER: 'Returned to the requester after recheck'
+    RECHECKED_RETURNED_TO_REQUESTER: 'Returned to the requester after recheck',
+    REPLY_NOTE_REQUIRED: 'A reply note is required before resubmission',
+    CROSS_CHECK_UNCONFIRMED: 'Confirm the policy cross-check mismatch before approving',
+    CROSS_CHECK_PENDING: 'Waiting for confirmation of other items in this selection'
   },
   layout: {
     queueDescription: 'Review and decide each request waiting for spend approval.',

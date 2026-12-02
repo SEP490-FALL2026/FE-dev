@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 import type { DepartmentResponseDtoData } from '~/shared/api/generated/model'
 import {
   getDepartmentListQueryKey,
@@ -21,6 +22,36 @@ function calendarToday() {
     String(current.getMonth() + 1).padStart(2, '0'),
     String(current.getDate()).padStart(2, '0')
   ].join('-')
+}
+
+function readItAdminLoad(result: unknown): {
+  inChargeCount: number
+  substituteCount: number
+  overLimit: boolean
+} | null {
+  if (!result || typeof result !== 'object' || !('data' in result)) return null
+  const data = result.data
+  if (!data || typeof data !== 'object' || !('itAdminLoad' in data)) return null
+  const load = data.itAdminLoad
+  if (
+    !load ||
+    typeof load !== 'object' ||
+    !('overLimit' in load) ||
+    !('inChargeCount' in load) ||
+    !('substituteCount' in load)
+  )
+    return null
+  if (
+    typeof load.overLimit !== 'boolean' ||
+    typeof load.inChargeCount !== 'number' ||
+    typeof load.substituteCount !== 'number'
+  )
+    return null
+  return {
+    overLimit: load.overLimit,
+    inChargeCount: load.inChargeCount,
+    substituteCount: load.substituteCount
+  }
 }
 
 export function DepartmentForm({
@@ -45,7 +76,25 @@ export function DepartmentForm({
     ],
     onClose
   )
-  const create = useDepartmentCreate({ mutation: { ...feedback, retry: false } })
+  const create = useDepartmentCreate({
+    mutation: {
+      ...feedback,
+      retry: false,
+      onSuccess: async (result) => {
+        const itAdminLoad = readItAdminLoad(result)
+        await feedback.onSuccess(result)
+        if (itAdminLoad?.overLimit) {
+          toast.warning(
+            translate('editor.itAdminOverLimit', {
+              inCharge: itAdminLoad.inChargeCount,
+              substitute: itAdminLoad.substituteCount
+            }),
+            { id: 'admin-department-create-load' }
+          )
+        }
+      }
+    }
+  })
   const error = editor.fieldError
   return (
     <AdminFormDialog

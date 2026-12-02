@@ -1,13 +1,28 @@
 import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { formatMoney, moneyFromMinor } from '~/shared/lib/money'
 import { useTranslation } from 'react-i18next'
-import { useDepartmentTransferGet } from '~/shared/api/generated/operations/department-transfers/department-transfer-get'
-import { useDepartmentTransferChangeList } from '~/shared/api/generated/operations/department-transfers/department-transfer-change-list'
+import { toast } from 'sonner'
+import type { ItHandoverResultResponseDtoData } from '~/shared/api/generated/model'
+import { getSuperAdminDashboardGetQueryKey } from '~/shared/api/generated/operations/dashboards/super-admin-dashboard-get'
+import { useDepartmentTransferItAdminHandover } from '~/shared/api/generated/operations/it-admin-handover/department-transfer-it-admin-handover'
+import {
+  getDepartmentTransferGetQueryKey,
+  useDepartmentTransferGet
+} from '~/shared/api/generated/operations/department-transfers/department-transfer-get'
+import { getDepartmentTransferListQueryKey } from '~/shared/api/generated/operations/department-transfers/department-transfer-list'
+import {
+  getDepartmentTransferChangeListQueryKey,
+  useDepartmentTransferChangeList
+} from '~/shared/api/generated/operations/department-transfers/department-transfer-change-list'
 import { useDashboardFormat } from '../../../dashboard-ui'
 import { adminButtonClass } from '../../shared/components/admin-form'
 import { AdminQueryState } from '../../shared/components/admin-query-state'
 import { AdminPagination } from '../../shared/components/admin-pagination'
+import { ItAdminHandoverDialog, ItAdminHandoverSummary } from '../../shared/components/it-admin-handover-dialog'
 import { PersonnelCard, PersonnelList } from '../../shared/components/personnel-list'
+import { getAdminError } from '../../shared/hooks/admin-errors'
+import { recordAdminRetryDelay } from '../../shared/hooks/use-admin-retry-delay'
 
 export function TransferDetail({
   id,
@@ -19,15 +34,56 @@ export function TransferDetail({
   onAction: (kind: 'reschedule' | 'cancel') => void
 }) {
   const { t: translate, i18n } = useTranslation('adminPersonnel')
+  const { t: translateAdmin } = useTranslation('admin')
   const { formatDate, formatDateTime } = useDashboardFormat()
+  const queryClient = useQueryClient()
   const [page, setPage] = useState(1)
+  const [handoverOpen, setHandoverOpen] = useState(false)
+  const [handoverResult, setHandoverResult] = useState<ItHandoverResultResponseDtoData>(null)
   const query = useDepartmentTransferGet(id, { query: { retry: false } })
   const changes = useDepartmentTransferChangeList(id, { page, pageSize: 20 })
+  const handoverMutation = useDepartmentTransferItAdminHandover({
+    mutation: {
+      retry: false,
+      onSuccess: async (response) => {
+        const result = response.data ?? null
+        setHandoverResult(result)
+        setHandoverOpen(false)
+        await Promise.all(
+          [
+            getDepartmentTransferGetQueryKey(id),
+            getDepartmentTransferListQueryKey(),
+            getDepartmentTransferChangeListQueryKey(id),
+            getSuperAdminDashboardGetQueryKey()
+          ].map((queryKey) => queryClient.invalidateQueries({ queryKey }))
+        )
+        if (result) {
+          toast.success(
+            translate('itAdminHandover.resultSummary', {
+              subscriptions: result.subscriptions,
+              applications: result.applications,
+              workspaces: result.workspaces,
+              licenseLots: result.licenseLots
+            })
+          )
+        } else {
+          toast.success(translateAdmin('saved'))
+        }
+      },
+      onError: (error) => {
+        recordAdminRetryDelay(queryClient, error)
+        const failure = getAdminError(error)
+        toast.error(translateAdmin(`errors.${failure.key}`))
+      }
+    }
+  })
   const data = query.data?.data
   const code = (value: string) =>
     translate(`eventCodes.${value}`, {
       defaultValue: translate(`codes.${value}`, { defaultValue: translate('unknown') })
     })
+  const canHandover = Boolean(data && data.itHandover?.state === 'PENDING') && !query.isFetching && !query.isError
+  const canManageTransfer = Boolean(data && data.status === 'PENDING') && !query.isFetching && !query.isError
   return (
     <section className='space-y-5'>
       <header className='flex flex-wrap items-center justify-between gap-3'>
@@ -44,14 +100,23 @@ export function TransferDetail({
             <PersonnelCard
               title={data.employee.fullName}
               actions={
-                data.status === 'PENDING' && !query.isFetching && !query.isError ? (
+                canManageTransfer || canHandover ? (
                   <>
-                    <button type='button' className={adminButtonClass} onClick={() => onAction('reschedule')}>
-                      {translate('reschedule')}
-                    </button>
-                    <button type='button' className={adminButtonClass} onClick={() => onAction('cancel')}>
-                      {translate('cancelEvent')}
-                    </button>
+                    {canHandover && (
+                      <button type='button' className={adminButtonClass} onClick={() => setHandoverOpen(true)}>
+                        {translate('itAdminHandover.action')}
+                      </button>
+                    )}
+                    {canManageTransfer && (
+                      <>
+                        <button type='button' className={adminButtonClass} onClick={() => onAction('reschedule')}>
+                          {translate('reschedule')}
+                        </button>
+                        <button type='button' className={adminButtonClass} onClick={() => onAction('cancel')}>
+                          {translate('cancelEvent')}
+                        </button>
+                      </>
+                    )}
                   </>
                 ) : undefined
               }
@@ -103,12 +168,20 @@ export function TransferDetail({
                 </div>
               )}
               {data.closure && <p>{translate('details.closedAt', { date: formatDateTime(data.closure.closedAt) })}</p>}
-              {data.itHandover && (
-                <p>
-                  {translate('details.itHandover')}: {code(data.itHandover.state)}
-                </p>
-              )}
+              <ItAdminHandoverSummary itHandover={data.itHandover} result={handoverResult} stateLabel={code} />
             </PersonnelCard>
+            {handoverOpen && (
+              <ItAdminHandoverDialog
+                title={translate('itAdminHandover.titleTransfer')}
+                description={translate('itAdminHandover.helpTransfer')}
+                excludeEmployeeId={data.employee.id}
+                pending={handoverMutation.isPending}
+                onClose={() => setHandoverOpen(false)}
+                onSubmit={(toItAdminEmployeeId) =>
+                  handoverMutation.mutate({ id, data: { toItAdminEmployeeId } })
+                }
+              />
+            )}
             <section className='space-y-3' aria-label={translate('details.oldRights')}>
               <h3 className='font-semibold'>{translate('details.oldRights')}</h3>
               <PersonnelList empty={!data.oldRights.length}>

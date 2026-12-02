@@ -14,6 +14,7 @@ export function TermMonthsField({
   invalid,
   defaultMonths,
   maxMonths,
+  allowLongTerm = true,
   inputClassName,
   placeholder,
   name = 'termMonths',
@@ -25,6 +26,8 @@ export function TermMonthsField({
   defaultMonths?: number | null
   /** Lowers the upper bound, e.g. a supplement may only shorten the term. */
   maxMonths?: number
+  /** Hide long-term use and require a month count on forms that only offer a fixed duration. */
+  allowLongTerm?: boolean
   inputClassName: string
   /** Optional example shown in the empty months field. */
   placeholder?: string
@@ -35,7 +38,8 @@ export function TermMonthsField({
   const id = useId()
   const input = useRef<HTMLInputElement>(null)
   const rule = termRule(subject)
-  const [longTerm, setLongTerm] = useState(!rule.required && defaultMonths === null)
+  const [longTermSelected, setLongTerm] = useState(!rule.required && defaultMonths === null)
+  const longTerm = allowLongTerm && !rule.required && longTermSelected
   if (!rule.asked) return null
   const max = Math.min(rule.maxMonths, maxMonths ?? rule.maxMonths)
   const refusalText = isTermRefusal(refusal) ? translate(`termRefusal.${refusal}`) : undefined
@@ -66,7 +70,7 @@ export function TermMonthsField({
           onChange?.(Number.isInteger(value) && value > 0 ? value : undefined)
         }}
       />
-      {!rule.required && (
+      {allowLongTerm && !rule.required && (
         <label className='flex min-h-11 items-center gap-2'>
           <input
             type='checkbox'
@@ -81,9 +85,14 @@ export function TermMonthsField({
       )}
       <p id={hintId} className={`text-xs ${refusalText ? 'text-danger' : 'text-muted-foreground'}`}>
         {refusalText ??
-          translate(subject === PROVISIONING_TYPE.K1 ? 'termHintK1' : rule.required ? 'termHintRequired' : 'termHint', {
-            max
-          })}
+          translate(
+            subject === PROVISIONING_TYPE.K1
+              ? 'termHintK1'
+              : rule.required || !allowLongTerm
+                ? 'termHintRequired'
+                : 'termHint',
+            { max }
+          )}
       </p>
     </div>
   )

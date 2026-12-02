@@ -3,9 +3,7 @@ export const OPERATING_PARAMETER_LABELS = {
   APPROVAL_SLA_WORKING_DAYS: 'approvalSla',
   BACKLOG_ALERT_THRESHOLD: 'backlogAlert',
   ACTIVITY_WINDOW_MINUTES: 'activityWindow',
-  FISCAL_YEAR_START_MONTH: 'fiscalYearStart',
-  SPEND_SUBMISSION_WAIT_WORKING_DAYS: 'spendSubmissionWait',
-  TRANSFER_REVIEW_WORKING_DAYS: 'transferReview'
+  SPEND_SUBMISSION_WAIT_WORKING_DAYS: 'spendSubmissionWait'
 } as const
 
 export function isKnownParameterKey(key: string): key is keyof typeof OPERATING_PARAMETER_LABELS {

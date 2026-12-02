@@ -48,6 +48,10 @@ export function InvoiceDetail({
     me.data?.data?.employee.id === responsibleId &&
     !subscription.isFetching &&
     !lot.isFetching
+  const subscriptionLineIds =
+    invoice && 'subscriptionLineIds' in invoice && Array.isArray(invoice.subscriptionLineIds)
+      ? invoice.subscriptionLineIds.filter((item): item is string => typeof item === 'string')
+      : []
   if (resubmitting && invoice)
     return (
       <InvoiceEntry
@@ -59,7 +63,8 @@ export function InvoiceDetail({
               ? { licenseLotId: invoice.licenseLotId ?? undefined }
               : {
                   subscriptionId: invoice.subscriptionId ?? undefined,
-                  ...(invoice.seatPurchaseId ? { seatPurchaseId: invoice.seatPurchaseId } : {})
+                  ...(invoice.seatPurchaseId ? { seatPurchaseId: invoice.seatPurchaseId } : {}),
+                  ...(subscriptionLineIds.length ? { subscriptionLineIds } : {})
                 }
         }
         month={invoice.servicePeriodMonth}

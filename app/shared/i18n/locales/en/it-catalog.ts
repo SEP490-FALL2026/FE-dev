@@ -156,6 +156,17 @@ export const itCatalog = {
     '1': '1 month',
     '12': '12 months'
   },
+  keyWithdrawal: {
+    actions: 'Key actions',
+    button: 'Withdraw key',
+    title: 'Withdraw license key',
+    warning: 'Withdrawal cannot be undone. This key can never be assigned or revealed again.',
+    reason: 'Withdrawal reason',
+    reasonHint: 'Enter 1–500 characters explaining why this key must leave usable stock.',
+    confirm: 'I understand this key will be permanently withdrawn.',
+    submit: 'Confirm withdrawal',
+    withdrawn: 'Withdrawn'
+  },
   keyCap: {
     usage: 'Activations: {{used}} / {{max}} (open: {{open}})',
     capReached: 'Activation cap reached',
@@ -235,7 +246,11 @@ export const itCatalog = {
     limit: '1–1,000 keys, at most 512 characters each. Imported values are cleared after success.',
     import: 'Import keys',
     importing: 'Importing keys…',
-    result: 'Imported: {{count}}'
+    result: 'Imported: {{count}}',
+    maxActivations: 'Max activations per key (optional)',
+    maxActivationsHint: 'Leave blank to use the plan install limit (or 1). Must be between 1 and 100,000.',
+    initialActivationsUsed: 'Initial activations used (optional)',
+    initialActivationsUsedHint: 'Allowed during the initialization phase (0–100,000). Leave blank or 0 otherwise.'
   },
   keyStates: { IN_STORE: 'In store', ASSIGNED: 'Assigned', RETIRED: 'Retired' },
   keyErrors: {
@@ -278,6 +293,7 @@ export const itCatalog = {
   importStates: { PREVIEW: 'Preview', COMPLETED: 'Completed', CANCELLED: 'Cancelled' },
   importOutcomes: { VALID: 'Valid', ERROR: 'Error' },
   editPlan: 'Edit plan',
+  legacyK3ReadOnly: 'Historical K3 plans are read-only and cannot be edited or linked to new subscriptions.',
   editSubscription: 'Edit subscription',
   dataLoss: 'Removal causes data loss',
   revocationNote: 'Revocation instructions',

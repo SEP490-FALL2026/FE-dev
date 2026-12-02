@@ -91,7 +91,8 @@ describe('Super Admin account requests', () => {
     )
     mount()
     await screen.findByText('alex@example.com')
-    fireEvent.change(screen.getByLabelText('Account status'), { target: { value: 'LOCKED' } })
+    fireEvent.click(screen.getByRole('combobox', { name: /^Account status/ }))
+    fireEvent.click(await screen.findByRole('option', { name: 'Locked' }))
     await waitFor(() => expect(requests.at(-1)?.searchParams.get('status')).toBe('LOCKED'))
     fireEvent.click(screen.getByRole('button', { name: /next/i }))
     await waitFor(() => expect(requests.at(-1)?.searchParams.get('page')).toBe('2'))
@@ -108,22 +109,18 @@ describe('Super Admin account requests', () => {
     mount()
     fireEvent.click(screen.getByRole('button', { name: 'Invite account' }))
     const dialog = screen.getByRole('dialog')
-    expect(within(dialog).getByLabelText('Find employee')).toHaveAttribute(
-      'placeholder',
-      'Enter a name, employee code or work email'
-    )
-    fireEvent.click(await within(dialog).findByRole('radio', { name: /Jamie/ }))
-    fireEvent.change(within(dialog).getByLabelText('Login email'), { target: { value: 'other@example.com' } })
+    const employeeCombobox = within(dialog).getByRole('combobox', { name: /^Employee/ })
+    fireEvent.click(employeeCombobox)
+    fireEvent.click(await within(dialog).findByRole('option', { name: /Jamie/ }))
     fireEvent.click(within(dialog).getByRole('button', { name: 'Send invitation' }))
     await waitFor(() =>
       expect(create).toHaveBeenCalledWith({
         employeeId: 'employee-2',
-        loginEmail: 'other@example.com',
         role: 'EMPLOYEE'
       })
     )
     await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Send invitation' })).toBeEnabled())
-    expect(within(dialog).getByLabelText('Login email')).toHaveValue('other@example.com')
+    expect(employeeCombobox).toHaveValue('Jamie')
   })
 
   it('blocks duplicate invite submissions while pending and invalidates the account list on success', async () => {
@@ -139,7 +136,8 @@ describe('Super Admin account requests', () => {
     const invalidate = vi.spyOn(client, 'invalidateQueries')
     fireEvent.click(screen.getByRole('button', { name: 'Invite account' }))
     const dialog = screen.getByRole('dialog')
-    fireEvent.click(await within(dialog).findByRole('radio', { name: /Jamie/ }))
+    fireEvent.click(within(dialog).getByRole('combobox', { name: /^Employee/ }))
+    fireEvent.click(await within(dialog).findByRole('option', { name: /Jamie/ }))
     const submit = within(dialog).getByRole('button', { name: 'Send invitation' })
     fireEvent.click(submit)
     fireEvent.click(submit)
@@ -159,10 +157,10 @@ describe('Super Admin account requests', () => {
     )
     mount()
     fireEvent.click(await screen.findByRole('button', { name: 'View details' }))
-    const dialog = await screen.findByRole('dialog')
-    await within(dialog).findByText('Unknown')
-    expect(within(dialog).getByRole('button', { name: 'Lock account' })).toBeDisabled()
-    expect(within(dialog).getByRole('button', { name: 'Change role' })).toBeDisabled()
+    const region = await screen.findByRole('region', { name: 'View details' })
+    await within(region).findByText('Unknown')
+    expect(within(region).getByRole('button', { name: 'Lock account' })).toBeDisabled()
+    expect(within(region).getByRole('button', { name: 'Change role' })).toBeDisabled()
   })
 
   it('changes the single account role with the current PUT endpoint', async () => {
@@ -177,11 +175,12 @@ describe('Super Admin account requests', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'View details' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Change role' }))
     const dialog = screen.getByRole('dialog')
-    const picker = within(dialog).getByLabelText('Role')
-    expect(within(picker).getByRole('option', { name: 'Manager' })).toBeInTheDocument()
-    expect(within(picker).getByRole('option', { name: 'Spending Approver' })).toBeInTheDocument()
-    expect(within(picker).queryByRole('option', { name: 'Super Admin' })).not.toBeInTheDocument()
-    fireEvent.change(picker, { target: { value: 'FINANCE' } })
+    const picker = within(dialog).getByRole('combobox', { name: /^Role/ })
+    fireEvent.click(picker)
+    expect(await within(dialog).findByRole('option', { name: 'Manager' })).toBeInTheDocument()
+    expect(within(dialog).getByRole('option', { name: 'Spending Approver' })).toBeInTheDocument()
+    expect(within(dialog).queryByRole('option', { name: 'Super Admin' })).not.toBeInTheDocument()
+    fireEvent.click(within(dialog).getByRole('option', { name: 'Finance' }))
     fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm' }))
     await waitFor(() => expect(grant).toHaveBeenCalledWith({ role: 'FINANCE' }))
   })
@@ -220,7 +219,7 @@ describe('Super Admin account requests', () => {
       })
     )
     mount()
-    fireEvent.click(screen.getByRole('tab', { name: 'Spending approver' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Spending approver' }))
     await waitFor(() => expect(requests.at(-1)?.searchParams.get('role')).toBe('SPENDING_APPROVER'))
     fireEvent.click(await screen.findByRole('button', { name: 'View details' }))
     expect(await screen.findByRole('button', { name: 'Change role' })).toBeInTheDocument()
@@ -228,7 +227,7 @@ describe('Super Admin account requests', () => {
 
   it('does not offer the retired Super Admin transfer action', async () => {
     mount()
-    fireEvent.click(screen.getByRole('tab', { name: 'Spending approver' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Spending approver' }))
     expect(await screen.findByText('alex@example.com')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Transfer Super Admin' })).not.toBeInTheDocument()
   })
@@ -243,7 +242,7 @@ describe('Super Admin account requests', () => {
     await screen.findByRole('alert')
     server.use(http.get(`${endpoint}/app-users`, () => HttpResponse.json(page([]))))
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
-    expect(await screen.findByText('No matching records')).toBeInTheDocument()
+    expect(await screen.findByText('No matching accounts')).toBeInTheDocument()
   })
 
   it('honors Retry-After without clearing the invitation form', async () => {
@@ -258,10 +257,12 @@ describe('Super Admin account requests', () => {
     mount()
     fireEvent.click(screen.getByRole('button', { name: 'Invite account' }))
     const dialog = screen.getByRole('dialog')
-    fireEvent.click(await within(dialog).findByRole('radio', { name: /Jamie/ }))
+    const employeeCombobox = within(dialog).getByRole('combobox', { name: /^Employee/ })
+    fireEvent.click(employeeCombobox)
+    fireEvent.click(await within(dialog).findByRole('option', { name: /Jamie/ }))
     fireEvent.click(within(dialog).getByRole('button', { name: 'Send invitation' }))
     expect(await within(dialog).findByRole('button', { name: /Try again in/ })).toBeDisabled()
-    expect(within(dialog).getByLabelText('Login email')).toHaveValue('jamie@example.com')
+    expect(employeeCombobox).toHaveValue('Jamie')
     expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeEnabled()
   })
 })

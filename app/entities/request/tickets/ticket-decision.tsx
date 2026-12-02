@@ -7,6 +7,7 @@ import { CheckCircle2, Undo2, XCircle } from 'lucide-react'
 import { recordAdminRetryDelay, useAdminRetryDelay } from '~/shared/lib/use-retry-delay'
 import type {
   TicketDecideBodyDto,
+  TicketDecideBodyDtoConfirmationsItem,
   TicketDecideBodyDtoDecision,
   TicketResponseDtoDataTicket
 } from '~/shared/api/generated/model/request-tickets'
@@ -22,16 +23,48 @@ import { refreshTicket, useTicketQueue, type TicketDecisionKind } from './ticket
 import { ticketButtonClass, ticketInputClass, ticketPrimaryClass } from './ticket-ui'
 import { requestContractErrorKey } from '../request-contract-errors'
 
+interface TicketCrossCheckItem {
+  requestId: string
+  questionCode: string
+  heldPlanName?: string
+  heldPlans?: { planName?: string; applicationName?: string }[]
+  groupName?: string
+}
+
+function filterConfirmations(confirmations: TicketDecideBodyDto['confirmations'], requestId: string) {
+  const matched = confirmations?.filter((entry) => entry.requestId === requestId)
+  return matched?.length ? matched : undefined
+}
+
+function buildRetryBody(
+  retryMap: Map<string, TicketDecideBodyDto>,
+  orderedIds: string[],
+  fallback?: TicketDecideBodyDto
+): TicketDecideBodyDto | null {
+  const remainingIds = orderedIds.filter((requestId) => retryMap.has(requestId))
+  if (!remainingIds.length) return fallback ?? null
+  const first = retryMap.get(remainingIds[0])
+  if (!first) return fallback ?? null
+  const confirmations = remainingIds.flatMap((requestId) => retryMap.get(requestId)?.confirmations ?? [])
+  return {
+    ...first,
+    requestIds: remainingIds,
+    ...(confirmations.length ? { confirmations } : { confirmations: undefined })
+  }
+}
+
 export function TicketDecision({
   ticket,
   kind,
   blocked,
-  managerLayout = false
+  managerLayout = false,
+  analysisId
 }: {
   ticket: TicketResponseDtoDataTicket
   kind: TicketDecisionKind
   blocked: boolean
   managerLayout?: boolean
+  analysisId?: string | null
 }) {
   const { t } = useTranslation('requestFlow')
   const { t: policyText } = useTranslation('policy')
@@ -48,10 +81,28 @@ export function TicketDecision({
   const [decision, setDecision] = useState<TicketDecideBodyDtoDecision | ''>('')
   const [reason, setReason] = useState('')
   const [results, setResults] = useState<TicketResult[]>([])
+  const resultsRef = useRef<TicketResult[]>([])
+  const retryEntriesRef = useRef<Map<string, TicketDecideBodyDto>>(new Map())
   const [retryBody, setRetryBody] = useState<TicketDecideBodyDto | null>(null)
+  const [crossCheck, setCrossCheck] = useState<{
+    body: TicketDecideBodyDto
+    items: TicketCrossCheckItem[]
+    checked: boolean[]
+    notes: string[]
+  } | null>(null)
   const checklist = usePolicyChecklist(kind === 'need' ? POLICY_STEP.NEED_REVIEW : POLICY_STEP.SPEND_DECISION)
   const noReason = useChecklistNoReason(checklist)
   const lock = useRef(false)
+  const recordRetryEntries = (ids: string[], body: TicketDecideBodyDto) => {
+    ids.forEach((requestId) => {
+      retryEntriesRef.current.set(requestId, {
+        ...body,
+        requestIds: [requestId],
+        confirmations: filterConfirmations(body.confirmations, requestId)
+      })
+    })
+  }
+  const ticketOrder = ticket.items.map((item) => item.requestId)
   const mutation = useMutation({
     retry: false,
     mutationFn: async (
@@ -70,30 +121,68 @@ export function TicketDecision({
         new Set(items.map((item) => item.requestId)).size !== body.requestIds.length ||
         !body.requestIds.every((id) => items.some((item) => item.requestId === id))
       ) {
-        setRetryBody(body)
+        recordRetryEntries(body.requestIds, body)
+        setRetryBody(buildRetryBody(retryEntriesRef.current, ticketOrder, body))
         toast.error(t('ticket.unknown'), { id: 'ticket-decision' })
       } else {
-        setResults((previous) => {
-          const merged = new Map(previous.map((item) => [item.requestId, item]))
-          items.forEach((item) => merged.set(item.requestId, item))
-          return ticket.items.flatMap((item) => {
-            const result = merged.get(item.requestId)
-            return result ? [result] : []
-          })
+        const merged = new Map(resultsRef.current.map((item) => [item.requestId, item]))
+        items.forEach((item) => merged.set(item.requestId, item))
+        const mergedResults = ticket.items.flatMap((item) => {
+          const result = merged.get(item.requestId)
+          return result ? [result] : []
         })
-        const retryIds = items.filter((item) => item.outcome === 'RETRYABLE').map((item) => item.requestId)
-        setRetryBody(retryIds.length ? { ...body, requestIds: retryIds } : null)
-        setChosen(retryIds)
-        const partial = items.some((item) => item.outcome === 'SKIPPED' || item.outcome === 'RETRYABLE')
-        if (partial) toast.warning(t('ticket.partial'), { id: 'ticket-decision' })
-        else toast.success(t('ticket.saved'), { id: 'ticket-decision' })
+        resultsRef.current = mergedResults
+        setResults(mergedResults)
+        items.forEach((item) => {
+          if (item.outcome === 'RETRYABLE') recordRetryEntries([item.requestId], body)
+          else retryEntriesRef.current.delete(item.requestId)
+        })
+        const retryIds = mergedResults
+          .filter((item) => item.outcome === 'RETRYABLE' && retryEntriesRef.current.has(item.requestId))
+          .map((item) => item.requestId)
+        setRetryBody(buildRetryBody(retryEntriesRef.current, retryIds))
+        const crossCheckResults = items.filter(
+          (item) => item.reason === 'CROSS_CHECK_UNCONFIRMED' || item.reason === 'CROSS_CHECK_PENDING'
+        )
+        const crossCheckItems: TicketCrossCheckItem[] = crossCheckResults.flatMap((item) =>
+          'mismatches' in item && Array.isArray(item.mismatches)
+            ? item.mismatches.map((mismatch) => ({
+                requestId: item.requestId,
+                questionCode: mismatch.questionCode,
+                heldPlanName: mismatch.heldPlanName,
+                heldPlans: mismatch.heldPlans,
+                groupName: mismatch.groupName
+              }))
+            : []
+        )
+        if (crossCheckItems.length > 0) {
+          const crossCheckIds = crossCheckResults.map((item) => item.requestId)
+          setCrossCheck({
+            body: { ...body, requestIds: crossCheckIds },
+            items: crossCheckItems,
+            checked: crossCheckItems.map(() => false),
+            notes: crossCheckItems.map(() => '')
+          })
+          setChosen(crossCheckIds)
+        } else {
+          setCrossCheck(null)
+          setChosen(retryIds)
+          const partial = mergedResults.some((item) => item.outcome === 'SKIPPED' || item.outcome === 'RETRYABLE')
+          if (partial) toast.warning(t('ticket.partial'), { id: 'ticket-decision' })
+          else toast.success(t('ticket.saved'), { id: 'ticket-decision' })
+        }
       }
       await refreshTicket(client, ticket.id, body.requestIds, ticket.department.id)
     },
     onError: async (error, body) => {
       recordAdminRetryDelay(client, error)
       const unknown = axios.isAxiosError(error) && (!error.response || error.response.status >= 500)
-      setRetryBody(unknown ? body : null)
+      if (unknown) {
+        recordRetryEntries(body.requestIds, body)
+        setRetryBody(buildRetryBody(retryEntriesRef.current, ticketOrder, body))
+      } else if (retryEntriesRef.current.size === 0) {
+        setRetryBody(null)
+      }
       if (isPolicyVersionChanged(error)) checklist.reload()
       const key = policyErrorKey(error)
       const requestKey = requestContractErrorKey(error)
@@ -147,7 +236,8 @@ export function TicketDecision({
                 requestIds: selected,
                 decision,
                 ...(decision !== 'APPROVE' ? { reason: effectiveReason } : {}),
-                checklist: checklist.body
+                checklist: checklist.body,
+                ...(analysisId ? { analysisId } : {})
               })
           }}
         >
@@ -261,6 +351,9 @@ export function TicketDecision({
             className={ticketButtonClass}
             disabled={disabled}
             onClick={() => {
+              retryEntriesRef.current.clear()
+              resultsRef.current = []
+              setResults([])
               setRetryBody(null)
               setChosen(null)
               setDecision('')
@@ -271,6 +364,107 @@ export function TicketDecision({
             {t('ticket.reviewAgain')}
           </button>
         )}
+      {crossCheck && (
+        <section
+          aria-label={t('ticket.crossCheck.title')}
+          className='space-y-4 rounded-lg border border-warning/40 bg-warning/5 p-4'
+        >
+          <div className='space-y-1'>
+            <h3 className='text-base font-semibold'>{t('ticket.crossCheck.title')}</h3>
+            <p className='text-sm text-muted-foreground'>{t('ticket.crossCheck.hint')}</p>
+          </div>
+          {crossCheck.items.map((item, index) => {
+            const heldPlan =
+              item.heldPlanName ??
+              (item.heldPlans
+                ?.map((plan) => [plan.applicationName, plan.planName].filter(Boolean).join(' · '))
+                .filter(Boolean)
+                .join(', ') ||
+                t('unknown'))
+            return (
+              <div
+                key={`${item.requestId}-${item.questionCode}-${index}`}
+                className='space-y-2 border-b border-border/50 pb-4 last:border-b-0 last:pb-0'
+              >
+                <p className='text-sm font-medium'>{labels.get(item.requestId) ?? item.requestId}</p>
+                <p className='text-sm'>
+                  {t('ticket.crossCheck.details', {
+                    question: item.questionCode,
+                    plan: heldPlan,
+                    group: item.groupName ?? t('unknown')
+                  })}
+                </p>
+                <label className='flex min-h-11 items-center gap-2 text-sm'>
+                  <input
+                    type='checkbox'
+                    disabled={disabled}
+                    checked={crossCheck.checked[index]}
+                    onChange={(event) =>
+                      setCrossCheck((previous) =>
+                        previous
+                          ? {
+                              ...previous,
+                              checked: previous.checked.map((value, position) =>
+                                position === index ? event.target.checked : value
+                              )
+                            }
+                          : null
+                      )
+                    }
+                  />
+                  {t('ticket.crossCheck.confirm')}
+                </label>
+                <label className='block space-y-1 text-sm'>
+                  <span>{t('ticket.crossCheck.note')}</span>
+                  <textarea
+                    rows={2}
+                    maxLength={500}
+                    disabled={disabled}
+                    className={ticketInputClass}
+                    value={crossCheck.notes[index]}
+                    onChange={(event) =>
+                      setCrossCheck((previous) =>
+                        previous
+                          ? {
+                              ...previous,
+                              notes: previous.notes.map((value, position) =>
+                                position === index ? event.target.value : value
+                              )
+                            }
+                          : null
+                      )
+                    }
+                  />
+                </label>
+              </div>
+            )
+          })}
+          <div className='flex justify-end gap-3'>
+            <button type='button' className={ticketButtonClass} disabled={disabled} onClick={() => setCrossCheck(null)}>
+              {t('ticket.cancel')}
+            </button>
+            <button
+              type='button'
+              className={ticketPrimaryClass}
+              disabled={disabled || !crossCheck.checked.every(Boolean)}
+              onClick={() => {
+                const confirmations: TicketDecideBodyDtoConfirmationsItem[] = crossCheck.items.map((item, index) => ({
+                  requestId: item.requestId,
+                  questionCode: item.questionCode,
+                  ...(crossCheck.notes[index]?.trim() ? { note: crossCheck.notes[index].trim() } : {})
+                }))
+                submit({
+                  ...crossCheck.body,
+                  confirmations,
+                  ...(analysisId ? { analysisId } : {})
+                })
+              }}
+            >
+              {t('ticket.crossCheck.submit')}
+            </button>
+          </div>
+        </section>
+      )}
       <TicketResults results={results} labels={labels} />
     </section>
   )

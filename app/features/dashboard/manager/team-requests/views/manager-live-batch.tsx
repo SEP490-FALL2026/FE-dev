@@ -1,11 +1,6 @@
 import { SPEND_QUEUE_STAGE } from '../enums/spend-queue-stage'
 import { collectTicketRows } from '~/entities/request/tickets/group-ticket-rows'
 import { sumDecimalMoney } from '~/shared/lib/sum-decimal-money'
-import {
-  ManagerSubmissionResults,
-  snapshotBatchLabels,
-  type SubmittedBatchResult
-} from '../components/manager-submission-results'
 import { BUDGET_OUTCOME } from '../enums/budget-outcome'
 import { useState } from 'react'
 import { Boxes, Files, Send, Users } from 'lucide-react'
@@ -18,7 +13,6 @@ import {
   getSpendQueueListQueryKey
 } from '~/shared/api/generated/operations/spend-submission/spend-queue-list'
 import { spendBatchSubmit } from '~/shared/api/generated/operations/spend-submission/spend-batch-submit'
-import { BatchResult } from '../components/manager-batch-result'
 
 import { getAccessRequestGetQueryKey } from '~/shared/api/generated/operations/access-requests/access-request-get'
 import type { QueueResponseDtoDataItemsItem } from '~/shared/api/generated/model/spend-submission/queueResponseDtoDataItemsItem'
@@ -30,7 +24,6 @@ import { POLICY_STEP } from '~/entities/policy/policy-steps'
 import { usePolicyChecklist } from '~/entities/policy/hooks/use-policy-checklist'
 import { PolicyChecklist } from '~/entities/policy/components/policy-checklist'
 import { isPolicyVersionChanged } from '~/entities/policy/policy-errors'
-import { isResourceId } from '../../shared/manager-identifiers'
 import {
   ManagerActionState,
   ManagerButton,
@@ -52,13 +45,12 @@ export function ManagerLiveBatch({
   const { t: flow } = useTranslation('requestFlow')
   const { t: employee } = useTranslation('employee')
   const paging = useManagerPage()
-  const [params, setParams] = useSearchParams()
+  const [, setParams] = useSearchParams()
   const query = useSpendQueueList({ page: paging.page, pageSize: paging.pageSize })
   const [selected, setSelected] = useState<string[]>([])
   const [confirm, setConfirm] = useState(false)
   const [reserveReasons, setReserveReasons] = useState<Record<string, string>>({})
   const [replyNotes, setReplyNotes] = useState<Record<string, string>>({})
-  const [submittedResults, setSubmittedResults] = useState<SubmittedBatchResult[]>([])
   const [reserving, setReserving] = useState<QueueResponseDtoDataItemsItem | null>(null)
   const requiresReason = (item: QueueResponseDtoDataItemsItem) => item.budgetOutcome === BUDGET_OUTCOME.USES_RESERVE
   const currentItems = !query.isError ? (query.data?.data?.items ?? []) : []
@@ -70,7 +62,6 @@ export function ManagerLiveBatch({
   const reserveReady = !reserveItems.length || (!!checklist.body && !checklist.hasNo)
   const action = useManagerAction({
     mutationFn: async (requestIds: string[]) => {
-      const labels = snapshotBatchLabels(selectedItems, (position) => flow('ticket.item', { position }))
       const response = await spendBatchSubmit({
         requestIds,
         ...(selectedItems.some((item) => item.replyNoteRequired)
@@ -90,7 +81,7 @@ export function ManagerLiveBatch({
             }
           : {})
       })
-      return { ...response, submittedIds: requestIds, labels }
+      return { ...response, submittedIds: requestIds }
     },
     validateSuccess: (result) => {
       const items = result.data?.results
@@ -110,28 +101,14 @@ export function ManagerLiveBatch({
     invalidate: [getSpendQueueListQueryKey(), ...selected.map((id) => getAccessRequestGetQueryKey(id))],
     onSuccess: (result) => {
       setConfirm(false)
-      setSubmittedResults(
-        (result.data?.results ?? []).map((item) => ({
-          ...item,
-          label: result.labels.get(item.requestId) ?? item.requestId
-        }))
-      )
       setSelected(
         result.data?.results.filter((item) => item.outcome !== 'SENT_TO_APPROVER').map((item) => item.requestId) ?? []
       )
-      const id = result.data?.batch.id
-      if (id)
-        setParams((previous) => {
-          const next = new URLSearchParams(previous)
-          next.set('batchId', id)
-          return next
-        })
     },
     onError: (error) => {
       if (isPolicyVersionChanged(error)) checklist.reload()
     }
   })
-  const batchId = params.get('batchId') ?? ''
   return (
     <div className='space-y-6'>
       <ManagerPageHeader
@@ -309,14 +286,8 @@ export function ManagerLiveBatch({
           busy={query.isFetching || action.isPending}
         />
         <ManagerActionState action={action} />
-        <ManagerSubmissionResults results={submittedResults} />
       </ManagerSection>
       {reserving && <ManagerReserveConfirmation id={reserving.requestId} onClose={() => setReserving(null)} />}
-      {isResourceId(batchId) && (
-        <ManagerSection title={translate('batchResult')}>
-          <BatchResult key={batchId} id={batchId} onOpen={onOpen} />
-        </ManagerSection>
-      )}
       {confirm && (
         <Dialog
           presentation='sheet'

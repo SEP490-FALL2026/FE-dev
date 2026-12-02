@@ -16,6 +16,7 @@ import {
   FinanceStatGrid,
   FinanceStatus
 } from '../../shared/components/finance-ui'
+import { formatMoney } from '../../shared/finance-money'
 import { RequestBudgetCheck } from './request-budget-check'
 
 /** Read-only detail of one Request Finance oversees, with the budget check the spend decision relied on. */
@@ -92,6 +93,24 @@ export function RequestMonitorDetail({ id, onBack }: { id: string; onBack: () =>
                 {row(translate('department'), request.department.name)}
                 {row(translate('costCenter'), request.costCenter?.code)}
                 {row(translate('budgetYear'), request.budgetYear)}
+                {request.vendorChargeUntilRenewal &&
+                  row(
+                    translate('detail.vendorChargeUntilRenewal'),
+                    [
+                      translate('detail.vendorChargeUntilDate', {
+                        amount: formatMoney(request.vendorChargeUntilRenewal.amount, i18n.language),
+                        until: request.vendorChargeUntilRenewal.until,
+                        mode: translate(`detail.vendorChargeModes.${request.vendorChargeUntilRenewal.mode}`)
+                      }),
+                      request.vendorChargeUntilRenewal.tierStepSeats
+                        ? translate('detail.vendorChargeTierStep', {
+                            seats: request.vendorChargeUntilRenewal.tierStepSeats
+                          })
+                        : null
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')
+                  )}
               </dl>
             </FinanceSection>
             <FinanceSection title={translate('detail.reason')}>

@@ -110,7 +110,7 @@ it('keeps the queue compact and opens the request detail', async () => {
   expect(screen.queryByRole('columnheader', { name: 'Opened' })).not.toBeInTheDocument()
   expect(screen.queryByText('Open by ID')).not.toBeInTheDocument()
   fireEvent.click(screen.getAllByRole('button', { name: 'View details' })[0])
-  expect(onSelectTab).toHaveBeenCalledWith('request', { id: item.requestId })
+  expect(onSelectTab).toHaveBeenCalledWith('batch', { id: batchId })
 })
 
 it('groups one-step items from a ticket and opens the first request', async () => {
@@ -141,7 +141,7 @@ it('groups one-step items from a ticket and opens the first request', async () =
   expect(screen.getAllByText(/18,014,398,509,481,986\.50/)).toHaveLength(2)
   expect(screen.getAllByText('Within budget')).toHaveLength(2)
   fireEvent.click(screen.getAllByRole('button', { name: 'View details' })[0])
-  expect(onSelectTab).toHaveBeenCalledWith('request', { id: item.requestId })
+  expect(onSelectTab).toHaveBeenCalledWith('queue', { ticketId })
 })
 
 it('does not invent a total or a common budget status for incomplete or different ticket items', async () => {

@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   MessageSquare,
   PackageCheck,
+  ScrollText,
   Warehouse,
   ShieldAlert,
   Sparkles,
@@ -31,6 +32,7 @@ export type ItAdminSubMenuItem = {
     | 'deviceCollectors'
     | 'licenseOptimization'
     | 'shadowIt'
+    | 'reconciliation'
     | 'offboarding'
     | 'transfers'
     | 'saasIssues'
@@ -47,7 +49,7 @@ export type ItAdminMenuItem = {
   directTabKey?: ItAdminTabKey
   icon: LucideIcon
   key: string
-  translationKey: 'overview' | 'licenses' | 'usageSources' | 'optimize' | 'deptCatalog' | 'selfService'
+  translationKey: 'overview' | 'licenses' | 'usageSources' | 'optimize' | 'deptCatalog' | 'selfService' | 'policies'
 }
 export const itAdminMenuItems: readonly ItAdminMenuItem[] = [
   { key: 'overview', directTabKey: 'overview', icon: LayoutDashboard, translationKey: 'overview' },
@@ -90,7 +92,7 @@ export const itAdminMenuItems: readonly ItAdminMenuItem[] = [
     translationKey: 'optimize',
     children: [
       { key: 'license-optimization', icon: Sparkles, translationKey: 'licenseOptimization' },
-      { key: 'shadow-it', icon: ShieldAlert, translationKey: 'shadowIt' }
+      { key: 'reconciliation', icon: ShieldAlert, translationKey: 'reconciliation' }
     ]
   },
   {
@@ -102,7 +104,8 @@ export const itAdminMenuItems: readonly ItAdminMenuItem[] = [
       { key: 'workspaces', icon: Layers, translationKey: 'workspaces' },
       { key: 'department-software', icon: Layers, translationKey: 'departmentSoftware' }
     ]
-  }
+  },
+  { key: 'policies', directTabKey: 'policies', icon: ScrollText, translationKey: 'policies' }
 ]
 export function getParentMenuKey(tab: ItAdminTabKey): string {
   return (

@@ -23,6 +23,7 @@ import { ItEmpty, ItQueryState } from '../../shared/components/it-query-state'
 import { ItPagination } from '../../shared/components/it-pagination'
 import { ItField, ItFormDialog, itInputClass, itButtonClass } from '../../shared/components/it-form'
 import { useItMutationFeedback } from '../../shared/hooks/use-it-mutation-feedback'
+import { getItError } from '../../shared/hooks/it-errors'
 import { BoundaryState } from '../enums/boundary-state'
 import { grantStockDecision } from '../grant-stock'
 import { ItDirectoryLookup } from '../../shared/components/it-directory-lookup'
@@ -51,6 +52,7 @@ function GrantDialog({
   const [page, setPage] = useState(1)
   const [purchaseReason, setPurchaseReason] = useState('')
   const [purchaseConfirmed, setPurchaseConfirmed] = useState(false)
+  const [overlapTaskId, setOverlapTaskId] = useState('')
   const needsPurchase = !!request.stock && request.stock.kind !== 'NONE' && request.stock.free === 0
   const decision = request.stock ? grantStockDecision(request.stock, purchaseReason) : { allowed: false as const }
   const plan = usePlanGet(request.plan.planId, { query: { enabled: request.stock?.kind === 'NONE' } })
@@ -84,9 +86,15 @@ function GrantDialog({
           : {}),
         ...(decision.allowed && 'purchase' in decision ? { purchase: decision.purchase } : {})
       }),
-    onError: feedback.onError,
+    onError: async (error) => {
+      const failure = getItError(error)
+      if (failure.code === 'LICENSE_ASSIGNMENT.OVERLAP' && failure.revocationTaskId) {
+        setOverlapTaskId(failure.revocationTaskId)
+      }
+      await feedback.onError(error)
+    },
     onSuccess: async (result) => {
-      await feedback.onSuccess()
+      await feedback.onSuccess(result)
       if (result.data?.task.id) onCreated(result.data.task.id)
       onClose()
     }
@@ -119,6 +127,21 @@ function GrantDialog({
       <p className='text-sm'>
         {request.plan.applicationName} · {request.plan.planName} · {request.beneficiary.fullName}
       </p>
+      {overlapTaskId && (
+        <div role='alert' className='space-y-2 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm'>
+          <p className='text-warning-ink'>{translate('overlapRevocationHint')}</p>
+          <button
+            type='button'
+            className={itButtonClass}
+            onClick={() => {
+              onCreated(overlapTaskId)
+              onClose()
+            }}
+          >
+            {translate('openOverlapRevocation')}
+          </button>
+        </div>
+      )}
       {!request.stock && (
         <p role='status' className='text-sm'>
           {translate('stockUnavailable')}

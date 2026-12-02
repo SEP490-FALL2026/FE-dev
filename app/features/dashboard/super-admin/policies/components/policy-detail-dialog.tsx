@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Download, LoaderCircle } from 'lucide-react'
@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { usePolicyGet } from '~/shared/api/generated/operations/policies/policy-get'
 import { policyDocumentGet } from '~/shared/api/generated/operations/policies/policy-document-get'
 import { usePolicyVersionList } from '~/shared/api/generated/operations/policies/policy-version-list'
+import { localizedErrorMessage } from '~/shared/api/localized-messages'
 import { adminButtonClass } from '../../shared/components/admin-form'
 import { AdminQueryState } from '../../shared/components/admin-query-state'
 import { AdminPagination } from '../../shared/components/admin-pagination'
@@ -49,9 +50,9 @@ export function PolicyDetailDialog({ code, onClose }: { code: string; onClose: (
       document.body.appendChild(anchor)
       anchor.click()
       anchor.remove()
-      URL.revokeObjectURL(objectUrl)
-    } catch {
-      toast.error(t('policies.downloadError'))
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 0)
+    } catch (error) {
+      toast.error(localizedErrorMessage(error) ?? t('policies.downloadError'))
     } finally {
       setDownloadingFormat(null)
     }

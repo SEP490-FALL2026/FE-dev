@@ -89,8 +89,11 @@ export function FinanceCommitmentReleaseView({ itemId, onSelectTab }: Commitment
               />
               <FinanceStat emphasis label={translate('held')} value={formatMoney(commitment.held, i18n.language)} />
             </FinanceStatGrid>
-            <div className='flex items-center gap-2 text-sm text-muted-foreground'>
+            <div className='flex flex-wrap items-center gap-2 text-sm text-muted-foreground'>
               <FinanceStatus value={commitment.state} />
+              {commitment.flags?.includes('APPROVED_DESPITE_CROSS_CHECK') && (
+                <FinanceStatus value='PENDING' label={translate('commitmentFlags.APPROVED_DESPITE_CROSS_CHECK')} />
+              )}
               <span>{commitment.request?.software.name}</span>
             </div>
             <FinanceSection title={translate('releaseRemainder')}>

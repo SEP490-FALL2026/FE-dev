@@ -29,7 +29,7 @@ function mount(element: React.ReactNode) {
 }
 function expectNoVisibleIds(container: HTMLElement) {
   expect(container.textContent).not.toMatch(/[0-9a-f]{8}-[0-9a-f-]{27}/i)
-  for (const input of container.querySelectorAll('input:not([type="hidden"])')) {
+  for (const input of container.querySelectorAll('input:not([type="hidden"]):not([aria-hidden="true"])')) {
     expect((input as HTMLInputElement).value).not.toMatch(/[0-9a-f]{8}-[0-9a-f-]{27}/i)
   }
 }
@@ -59,12 +59,12 @@ it('loads employee options from every page, submits the selected identifier and 
     </form>
   )
   const field = screen.getByRole('combobox', { name: 'Employee' })
-  await screen.findByRole('option', { name: /Employee page 2/ })
-  fireEvent.change(field, { target: { value: employeeId } })
-  expect(field).toHaveDisplayValue('EMP-1 — Employee page 2')
+  fireEvent.click(field)
+  fireEvent.click(await screen.findByRole('option', { name: /Employee page 2/ }))
+  expect(field).toHaveDisplayValue('Employee page 2')
   expect(new FormData(container.querySelector('form')!).get('employeeId')).toBe(employeeId)
   expectNoVisibleIds(container)
-  fireEvent.change(field, { target: { value: '' } })
+  fireEvent.click(screen.getByRole('button', { name: i18n.t('searchSelect.clear', { ns: 'common' }) }))
   expect(new FormData(container.querySelector('form')!).get('employeeId')).toBe('')
   expect(pages).toEqual(['1', '2'])
 })
@@ -88,9 +88,11 @@ it('selects employees without accounts and requires an actual selection', async 
       fields={[{ name: 'employeeId', type: 'uuid' }]}
     />
   )
-  await screen.findByRole('option', { name: /No Account/ })
+  const field = screen.getByRole('combobox', { name: 'Employee' })
+  fireEvent.click(field)
+  const option = await screen.findByRole('option', { name: /No Account/ })
   expect(screen.getByRole('dialog').querySelector('form')!.checkValidity()).toBe(false)
-  fireEvent.change(screen.getByRole('combobox', { name: 'Employee' }), { target: { value: employeeId } })
+  fireEvent.click(option)
   expect(screen.getByRole('dialog').querySelector('form')!.checkValidity()).toBe(true)
   fireEvent.click(screen.getByRole('button', { name: 'Save' }))
   expect(onSubmit.mock.calls[0][0].get('employeeId')).toBe(employeeId)
@@ -108,10 +110,10 @@ it('resolves the initial department name without replacing its UUID and can clea
     </form>
   )
   const field = screen.getByRole('combobox', { name: 'Department' })
-  await waitFor(() => expect(field).toHaveDisplayValue('ENG · Engineering'))
+  await waitFor(() => expect(field).toHaveDisplayValue('Engineering · ENG'))
   expect(new FormData(container.querySelector('form')!).get('departmentId')).toBe(departmentId)
   expectNoVisibleIds(container)
-  fireEvent.change(field, { target: { value: '' } })
+  fireEvent.click(screen.getByRole('button', { name: i18n.t('searchSelect.clear', { ns: 'common' }) }))
   expect(new FormData(container.querySelector('form')!).get('departmentId')).toBe('')
 })
 
@@ -140,8 +142,9 @@ it('chooses a recorded event by its route and date with employee-scoped paginati
       <NoticeEventLookup employeeId={employeeId} source='transfers' />
     </form>
   )
-  await screen.findByRole('option', { name: /Engineering → Finance/ })
-  fireEvent.change(screen.getByRole('combobox', { name: 'Recorded event' }), { target: { value: eventId } })
+  const field = screen.getByRole('combobox', { name: 'Recorded event' })
+  fireEvent.click(field)
+  fireEvent.click(await screen.findByRole('option', { name: /Engineering → Finance/ }))
   expect(new FormData(container.querySelector('form')!).get('eventId')).toBe(eventId)
   expectNoVisibleIds(container)
 })

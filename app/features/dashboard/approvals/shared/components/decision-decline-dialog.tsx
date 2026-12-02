@@ -15,6 +15,8 @@ export function DecisionDeclineDialog({
   danger = false,
   criteria,
   pending,
+  submitDisabled = false,
+  retryMessage,
   onSubmit,
   onClose
 }: {
@@ -25,6 +27,8 @@ export function DecisionDeclineDialog({
   /** The checklist criteria answered No: the ground of the decision. */
   criteria: string[]
   pending: boolean
+  submitDisabled?: boolean
+  retryMessage?: string
   onSubmit: (reason: string) => void
   onClose: () => void
 }) {
@@ -32,7 +36,7 @@ export function DecisionDeclineDialog({
   const [reason, setReason] = useState('')
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (!reason.trim() || pending) return
+    if (!reason.trim() || pending || submitDisabled) return
     onSubmit(reason.trim())
   }
   return (
@@ -40,11 +44,16 @@ export function DecisionDeclineDialog({
       title={title}
       pending={pending}
       submitLabel={confirmLabel}
-      submitDisabled={!reason.trim()}
+      submitDisabled={!reason.trim() || submitDisabled}
       danger={danger}
       onClose={onClose}
       onSubmit={submit}
     >
+      {retryMessage && (
+        <p role='status' className='text-sm text-warning-ink'>
+          {retryMessage}
+        </p>
+      )}
       <p className='text-sm text-muted-foreground [text-wrap:pretty]'>{question}</p>
       {criteria.length > 0 && (
         <div className='space-y-1.5 rounded-md border border-border/70 bg-surface-subtle p-3 text-sm'>

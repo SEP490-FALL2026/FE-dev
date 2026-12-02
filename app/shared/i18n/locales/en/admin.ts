@@ -49,6 +49,8 @@ export const admin = {
       'This technology administrator already manages the maximum number of departments. Choose another person.',
     policyStepsFixed:
       'The system decision steps and automatic checks must be preserved. Reload the draft and edit their displayed text.',
+    policyCrossCheckTextFixed:
+      'The wording of cross-check items 1.2-08 and 1.7-08 is fixed by the system and cannot be changed.',
     duplicate: 'This identifier, email or date already exists. Choose a different value.',
     financeAssigned: 'A Finance account is already assigned. Review the current assignment first.',
     derivedRole: 'This role comes from a department head assignment or approval responsibility.',
@@ -90,7 +92,15 @@ export const admin = {
     unknownOutcome: 'The save result is unknown. Review the refreshed data before sending again.',
     lockedCurrency: 'Reporting currency is locked because financial records already use it.',
     selfAction: 'You cannot change your own account with this action.',
-    ineligible: 'This person is not eligible for the selected responsibility.'
+    ineligible: 'This person is not eligible for the selected responsibility.',
+    substituteAlreadyActive: 'This department already has an active IT Admin substitute. End it before appointing another.',
+    substituteIsInCharge: 'The chosen person is already the responsible IT Admin for this department.',
+    departmentInactive: 'Cannot appoint a substitute for a retired department.',
+    notUsableItAdmin: 'Choose an active IT Admin with an activated, unlocked account.',
+    substituteAlreadyEnded: 'This substitute appointment has already ended.',
+    unplacedEmployeePlaced: 'This employee is already placed in a department and does not need an unplaced-work designation.',
+    unplacedAlreadyActive: 'One or more selected works already have an active IT Admin designation.',
+    unplacedAlreadyEnded: 'This unplaced-work designation has already ended.'
   },
   overview: {
     metrics: overviewMetrics,
@@ -277,7 +287,13 @@ export const admin = {
       sla: 'Compare handling time against commitments by group.',
       kpi2: 'Measure median request-to-grant duration over a business-date window (KPI-2).',
       auditFlags: 'Control flags that need review.',
-      deadlines: 'Upcoming and overdue deadlines.'
+      deadlines: 'Upcoming and overdue deadlines.',
+      unplacedWork: 'Designate an IT Admin to handle open works belonging to employees not placed in any department.',
+      responsibilities: 'Change the responsible IT Admin for applications, subscriptions, workspaces, and license lots.',
+      workspaces: 'Read-only monitoring of vendor workspaces and administrator risk flags.',
+      licenseLots: 'Read-only view of perpetual license lots and subscription line seat ledger changes.',
+      deviceReturns: 'Read-only monitoring of offboarding device return tasks, highlighting waiting tasks.',
+      saasIssues: 'Read-only monitoring of reported software issues, highlighting unassigned reports.'
     },
     congestionHint: 'People currently holding the most steps awaiting action.',
     noCongestionTitle: 'No congestion',
@@ -358,5 +374,62 @@ export const admin = {
     downloadEvidence: 'Download',
     taskRef: 'Provisioning task · {{id}}',
     correlationId: 'Correlation ID'
+  },
+  unplacedWork: {
+    title: 'Unplaced work designations',
+    hint: 'Designate an active IT Admin to handle open work for employees who have never been placed in a department.',
+    appoint: 'Designate IT Admin',
+    appointTitle: 'Designate IT Admin for unplaced work',
+    appointSubmit: 'Save designation',
+    end: 'End designation',
+    endTitle: 'End unplaced work designation',
+    endConfirm: 'End this IT Admin designation? The designee will no longer handle this work.',
+    endSubmit: 'End designation',
+    stateFilter: 'Designation status',
+    states: {
+      ACTIVE: 'Active',
+      ENDED: 'Ended',
+      ALL: 'All'
+    },
+    workKindFilter: 'Work type',
+    allWorkKinds: 'All work types',
+    workKinds: {
+      PROVISIONING_TASK: 'Provisioning task',
+      OFFBOARDING_CASE: 'Offboarding case',
+      DEVICE_RETURN_TASK: 'Device return task',
+      DEVICE: 'Device'
+    },
+    endCauses: {
+      MANUAL: 'Ended manually',
+      EMPLOYEE_PLACED: 'Employee placed in a department',
+      WORK_CLOSED: 'Work completed or closed',
+      DESIGNEE_UNUSABLE: 'Designee became unavailable'
+    },
+    employee: 'Unplaced employee',
+    employeePlaceholder: 'Choose an unplaced employee',
+    employeeFilter: 'Filter by employee',
+    allEmployees: 'All employees',
+    designee: 'Designated IT Admin',
+    designeePlaceholder: 'Choose an active IT Admin',
+    reason: 'Reason',
+    reasonPlaceholder: 'Explain why this IT Admin is designated (1–500 characters)',
+    works: 'Open works to designate',
+    worksHelp: 'Select one or more open works belonging to this employee.',
+    openOffboardingCases: 'Open offboarding cases',
+    openDeviceReturnTasks: 'Open device return tasks',
+    manualWorkSection: 'Add another work item',
+    workKindLabel: 'Work kind',
+    workIdLabel: 'Work ID',
+    workIdPlaceholder: 'Enter work UUID',
+    addWork: 'Add work',
+    selectedWorks: 'Selected works ({{count}})',
+    removeWork: 'Remove',
+    noMatchingWorks: 'No open offboarding cases or device return tasks found for this employee.',
+    appointedAt: 'Appointed',
+    endedAt: 'Ended',
+    endCause: 'End reason',
+    emptyTitle: 'No unplaced work designations',
+    emptyHint: 'Designations for employees without a department will appear here.',
+    waitingBadge: 'Waiting'
   }
 } as const

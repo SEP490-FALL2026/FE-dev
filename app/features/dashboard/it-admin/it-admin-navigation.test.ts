@@ -19,3 +19,8 @@ it.each(['personal-requests', 'personal-software-request'])(
     expect(itAdminMenuItems.flatMap((item) => item.children ?? []).map((item) => item.key)).toContain(tab)
   }
 )
+
+it('exposes the policy library tab in IT Admin navigation', () => {
+  expect(isValidItAdminTab('policies')).toBe(true)
+  expect(itAdminMenuItems.some((item) => item.directTabKey === 'policies')).toBe(true)
+})

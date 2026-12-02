@@ -62,6 +62,22 @@ export const adminPersonnel = {
   recordOffboarding: 'Ghi nghỉ việc',
   changeLastDay: 'Đổi ngày làm việc cuối',
   markLeft: 'Ghi nhận đã rời đi',
+  itAdminHandover: {
+    action: 'Bàn giao IT Admin',
+    titleOffboarding: 'Bàn giao trách nhiệm IT Admin (nghỉ việc)',
+    titleTransfer: 'Bàn giao trách nhiệm IT Admin (điều chuyển)',
+    helpOffboarding:
+      'Chuyển toàn bộ thuê bao, ứng dụng, workspace và lô bản quyền do IT Admin sắp nghỉ việc phụ trách sang một IT Admin đang làm việc khác.',
+    helpTransfer:
+      'Chuyển toàn bộ thuê bao, ứng dụng, workspace và lô bản quyền do IT Admin điều chuyển phụ trách sang một IT Admin đang làm việc khác.',
+    targetLabel: 'IT Admin tiếp nhận',
+    targetPlaceholder: 'Chọn IT Admin đang làm việc',
+    submit: 'Hoàn tất bàn giao IT',
+    resultSummary:
+      'Đã bàn giao {{subscriptions}} thuê bao · {{applications}} ứng dụng · {{workspaces}} workspace · {{licenseLots}} lô bản quyền',
+    pendingCounts: '{{subscriptions}} thuê bao · {{applications}} ứng dụng',
+    completedAt: 'Đã bàn giao lúc {{date}}'
+  },
   recordNotice: 'Xác minh và ghi sự kiện',
   linkNotice: 'Liên kết sự kiện đã ghi',
   rejectNotice: 'Từ chối thông báo',

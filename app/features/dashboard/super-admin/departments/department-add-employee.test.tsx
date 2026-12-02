@@ -1,4 +1,4 @@
-﻿import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 import { customAxios } from '~/shared/api/mutator/custom-axios'
@@ -35,8 +35,9 @@ it('assigns an unplaced employee to the department with the chosen effective dat
       <DepartmentAddEmployee departmentId='department-1' departmentEffectiveFrom='2099-02-01' onClose={vi.fn()} />
     </QueryClientProvider>
   )
-  const employee = await screen.findByRole('combobox', { name: 'Employee' })
-  fireEvent.change(employee, { target: { value: 'employee-1' } })
+  const employee = await screen.findByRole('combobox', { name: /^Employee/ })
+  fireEvent.click(employee)
+  fireEvent.click(await screen.findByRole('option', { name: /Alex/ }))
   fireEvent.change(screen.getByLabelText('Effective from'), { target: { value: '2099-01-01' } })
   expect(screen.getByRole('button', { name: 'Add employee' })).toBeDisabled()
   fireEvent.change(screen.getByLabelText('Effective from'), { target: { value: '2099-02-01' } })

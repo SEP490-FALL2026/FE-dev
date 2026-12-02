@@ -57,7 +57,7 @@ export function AssessmentQuote({
           <fieldset>
             <legend>{translate('quote.billingCycle')}</legend>
             <div className='flex flex-wrap gap-3'>
-              {(['MONTHLY', 'QUARTERLY', 'ANNUAL'] as const).map((value) => (
+              {(['MONTHLY', 'ANNUAL'] as const).map((value) => (
                 <label key={value} className='flex min-h-11 items-center gap-2'>
                   <input
                     type='radio'

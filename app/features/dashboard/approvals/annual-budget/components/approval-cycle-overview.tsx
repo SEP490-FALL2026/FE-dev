@@ -311,6 +311,19 @@ function CycleBudgetOverview({ year }: { year: number }) {
               render: (row) => money(row.pendingSpend)
             },
             {
+              key: 'runningUncommitted',
+              label: translate('cycles.runningUncommitted'),
+              numeric: true,
+              render: (row) => money(row.runningUncommitted)
+            },
+            {
+              key: 'noPriceRightCount',
+              label: translate('cycles.noPriceRightCount'),
+              numeric: true,
+              align: 'center',
+              render: (row) => row.noPriceRightCount
+            },
+            {
               key: 'remaining',
               label: translate('cycles.remaining'),
               numeric: true,
@@ -333,46 +346,121 @@ function CycleBaseline({ year }: { year: number }) {
   const { t: translate, i18n } = useTranslation('approvalsBudget')
   const query = useBudgetCycleBaseline(year)
   const baseline = query.data?.data
+  const money = (value: { amount: string; currency: string } | null | undefined) =>
+    value ? formatMoney(value, i18n.language) : '—'
   return (
     <ApprovalsSection title={translate('cycles.baselineTitle')}>
       <ApprovalsQueryState query={query}>
         {baseline && (
-          <ApprovalsTable
-            items={baseline.departments}
-            rowKey={(department) => department.departmentId}
-            columns={[
-              {
-                key: 'department',
-                label: translate('cycles.department'),
-                render: (department) => department.departmentName
-              },
-              {
-                key: 'seats',
-                label: translate('cycles.seats'),
-                numeric: true,
-                align: 'center',
-                render: (department) => department.seatsAssigned
-              },
-              {
-                key: 'estimated',
-                label: translate('cycles.estimatedAnnualCost'),
-                numeric: true,
-                render: (department) => formatMoney(department.estimatedAnnualCost, i18n.language)
-              },
-              {
-                key: 'spent',
-                label: translate('cycles.spentThisYear'),
-                numeric: true,
-                render: (department) => formatMoney(department.spentThisYear, i18n.language)
-              },
-              {
-                key: 'carried',
-                label: translate('cycles.carriedOver'),
-                numeric: true,
-                render: (department) => formatMoney(department.carriedOverNextYear, i18n.language)
-              }
-            ]}
-          />
+          <div className='space-y-6'>
+            <ApprovalsTable
+              items={baseline.departments}
+              rowKey={(department) => department.departmentId}
+              columns={[
+                {
+                  key: 'department',
+                  label: translate('cycles.department'),
+                  render: (department) => department.departmentName
+                },
+                {
+                  key: 'seats',
+                  label: translate('cycles.seats'),
+                  numeric: true,
+                  align: 'center',
+                  render: (department) => department.seatsAssigned
+                },
+                {
+                  key: 'estimated',
+                  label: translate('cycles.estimatedAnnualCost'),
+                  numeric: true,
+                  render: (department) => formatMoney(department.estimatedAnnualCost, i18n.language)
+                },
+                {
+                  key: 'spent',
+                  label: translate('cycles.spentThisYear'),
+                  numeric: true,
+                  render: (department) => formatMoney(department.spentThisYear, i18n.language)
+                },
+                {
+                  key: 'carried',
+                  label: translate('cycles.carriedOver'),
+                  numeric: true,
+                  render: (department) => formatMoney(department.carriedOverNextYear, i18n.language)
+                },
+                {
+                  key: 'software',
+                  label: translate('cycles.software'),
+                  render: (department) => (
+                    <div className='space-y-1'>
+                      <p className='text-xs text-muted-foreground'>
+                        {translate('cycles.softwareCount', {
+                          shown: department.software.length,
+                          total: department.softwareTotal
+                        })}
+                      </p>
+                      {department.software.length > 0 && (
+                        <ul className='space-y-1 text-xs'>
+                          {department.software.map((item) => (
+                            <li
+                              key={`${item.subscriptionId}-${item.planId}`}
+                              className='flex flex-wrap items-baseline justify-between gap-2'
+                            >
+                              <span className='font-medium'>
+                                {item.application} · {item.plan}
+                              </span>
+                              <span className='font-mono tabular-nums text-muted-foreground'>
+                                {item.seatsAssigned} · {money(item.estimatedAnnualCost)}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  )
+                }
+              ]}
+            />
+            {baseline.sharedPoolUnallocated && (
+              <div className='space-y-3 rounded-lg border border-border/70 bg-surface-subtle p-4'>
+                <div className='flex flex-wrap items-baseline justify-between gap-2'>
+                  <h4 className='text-sm font-semibold'>{translate('cycles.sharedPoolUnallocatedTitle')}</h4>
+                  <span className='text-xs text-muted-foreground'>
+                    {translate('cycles.softwareCount', {
+                      shown: baseline.sharedPoolUnallocated.software.length,
+                      total: baseline.sharedPoolUnallocated.softwareTotal
+                    })}
+                  </span>
+                </div>
+                <ApprovalsStatGrid>
+                  <ApprovalsStat
+                    label={translate('cycles.seatsIdle')}
+                    value={baseline.sharedPoolUnallocated.seatsIdle}
+                  />
+                  <ApprovalsStat
+                    label={translate('cycles.estimatedAnnualCost')}
+                    value={formatMoney(baseline.sharedPoolUnallocated.estimatedAnnualCost, i18n.language)}
+                  />
+                </ApprovalsStatGrid>
+                {baseline.sharedPoolUnallocated.software.length > 0 && (
+                  <ul className='divide-y divide-border/60 text-xs'>
+                    {baseline.sharedPoolUnallocated.software.map((item) => (
+                      <li
+                        key={`${item.subscriptionId}-${item.planId}`}
+                        className='flex flex-wrap items-baseline justify-between gap-2 py-2'
+                      >
+                        <span className='font-medium'>
+                          {item.application} · {item.plan}
+                        </span>
+                        <span className='font-mono tabular-nums text-muted-foreground'>
+                          {item.seatsIdle} · {money(item.estimatedAnnualCost)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+          </div>
         )}
       </ApprovalsQueryState>
     </ApprovalsSection>

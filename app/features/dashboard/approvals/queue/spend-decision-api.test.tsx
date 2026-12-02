@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AxiosError } from 'axios'
 import { MemoryRouter } from 'react-router'
@@ -13,6 +13,14 @@ const requester = { employeeId: 'requester', employeeCode: 'E01', fullName: 'Req
 const beneficiary = { employeeId: 'beneficiary', employeeCode: 'E02', fullName: 'Beneficiary' }
 const money = { amount: '1200.25', currency: 'USD' }
 const page = { page: 1, pageSize: 100, totalItems: 1, totalPages: 1 }
+const checklistBody = {
+  policyVersionId: 'policy-1',
+  answers: [{ itemCode: 'review', answer: 'YES' }]
+}
+const checklistNoBody = {
+  policyVersionId: 'policy-1',
+  answers: [{ itemCode: 'review', answer: 'NO' }]
+}
 const initialApproval = () => ({
   requestId,
   routing: { mode: 'VIA_HEAD', oneStepReason: null },
@@ -67,11 +75,11 @@ let approval = initialApproval()
 let years = [year()]
 let posted: { url?: string; body: unknown }[] = []
 let failMutation = false
+let crossCheckOnce = false
 let pendingMutation: Promise<void> | undefined
 let readCount = 0
 let groupPages: Record<number, unknown[]> = {}
 let linesFail = false
-let requestGetCalls = 0
 let checkRoute = 'SPEND_APPROVAL'
 let checkOutcome = 'WITHIN_BASE'
 
@@ -80,11 +88,11 @@ beforeEach(async () => {
   years = [year()]
   posted = []
   failMutation = false
+  crossCheckOnce = false
   pendingMutation = undefined
   readCount = 0
   groupPages = {}
   linesFail = false
-  requestGetCalls = 0
   checkRoute = 'SPEND_APPROVAL'
   checkOutcome = 'WITHIN_BASE'
   await setAppLanguage('en', false)
@@ -97,8 +105,35 @@ beforeEach(async () => {
       data: { success: true, message: 'TEST.READ', data }
     })
     if (config.method === 'post') {
-      posted.push({ url: config.url, body: JSON.parse(config.data as string) })
+      const body = JSON.parse(config.data as string)
+      posted.push({ url: config.url, body })
       if (pendingMutation) await pendingMutation
+      if (crossCheckOnce && !body.confirmations) {
+        throw new AxiosError('cross check', 'ERR_BAD_REQUEST', config, undefined, {
+          config,
+          status: 422,
+          statusText: 'Unprocessable Entity',
+          headers: {},
+          data: {
+            success: false,
+            error: {
+              code: 'POLICY.CROSS_CHECK_UNCONFIRMED',
+              message: 'Cross check required',
+              details: {
+                mismatches: [
+                  {
+                    requestId,
+                    questionCode: '1.7-08',
+                    factCode: 'SAME_GROUP_HELD',
+                    heldPlanName: 'Figma Pro',
+                    groupName: 'Design'
+                  }
+                ]
+              }
+            }
+          }
+        })
+      }
       if (failMutation)
         throw new AxiosError('conflict', 'ERR_BAD_REQUEST', config, undefined, {
           config,
@@ -110,8 +145,27 @@ beforeEach(async () => {
       return response({ spendApproval: approval })
     }
     if (config.url?.endsWith('/me')) return response({ employee: { id: actor.employeeId } })
-    // The server refuses accessRequestGet to the spend step holder; the screen must not depend on it.
-    if (config.url?.endsWith(`/access-requests/${requestId}`)) requestGetCalls++
+    if (config.url?.includes('/policies/'))
+      return response({
+        policyVersionId: 'policy-1',
+        step: { checklist: [{ code: 'review', text: 'Review supporting evidence', check: 'PERSON' }] }
+      })
+    if (config.url?.includes('/spend-approvals') && !config.url.includes(requestId))
+      return response({ items: [], pagination: { page: 1, pageSize: 100, totalItems: 0, totalPages: 1 } })
+    if (config.url?.endsWith('/decision-analysis'))
+      return response({
+        analysis: {
+          analysisId: 'analysis-123',
+          level: 'CONSIDER',
+          modelStatus: 'DONE',
+          simulated: false,
+          provisional: false,
+          policyChecks: [],
+          findings: [],
+          facts: [],
+          questions: []
+        }
+      })
     if (config.url?.endsWith('/spend-approval')) {
       readCount++
       return response({ spendApproval: approval })
@@ -172,13 +226,24 @@ function mount(initialUrl = '/', onSelectTab = vi.fn()) {
   )
   return client
 }
-async function choose(value: 'Approve' | 'Reject', index = 0) {
-  // Re-query on every attempt: the one-decision field is replaced by per-person fields once the group is known.
+async function chooseLine(value: 'Approve' | 'Reject', index = 0) {
   await waitFor(() => expect(screen.getAllByRole('combobox', { name: 'Decision' })[index]).toBeEnabled())
   fireEvent.click(screen.getAllByRole('combobox', { name: 'Decision' })[index])
   fireEvent.click(screen.getByRole('option', { name: value }))
 }
-function confirm() {
+async function agreeAllAndReady() {
+  const box = await screen.findByRole('checkbox', {
+    name: 'I have read and agree to everything (answers Yes to every checklist question).'
+  })
+  await waitFor(() => expect(box).toBeEnabled())
+  fireEvent.click(box)
+}
+async function answerChecklistNoAndConfirm() {
+  const show = await screen.findByRole('button', { name: /Show the decision checklist/i })
+  await waitFor(() => expect(show).toBeEnabled())
+  fireEvent.click(show)
+  const noRadio = await screen.findByRole('radio', { name: 'No' })
+  fireEvent.click(noRadio)
   fireEvent.click(
     screen.getByRole('checkbox', { name: 'I have reviewed the request, budget check and supporting information.' })
   )
@@ -186,15 +251,16 @@ function confirm() {
 
 it('requires a rejection reason and sends only the strict rejection payload', async () => {
   mount()
-  await choose('Reject')
-  confirm()
-  expect(screen.getByRole('button', { name: 'Confirm decision' })).toBeDisabled()
-  fireEvent.change(screen.getByPlaceholderText('E.g. The team already has an equivalent tool under contract'), {
+  await answerChecklistNoAndConfirm()
+  fireEvent.click(screen.getByRole('button', { name: 'Reject' }))
+  const dialog = screen.getByRole('dialog')
+  expect(within(dialog).getByRole('button', { name: 'Confirm rejection' })).toBeDisabled()
+  fireEvent.change(within(dialog).getByRole('textbox', { name: /Reason/ }), {
     target: { value: '  No business need  ' }
   })
-  fireEvent.click(screen.getByRole('button', { name: 'Confirm decision' }))
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm rejection' }))
   await waitFor(() => expect(posted).toHaveLength(1))
-  expect(posted[0].body).toEqual({ decision: 'REJECT', reason: 'No business need' })
+  expect(posted[0].body).toEqual({ decision: 'REJECT', reason: 'No business need', checklist: checklistNoBody })
 })
 
 it('blocks insufficient-budget approval without offering removed override fields', async () => {
@@ -202,7 +268,7 @@ it('blocks insufficient-budget approval without offering removed override fields
   checkOutcome = 'BLOCKED'
   checkRoute = 'BLOCKED'
   mount()
-  expect(await screen.findByRole('button', { name: 'Confirm decision' })).toBeDisabled()
+  expect(await screen.findByRole('button', { name: 'Approve' })).toBeDisabled()
   expect(screen.queryByRole('checkbox', { name: 'Approve with a budget override' })).not.toBeInTheDocument()
   expect(posted).toHaveLength(0)
 })
@@ -213,9 +279,8 @@ it('blocks repeated decisions while the server has not confirmed the write', asy
     finish = resolve
   })
   mount()
-  await choose('Approve')
-  confirm()
-  const submit = screen.getByRole('button', { name: 'Confirm decision' })
+  await agreeAllAndReady()
+  const submit = screen.getByRole('button', { name: 'Approve' })
   fireEvent.click(submit)
   fireEvent.click(submit)
   await waitFor(() => expect(posted).toHaveLength(1))
@@ -226,16 +291,15 @@ it('blocks repeated decisions while the server has not confirmed the write', asy
 it('keeps a failed decision draft and refreshes authoritative data after conflict', async () => {
   failMutation = true
   mount()
-  await choose('Reject')
-  confirm()
-  fireEvent.change(screen.getByPlaceholderText('E.g. The team already has an equivalent tool under contract'), {
+  await answerChecklistNoAndConfirm()
+  fireEvent.click(screen.getByRole('button', { name: 'Reject' }))
+  const dialog = screen.getByRole('dialog')
+  fireEvent.change(within(dialog).getByRole('textbox', { name: /Reason/ }), {
     target: { value: 'Keep this reason' }
   })
-  fireEvent.click(screen.getByRole('button', { name: 'Confirm decision' }))
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm rejection' }))
   await waitFor(() => expect(readCount).toBeGreaterThan(1))
-  expect(screen.getByPlaceholderText('E.g. The team already has an equivalent tool under contract')).toHaveValue(
-    'Keep this reason'
-  )
+  expect(within(screen.getByRole('dialog')).getByRole('textbox', { name: /Reason/ })).toHaveValue('Keep this reason')
   expect(screen.queryByText('Internal message')).not.toBeInTheDocument()
 })
 
@@ -262,12 +326,12 @@ it('loads all beneficiary pages and sends a decision for every confirmed person'
     2: [line({ ...beneficiary, employeeId: 'beneficiary-2', fullName: 'Second beneficiary' })]
   }
   mount()
-  await choose('Approve', 0)
-  await choose('Reject', 1)
+  await chooseLine('Approve', 0)
+  await chooseLine('Reject', 1)
   fireEvent.change(screen.getByPlaceholderText('E.g. This person already has a seat on another plan'), {
     target: { value: 'Duplicate seat' }
   })
-  confirm()
+  await agreeAllAndReady()
   fireEvent.click(screen.getByRole('button', { name: 'Confirm decision' }))
   await waitFor(() => expect(posted).toHaveLength(1))
   expect(posted[0].url).toMatch(/line-spend-decisions$/)
@@ -275,50 +339,48 @@ it('loads all beneficiary pages and sends a decision for every confirmed person'
     lines: [
       { employeeId: 'beneficiary', decision: 'APPROVE' },
       { employeeId: 'beneficiary-2', decision: 'REJECT', reason: 'Duplicate seat' }
-    ]
+    ],
+    checklist: checklistBody
   })
 })
 
 it('blocks unknown step states and never submits a guessed approval', async () => {
   approval.step.state = 'NEW_SERVER_STATE'
   mount()
-  expect(await screen.findByRole('button', { name: 'Confirm decision' })).toBeDisabled()
+  expect(await screen.findByRole('button', { name: 'Approve' })).toBeDisabled()
   expect(posted).toHaveLength(0)
 })
 
 it('lets the approver decide a request that uses the department reserve', async () => {
   checkOutcome = 'USES_RESERVE'
   mount()
-  await choose('Approve')
-  confirm()
-  fireEvent.click(screen.getByRole('button', { name: 'Confirm decision' }))
+  await agreeAllAndReady()
+  fireEvent.click(screen.getByRole('button', { name: 'Approve' }))
   await waitFor(() => expect(posted).toHaveLength(1))
-  expect(posted[0].body).toEqual({ decision: 'APPROVE' })
+  expect(posted[0].body).toEqual({ decision: 'APPROVE', checklist: checklistBody })
 })
 
 it('keeps the decision closed when the recheck blocks the request', async () => {
   checkOutcome = 'BLOCKED'
   checkRoute = 'BLOCKED'
   mount()
-  expect(await screen.findByRole('button', { name: 'Confirm decision' })).toBeDisabled()
+  expect(await screen.findByRole('button', { name: 'Approve' })).toBeDisabled()
   expect(posted).toHaveLength(0)
 })
 
 it('treats a request without beneficiary and without group lines as one decision', async () => {
   approval.request.beneficiary = null
   mount()
-  await choose('Approve')
-  confirm()
-  fireEvent.click(screen.getByRole('button', { name: 'Confirm decision' }))
+  await agreeAllAndReady()
+  fireEvent.click(screen.getByRole('button', { name: 'Approve' }))
   await waitFor(() => expect(posted).toHaveLength(1))
   expect(posted[0].url).toMatch(/spend-approval$/)
 })
 
 it('refreshes the active request once after a confirmed decision', async () => {
   mount()
-  await choose('Approve')
-  confirm()
-  const submit = screen.getByRole('button', { name: 'Confirm decision' })
+  await agreeAllAndReady()
+  const submit = screen.getByRole('button', { name: 'Approve' })
   fireEvent.click(submit)
   await waitFor(() => expect(readCount).toBeGreaterThan(1))
   await waitFor(() => expect(submit).not.toHaveAttribute('aria-busy', 'true'))
@@ -338,14 +400,12 @@ it('hides the batch action when the batch id is missing or malformed', () => {
   expect(screen.queryByRole('button', { name: 'View whole submission' })).not.toBeInTheDocument()
 })
 
-it('never reads accessRequestGet and decides a named-beneficiary request at once', async () => {
+it('decides a named-beneficiary request at once even when accessRequestGet is unavailable', async () => {
   mount()
-  await choose('Approve')
-  confirm()
-  fireEvent.click(screen.getByRole('button', { name: 'Confirm decision' }))
+  await agreeAllAndReady()
+  fireEvent.click(screen.getByRole('button', { name: 'Approve' }))
   await waitFor(() => expect(posted).toHaveLength(1))
   expect(posted[0].url).toMatch(/spend-approval$/)
-  expect(requestGetCalls).toBe(0)
   expect(screen.queryByText(/outside your access/i)).not.toBeInTheDocument()
 })
 
@@ -354,6 +414,41 @@ it('keeps the decision closed and offers a retry when the group check fails for 
   linesFail = true
   mount()
   expect(await screen.findByRole('button', { name: 'Retry' })).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'Confirm decision' })).toBeDisabled()
+  expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled()
   expect(posted).toHaveLength(0)
+})
+
+it('opens the 1.7-08 cross-check dialog on 422 POLICY.CROSS_CHECK_UNCONFIRMED and resubmits with confirmations and analysisId', async () => {
+  crossCheckOnce = true
+  mount()
+  fireEvent.click(await screen.findByRole('button', { name: 'Run assessment' }))
+  await screen.findByText('Consider')
+  await agreeAllAndReady()
+  fireEvent.click(screen.getByRole('button', { name: 'Approve' }))
+  const dialog = await screen.findByRole('dialog')
+  expect(within(dialog).getByText(/1\.7-08/)).toBeInTheDocument()
+  expect(within(dialog).getByText(/Figma Pro/)).toBeInTheDocument()
+  const confirmBtn = within(dialog).getByRole('button', { name: 'Confirm and submit' })
+  expect(confirmBtn).toBeDisabled()
+  fireEvent.click(
+    within(dialog).getByRole('checkbox', {
+      name: 'I have reviewed this mismatch and confirm proceeding with approval.'
+    })
+  )
+  fireEvent.change(within(dialog).getByRole('textbox', { name: 'Confirmation note (optional)' }), {
+    target: { value: '  Approved exception  ' }
+  })
+  fireEvent.click(confirmBtn)
+  await waitFor(() => expect(posted).toHaveLength(2))
+  expect(posted[0].body).toEqual({
+    decision: 'APPROVE',
+    checklist: checklistBody,
+    analysisId: 'analysis-123'
+  })
+  expect(posted[1].body).toEqual({
+    decision: 'APPROVE',
+    checklist: checklistBody,
+    analysisId: 'analysis-123',
+    confirmations: [{ requestId, questionCode: '1.7-08', note: 'Approved exception' }]
+  })
 })

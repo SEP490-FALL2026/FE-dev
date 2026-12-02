@@ -144,3 +144,73 @@ it('maps 429 AI.RATE_LIMITED and 422 INVOICE_READING.FILE_TOO_LARGE cleanly', as
   fireEvent.click(screen.getByRole('button', { name: 'Read invoice fields automatically' }))
   expect(await screen.findByText(/5 MiB limit/i)).toBeInTheDocument()
 })
+
+it('skips quantity and unitPrice for multi-line invoices and never auto-fills manual-only fields', async () => {
+  server.use(
+    http.get('*/api/v1/purchase-invoice-readings/read-1', () =>
+      HttpResponse.json({
+        data: {
+          reading: {
+            id: 'read-1',
+            documentId: 'doc-pdf',
+            status: 'COMPLETED',
+            simulated: false,
+            errorCode: null,
+            result: {
+              fields: {
+                vendorInvoiceNumber: { status: 'VERIFIED', value: 'INV-MULTI' },
+                issuedOn: { status: 'VERIFIED', value: '2026-12-01' },
+                servicePeriodMonth: { status: 'VERIFIED', value: '2026-12' },
+                quantity: { status: 'VERIFIED', value: 10 },
+                unitPriceOriginal: { status: 'VERIFIED', value: '100000' },
+                currency: { status: 'VERIFIED', value: 'VND' },
+                netAmount: { status: 'VERIFIED', value: '1500000' },
+                deductibleTax: { status: 'VERIFIED', value: '100000' },
+                nonDeductibleTax: { status: 'VERIFIED', value: '50000' },
+                paymentSource: { status: 'VERIFIED', value: 'IT_ADVANCE' }
+              },
+              lines: [
+                {
+                  description: { status: 'VERIFIED', value: 'Line A' },
+                  quantity: { status: 'VERIFIED', value: 5 },
+                  unitPrice: { status: 'VERIFIED', value: '100000' },
+                  amount: { status: 'VERIFIED', value: '500000' },
+                  period: { status: 'VERIFIED', value: '2026-12' },
+                  subscriptionLineId: 'line-1'
+                },
+                {
+                  description: { status: 'VERIFIED', value: 'Line B' },
+                  quantity: { status: 'VERIFIED', value: 5 },
+                  unitPrice: { status: 'VERIFIED', value: '200000' },
+                  amount: { status: 'VERIFIED', value: '1000000' },
+                  period: { status: 'VERIFIED', value: '2026-12' },
+                  subscriptionLineId: 'line-2'
+                }
+              ],
+              checks: [],
+              textTruncated: false
+            }
+          }
+        }
+      })
+    )
+  )
+  const onApply = vi.fn()
+  wrap(
+    <InvoiceAiReading
+      documents={[{ id: 'doc-pdf', name: 'vendor-invoice.pdf' }]}
+      link={{ subscriptionId: 'sub-1' }}
+      disabled={false}
+      onApply={onApply}
+    />
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Read invoice fields automatically' }))
+  await waitFor(() => expect(onApply).toHaveBeenCalledTimes(1))
+  expect(onApply).toHaveBeenCalledWith({
+    number: 'INV-MULTI',
+    issuedOn: '2026-12-01',
+    month: '2026-12',
+    currency: 'VND',
+    netAmount: '1500000'
+  })
+})

@@ -7,6 +7,7 @@ export const itInvoices = {
   coveredLinesHint: 'Để trống nếu hóa đơn bao gồm toàn bộ dòng.',
   aiReading: {
     action: 'Đọc thông tin hóa đơn tự động',
+    selectFile: 'Tệp PDF để đọc tự động',
     reading: 'Đang đọc hóa đơn…',
     hint: 'Hỗ trợ trích xuất tự động từ tệp hóa đơn định dạng PDF đã tải lên (chưa hỗ trợ ảnh chụp PNG/JPEG). Luôn kiểm tra lại các trường trước khi xem trước và nộp.',
     simulatedBadge: 'Giả lập — không phải trí tuệ nhân tạo',

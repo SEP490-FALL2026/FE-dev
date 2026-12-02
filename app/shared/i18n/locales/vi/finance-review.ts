@@ -124,7 +124,16 @@ export const financeReview: Shape<typeof en> = {
     invoiced: 'Hóa đơn',
     allocated: 'Đã phân cho các phòng',
     unallocated: 'Chưa phân bổ — kho dùng chung',
-    withoutCostCenter: 'Trong đó chưa có trung tâm chi phí'
+    withoutCostCenter: 'Trong đó chưa có trung tâm chi phí',
+    idleByLabel: {
+      missedAdjustment: 'Lỡ nhịp điều chỉnh',
+      reducible: 'Có thể giảm',
+      lockedUntil: 'Khóa đến kỳ gia hạn'
+    },
+    poolFlags: {
+      NO_PRICE: 'Thiếu đơn giá tháng',
+      NO_QUANTITY: 'Thiếu số suất đã mua'
+    }
   },
   adjustments: {
     verificationRequired: 'Cần kiểm tra danh sách điều chỉnh',

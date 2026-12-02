@@ -7,6 +7,7 @@ export const itInvoices = {
   coveredLinesHint: 'Leave unselected when the invoice covers all lines.',
   aiReading: {
     action: 'Read invoice fields automatically',
+    selectFile: 'PDF file to read',
     reading: 'Reading invoice…',
     hint: 'Automatically extracts fields from uploaded PDF invoices (PNG/JPEG photos are not supported yet). Always review extracted fields before previewing and submitting.',
     simulatedBadge: 'Simulated — not AI',

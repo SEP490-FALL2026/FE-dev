@@ -62,6 +62,22 @@ export const adminPersonnel = {
   recordOffboarding: 'Record offboarding',
   changeLastDay: 'Change last working day',
   markLeft: 'Mark as left',
+  itAdminHandover: {
+    action: 'IT Admin handover',
+    titleOffboarding: 'Hand over IT Admin responsibilities (offboarding)',
+    titleTransfer: 'Hand over IT Admin responsibilities (transfer)',
+    helpOffboarding:
+      'Transfer all subscriptions, applications, workspaces, and license lots managed by this departing IT Admin to another active IT Admin.',
+    helpTransfer:
+      'Transfer all subscriptions, applications, workspaces, and license lots managed by this transferring IT Admin to another active IT Admin.',
+    targetLabel: 'Replacement IT Admin',
+    targetPlaceholder: 'Choose an active IT Admin',
+    submit: 'Complete IT handover',
+    resultSummary:
+      'Handed over {{subscriptions}} subscriptions · {{applications}} applications · {{workspaces}} workspaces · {{licenseLots}} license lots',
+    pendingCounts: '{{subscriptions}} subscriptions · {{applications}} applications',
+    completedAt: 'Handed over at {{date}}'
+  },
   recordNotice: 'Verify and record event',
   linkNotice: 'Link recorded event',
   rejectNotice: 'Reject notice',

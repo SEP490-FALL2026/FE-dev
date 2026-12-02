@@ -31,12 +31,37 @@ export interface CommitmentHints {
 const LOOKUP_PAGE_SIZE = 100
 const LOOKUP_MAX_PAGES = 10
 
-export function useFinanceCommitments(params?: BudgetCommitmentListParams) {
+export function useFinanceCommitments(params?: BudgetCommitmentListParams, enabled = true) {
   return useQuery({
     queryKey: getBudgetCommitmentListQueryKey(params),
+    enabled,
     queryFn: async ({ signal }) => {
       const response = await budgetCommitmentList(params, undefined, signal)
       return response.data
+    }
+  })
+}
+
+export function useFinanceCommitmentsAll(
+  params?: Omit<BudgetCommitmentListParams, 'page' | 'pageSize'>,
+  enabled = false
+) {
+  return useQuery({
+    queryKey: [...getBudgetCommitmentListQueryKey(params), 'all-pages'],
+    enabled,
+    queryFn: async ({ signal }) => {
+      const items: CommitmentItem[] = []
+      let page = 1
+      let totalPages = 1
+      while (page <= totalPages) {
+        const response = await budgetCommitmentList({ ...params, page, pageSize: LOOKUP_PAGE_SIZE }, undefined, signal)
+        const data = response.data
+        if (!data) break
+        items.push(...data.items)
+        totalPages = data.pagination.totalPages
+        page += 1
+      }
+      return items
     }
   })
 }

@@ -92,6 +92,8 @@ export const itDevices = {
   returnNotBlockingOffboarding: 'Việc thu máy được theo dõi độc lập và không chặn đóng hồ sơ nghỉ việc.',
   collectorNotRequired: 'Đăng ký này không cài công cụ thu thập nên không cần người giữ xác nhận thu thập.',
   activationDecisions: 'Quyết định bản quyền gắn máy',
+  retirementActivationLimit:
+    'Máy có hơn 50 kích hoạt dùng khóa. Hãy ghi kết quả bản quyền cho một số kích hoạt trước khi ngừng dùng máy.',
   activationMoveChoice: { MOVE: 'Chuyển sang máy mới', STAY: 'Giữ trên máy cũ' },
   activationReleaseChoice: { RETURN_TO_LOT: 'Trả bản quyền về lô', LOST_WITH_DEVICE: 'Mất cùng thiết bị' },
   activateSoftware: 'Kích hoạt phần mềm gắn máy',
@@ -116,6 +118,9 @@ export const itDevices = {
   overActivationCapWarning:
     'Đã kích hoạt thành công nhưng khóa đã vượt trần lượt kích hoạt ({{used}}/{{max}}). Hãy nâng trần khóa trong kho khóa.',
   bundledNoKeyHint: 'Gói phần mềm kèm theo máy không cần chọn lô hay khóa bản quyền.',
+  bundledPlans: 'Phần mềm kèm theo máy (tùy chọn)',
+  bundledPlansHint: 'Chọn tối đa 20 gói phần mềm kèm theo thiết bị được cài sẵn cùng máy này.',
+  staleRemoteChanged: 'Dữ liệu thiết bị trên máy chủ đã thay đổi. Hãy tải lại dữ liệu mới nhất trước khi lưu.',
   staleReload: 'Tải lại dữ liệu mới nhất',
   saveChanges: 'Lưu thay đổi',
   legacyAssetCode: 'Mã tài sản cũ (tùy chọn)',

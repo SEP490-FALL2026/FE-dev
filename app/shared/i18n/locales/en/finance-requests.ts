@@ -66,7 +66,14 @@ export const financeRequests = {
     info: 'Request details',
     reason: 'Reason of the requester',
     term: 'Time of use',
-    months: '{{count}} months'
+    months: '{{count}} months',
+    vendorChargeUntilRenewal: 'Vendor charge until renewal',
+    vendorChargeUntilDate: '{{amount}} until {{until}} ({{mode}})',
+    vendorChargeTierStep: '{{seats}} seats per step',
+    vendorChargeModes: {
+      ONE_OFF: 'One-off',
+      MONTHLY: 'Monthly'
+    }
   },
   check: {
     title: 'Budget check',

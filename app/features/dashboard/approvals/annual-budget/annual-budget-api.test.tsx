@@ -10,6 +10,14 @@ import { ApprovalVersionHistoryView } from './views/approval-version-history-vie
 
 const money = { amount: '9007199254740993.25', currency: 'USD' }
 const center = { id: 'center-1', code: 'ENG', name: 'Engineering API' }
+const checklistYesBody = {
+  policyVersionId: 'policy-budget-1',
+  answers: [{ itemCode: 'budget-review', answer: 'YES' }]
+}
+const checklistNoBody = {
+  policyVersionId: 'policy-budget-1',
+  answers: [{ itemCode: 'budget-review', answer: 'NO' }]
+}
 const version = {
   id: 'version-1',
   costCenter: center,
@@ -40,28 +48,14 @@ const page = (items: unknown[], pageNumber = 1) => ({
   items,
   pagination: { page: pageNumber, pageSize: 20, totalItems: items.length ? 21 : 0, totalPages: items.length ? 2 : 0 }
 })
-const line = {
-  position: 1,
-  proposalPosition: null,
-  description: 'Original API line',
-  planId: null,
-  seats: 2,
-  amount: money,
-  windowFrom: '2027-01-01',
-  windowTo: '2027-03-31',
-  servicePeriodMonths: 12,
-  repeatCycle: 'ANNUAL',
-  quoteValidUntil: null,
-  financeComment: 'Finance basis',
-  adjustmentReason: null,
-  overdue: false
-}
 const proposal = {
   id: 'proposal-1',
   costCenter: center,
   year: 2027,
   state: 'SUBMITTED',
+  requestedAmount: money,
   total: money,
+  note: 'API proposal note',
   previousProposalId: null,
   successorOfProposalId: null,
   successorProposalId: null,
@@ -114,6 +108,19 @@ describe('Spending Approver annual budget API', () => {
           employee: { id: ownVersion ? 'finance-1' : 'approver-1' },
           roles: ['SPENDING_APPROVER']
         }
+      if (path.includes('/policies/'))
+        data = {
+          policyVersionId: 'policy-budget-1',
+          step: { checklist: [{ code: 'budget-review', text: 'Verify annual ceiling and reserve', check: 'PERSON' }] }
+        }
+      if (path === '/budget-cycles')
+        data = {
+          items: [
+            { year: 2027, status: 'OPEN' },
+            { year: 2028, status: 'OPEN' }
+          ],
+          pagination: { page: 1, pageSize: 50, totalItems: 2, totalPages: 1 }
+        }
       if (path === '/budget-versions')
         data = page(
           [
@@ -123,11 +130,6 @@ describe('Spending Approver annual budget API', () => {
         )
       if (path === '/budget-versions/version-1')
         data = { version: { ...version, state: decided ? 'APPROVED' : versionStatus } }
-      if (path === '/budget-versions/version-1/lines')
-        data = page(
-          [{ ...line, description: config.params?.page === 2 ? 'Second API line page' : line.description }],
-          config.params?.page
-        )
       if (path === '/budget-versions/version-1/history')
         data = page([
           {
@@ -184,8 +186,6 @@ describe('Spending Approver annual budget API', () => {
         data = { url: 'https://files.example.test/quote.pdf', expiresAt: '2026-11-04T01:00:00Z' }
       if (path === '/budget-proposals') data = page([proposal])
       if (path === '/budget-proposals/proposal-1') data = { proposal }
-      if (path === '/budget-proposals/proposal-1/lines')
-        data = page([{ ...line, description: 'API proposal line', note: null }])
       return {
         config,
         data: { success: true, message: 'BUDGET.FETCHED', data },
@@ -221,6 +221,26 @@ describe('Spending Approver annual budget API', () => {
     return client
   }
 
+  async function agreeAllChecklist() {
+    const box = await screen.findByRole('checkbox', {
+      name: 'I have read and agree to everything (answers Yes to every checklist question).'
+    })
+    await waitFor(() => expect(box).toBeEnabled())
+    fireEvent.click(box)
+  }
+
+  async function answerChecklistNoAndConfirm() {
+    const show = await screen.findByRole('button', { name: /Show the decision checklist/i })
+    await waitFor(() => expect(show).toBeEnabled())
+    fireEvent.click(show)
+    fireEvent.click(await screen.findByRole('radio', { name: 'No' }))
+    fireEvent.click(
+      screen.getByRole('checkbox', {
+        name: 'I have reviewed the version, the department proposal and the supporting information.'
+      })
+    )
+  }
+
   it('loads authoritative versions and pages on the server', async () => {
     mount()
     await waitFor(() => expect(requests.some((request) => request.url?.endsWith('/budget-versions'))).toBe(true))
@@ -232,32 +252,30 @@ describe('Spending Approver annual budget API', () => {
 
   it('approves with the exact contract body and refreshes the detail', async () => {
     mount('version-1')
-    fireEvent.click(await screen.findByRole('button', { name: 'Review decision' }))
-    const dialog = screen.getByRole('dialog')
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm decision' }))
+    await agreeAllChecklist()
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }))
     await waitFor(() => expect(decided).toBe(true))
     const write = requests.find((request) => request.url?.endsWith('/decision'))
-    expect(JSON.parse(write?.data)).toEqual({ decision: 'APPROVE' })
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(JSON.parse(write?.data)).toEqual({ decision: 'APPROVE', checklist: checklistYesBody })
     expect(requests.filter((request) => request.url?.endsWith('/budget-versions/version-1')).length).toBeGreaterThan(1)
   })
 
-  it('requires a rejection reason and retains it after a stale decision response', async () => {
+  it('requires a return reason and retains it after a stale decision response', async () => {
     rejectWrite = true
     mount('version-1')
-    fireEvent.click(await screen.findByRole('button', { name: 'Review decision' }))
+    await answerChecklistNoAndConfirm()
+    fireEvent.click(screen.getByRole('button', { name: 'Return to Finance' }))
     const dialog = screen.getByRole('dialog')
-    fireEvent.click(within(dialog).getByRole('combobox', { name: 'Decision' }))
-    fireEvent.click(within(dialog).getByRole('option', { name: 'Reject' }))
-    expect(within(dialog).getByRole('button', { name: 'Confirm decision' })).toBeDisabled()
+    expect(within(dialog).getByRole('button', { name: 'Confirm return' })).toBeDisabled()
     fireEvent.change(within(dialog).getByRole('textbox', { name: /Reason/ }), {
       target: { value: 'Please revise the scope' }
     })
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm decision' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm return' }))
     await waitFor(() => expect(requests.some((request) => request.url?.endsWith('/decision'))).toBe(true))
     expect(JSON.parse(requests.find((request) => request.url?.endsWith('/decision'))?.data)).toEqual({
-      decision: 'REJECT',
-      reason: 'Please revise the scope'
+      decision: 'RETURN',
+      reason: 'Please revise the scope',
+      checklist: checklistNoBody
     })
     await waitFor(() =>
       expect(requests.filter((request) => request.url?.endsWith('/budget-versions/version-1')).length).toBeGreaterThan(
@@ -286,43 +304,39 @@ describe('Spending Approver annual budget API', () => {
     expect(screen.queryByRole('button', { name: 'Review decision' })).not.toBeInTheDocument()
   })
 
-  it('requests changes with a trimmed reason instead of a fabricated return decision', async () => {
+  it('returns to Finance with a trimmed reason and checklist', async () => {
     mount('version-1')
-    fireEvent.click(await screen.findByRole('button', { name: 'Review decision' }))
+    await answerChecklistNoAndConfirm()
+    fireEvent.click(screen.getByRole('button', { name: 'Return to Finance' }))
     const dialog = screen.getByRole('dialog')
-    fireEvent.click(within(dialog).getByRole('combobox', { name: 'Decision' }))
-    fireEvent.click(within(dialog).getByRole('option', { name: 'Request changes' }))
     fireEvent.change(within(dialog).getByRole('textbox', { name: /Reason/ }), {
       target: { value: '  Amend the reserve  ' }
     })
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm decision' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm return' }))
     await waitFor(() => expect(decided).toBe(true))
     expect(JSON.parse(requests.find((request) => request.url?.endsWith('/decision'))?.data)).toEqual({
-      decision: 'REQUEST_CHANGES',
-      reason: 'Amend the reserve'
+      decision: 'RETURN',
+      reason: 'Amend the reserve',
+      checklist: checklistNoBody
     })
   })
 
-  it('retains the dialog but blocks another write after a server own-version denial', async () => {
+  it('blocks another write after a server own-version denial', async () => {
     ownVersionResponse = true
     mount('version-1')
-    fireEvent.click(await screen.findByRole('button', { name: 'Review decision' }))
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirm decision' }))
+    await agreeAllChecklist()
+    const approveBtn = screen.getByRole('button', { name: 'Approve' })
+    fireEvent.click(approveBtn)
     await waitFor(() => expect(requests.some((request) => request.url?.endsWith('/decision'))).toBe(true))
-    await waitFor(() =>
-      expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirm decision' })).toBeDisabled()
-    )
+    await waitFor(() => expect(approveBtn).toBeDisabled())
     expect(screen.queryByText('technical forbidden message')).not.toBeInTheDocument()
     expect(decided).toBe(false)
   })
 
-  it('loads version lines on the server and shows the audit change details', async () => {
+  it('loads version summary figures on the server', async () => {
     mount('version-1')
-    const lines = await screen.findByRole('region', { name: 'Budget lines' })
-    await within(lines).findAllByText('Original API line')
-    fireEvent.click(within(lines).getByRole('button', { name: /next/i }))
-    expect((await within(lines).findAllByText('Second API line page')).length).toBeGreaterThan(0)
-    expect(requests.some((request) => request.url?.endsWith('/lines') && request.params?.page === 2)).toBe(true)
+    expect(await screen.findByText('Engineering API')).toBeInTheDocument()
+    expect(requests.some((request) => request.url?.endsWith('/budget-versions/version-1'))).toBe(true)
   })
 
   it('opens the version history on its own screen', async () => {
@@ -345,25 +359,23 @@ describe('Spending Approver annual budget API', () => {
   it('reads department proposals without offering a decision action', async () => {
     mount('proposal:proposal-1')
     expect(await screen.findByText('Engineering API')).toBeInTheDocument()
-    expect((await screen.findAllByText('API proposal line')).length).toBeGreaterThan(0)
+    expect(await screen.findByText('API proposal note')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Review decision' })).not.toBeInTheDocument()
     expect(requests.some((request) => request.url?.endsWith('/budget-proposals/proposal-1'))).toBe(true)
-    expect(requests.some((request) => request.url?.endsWith('/budget-proposals/proposal-1/lines'))).toBe(true)
   })
 
   it('waits for the server and prevents duplicate decision submissions', async () => {
     deferDecision = true
     mount('version-1')
-    fireEvent.click(await screen.findByRole('button', { name: 'Review decision' }))
-    const submit = within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirm decision' })
+    await agreeAllChecklist()
+    const submit = screen.getByRole('button', { name: 'Approve' })
     fireEvent.click(submit)
     await waitFor(() => expect(submit).toBeDisabled())
     fireEvent.click(submit)
     expect(decided).toBe(false)
     expect(requests.filter((request) => request.url?.endsWith('/decision'))).toHaveLength(1)
-    expect(screen.getByRole('dialog')).toBeInTheDocument()
     releaseDecision?.()
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await waitFor(() => expect(decided).toBe(true))
   })
 
   it('sends supported status and year filters and resets the page', async () => {
@@ -373,8 +385,9 @@ describe('Spending Approver annual budget API', () => {
     await screen.findAllByText('Second API page')
     fireEvent.click(screen.getByRole('combobox', { name: 'Status' }))
     fireEvent.click(screen.getByRole('option', { name: 'All statuses' }))
-    fireEvent.change(screen.getByPlaceholderText('Enter a year, e.g. 2027'), { target: { value: '2028' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }))
+    const yearCombo = screen.getByRole('combobox', { name: 'Fiscal year' })
+    fireEvent.click(yearCombo)
+    fireEvent.click(await screen.findByRole('option', { name: '2028' }))
     await waitFor(() =>
       expect(
         requests.some(

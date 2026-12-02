@@ -62,6 +62,7 @@ export function ManagerGroupSoftwareItem({
       />
       <div className='grid gap-4 sm:grid-cols-2'>
         <TermMonthsField
+          allowLongTerm={false}
           key={plan?.id ?? 'none'}
           subject={plan?.provisioningType}
           name={position === 1 ? 'termMonths' : `software-term-${rowKey}`}

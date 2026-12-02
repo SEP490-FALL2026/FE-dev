@@ -4,6 +4,7 @@ import { useSpendApprovalLineDecide } from '~/shared/api/generated/operations/gr
 import { useApprovalsFeedback } from '../../shared/hooks/use-approvals-feedback'
 import { isApprovalRelatedKey } from '../../shared/approvals-query-keys'
 import { getApprovalsError } from '../../shared/approvals-errors'
+import { readSpendCrossCheck } from '../components/spend-cross-check-dialog'
 
 export function useSpendDecision(onSingleSuccess?: () => void | Promise<void>) {
   const queryClient = useQueryClient()
@@ -15,6 +16,7 @@ export function useSpendDecision(onSingleSuccess?: () => void | Promise<void>) {
       await feedback.onSuccess(response)
     },
     onError: async (error: unknown) => {
+      if (readSpendCrossCheck(error)) return
       if (getApprovalsError(error).key !== 'rateLimit') await recover()
       await feedback.onError(error)
     }

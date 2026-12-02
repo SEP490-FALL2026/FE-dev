@@ -1,10 +1,17 @@
 import { useTranslation } from 'react-i18next'
-import { useDepartmentTransferGet } from '~/shared/api/generated/operations/department-transfers/department-transfer-get'
+import {
+  getDepartmentTransferGetQueryKey,
+  useDepartmentTransferGet
+} from '~/shared/api/generated/operations/department-transfers/department-transfer-get'
+import { getDepartmentTransferListQueryKey } from '~/shared/api/generated/operations/department-transfers/department-transfer-list'
+import { useDepartmentTransferRevocationReopen } from '~/shared/api/generated/operations/department-transfers/department-transfer-revocation-reopen'
 import { formatMoney, moneyFromMinor } from '~/shared/lib/money'
 import { useDashboardFormat } from '../../../dashboard-ui'
 import { ItQueryState, ItEmpty } from '../../shared/components/it-query-state'
 import { itButtonClass } from '../../shared/components/it-form'
 import { ItHandoverPanel } from '../../shared/components/it-handover-panel'
+import { useItMutationFeedback } from '../../shared/hooks/use-it-mutation-feedback'
+import { useItWorkAccess } from '../../shared/hooks/use-it-work-access'
 import { TransferPhase } from '../enums/transfer-phase'
 import { TransferOldRights } from './transfer-old-rights'
 
@@ -13,6 +20,24 @@ export function TransferDetail({ id, onBack }: { id: string; onBack: () => void 
   const { formatDate, formatDateTime } = useDashboardFormat()
   const query = useDepartmentTransferGet(id)
   const transfer = query.data?.data
+  const newDeptAccess = useItWorkAccess(transfer?.to.department.id)
+  const feedback = useItMutationFeedback([
+    getDepartmentTransferGetQueryKey(id),
+    getDepartmentTransferListQueryKey()
+  ])
+  const reopen = useDepartmentTransferRevocationReopen({ mutation: feedback })
+  const hasReopenableRights =
+    !!transfer &&
+    transfer.phase === TransferPhase.REVOKING &&
+    !transfer.closure &&
+    !transfer.cancellation &&
+    transfer.oldRights.some(
+      (right) =>
+        right.state !== 'ENDED' &&
+        !right.regranted &&
+        (!right.revocation || right.revocation.status === 'CLOSED_FAILED' || right.revocation.status === 'FAILED')
+    )
+  const canReopen = hasReopenableRights && newDeptAccess.canAct && !query.isFetching && !query.isError
   return (
     <section className='space-y-5'>
       <div className='flex flex-wrap justify-between gap-3'>
@@ -104,6 +129,10 @@ export function TransferDetail({ id, onBack }: { id: string; onBack: () => void 
               oldRights={transfer.oldRights}
               outcomes={transfer.snapshot?.after?.rights ?? []}
               snapshotOn={transfer.snapshot?.before?.takenOn ?? null}
+              showReopen={hasReopenableRights}
+              canReopen={canReopen}
+              reopening={reopen.isPending}
+              onReopen={() => reopen.mutate({ id })}
             />
             {transfer.itHandover && <ItHandoverPanel handover={transfer.itHandover} />}
           </>

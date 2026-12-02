@@ -180,7 +180,7 @@ export function DashboardPage({ role }: { role: UserRole }) {
   useDocumentTitle(t('documentTitle'))
 
   return (
-    <div className='dashboard-shell flex h-screen overflow-hidden'>
+    <div className='dashboard-shell fixed inset-0 flex overflow-hidden'>
       <DashboardSidebar
         employeeCanRequest={!me.isError && canCreatePersonalRequest(me.data?.data)}
         employeeSelfServiceOnly={false}
@@ -209,7 +209,7 @@ export function DashboardPage({ role }: { role: UserRole }) {
         toggleSection={toggleSection}
       />
 
-      <div className='flex h-full min-w-0 flex-1 flex-col lg:pl-[19.5rem]'>
+      <div className='flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:pl-[19.5rem]'>
         <DashboardHeader
           profileActive={tabParam === 'profile'}
           employeeAvatarUrl={me.data?.data?.avatar?.url ?? null}
@@ -222,7 +222,7 @@ export function DashboardPage({ role }: { role: UserRole }) {
 
         <motion.main
           animate={{ opacity: 1, y: 0 }}
-          className={`dashboard-main mx-auto min-h-0 w-full max-w-[100rem] flex-1 overflow-y-auto p-4 sm:p-6 lg:px-8 lg:pt-4 lg:pb-8 ${isManager ? 'manager-workspace' : ''}`}
+          className={`dashboard-main mx-auto min-h-0 w-full max-w-[100rem] flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 lg:px-8 lg:pt-4 lg:pb-8 ${isManager ? 'manager-workspace' : ''}`}
           initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
           key={
             isItAdmin

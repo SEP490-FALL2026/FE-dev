@@ -121,7 +121,16 @@ export const financeReview = {
     invoiced: 'Invoiced',
     allocated: 'Allocated to departments',
     unallocated: 'Unallocated — shared pool',
-    withoutCostCenter: 'Of which without a Cost Center'
+    withoutCostCenter: 'Of which without a Cost Center',
+    idleByLabel: {
+      missedAdjustment: 'Missed adjustment',
+      reducible: 'Reducible',
+      lockedUntil: 'Locked until renewal'
+    },
+    poolFlags: {
+      NO_PRICE: 'Monthly price missing',
+      NO_QUANTITY: 'Purchased seats missing'
+    }
   },
   adjustments: {
     verificationRequired: 'Check the adjustment list first',

@@ -19,12 +19,14 @@ export function SpendBatchDecision({
   selectedCount,
   pending,
   disabled,
+  retrySeconds = 0,
   checklist,
   onSubmit
 }: {
   selectedCount: number
   pending: boolean
   disabled: boolean
+  retrySeconds?: number
   checklist: DecisionChecklist
   onSubmit: (decision: BatchChoice, reason: string) => void
 }) {
@@ -35,12 +37,11 @@ export function SpendBatchDecision({
 
   const open = !disabled && !pending
   const hasSelection = selectedCount > 0 && selectedCount <= BATCH_SELECTION_LIMIT
-  const answered = open && confirmed && checklist.complete
-  const hasPersonQuestions = checklist.items.some((item) => item.check === 'PERSON')
-  const hasGround = checklist.hasNo || !hasPersonQuestions
+  const retryMessage = retrySeconds > 0 ? translateChecklist('retryAfter', { seconds: retrySeconds }) : undefined
+  const answered = open && retrySeconds === 0 && confirmed && checklist.complete
   const canApprove = answered && hasSelection && !checklist.hasNo
-  const canReject = answered && hasSelection && hasGround
-  const canReturn = answered && hasGround
+  const canReject = answered && hasSelection
+  const canReturn = answered
   const agreeAll = confirmed && checklist.complete && !checklist.hasNo
 
   return (
@@ -104,9 +105,9 @@ export function SpendBatchDecision({
           </ApprovalsButton>
         </div>
       </div>
-      {answered && !(canReject || canReturn) && (
-        <p role='note' className='text-xs text-muted-foreground'>
-          {translate('declineNeedsNo')}
+      {retryMessage && (
+        <p role='status' className='text-sm text-warning-ink'>
+          {retryMessage}
         </p>
       )}
       {declining && (
@@ -117,6 +118,8 @@ export function SpendBatchDecision({
           danger={declining === 'REJECT'}
           criteria={checklist.noItems.map((item) => item.text)}
           pending={pending}
+          submitDisabled={retrySeconds > 0}
+          retryMessage={retryMessage}
           onSubmit={(reason) => onSubmit(declining, reason)}
           onClose={() => setDeclining(null)}
         />

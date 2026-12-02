@@ -39,9 +39,14 @@ const envelope = (data: unknown) => HttpResponse.json({ success: true, message: 
 let current = { ...department }
 const writes: { method: string; body: unknown }[] = []
 function submit() {
-  const form = screen.getByRole('dialog').querySelector('form')
+  const form = document.querySelector('form')
   if (!form) throw new Error('Expected form')
   fireEvent.submit(form)
+}
+async function selectComboboxOption(label: string | RegExp, optionName: string | RegExp) {
+  const field = screen.getByRole('combobox', { name: label })
+  fireEvent.click(field)
+  fireEvent.click(await screen.findByRole('option', { name: optionName }))
 }
 function mount(onClose = vi.fn()) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
@@ -99,9 +104,10 @@ describe('Unified department editor', () => {
         <DepartmentForm department={assigned} onClose={vi.fn()} />
       </QueryClientProvider>
     )
-    expect(await screen.findByRole('option', { name: 'IT-02 — Alex' })).toBeInTheDocument()
-    expect(screen.getByLabelText('Information technology administrator')).toHaveValue(employeeId)
-    fireEvent.change(screen.getByLabelText('Information technology administrator'), { target: { value: '' } })
+    const itAdminField = screen.getByRole('combobox', { name: /^Information technology administrator/ })
+    expect(itAdminField).toHaveValue('IT-02 — Alex')
+    expect(document.querySelector('input[name="itAdminEmployeeId"]')).toHaveValue(employeeId)
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('searchSelect.clear', { ns: 'common' }) }))
     submit()
     await waitFor(() => expect(writes).toEqual([{ method: 'patch', body: { itAdminEmployeeId: null } }]))
   })
@@ -126,7 +132,9 @@ describe('Unified department editor', () => {
     fireEvent.change(field, { target: { value: 'Changed function' } })
     submit()
     await waitFor(() => expect(field).toHaveAttribute('aria-invalid', 'true'))
-    expect(field).toHaveAccessibleDescription(i18n.t('editor.errors.validation', { ns: 'adminOrganization' }))
+    expect(field).toHaveAccessibleDescription(
+      new RegExp(i18n.t('editor.errors.validation', { ns: 'adminOrganization' }).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    )
     expect(field).toHaveValue('Changed function')
     expect(screen.queryByText('Internal validation detail')).not.toBeInTheDocument()
   })
@@ -180,10 +188,9 @@ describe('Unified department editor', () => {
     )
     mount(onClose)
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Platform' } })
-    fireEvent.change(screen.getByLabelText('Department head change'), { target: { value: 'assign' } })
+    await selectComboboxOption(/^Department head change/, 'Choose new head')
     fireEvent.change(screen.getByLabelText('Effective from'), { target: { value: '2027-02-03' } })
-    await screen.findByRole('option', { name: /Dana/ })
-    fireEvent.change(screen.getByLabelText('Choose a manager'), { target: { value: employeeId } })
+    await selectComboboxOption(/^Choose a manager/, /Dana/)
     submit()
     await screen.findByText('Choose a member of this department on the effective date.')
     expect(onClose).not.toHaveBeenCalled()
@@ -208,7 +215,7 @@ describe('Unified department editor', () => {
     )
     mount()
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Platform' } })
-    fireEvent.change(screen.getByLabelText('Department head change'), { target: { value: 'vacate' } })
+    await selectComboboxOption(/^Department head change/, 'Leave vacant')
     fireEvent.change(screen.getByLabelText('Effective from'), { target: { value: '2027-02-03' } })
     submit()
     await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled())

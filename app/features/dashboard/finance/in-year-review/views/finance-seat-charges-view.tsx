@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSeatMonthChargeList } from '~/shared/api/generated/operations/seat-month-charges'
-import { useSubscriptionList } from '~/shared/api/generated/operations/subscriptions'
 import {
   FinanceEmpty,
   FinanceField,
@@ -15,6 +14,7 @@ import {
 } from '../../shared/components/finance-ui'
 import { FinanceTable } from '../../shared/components/finance-table'
 import { formatMoney } from '../../shared/finance-money'
+import { useAllSubscriptions } from '../../shared/hooks/use-finance-departments'
 import { CostCenterPicker } from '../components/cost-center-picker'
 import { PoolCostBreakdown } from '~/entities/budget/components/pool-cost-breakdown'
 
@@ -30,7 +30,7 @@ export function FinanceSeatChargesView() {
   const [subscriptionId, setSubscriptionId] = useState('')
   const [page, setPage] = useState(1)
   // The seat-month and its pool line only carry the subscription id: the names come from the catalogue.
-  const subscriptions = useSubscriptionList({ pageSize: 100 })
+  const subscriptions = useAllSubscriptions()
   const ready = validYear(year)
   const query = useSeatMonthChargeList(
     {
@@ -45,13 +45,14 @@ export function FinanceSeatChargesView() {
   )
   const result = query.data?.data
   const money = (value: { amount: string; currency: string } | null | undefined) => formatMoney(value, i18n.language)
+  const subscriptionItems = subscriptions.data ?? []
   const subscriptionNames = new Map(
-    (subscriptions.data?.data?.items ?? []).map((item) => [item.id, `${item.applicationName} · ${item.planName}`])
+    subscriptionItems.map((item) => [item.id, `${item.applicationName} · ${item.planName}`])
   )
   const subscriptionName = (id: string) => subscriptionNames.get(id) ?? translate('ui.unknownSubscription')
   const subscriptionOptions = [
     { value: '', label: translate('seats.allSubscriptions') },
-    ...(subscriptions.data?.data?.items ?? []).map((item) => ({
+    ...subscriptionItems.map((item) => ({
       value: item.id,
       label: item.applicationName,
       description: item.planName
@@ -199,7 +200,25 @@ export function FinanceSeatChargesView() {
                       {
                         key: 'subscription',
                         label: translate('seats.subscription'),
-                        render: (line) => subscriptionName(line.subscriptionId)
+                        render: (line) => (
+                          <div className='space-y-1'>
+                            <div>{subscriptionName(line.subscriptionId)}</div>
+                            {(line.flags?.NO_PRICE || line.flags?.NO_QUANTITY) && (
+                              <div className='flex flex-wrap gap-1'>
+                                {line.flags.NO_PRICE && (
+                                  <span className='inline-flex items-center rounded-md bg-warning/15 px-1.5 py-0.5 text-[11px] font-medium text-warning-ink ring-1 ring-warning/30 ring-inset'>
+                                    {translate('seats.poolFlags.NO_PRICE')}
+                                  </span>
+                                )}
+                                {line.flags.NO_QUANTITY && (
+                                  <span className='inline-flex items-center rounded-md bg-warning/15 px-1.5 py-0.5 text-[11px] font-medium text-warning-ink ring-1 ring-warning/30 ring-inset'>
+                                    {translate('seats.poolFlags.NO_QUANTITY')}
+                                  </span>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        )
                       },
                       {
                         key: 'paid',

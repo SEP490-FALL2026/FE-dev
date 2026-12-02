@@ -79,7 +79,17 @@ export function CostCenterCommitments({ costCenterId, year }: { costCenterId: st
               {
                 key: 'state',
                 label: translate('status'),
-                render: (item) => <FinanceStatus value={item.state} />
+                render: (item) => (
+                  <div className='flex flex-wrap items-center gap-1'>
+                    <FinanceStatus value={item.state} />
+                    {item.flags?.includes('APPROVED_DESPITE_CROSS_CHECK') && (
+                      <FinanceStatus
+                        value='PENDING'
+                        label={translateFinance('commitmentFlags.APPROVED_DESPITE_CROSS_CHECK')}
+                      />
+                    )}
+                  </div>
+                )
               },
               {
                 key: 'approvedAt',

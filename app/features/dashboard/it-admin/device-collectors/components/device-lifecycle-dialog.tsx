@@ -44,7 +44,10 @@ export function DeviceLifecycleDialog({
   const [os, setOs] = useState(device.os)
   const [serialNumber, setSerialNumber] = useState(device.serialNumber ?? '')
   const [deviceType, setDeviceType] = useState<DeviceAttributesBodyDtoDeviceType>(device.deviceType)
+  const [snapshotUpdatedAt, setSnapshotUpdatedAt] = useState(device.updatedAt)
   const [stale, setStale] = useState(false)
+  const remoteChanged =
+    action === 'edit' && Boolean(detail.data?.data && detail.data.data.updatedAt !== snapshotUpdatedAt)
 
   const [condition, setCondition] = useState<ConditionChangeBodyDtoCondition>(device.condition)
   const [note, setNote] = useState('')
@@ -80,7 +83,7 @@ export function DeviceLifecycleDialog({
       if (action === 'edit') {
         const trimmedSerial = serialNumber.trim()
         return deviceUpdate(device.id, {
-          expectedUpdatedAt: current.updatedAt,
+          expectedUpdatedAt: snapshotUpdatedAt,
           hostname: hostname.trim(),
           os: os.trim(),
           serialNumber: trimmedSerial || null,
@@ -134,7 +137,7 @@ export function DeviceLifecycleDialog({
   const allowed =
     !detail.isFetching &&
     !detail.isError &&
-    ((action === 'edit' && access.canEdit && !!hostname.trim() && !!os.trim()) ||
+    ((action === 'edit' && access.canEdit && !stale && !remoteChanged && !!hostname.trim() && !!os.trim()) ||
       (action === 'condition' && access.canChangeCondition && condition !== current.condition) ||
       (action === 'void' && access.canVoid && !!note.trim()) ||
       (action === 'return' && access.canReturn && removalValid) ||
@@ -172,23 +175,24 @@ export function DeviceLifecycleDialog({
       }}
     >
       <ItQueryState query={detail}>{null}</ItQueryState>
-      {stale && (
+      {(stale || remoteChanged) && (
         <div
           role='status'
           className='flex flex-wrap items-center justify-between gap-2 rounded-md border border-border p-3 text-sm'
         >
-          <span>{translate('unknown')}</span>
+          <span>{translate('staleRemoteChanged')}</span>
           <button
             type='button'
             className={itButtonClass}
             onClick={async () => {
               const refreshed = await detail.refetch()
-              const next = refreshed.data?.data
+              const next = refreshed.data?.data ?? detail.data?.data
               if (next) {
                 setHostname(next.hostname)
                 setOs(next.os)
                 setSerialNumber(next.serialNumber ?? '')
                 setDeviceType(next.deviceType)
+                setSnapshotUpdatedAt(next.updatedAt)
                 setStale(false)
               }
             }}

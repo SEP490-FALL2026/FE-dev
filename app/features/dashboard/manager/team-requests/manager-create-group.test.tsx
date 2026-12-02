@@ -95,6 +95,9 @@ async function confirm() {
 it('checks and submits the same strict group body without removed fields', async () => {
   await mount()
   expect(screen.queryByLabelText('Expected spend date')).not.toBeInTheDocument()
+  expect(screen.queryByRole('checkbox', { name: 'Long-term use' })).not.toBeInTheDocument()
+  expect(screen.getByLabelText('Term of use (months)')).toBeRequired()
+  expect(screen.getByText('Required, from 1 to 12 months.')).toBeInTheDocument()
   expect(screen.queryByLabelText('Access end date (if applicable)')).not.toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
   await confirm()

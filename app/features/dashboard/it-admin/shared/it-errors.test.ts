@@ -32,8 +32,39 @@ describe('IT failure feedback', () => {
   it('identifies an invalid company account during provisioning', () => {
     expect(getItError(failure(422, 'PROVISIONING.PERSONAL_ACCOUNT')).key).toBe('personalAccount')
   })
-  it('requires another administrator for self revocation', () => {
-    expect(getItError(failure(403, 'PROVISIONING.ANOTHER_IT_ADMIN_NEEDED')).key).toBe('anotherAdmin')
+  it.each([
+    ['PROVISIONING.PLAN_BOUND_TO_DEVICE', 'planBoundToDevice'],
+    ['ACCESS_REQUEST.PLAN_BOUND_TO_DEVICE', 'planBoundToDevice'],
+    ['SUBSCRIPTION.WORKSPACE_REQUIRED', 'subscriptionWorkspaceRequired'],
+    ['SUBSCRIPTION.K1_HAS_NO_SUBSCRIPTION', 'subscriptionK1HasNoSubscription'],
+    ['SUBSCRIPTION.PERPETUAL_IS_LICENSE_LOT', 'subscriptionPerpetualIsLicenseLot'],
+    ['SUBSCRIPTION.PRIMARY_RETIRED', 'subscriptionPrimaryRetired'],
+    ['LICENSE_LOT.KEYS_EXCEED_LICENSES', 'lotKeysExceedLicenses'],
+    ['CONTRACT.SUBSCRIPTION_NOT_K2', 'contractSubscriptionNotK2'],
+    ['DEPARTMENT_TRANSFER.REVOCATION_NOT_DUE', 'transferRevocationNotDue'],
+    ['DEPARTMENT_TRANSFER.NOTHING_TO_REVOKE', 'transferNothingToRevoke']
+  ] as const)('maps %s to %s', (code, key) => {
+    expect(getItError(failure(422, code)).key).toBe(key)
+  })
+  it('extracts details.revocationTaskId on LICENSE_ASSIGNMENT.OVERLAP', () => {
+    const err = new AxiosError('overlap', undefined, { headers: new AxiosHeaders(), method: 'post' }, undefined, {
+      status: 409,
+      statusText: '',
+      headers: {},
+      config: { headers: new AxiosHeaders() },
+      data: {
+        error: {
+          code: 'LICENSE_ASSIGNMENT.OVERLAP',
+          requestId: 'trace-2',
+          details: { revocationTaskId: 'rev-task-99' }
+        }
+      }
+    })
+    expect(getItError(err)).toMatchObject({
+      key: 'conflict',
+      code: 'LICENSE_ASSIGNMENT.OVERLAP',
+      revocationTaskId: 'rev-task-99'
+    })
   })
   it('reports uncertain writes without suggesting automatic retry', () => {
     expect(getItError(failure(503, 'UNAVAILABLE')).key).toBe('unknownOutcome')

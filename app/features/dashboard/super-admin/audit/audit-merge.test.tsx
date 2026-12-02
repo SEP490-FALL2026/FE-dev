@@ -41,8 +41,8 @@ it('includes the entire selected audit end date even for a single-day search', a
   fireEvent.change(screen.getByLabelText('Occurred to'), { target: { value: '2026-11-30' } })
   await waitFor(() => {
     const range = requests.at(-1)?.searchParams
-    expect(range?.get('occurredFrom')).toBe('2026-11-30T00:00:00.000Z')
-    expect(range?.get('occurredTo')).toBe('2026-12-01T00:00:00.000Z')
+    expect(range?.get('occurredFrom')).toBe(new Date(2026, 10, 30, 0, 0, 0, 0).toISOString())
+    expect(range?.get('occurredTo')).toBe(new Date(2026, 11, 1, 0, 0, 0, 0).toISOString())
   })
 })
 

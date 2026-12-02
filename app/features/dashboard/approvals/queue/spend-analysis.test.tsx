@@ -8,16 +8,12 @@ import { SpendAnalysisQueue } from './components/spend-analysis-queue'
 import { SpendDecisionAnalysis } from './components/spend-decision-analysis'
 
 const ticketId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+const listCalls = vi.fn()
 const reads = vi.fn()
-const item = {
-  requestId: 'request-a',
-  stepId: 'step-a',
-  plan: { applicationName: 'Figma' },
-  requester: { fullName: 'Linh' },
-  beneficiary: { employeeId: 'employee' },
-  ticketRef: { id: ticketId, position: 1, itemCount: 2 }
-}
+const feedbackCalls = vi.fn()
+
 const analysis = {
+  analysisId: 'analysis-001',
   level: 'CONSIDER',
   modelStatus: 'DONE',
   simulated: true,
@@ -25,26 +21,44 @@ const analysis = {
   facts: [{ code: 'STOCK_FREE', label: 'Seats are available.', requestId: 'request-b' }],
   provisional: false,
   findings: [{ code: 'DUP_HELD', sentence: 'A similar tool exists.', requestId: 'request-b' }],
-  questions: []
+  questions: [],
+  pairs: [
+    {
+      requestIdA: 'request-a',
+      requestIdB: 'request-b',
+      relation: 'OVERLAP',
+      quoteA: 'Design tool A',
+      quoteB: 'Design tool B'
+    }
+  ]
 }
+
 const server = setupServer(
-  http.get('*/api/v1/spend-approvals', ({ request }) => {
-    const page = Number(new URL(request.url).searchParams.get('page'))
-    const items =
-      page === 1
-        ? [item]
-        : [
-            {
-              ...item,
-              requestId: 'request-b',
-              stepId: 'step-b',
-              plan: { applicationName: 'Notion' },
-              ticketRef: { id: ticketId, position: 2, itemCount: 2 }
-            }
-          ]
+  http.get('*/api/v1/decision-analyses', ({ request }) => {
+    const url = new URL(request.url)
+    listCalls({
+      page: Number(url.searchParams.get('page')),
+      pageSize: Number(url.searchParams.get('pageSize')),
+      level: url.searchParams.get('level')
+    })
     return HttpResponse.json({
       success: true,
-      data: { items, pagination: { page, pageSize: 100, totalPages: 2, totalItems: 2 } }
+      data: {
+        items: [
+          {
+            requestId: 'request-a',
+            employeeId: null,
+            stepKind: 'SPEND',
+            ticketRef: ticketId,
+            level: 'CONSIDER',
+            provisional: false,
+            mainFinding: { code: 'DUP_HELD', label: 'Similar tool already held' },
+            policyPassed: 'FAIL'
+          }
+        ],
+        pagination: { page: 1, pageSize: 20, totalPages: 1, totalItems: 1 },
+        truncated: true
+      }
     })
   }),
   http.get('*/api/v1/request-tickets/:id/decision-analysis', ({ params }) => {
@@ -54,15 +68,24 @@ const server = setupServer(
   http.get('*/api/v1/access-requests/:id/decision-analysis', ({ request, params }) => {
     reads(params.id, new URL(request.url).searchParams.get('employeeId'))
     return HttpResponse.json({ success: true, data: { analysis: { ...analysis, findings: [] } } })
+  }),
+  http.post('*/api/v1/access-requests/:id/decision-analysis/feedback', async ({ request, params }) => {
+    const body = await request.json()
+    feedbackCalls(params.id, new URL(request.url).searchParams.get('employeeId'), body)
+    return HttpResponse.json({ success: true, data: { recorded: true } }, { status: 201 })
   })
 )
+
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
 afterAll(() => server.close())
 afterEach(() => server.resetHandlers())
 beforeEach(async () => {
+  listCalls.mockReset()
   reads.mockReset()
+  feedbackCalls.mockReset()
   await setAppLanguage('en', false)
 })
+
 function mount(child: React.ReactNode) {
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
@@ -71,26 +94,55 @@ function mount(child: React.ReactNode) {
   )
 }
 
-it('groups ticket items across pages and only reads the ticket analysis when requested', async () => {
+it('calls decisionAnalysisList with level filter, shows truncated banner, and renders ticket pairs on demand', async () => {
   mount(<SpendAnalysisQueue />)
   fireEvent.click(screen.getByRole('button', { name: 'Analyze' }))
   const dialog = screen.getByRole('dialog')
-  expect(await within(dialog).findByText('Figma, Notion')).toBeInTheDocument()
-  expect(within(dialog).getAllByRole('button', { name: 'Run assessment' })).toHaveLength(1)
+  expect(await within(dialog).findByText('Similar tool already held')).toBeInTheDocument()
+  expect(listCalls).toHaveBeenCalledWith({ page: 1, pageSize: 20, level: null })
+  expect(
+    within(dialog).getByText(
+      'Showing only the most recent analyses. Use the queue list to view all pending requests.'
+    )
+  ).toBeInTheDocument()
+
+  // Filter by level
+  fireEvent.click(within(dialog).getByRole('combobox', { name: 'Filter by level' }))
+  fireEvent.click(screen.getByRole('option', { name: 'Ask more' }))
+  await waitFor(() => expect(listCalls).toHaveBeenCalledWith({ page: 1, pageSize: 20, level: 'ASK_MORE' }))
+
   expect(reads).not.toHaveBeenCalled()
   fireEvent.click(within(dialog).getByRole('button', { name: 'Run assessment' }))
   await waitFor(() => expect(reads).toHaveBeenCalledExactlyOnceWith(ticketId))
   expect(await within(dialog).findByText('A similar tool exists.')).toBeInTheDocument()
-  expect(within(dialog).getAllByText('Notion:').length).toBeGreaterThan(0)
   expect(within(dialog).getByText(/Policy check 1.7-08 did not pass/)).toBeInTheDocument()
   expect(within(dialog).getByText('Simulated — not AI')).toBeInTheDocument()
+  expect(within(dialog).getByText('Related items in this ticket')).toBeInTheDocument()
+  expect(within(dialog).getByText(/OVERLAP/)).toBeInTheDocument()
   fireEvent.click(within(dialog).getByText('View supporting facts'))
   expect(within(dialog).getByText('Seats are available.')).toBeInTheDocument()
 })
 
-it('requests a group assessment for the selected employee only after clicking', async () => {
-  mount(<SpendDecisionAnalysis id='group-request' employeeId='employee-1' />)
+it('requests a group assessment, exposes analysisId, and submits feedback', async () => {
+  const onAnalysisIdChange = vi.fn()
+  mount(
+    <SpendDecisionAnalysis id='group-request' employeeId='employee-1' onAnalysisIdChange={onAnalysisIdChange} />
+  )
   expect(reads).not.toHaveBeenCalled()
   fireEvent.click(screen.getByRole('button', { name: 'Run assessment' }))
   await waitFor(() => expect(reads).toHaveBeenCalledExactlyOnceWith('group-request', 'employee-1'))
+  await waitFor(() => expect(onAnalysisIdChange).toHaveBeenCalledWith('analysis-001'))
+
+  fireEvent.click(screen.getByRole('button', { name: 'Helpful' }))
+  fireEvent.change(screen.getByRole('textbox', { name: 'Feedback note (optional)' }), {
+    target: { value: '  Clear summary  ' }
+  })
+  fireEvent.click(screen.getByRole('button', { name: 'Send feedback' }))
+  await waitFor(() =>
+    expect(feedbackCalls).toHaveBeenCalledExactlyOnceWith('group-request', 'employee-1', {
+      verdict: 'USEFUL',
+      note: 'Clear summary'
+    })
+  )
+  expect(await screen.findByText('Feedback recorded.')).toBeInTheDocument()
 })

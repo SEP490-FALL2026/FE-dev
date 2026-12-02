@@ -35,6 +35,18 @@ it('keeps the FE fallback for untranslated codes, old servers, missing text and 
   expect(localizedErrorMessage(new Error('Secret developer details'))).toBeUndefined()
 })
 
+it('returns undefined without throwing when error.response.headers is undefined', () => {
+  const error = new AxiosError('Request failed', undefined, undefined, undefined, {
+    config: { headers: new AxiosHeaders() },
+    status: 500,
+    statusText: 'Internal Server Error',
+    headers: undefined as unknown as AxiosHeaders,
+    data: { success: false, error: { code: 'SERVICE_UNAVAILABLE', message: 'Dịch vụ tạm thời không khả dụng.' } }
+  })
+  expect(() => localizedErrorMessage(error)).not.toThrow()
+  expect(localizedErrorMessage(error)).toBeUndefined()
+})
+
 it('reads JSON errors from text downloads without exposing raw non-JSON content', () => {
   expect(localizedErrorMessage(failure('POLICY.NOT_PUBLISHED', 'Chính sách chưa được xuất bản.', 'vi', true))).toBe(
     'Chính sách chưa được xuất bản.'

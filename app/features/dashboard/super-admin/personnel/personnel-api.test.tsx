@@ -1,5 +1,6 @@
-﻿import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -16,9 +17,11 @@ const page = (items: unknown[], current = 1) => ({
 function renderView() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
   return render(
-    <QueryClientProvider client={client}>
-      <SuperAdminTransferView employeeId={employeeId} onClose={() => {}} />
-    </QueryClientProvider>
+    <MemoryRouter>
+      <QueryClientProvider client={client}>
+        <SuperAdminTransferView employeeId={employeeId} onClose={() => {}} />
+      </QueryClientProvider>
+    </MemoryRouter>
   )
 }
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))

@@ -28,6 +28,8 @@ export const itTransfers = {
   closedAt: 'Closed on {{at}}',
   cancelledAt: 'Cancelled on {{at}}',
   viewRevocationTask: 'View revocation task',
+  reopenRevocations: 'Reopen failed revocations',
+  reopenRevocationsHint: 'Only the acting IT Admin of the new department can reopen failed or missed transfer revocations.',
   accessMethods: {
     K1: 'Personal account',
     K2: 'Workspace seat',

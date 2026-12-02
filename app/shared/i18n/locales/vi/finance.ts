@@ -134,6 +134,9 @@ export const finance = {
     },
     system: 'Hệ thống'
   },
+  commitmentFlags: {
+    APPROVED_DESPITE_CROSS_CHECK: 'Duyệt dù lệch đối chiếu'
+  },
   commitmentDetail: {
     title: 'Chi tiết khoản cam kết',
     spent: 'Đã chi (theo hóa đơn)',

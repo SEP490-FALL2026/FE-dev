@@ -21,7 +21,7 @@ const translatedGroups: Record<string, string> = {
   INVOICE_DISCREPANCY: 'ALREADY_CLOSED DIFFERENCE_INVALID NOT_FOUND',
   PARAMETER: 'NOT_FOUND VALUE_INVALID',
   POLICY:
-    'CHECKLIST_HAS_NO CHECKLIST_INCOMPLETE NOT_FOUND NOT_IN_FORCE NOT_PUBLISHED VERSION_CHANGED VERSION_NOT_FOUND',
+    'CHECKLIST_HAS_NO CHECKLIST_INCOMPLETE CROSS_CHECK_UNCONFIRMED NOT_FOUND NOT_IN_FORCE NOT_PUBLISHED VERSION_CHANGED VERSION_NOT_FOUND',
   PURCHASE_INVOICE:
     'ALREADY_RESUBMITTED DOCUMENT_INVALID INVALID_LINE_SELECTION LINE_ALREADY_INVOICED LINK_NOT_FOUND LOT_ALREADY_INVOICED NOT_FOUND NOT_RESPONSIBLE NOT_RETURNED NOT_SUBMITTED NO_PLACE NO_VENDOR NUMBER_TAKEN REQUEST_NOT_PURCHASABLE SAME_PERSON SEAT_PURCHASE_INVOICED SEAT_PURCHASE_REQUIRED',
   RENEWAL_REQUEST: 'ALREADY_REQUESTED ASSIGNMENT_NOT_FOUND ASSIGNMENT_NOT_RENEWABLE NOT_HOLDER WINDOW_NOT_OPEN',
@@ -55,7 +55,7 @@ export function localizedSuccessMessage(result: unknown): string | undefined {
 /** Never expose untranslated server text or a response in the previous app language. */
 export function localizedErrorMessage(error: unknown): string | undefined {
   if (!isAxiosError(error) || !error.response) return undefined
-  const language = error.response.headers['content-language']
+  const language = error.response.headers?.['content-language']
   if (language !== apiLanguage()) return undefined
   let body: unknown = error.response.data
   if (typeof body === 'string' && body.length <= 64 * 1024) {

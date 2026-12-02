@@ -4,6 +4,9 @@ export const approvalsSpend = {
     queueHint: 'Chọn từng yêu cầu để xem đánh giá hỗ trợ duyệt chi.',
     openQueue: 'Phân tích',
     noRequests: 'Không có yêu cầu chờ duyệt chi.',
+    filterLevel: 'Lọc theo mức đánh giá',
+    allLevels: 'Tất cả mức',
+    truncatedWarning: 'Chỉ hiển thị các phân tích gần nhất. Xem danh sách hàng chờ để theo dõi toàn bộ yêu cầu.',
     groupHint: 'Mở yêu cầu nhóm trong hàng chờ và chọn người thụ hưởng để xem đánh giá.',
     result: 'Kết quả',
     run: 'Chạy đánh giá',
@@ -18,6 +21,16 @@ export const approvalsSpend = {
     noFindings: 'Không có nhận xét bổ sung.',
     questions: 'Câu hỏi gợi ý',
     facts: 'Xem căn cứ',
+    pairsTitle: 'Các mục liên quan trong phiếu',
+    feedbackTitle: 'Phân tích này có hữu ích không?',
+    feedbackTarget: 'Mục cần góp ý',
+    feedbackUseful: 'Hữu ích',
+    feedbackWrong: 'Chưa chính xác',
+    feedbackNote: 'Ghi chú phản hồi (không bắt buộc)',
+    feedbackNotePlaceholder: 'Nêu ngắn gọn điểm hữu ích hoặc chưa chính xác',
+    feedbackSubmit: 'Gửi phản hồi',
+    feedbackSaved: 'Đã ghi nhận phản hồi.',
+    feedbackError: 'Chưa lưu được phản hồi. Vui lòng thử lại.',
     empty: 'Chưa có kết quả đánh giá.',
     levels: { NO_ISSUE_FOUND: 'Chưa thấy điểm vướng', CONSIDER: 'Cân nhắc', ASK_MORE: 'Cần hỏi thêm' },
     model: {
@@ -33,6 +46,16 @@ export const approvalsSpend = {
   softwarePosition: '{{position}} / {{count}} đang chờ duyệt',
   sequenceLoadError: 'Không tải được phần mềm tiếp theo. Vui lòng trở về hàng đợi và thử lại.',
   retryFailedItems: 'Thử lại các mục lỗi tạm thời',
+  retryItem: 'Thử lại',
+  crossCheck: {
+    title: 'Xác nhận lệch đối chiếu chính sách',
+    hint: 'Xem xét từng điểm lệch đối chiếu chính sách và xác nhận trước khi tiếp tục phê duyệt.',
+    details: 'Câu {{question}} · Gói đang giữ: {{plan}} · Nhóm: {{group}}',
+    confirm: 'Tôi đã xem điểm lệch này và xác nhận tiếp tục phê duyệt.',
+    note: 'Ghi chú xác nhận (không bắt buộc)',
+    submit: 'Xác nhận và gửi',
+    cancel: 'Hủy'
+  },
   vendorChargeTitle: 'Khoản trả nhà cung cấp đến kỳ gia hạn',
   vendorChargeUntil: 'Đến ngày',
   vendorChargeAmount: 'Số tiền',
@@ -122,27 +145,6 @@ export const approvalsSpend = {
     state: 'Tình trạng',
     waiting: 'Còn {{count}} yêu cầu chờ quyết',
     done: 'Đã quyết xong · {{count}} được duyệt'
-  },
-  ai: {
-    title: 'Tóm tắt bằng AI',
-    readingAid:
-      'Chỉ giúp đọc nhanh hàng chờ, không thay bạn quyết định. Hãy mở từng yêu cầu để xem đủ thông tin trước khi quyết.',
-    ask: 'Tóm tắt {{count}} yêu cầu',
-    again: 'Tóm tắt lại',
-    simulated: 'Giả lập — không phải AI',
-    running: 'Đang tóm tắt, vui lòng đợi…',
-    omitted: 'Còn {{count}} yêu cầu khác không nằm trong bản tóm tắt.',
-    changed: 'Hàng chờ đã thay đổi sau khi tóm tắt. Bấm "Tóm tắt lại" để có bản mới.',
-    noLines: 'Các yêu cầu trong bản tóm tắt đã được quyết hoặc không còn chờ bạn.',
-    disabled: 'Tính năng tóm tắt bằng AI đang tắt.',
-    noSteps: 'Không còn yêu cầu nào chờ bạn quyết.',
-    sourceStale: 'Hàng chờ vừa thay đổi. Bấm lại để tóm tắt theo hàng chờ mới.',
-    unavailable: 'Chưa tóm tắt được lúc này. Bạn vẫn duyệt bình thường trong danh sách bên dưới.',
-    status: {
-      FAILED: 'Chưa tóm tắt được lúc này. Bạn vẫn duyệt bình thường trong danh sách bên dưới.',
-      NO_VALID_OUTPUT: 'Chưa tóm tắt được hàng chờ này.',
-      STALE: 'Bản tóm tắt đã hết hạn lưu. Bấm "Tóm tắt lại" để có bản mới.'
-    }
   },
   monitor: {
     title: 'Yêu cầu có bước chi',
@@ -312,7 +314,10 @@ export const approvalsSpend = {
     OVERRIDE_REQUIRED: 'Cần bổ sung ngân sách trước khi phê duyệt',
     NOT_CHECKABLE: 'Chưa thể kiểm tra ngân sách',
     RECHECKED_RETURNED_TO_HEAD: 'Đã trả về trưởng phòng sau kiểm tra lại',
-    RECHECKED_RETURNED_TO_REQUESTER: 'Đã trả về người yêu cầu sau kiểm tra lại'
+    RECHECKED_RETURNED_TO_REQUESTER: 'Đã trả về người yêu cầu sau kiểm tra lại',
+    REPLY_NOTE_REQUIRED: 'Cần ghi chú trả lời trước khi trình lại',
+    CROSS_CHECK_UNCONFIRMED: 'Cần xác nhận lệch đối chiếu chính sách trước khi duyệt',
+    CROSS_CHECK_PENDING: 'Đang chờ xác nhận các mục khác trong lần duyệt này'
   },
   layout: {
     queueDescription: 'Xem xét và quyết định chi cho từng yêu cầu đang chờ duyệt.',

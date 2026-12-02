@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PolicyDetailResponseDtoData } from '~/shared/api/generated/model/policies'
 import { usePolicyGet } from '~/shared/api/generated/operations/policies/policy-get'
+import { PolicyDownload } from '~/entities/policy/components/policy-download'
 import { LanguageSwitch } from '~/shared/ui/language-switch'
 import { LoadingIndicator } from '~/shared/ui/page-loading'
 import { PolicyMarkdown, renderPolicyInline } from './policy-markdown'
@@ -71,6 +72,18 @@ function PolicyReader({ pending, total }: { pending: PendingPolicy[]; total: num
               {translate('version', { version: policy?.versionNumber ?? current.versionNumber })}
               {policy?.publishedAt && ` · ${translate('publishedAt', { date: formatDate(policy.publishedAt) })}`}
             </p>
+            {policy && (
+              <div className='pt-2'>
+                <PolicyDownload
+                  key={`${policy.code}:${policy.versionNumber}`}
+                  code={policy.code}
+                  version={policy.versionNumber}
+                  onUnavailable={() => {
+                    void query.refetch()
+                  }}
+                />
+              </div>
+            )}
           </div>
 
           {query.isPending && (

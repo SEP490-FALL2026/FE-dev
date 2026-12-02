@@ -1,9 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  useSubscriptionLineSeatChangeList,
-  useSubscriptionLineSeatReduction
-} from '~/shared/api/generated/operations/subscription-lines'
+import { useSubscriptionLineSeatReduction } from '~/shared/api/generated/operations/subscription-lines'
 import type {
   SubscriptionResponseDtoData,
   SubscriptionResponseDtoDataLinesItem
@@ -12,6 +9,7 @@ import { useWorkspaceFormat } from '~/shared/hooks/use-workspace-format'
 import { ItField, ItFormDialog, itButtonClass, itInputClass } from '../../shared/components/it-form'
 import { ItQueryState } from '../../shared/components/it-query-state'
 import { useSubscriptionLineFeedback } from '../hooks/use-subscription-line-feedback'
+import { useSeatReductionLedger } from '../hooks/use-seat-reduction-ledger'
 
 export function SeatReductionDialog({
   subscription,
@@ -32,11 +30,12 @@ export function SeatReductionDialog({
   const [effectiveOn, setEffectiveOn] = useState('')
   const [note, setNote] = useState('')
   const changed = version !== line.updatedAt
-  const ledgerQuery = useSubscriptionLineSeatChangeList(line.id, { page: 1, pageSize: 100 })
+  const ledgerQuery = useSeatReductionLedger(line.id)
   const feedback = useSubscriptionLineFeedback(subscription.id, line.id, onClose)
   const mutation = useSubscriptionLineSeatReduction({ mutation: { ...feedback, retry: false } })
 
-  const eligibleEntries = (ledgerQuery.data?.data?.items ?? []).filter((item) => item.delta > 0)
+  const ledgerReady = ledgerQuery.isSuccess && !ledgerQuery.isFetching
+  const eligibleEntries = (ledgerQuery.data ?? []).filter((item) => item.delta > 0)
   const parsedQty = Number(quantity.trim())
   const qtyValid = quantity.trim() !== '' && Number.isInteger(parsedQty) && parsedQty >= 1 && parsedQty <= 10_000
   const dateValid = /^\d{4}-\d{2}-\d{2}$/.test(effectiveOn)
@@ -48,6 +47,7 @@ export function SeatReductionDialog({
     !line.closedOn &&
     subscription.status === 'ACTIVE' &&
     Boolean(version) &&
+    ledgerReady &&
     eligibleEntries.some((item) => item.id === refundedSeatChangeId) &&
     qtyValid &&
     dateValid &&
@@ -83,7 +83,7 @@ export function SeatReductionDialog({
           </button>
         </div>
       )}
-      <ItQueryState query={ledgerQuery}>
+      <ItQueryState query={{ ...ledgerQuery, isPending: ledgerQuery.isPending || ledgerQuery.isFetching }}>
         <ItField label={translate('refundedChange')} required>
           <select
             name='refundedSeatChangeId'
