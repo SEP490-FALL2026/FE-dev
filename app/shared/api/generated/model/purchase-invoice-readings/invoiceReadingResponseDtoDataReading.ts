@@ -7,8 +7,7 @@
  */
 import type { InvoiceReadingResponseDtoDataReadingResult } from './invoiceReadingResponseDtoDataReadingResult'
 import type { InvoiceReadingResponseDtoDataReadingStatus } from './invoiceReadingResponseDtoDataReadingStatus'
-
-export type InvoiceReadingResponseDtoDataReadingTextSource = 'PDF_TEXT' | 'OCR' | null
+import type { InvoiceReadingResponseDtoDataReadingTextSource } from './invoiceReadingResponseDtoDataReadingTextSource'
 
 export type InvoiceReadingResponseDtoDataReading = {
   id: string
@@ -16,9 +15,12 @@ export type InvoiceReadingResponseDtoDataReading = {
   status: InvoiceReadingResponseDtoDataReadingStatus
   simulated: boolean
   /** @nullable */
-  textSource?: InvoiceReadingResponseDtoDataReadingTextSource
-  /** @nullable */
   errorCode: string | null
+  /**
+   * Source of the extracted text. Review all OCR fields.
+   * @nullable
+   */
+  textSource: InvoiceReadingResponseDtoDataReadingTextSource
   /** @nullable */
   result: InvoiceReadingResponseDtoDataReadingResult
 }

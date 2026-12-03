@@ -49,5 +49,6 @@ export * from './invoiceReadingResponseDtoDataReadingResultLinesItemQuantityStat
 export * from './invoiceReadingResponseDtoDataReadingResultLinesItemUnitPrice'
 export * from './invoiceReadingResponseDtoDataReadingResultLinesItemUnitPriceStatus'
 export * from './invoiceReadingResponseDtoDataReadingStatus'
+export * from './invoiceReadingResponseDtoDataReadingTextSource'
 export * from './purchaseInvoiceReadingCreate202'
 export * from './purchaseInvoiceReadingGet200'

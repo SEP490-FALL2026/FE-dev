@@ -17,7 +17,7 @@ import { customAxios } from '../../../mutator/custom-axios'
 import type { ErrorType, BodyType } from '../../../mutator/custom-axios'
 
 /**
- * @summary Read a purchase invoice PDF
+ * @summary Read a purchase invoice PDF or PNG/JPEG image
  */
 export const purchaseInvoiceReadingCreate = (
   invoiceReadingBodyDto: BodyType<InvoiceReadingBodyDto>,
@@ -79,7 +79,7 @@ export type PurchaseInvoiceReadingCreateMutationBody = BodyType<InvoiceReadingBo
 export type PurchaseInvoiceReadingCreateMutationError = ErrorType<ErrorEnvelopeDto>
 
 /**
- * @summary Read a purchase invoice PDF
+ * @summary Read a purchase invoice PDF or PNG/JPEG image
  */
 export const usePurchaseInvoiceReadingCreate = <TError = ErrorType<ErrorEnvelopeDto>, TContext = unknown>(
   options?: {
