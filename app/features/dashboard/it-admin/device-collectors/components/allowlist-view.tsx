@@ -7,7 +7,7 @@ import {
 } from '~/shared/api/generated/operations/collector-allowlist/collector-allowlist-entry-list'
 import { collectorAllowlistVersionCreate } from '~/shared/api/generated/operations/collector-allowlist/collector-allowlist-version-create'
 import type { AllowlistEntryPageResponseDtoDataItemsItem } from '~/shared/api/generated/model/collector-allowlist'
-import { useWorkspaceFormat } from '~/shared/hooks/use-workspace-format'
+import { useItFormat as useWorkspaceFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 import { ItField, ItFormDialog, itInputClass, itPrimaryClass } from '../../shared/components/it-form'
 import { ItQueryState, ItEmpty } from '../../shared/components/it-query-state'
 import { ItPagination } from '../../shared/components/it-pagination'

@@ -8,7 +8,7 @@ import {
 } from '~/shared/api/generated/model/devices'
 import { useDeviceActivationList } from '~/shared/api/generated/operations/devices/device-activation-list'
 import { deviceActivationDeactivate } from '~/shared/api/generated/operations/devices/device-activation-deactivate'
-import { useWorkspaceFormat } from '~/shared/hooks/use-workspace-format'
+import { useItFormat as useWorkspaceFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 import { ItField, ItFormDialog, itButtonClass, itInputClass, itPrimaryClass } from '../../shared/components/it-form'
 import { ItPagination } from '../../shared/components/it-pagination'
 import { ItEmpty, ItQueryState } from '../../shared/components/it-query-state'

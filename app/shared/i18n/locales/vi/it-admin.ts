@@ -214,7 +214,7 @@ export const itAdmin = {
     'usage-import': 'Nhập dữ liệu sử dụng chưa có API. Hiện có thể quản lý danh mục và hiện trạng ghế ban đầu.',
     'device-collectors': 'Quản lý thiết bị và dữ liệu telemetry chưa có API.',
     'license-optimization': 'Phân tích sử dụng và đề xuất tối ưu bản quyền chưa có API.',
-    'shadow-it': 'Phát hiện Shadow IT chưa có API. Yêu cầu phần mềm bên ngoài được quản lý theo quy trình yêu cầu.',
+    'shadow-it': 'Yêu cầu phần mềm ngoài danh mục được quản lý theo quy trình thẩm định phần mềm mới.',
     identities: 'Ghép danh tính từ dữ liệu sử dụng chưa có API.',
     renewals: 'Đề xuất gia hạn chưa có API.'
   },

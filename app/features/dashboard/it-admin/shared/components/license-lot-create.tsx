@@ -1,3 +1,4 @@
+import { ItDateInput } from '~/features/dashboard/it-admin/shared/components/it-date-input'
 import { ItChoiceSelect } from './it-choice-select'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -109,7 +110,7 @@ export function LicenseLotCreate({
           }}
         />
         <ItField label={t('purchasedOn')}>
-          <input name='purchasedOn' required type='date' className={itInputClass} />
+          <ItDateInput name='purchasedOn' required className={itInputClass} />
         </ItField>
         <ItField label={t('licenseCount')}>
           <input name='licenseCount' required type='number' min={1} max={10000} step={1} className={itInputClass} />

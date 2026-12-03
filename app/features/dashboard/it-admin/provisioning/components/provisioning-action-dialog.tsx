@@ -13,7 +13,7 @@ import {
   getLicenseKeyListQueryKey,
   useLicenseKeyList
 } from '~/shared/api/generated/operations/license-keys/license-key-list'
-import { ItField, ItFormDialog, itInputClass, itButtonClass } from '../../shared/components/it-form'
+import { ItDateInput, ItField, ItFormDialog, itInputClass, itButtonClass } from '../../shared/components/it-form'
 import { LicenseLotDetail } from '../../shared/components/license-lot-detail'
 import { ItQueryState } from '../../shared/components/it-query-state'
 import { ItPagination } from '../../shared/components/it-pagination'
@@ -463,9 +463,8 @@ export function ProvisioningActionDialog({
       {(action === 'accessCut' ||
         (action === 'revocation' && completion === 'RENEWAL_CANCELLED' && accessState === 'CUT')) && (
         <ItField label={translate('accessCutOn')} hint={translate('fieldHints.accessCutOn')}>
-          <input
+          <ItDateInput
             required
-            type='date'
             className={itInputClass}
             value={accessCutOn}
             onChange={(event) => setAccessCutOn(event.target.value)}

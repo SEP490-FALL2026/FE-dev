@@ -1,8 +1,9 @@
+import { ItDateInput } from '~/features/dashboard/it-admin/shared/components/it-date-input'
 import { useState } from 'react'
 import { UserMinus } from 'lucide-react'
 import { ItPageHeader } from '../../shared/components/it-page-header'
 import { useSearchParams } from 'react-router'
-import { useDashboardFormat } from '../../../dashboard-ui'
+import { useItFormat as useDashboardFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 import { useTranslation } from 'react-i18next'
 import { useOffboardingCaseList } from '~/shared/api/generated/operations/offboarding-cases/offboarding-case-list'
 import type { OffboardingCaseListParams } from '~/shared/api/generated/model/offboarding-cases/offboardingCaseListParams'
@@ -108,15 +109,10 @@ export function ItOffboardingView({
         }}
       >
         <ItField label={translate('lastWorkingDayFrom')}>
-          <input
-            name='lastWorkingDayFrom'
-            type='date'
-            defaultValue={lastWorkingDayFrom ?? ''}
-            className={itInputClass}
-          />
+          <ItDateInput name='lastWorkingDayFrom' defaultValue={lastWorkingDayFrom ?? ''} className={itInputClass} />
         </ItField>
         <ItField label={translate('lastWorkingDayTo')}>
-          <input name='lastWorkingDayTo' type='date' defaultValue={lastWorkingDayTo ?? ''} className={itInputClass} />
+          <ItDateInput name='lastWorkingDayTo' defaultValue={lastWorkingDayTo ?? ''} className={itInputClass} />
         </ItField>
         <button type='submit' className={itButtonClass}>
           {translate('applyFilters')}

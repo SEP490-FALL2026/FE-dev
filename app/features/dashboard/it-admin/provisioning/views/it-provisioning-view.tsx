@@ -4,7 +4,7 @@ import { ItPageHeader } from '../../shared/components/it-page-header'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { useDashboardFormat } from '../../../dashboard-ui'
+import { useItFormat as useDashboardFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 import {
   provisioningTaskGet,
   provisioningTaskList,

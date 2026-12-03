@@ -97,12 +97,19 @@ export function WorkspacesMonitoringPanel() {
                   <p className='text-sm text-muted-foreground'>{translate('none')}</p>
                 ) : (
                   <ul className='divide-y divide-border/50 rounded-lg border border-border/70'>
-                    {workspace.admins.map((admin) => (
-                      <li key={admin.employeeId} className='flex items-center justify-between gap-3 px-3 py-2 text-sm'>
-                        <span className='font-medium'>{admin.name}</span>
-                        <span className='font-mono text-xs text-muted-foreground'>{admin.role}</span>
-                      </li>
-                    ))}
+                    {workspace.admins.map((admin) => {
+                      const workspaceAdminRoles = translate('oversight.readOnly.workspaceAdminRoles', {
+                        returnObjects: true
+                      }) as Record<string, string>
+                      return (
+                        <li key={admin.employeeId} className='flex items-center justify-between gap-3 px-3 py-2 text-sm'>
+                          <span className='font-medium'>{admin.name}</span>
+                          <span className='text-xs text-muted-foreground'>
+                            {workspaceAdminRoles[admin.role] ?? admin.role}
+                          </span>
+                        </li>
+                      )
+                    })}
                   </ul>
                 )}
               </div>
@@ -349,7 +356,10 @@ export function LicenseLotsMonitoringPanel() {
                         <span>{entry.reason}</span>
                       </p>
                       <p className='text-xs text-muted-foreground'>
-                        {translate('oversight.readOnly.source')}: {entry.source}
+                        {translate('oversight.readOnly.source')}:{' '}
+                        {(
+                          translate('oversight.readOnly.seatSources', { returnObjects: true }) as Record<string, string>
+                        )[entry.source] ?? entry.source}
                         {entry.outOfProcess ? ` · ${translate('oversight.readOnly.outOfProcess')}` : ''}
                       </p>
                     </div>

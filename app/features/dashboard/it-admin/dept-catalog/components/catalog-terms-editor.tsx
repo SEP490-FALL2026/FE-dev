@@ -1,3 +1,4 @@
+import { ItDateInput } from '~/features/dashboard/it-admin/shared/components/it-date-input'
 import { useTranslation } from 'react-i18next'
 import { usePlanTermsGet, getPlanTermsGetQueryKey } from '~/shared/api/generated/operations/plan-terms/plan-terms-get'
 import { usePlanTermsSet } from '~/shared/api/generated/operations/plan-terms/plan-terms-set'
@@ -108,12 +109,7 @@ function TermsFields({
           />
         </ItField>
         <ItField label={translate('terms.lastReviewedOn')} hint={translate('terms.help.lastReviewedOn')}>
-          <input
-            name='lastReviewedOn'
-            type='date'
-            defaultValue={data.terms?.lastReviewedOn ?? ''}
-            className={itInputClass}
-          />
+          <ItDateInput name='lastReviewedOn' defaultValue={data.terms?.lastReviewedOn ?? ''} className={itInputClass} />
         </ItField>
         {(['aiTraining', 'dataLocation', 'commercialUse', 'cancellationRefund'] as const).map((key) => (
           <ItField key={key} label={translate(`terms.${key}`)} hint={translate(`terms.placeholders.${key}`)}>

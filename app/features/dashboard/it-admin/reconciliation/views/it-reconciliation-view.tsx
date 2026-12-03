@@ -14,7 +14,7 @@ import { ItPagination } from '../../shared/components/it-pagination'
 import { ItChoiceSelect } from '../../shared/components/it-choice-select'
 import { itButtonClass } from '../../shared/components/it-form'
 import { ReconciliationApplicationFilter } from '../components/reconciliation-application-filter'
-import { useDashboardFormat } from '../../../dashboard-ui'
+import { useItFormat as useDashboardFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 import { ReconciliationRecordDetail } from '../components/reconciliation-record-detail'
 import type { ReconciliationQueue } from '../types'
 

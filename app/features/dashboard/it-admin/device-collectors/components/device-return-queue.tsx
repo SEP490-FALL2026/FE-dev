@@ -7,7 +7,7 @@ import {
   type DeviceReturnTaskPageResponseDtoDataItemsItem
 } from '~/shared/api/generated/model/device-return-tasks'
 import { useDeviceReturnTaskList } from '~/shared/api/generated/operations/device-return-tasks/device-return-task-list'
-import { useWorkspaceFormat } from '~/shared/hooks/use-workspace-format'
+import { useItFormat as useWorkspaceFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 import { ItChoiceSelect } from '../../shared/components/it-choice-select'
 import { itButtonClass } from '../../shared/components/it-form'
 import { ItPagination } from '../../shared/components/it-pagination'

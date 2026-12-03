@@ -1,3 +1,4 @@
+import { ItDateInput } from '~/features/dashboard/it-admin/shared/components/it-date-input'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useDeviceUsageList } from '~/shared/api/generated/operations/ai-usage/device-usage-list'
@@ -6,7 +7,7 @@ import { useDeviceToolStatusList } from '~/shared/api/generated/operations/ai-to
 import { useMyDeviceToolStatusList } from '~/shared/api/generated/operations/ai-tool-status/my-device-tool-status-list'
 import { useDeviceIntakeRejectionList } from '~/shared/api/generated/operations/intake-rejections/device-intake-rejection-list'
 import { DeviceIntakeRejectionListReasonCode } from '~/shared/api/generated/model/intake-rejections/deviceIntakeRejectionListReasonCode'
-import { useWorkspaceFormat } from '~/shared/hooks/use-workspace-format'
+import { useItFormat as useWorkspaceFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 import { DevicePage } from './device-page'
 import { ItField, itInputClass } from '../../shared/components/it-form'
 import { ItChoiceSelect } from '../../shared/components/it-choice-select'
@@ -55,8 +56,7 @@ function Usage({ id, mine }: { id: string; mine: boolean }) {
     <div className='space-y-4'>
       <div className='grid gap-4 sm:grid-cols-2 [&>.it-form-field]:row-span-3 [&>.it-form-field]:grid-rows-subgrid'>
         <ItField label={translate('from')} hint={translate('hints.from')}>
-          <input
-            type='date'
+          <ItDateInput
             className={itInputClass}
             value={from}
             max={to || undefined}
@@ -67,8 +67,7 @@ function Usage({ id, mine }: { id: string; mine: boolean }) {
           />
         </ItField>
         <ItField label={translate('to')} hint={translate('hints.to')}>
-          <input
-            type='date'
+          <ItDateInput
             className={itInputClass}
             value={to}
             min={from || undefined}

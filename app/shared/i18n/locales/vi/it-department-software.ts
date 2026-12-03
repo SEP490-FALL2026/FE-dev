@@ -33,5 +33,27 @@ export const itDepartmentSoftware = {
   empty: 'Phòng ban chưa cấu hình phần mềm gợi ý.',
   noChanges: 'Chọn mục cần bỏ hoặc thêm phần mềm từ danh mục.',
   addedAt: 'Ngày thêm',
-  unknown: 'Chưa có thông tin'
+  unknown: 'Chưa có thông tin',
+  proposals: {
+    title: 'Đề xuất phần mềm từ trưởng phòng',
+    description: 'Xem xét và chấp nhận hoặc từ chối các đề xuất bổ sung phần mềm gợi ý của phòng ban.',
+    stateFilter: 'Trạng thái đề xuất',
+    states: {
+      PENDING: 'Chờ duyệt',
+      ACCEPTED: 'Đã chấp nhận',
+      REJECTED: 'Đã từ chối'
+    },
+    empty: 'Chưa có đề xuất phần mềm nào cho phòng ban này.',
+    proposedBy: 'Người đề xuất',
+    proposedAt: 'Ngày đề xuất',
+    reason: 'Lý do đề xuất',
+    decisionReason: 'Lý do từ chối',
+    accept: 'Chấp nhận',
+    reject: 'Từ chối',
+    rejectTitle: 'Từ chối đề xuất phần mềm',
+    rejectReasonLabel: 'Lý do từ chối',
+    rejectReasonHint: 'Nêu rõ lý do từ chối đề xuất này (1–500 ký tự).',
+    rejectConfirm: 'Xác nhận từ chối',
+    ownProposalBlocked: 'Bạn không thể tự duyệt đề xuất do chính mình tạo.'
+  }
 } as const

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { CalendarDays, RefreshCw } from 'lucide-react'
 import { WorkspaceListFlag } from '~/shared/api/generated/model/workspaces'
 import { useItAdminDashboardGet } from '~/shared/api/generated/operations/dashboards/it-admin-dashboard-get'
-import { useDashboardFormat } from '../../../dashboard-ui'
+import { useItFormat as useDashboardFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 import type { ItAdminTabKey } from '../../enums'
 import { ItQueryState } from '../../shared/components/it-query-state'
 import { itButtonClass } from '../../shared/components/it-form'
@@ -148,74 +148,72 @@ export function ItOperationsOverview({
         </button>
       </header>
 
-      <ItQueryState query={dashboard}>
-        {data && (
-          <div className='space-y-6'>
-            <section aria-label={translate('overview.workload')} className='space-y-3'>
-              <h2 className='text-lg font-semibold tracking-tight'>{translate('overview.workload')}</h2>
-              <div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5'>
-                {cards.map((card) => {
-                  const hasAlert = card.alert && card.section.state === 'COUNTED' && (card.section.count ?? 0) > 0
-                  return (
-                    <button
-                      key={card.key}
-                      type='button'
-                      onClick={() => onSelectTab?.(card.tab, card.params)}
-                      className={`flex min-h-24 flex-col justify-between rounded-lg border p-4 text-left transition-colors hover:bg-surface-subtle ${
-                        hasAlert ? 'border-warning/60 bg-warning/5' : 'border-border bg-surface'
-                      }`}
-                    >
-                      <span className='text-xs font-medium text-muted-foreground'>
-                        {translate(`overview.metrics.${card.key}`)}
-                      </span>
-                      <span
-                        className={`mt-2 font-mono text-2xl font-semibold tabular-nums ${
-                          hasAlert ? 'text-warning-ink' : 'text-foreground'
-                        }`}
-                      >
-                        {renderSectionValue(card.section)}
-                      </span>
-                    </button>
-                  )
+      {data?.calendar && (
+        <section className='flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-surface p-5'>
+          <div className='flex items-start gap-3'>
+            <CalendarDays aria-hidden className='mt-0.5 size-5 shrink-0 text-primary' strokeWidth={1.5} />
+            <div>
+              <h2 className='font-semibold tracking-tight'>{translate('overview.calendarTitle')}</h2>
+              <p className='mt-1 font-mono text-sm tabular-nums text-muted-foreground'>
+                {translate('overview.calendarRange', {
+                  from: formatDate(data.calendar.from),
+                  to: formatDate(data.calendar.to)
                 })}
-              </div>
-            </section>
-
-            {data.calendar && (
-              <section className='flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-surface p-5'>
-                <div className='flex items-start gap-3'>
-                  <CalendarDays aria-hidden className='mt-0.5 size-5 shrink-0 text-primary' strokeWidth={1.5} />
-                  <div>
-                    <h2 className='font-semibold tracking-tight'>{translate('overview.calendarTitle')}</h2>
-                    <p className='mt-1 font-mono text-sm tabular-nums text-muted-foreground'>
-                      {translate('overview.calendarRange', {
-                        from: formatDate(data.calendar.from),
-                        to: formatDate(data.calendar.to)
-                      })}
-                    </p>
-                  </div>
-                </div>
-                <div className='flex flex-wrap gap-2'>
-                  <button
-                    type='button'
-                    className={itButtonClass}
-                    onClick={() => onSelectTab?.('offboarding', { state: 'HANDING_OVER' })}
-                  >
-                    {translate('overview.calendarOffboarding')}
-                  </button>
-                  <button type='button' className={itButtonClass} onClick={() => onSelectTab?.('transfers')}>
-                    {translate('overview.calendarTransfers')}
-                  </button>
-                </div>
-              </section>
-            )}
+              </p>
+            </div>
           </div>
-        )}
-      </ItQueryState>
+          <div className='flex flex-wrap gap-2'>
+            <button
+              type='button'
+              className={itButtonClass}
+              onClick={() => onSelectTab?.('offboarding', { state: 'HANDING_OVER' })}
+            >
+              {translate('overview.calendarOffboarding')}
+            </button>
+            <button type='button' className={itButtonClass} onClick={() => onSelectTab?.('transfers')}>
+              {translate('overview.calendarTransfers')}
+            </button>
+          </div>
+        </section>
+      )}
 
       <ItUsageChart />
 
       <ItSubstituteAssignments />
+
+      <ItQueryState query={dashboard}>
+        {data && (
+          <section aria-label={translate('overview.workload')} className='space-y-3'>
+            <h2 className='text-lg font-semibold tracking-tight'>{translate('overview.workload')}</h2>
+            <div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5'>
+              {cards.map((card) => {
+                const hasAlert = card.alert && card.section.state === 'COUNTED' && (card.section.count ?? 0) > 0
+                return (
+                  <button
+                    key={card.key}
+                    type='button'
+                    onClick={() => onSelectTab?.(card.tab, card.params)}
+                    className={`flex min-h-24 flex-col justify-between rounded-lg border p-4 text-left transition-colors hover:bg-surface-subtle ${
+                      hasAlert ? 'border-warning/60 bg-warning/5' : 'border-border bg-surface'
+                    }`}
+                  >
+                    <span className='text-xs font-medium text-muted-foreground'>
+                      {translate(`overview.metrics.${card.key}`)}
+                    </span>
+                    <span
+                      className={`mt-2 font-mono text-2xl font-semibold tabular-nums ${
+                        hasAlert ? 'text-warning-ink' : 'text-foreground'
+                      }`}
+                    >
+                      {renderSectionValue(card.section)}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          </section>
+        )}
+      </ItQueryState>
     </section>
   )
 }

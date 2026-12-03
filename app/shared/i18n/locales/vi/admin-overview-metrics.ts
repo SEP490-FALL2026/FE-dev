@@ -1,8 +1,8 @@
 export const overviewMetrics = {
   title: 'Tình hình vận hành',
   asOf: 'Dữ liệu ngày {{date}}',
-  calendarRange: 'Khung 10 ngày làm việc tới: {{from}} – {{to}}',
-  atSource: 'Xem tại danh sách',
+  calendarRange: 'Trong 10 ngày làm việc tới: {{from}} – {{to}}',
+  atSource: 'Xem chi tiết danh sách',
   unavailable: 'Chưa khả dụng',
   noSource: 'Chưa có nguồn dữ liệu',
   missing: 'Chưa có số liệu tổng quan',
@@ -11,18 +11,18 @@ export const overviewMetrics = {
     congestion: 'bước phê duyệt chậm hoặc tồn đọng',
     backgroundJobs: 'tác vụ nền',
     approverConfiguration: 'người duyệt chi',
-    superAdminRole: 'tình trạng quản trị viên hệ thống',
-    departmentsWithoutHead: 'phòng chưa có trưởng phòng',
-    departmentsWithoutItAdmin: 'phòng chưa có quản trị viên công nghệ thông tin',
+    superAdminRole: 'tình trạng tài khoản Quản trị cấp cao',
+    departmentsWithoutHead: 'phòng ban chưa có trưởng phòng',
+    departmentsWithoutItAdmin: 'phòng ban chưa có IT Admin phụ trách',
     accountCandidates: 'nhân viên có thể cấp tài khoản',
-    personnelNotices: 'thông báo nhân sự',
-    workspacesBelowVendorAdminMinimum: 'không gian làm việc thiếu quản trị viên nhà cung cấp',
+    personnelNotices: 'thông báo biến động nhân sự',
+    workspacesBelowVendorAdminMinimum: 'Workspace thiếu quản trị viên nhà cung cấp',
     plansBelowVendorAdminMinimum: 'gói phần mềm thiếu quản trị viên nhà cung cấp'
   },
   groups: {
     departures: 'Nhân sự nghỉ việc',
     transfers: 'Điều chuyển phòng ban',
-    seatsReturned: 'Ghế dùng chung đã thu hồi'
+    seatsReturned: 'Suất dùng chung đã thu hồi'
   },
   departures: {
     upcoming: 'Sắp nghỉ (10 ngày làm việc tới)',

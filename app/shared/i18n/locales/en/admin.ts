@@ -342,7 +342,14 @@ export const admin = {
     renewalCount: 'Renewal count',
     unclosedCaveat:
       '{{unclosed}} unclosed wait(s) and {{becameHead}} step(s) where requester became department head — medians may read higher.',
-    noData: 'No completed samples in this date window.'
+    noData: 'No completed samples in this date window.',
+    duration: {
+      daysHours: '{{days}}d {{hours}}h',
+      hoursMinutes: '{{hours}}h {{minutes}}m',
+      minutesSeconds: '{{minutes}}m {{seconds}}s',
+      seconds: '{{seconds}}s',
+      zero: '0s'
+    }
   },
   audit: {
     title: 'Audit trail & Evidence',
@@ -373,7 +380,36 @@ export const admin = {
     stageAccessCut: 'Access-cut evidence',
     downloadEvidence: 'Download',
     taskRef: 'Provisioning task · {{id}}',
-    correlationId: 'Correlation ID'
+    correlationId: 'Correlation ID',
+    actorKinds: {
+      USER: 'User',
+      SYSTEM: 'System',
+      SERVICE: 'Service',
+      CLI: 'CLI'
+    },
+    resourceTypes: {
+      ProvisioningTask: 'Provisioning task',
+      Department: 'Department',
+      Employee: 'Employee',
+      AppUser: 'Account',
+      AccessRequest: 'Access request',
+      RequestTicket: 'Request ticket',
+      OffboardingCase: 'Offboarding case',
+      DepartmentTransfer: 'Department transfer',
+      LongLeave: 'Long leave',
+      OperatingParameter: 'Operating parameter',
+      Policy: 'Policy',
+      Workspace: 'Workspace',
+      Subscription: 'Subscription',
+      LicenseLot: 'License lot',
+      Device: 'Device',
+      DeviceReturnTask: 'Device return task',
+      SaasIssue: 'SaaS issue',
+      PurchaseInvoice: 'Purchase invoice',
+      BudgetCycle: 'Budget cycle',
+      BudgetVersion: 'Budget version',
+      BudgetAdjustment: 'Budget adjustment'
+    }
   },
   unplacedWork: {
     title: 'Unplaced work designations',

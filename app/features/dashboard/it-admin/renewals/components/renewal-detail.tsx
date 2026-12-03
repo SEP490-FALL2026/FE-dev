@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSubscriptionRenewalGet } from '~/shared/api/generated/operations/subscription-renewals/subscription-renewal-get'
-import { useDashboardFormat } from '../../../dashboard-ui'
+import { useItFormat as useDashboardFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 import { ItQueryState, ItEmpty } from '../../shared/components/it-query-state'
 import { itButtonClass, itPrimaryClass } from '../../shared/components/it-form'
 import { RenewalOutcomeDialog } from './renewal-outcome-dialog'

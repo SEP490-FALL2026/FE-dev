@@ -6,7 +6,7 @@ import { useMeAccessRequestList } from '~/shared/api/generated/operations/me/me-
 import { TicketReference } from '~/entities/request/tickets/ticket-reference'
 import { TicketView } from '~/entities/request/tickets/ticket-view'
 import { canCreatePersonalRequest } from '~/entities/request/personal-request-permission'
-import { useWorkspaceFormat } from '~/shared/hooks/use-workspace-format'
+import { useItFormat as useWorkspaceFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 import { ItPageHeader } from '../../shared/components/it-page-header'
 import { ItQueryState, ItEmpty } from '../../shared/components/it-query-state'
 import { ItPagination } from '../../shared/components/it-pagination'

@@ -8,11 +8,15 @@
 import type { InvoiceReadingResponseDtoDataReadingResult } from './invoiceReadingResponseDtoDataReadingResult'
 import type { InvoiceReadingResponseDtoDataReadingStatus } from './invoiceReadingResponseDtoDataReadingStatus'
 
+export type InvoiceReadingResponseDtoDataReadingTextSource = 'PDF_TEXT' | 'OCR' | null
+
 export type InvoiceReadingResponseDtoDataReading = {
   id: string
   documentId: string
   status: InvoiceReadingResponseDtoDataReadingStatus
   simulated: boolean
+  /** @nullable */
+  textSource?: InvoiceReadingResponseDtoDataReadingTextSource
   /** @nullable */
   errorCode: string | null
   /** @nullable */

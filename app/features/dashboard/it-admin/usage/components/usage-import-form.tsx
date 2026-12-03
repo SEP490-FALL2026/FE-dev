@@ -9,7 +9,7 @@ import { useUsageSourceList } from '~/shared/api/generated/operations/usage-sour
 import { useUsageSourceGet } from '~/shared/api/generated/operations/usage-sources/usage-source-get'
 import { getUsageImportListQueryKey } from '~/shared/api/generated/operations/usage-imports/usage-import-list'
 import { usageImportUpload } from '~/shared/api/generated/operations/usage-imports/usage-import-upload'
-import { ItField, itButtonClass, itInputClass } from '../../shared/components/it-form'
+import { ItDateInput, ItField, itButtonClass, itInputClass } from '../../shared/components/it-form'
 import { useItMutationFeedback } from '../../shared/hooks/use-it-mutation-feedback'
 import { getItError } from '../../shared/hooks/it-errors'
 import { ItImportTemplateButton } from '../../shared/components/it-import-template-button'
@@ -102,8 +102,7 @@ export function ImportForm({ onBack, onUploaded }: { onBack: () => void; onUploa
           )}
           <div className='grid gap-4 sm:grid-cols-2 [&>.it-form-field]:row-span-3 [&>.it-form-field]:grid-rows-subgrid'>
             <ItField label={t('usageImport.coverageFrom')}>
-              <input
-                type='date'
+              <ItDateInput
                 className={itInputClass}
                 required={!!coverageTo}
                 value={coverageFrom}
@@ -111,8 +110,7 @@ export function ImportForm({ onBack, onUploaded }: { onBack: () => void; onUploa
               />
             </ItField>
             <ItField label={t('usageImport.coverageTo')} hint={t('usageImport.coverageHint')}>
-              <input
-                type='date'
+              <ItDateInput
                 className={itInputClass}
                 required={!!coverageFrom}
                 value={coverageTo}

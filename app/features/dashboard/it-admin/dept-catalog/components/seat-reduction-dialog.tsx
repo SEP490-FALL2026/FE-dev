@@ -1,3 +1,4 @@
+import { ItDateInput } from '~/features/dashboard/it-admin/shared/components/it-date-input'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSubscriptionLineSeatReduction } from '~/shared/api/generated/operations/subscription-lines'
@@ -5,7 +6,7 @@ import type {
   SubscriptionResponseDtoData,
   SubscriptionResponseDtoDataLinesItem
 } from '~/shared/api/generated/model/subscriptions'
-import { useWorkspaceFormat } from '~/shared/hooks/use-workspace-format'
+import { useItFormat as useWorkspaceFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 import { ItField, ItFormDialog, itButtonClass, itInputClass } from '../../shared/components/it-form'
 import { ItQueryState } from '../../shared/components/it-query-state'
 import { useSubscriptionLineFeedback } from '../hooks/use-subscription-line-feedback'
@@ -123,9 +124,8 @@ export function SeatReductionDialog({
         />
       </ItField>
       <ItField label={translate('effectiveOn')} required>
-        <input
+        <ItDateInput
           name='reductionEffectiveOn'
-          type='date'
           required
           value={effectiveOn}
           onChange={(event) => setEffectiveOn(event.target.value)}

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { useContractCreate } from '~/shared/api/generated/operations/contracts/contract-create'
 import { useVendorList } from '~/shared/api/generated/operations/vendors/vendor-list'
-import { ItField, ItFormDialog, itInputClass } from '../../shared/components/it-form'
+import { ItDateInput, ItField, ItFormDialog, itInputClass } from '../../shared/components/it-form'
 import { ItQueryState, ItEmpty } from '../../shared/components/it-query-state'
 import { ItPagination } from '../../shared/components/it-pagination'
 import { useItMutationFeedback } from '../../shared/hooks/use-it-mutation-feedback'
@@ -84,7 +84,7 @@ export function ContractCreateDialog({ onClose, onCreated }: { onClose: () => vo
         />
       </fieldset>
       <ItField label={translate('startDate')} hint={translate('startDateHint')}>
-        <input name='effectiveFrom' type='date' required className={itInputClass} />
+        <ItDateInput name='effectiveFrom' required className={itInputClass} />
       </ItField>
       {uncertain && (
         <p role='status' className='text-sm text-danger-ink'>

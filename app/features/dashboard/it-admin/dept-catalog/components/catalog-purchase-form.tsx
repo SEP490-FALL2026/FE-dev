@@ -1,3 +1,4 @@
+import { ItDateInput } from '~/features/dashboard/it-admin/shared/components/it-date-input'
 import { CatalogProvisioningType } from '../enums/provisioning-type'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -238,7 +239,7 @@ export function CatalogPurchaseForm({
               </ItField>
               <input type='hidden' name='amount' value={unitAmount} />
               <ItField label={translate('startDate')} hint={translate('help.startDate')}>
-                <input name='startDate' type='date' className={itInputClass} />
+                <ItDateInput name='startDate' className={itInputClass} />
               </ItField>
             </div>
             {kind === 'TERM' && (

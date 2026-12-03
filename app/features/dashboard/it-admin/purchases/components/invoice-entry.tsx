@@ -1,6 +1,7 @@
 import { InvoiceSubscriptionLink } from './invoice-subscription-link'
 import { useRef, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
+import axios from 'axios'
 import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
 import { purchaseInvoicePreview } from '~/shared/api/generated/operations/purchase-invoices/purchase-invoice-preview'
@@ -59,6 +60,7 @@ export function InvoiceEntry({
   })
   const [documents, setDocuments] = useState<{ id: string; name: string }[]>([])
   const [preview, setPreview] = useState<PurchaseInvoicePreviewResponseDtoData>(null)
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof InvoiceDraft, string>>>({})
   const [uncertain, setUncertain] = useState(false)
   const [uploading, setUploading] = useState(true)
   const [uploadPending, setUploadPending] = useState(false)
@@ -67,6 +69,38 @@ export function InvoiceEntry({
     getPurchaseInvoiceListQueryKey(),
     getPurchaseInvoiceMissingPeriodListQueryKey()
   ])
+  function resolveFieldErrors(error: unknown): Partial<Record<keyof InvoiceDraft, string>> {
+    if (!axios.isAxiosError<{ error?: { code?: string; message?: string; details?: Record<string, unknown> } }>(error)) {
+      return {}
+    }
+    const payload = error.response?.data?.error
+    const code = payload?.code
+    const details = payload?.details
+    if (code === 'PURCHASE_INVOICE.ISSUED_IN_FUTURE') {
+      return {
+        issuedOn:
+          payload?.message ||
+          translate('dateErrors.issuedInFuture', { today: String(details?.today ?? '') })
+      }
+    }
+    if (code === 'PURCHASE_INVOICE.SERVICE_MONTH_OUT_OF_RANGE') {
+      return {
+        month:
+          payload?.message ||
+          translate('dateErrors.serviceMonthOutOfRange', {
+            earliest: String(details?.earliest ?? ''),
+            latest: String(details?.latest ?? '')
+          })
+      }
+    }
+    if (code === 'VALIDATION_ERROR' && Array.isArray(details?.issues)) {
+      const hasIssuedOn = (details.issues as { path?: unknown }[]).some((issue) =>
+        Array.isArray(issue?.path) ? issue.path.includes('issuedOn') : issue?.path === 'issuedOn'
+      )
+      if (hasIssuedOn) return { issuedOn: translate('dateErrors.issuedTooOld') }
+    }
+    return {}
+  }
   function body() {
     return {
       link: invoiceLink,
@@ -84,8 +118,13 @@ export function InvoiceEntry({
   const previewMutation = useMutation({
     retry: false,
     mutationFn: () => purchaseInvoicePreview(body()),
-    onSuccess: (result) => setPreview(result.data),
+    onSuccess: (result) => {
+      setFieldErrors({})
+      setPreview(result.data)
+    },
     onError: async (error) => {
+      setPreview(null)
+      setFieldErrors(resolveFieldErrors(error))
       if (getItError(error).key === 'notResponsible') setDenied(true)
       await feedback.onError(error)
     }
@@ -100,6 +139,7 @@ export function InvoiceEntry({
         : purchaseInvoiceSubmit({ ...data, link: invoiceLink })
     },
     onSuccess: async (result) => {
+      setFieldErrors({})
       if (!result.data?.id) {
         setUncertain(true)
         await purchaseInvoiceList({
@@ -116,6 +156,7 @@ export function InvoiceEntry({
       onSubmitted(result.data.id)
     },
     onError: async (error) => {
+      setFieldErrors(resolveFieldErrors(error))
       if (getItError(error).key === 'notResponsible') setDenied(true)
       if (getItError(error).key === 'unknownOutcome') {
         setUncertain(true)
@@ -191,8 +232,15 @@ export function InvoiceEntry({
         <InvoiceFields
           draft={draft}
           disabled={pending || uncertain}
+          fieldErrors={fieldErrors}
           onChange={(key, value) => {
             setDraft((previous) => ({ ...previous, [key]: value }))
+            setFieldErrors((previous) => {
+              if (!previous[key]) return previous
+              const next = { ...previous }
+              delete next[key]
+              return next
+            })
             setPreview(null)
           }}
         />
@@ -245,6 +293,11 @@ export function InvoiceEntry({
               disabled={pending || uploadPending || uncertain}
               onApply={(patch) => {
                 setDraft((previous) => ({ ...previous, ...patch }))
+                setFieldErrors((previous) => {
+                  const next = { ...previous }
+                  for (const key of Object.keys(patch) as (keyof InvoiceDraft)[]) delete next[key]
+                  return next
+                })
                 setPreview(null)
               }}
             />

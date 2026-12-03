@@ -5,7 +5,7 @@ import {
   getUsageOverviewListQueryKey,
   usageOverviewList
 } from '~/shared/api/generated/operations/usage-overview/usage-overview-list'
-import { useDashboardFormat } from '../../../dashboard-ui'
+import { useItFormat as useDashboardFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 import { ItEmpty, ItQueryState } from '../../shared/components/it-query-state'
 import { buildDepartmentUsageSeries } from './it-usage-chart-data'
 

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ItField, itButtonClass, itInputClass } from '../../shared/components/it-form'
+import { ItDateInput, ItField, itButtonClass, itInputClass } from '../../shared/components/it-form'
 import { useUsageNavigation } from '../hooks/use-usage-navigation'
 
 export function UsagePeriod() {
@@ -19,11 +19,10 @@ export function UsagePeriod() {
       }}
     >
       <ItField label={t('usage.from')}>
-        <input type='date' className={itInputClass} value={from} onChange={(event) => setFrom(event.target.value)} />
+        <ItDateInput className={itInputClass} value={from} onChange={(event) => setFrom(event.target.value)} />
       </ItField>
       <ItField label={t('usage.to')} hint={t('usage.periodHint')}>
-        <input
-          type='date'
+        <ItDateInput
           className={itInputClass}
           value={to}
           onChange={(event) => setTo(event.target.value)}

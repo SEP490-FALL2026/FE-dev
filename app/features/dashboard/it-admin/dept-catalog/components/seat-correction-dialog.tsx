@@ -1,3 +1,4 @@
+import { ItDateInput } from '~/features/dashboard/it-admin/shared/components/it-date-input'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSubscriptionLineSeatCorrection } from '~/shared/api/generated/operations/subscription-lines'
@@ -92,9 +93,8 @@ export function SeatCorrectionDialog({
         />
       </ItField>
       <ItField label={translate('effectiveOn')} required>
-        <input
+        <ItDateInput
           name='correctionEffectiveOn'
-          type='date'
           required
           value={effectiveOn}
           onChange={(event) => setEffectiveOn(event.target.value)}

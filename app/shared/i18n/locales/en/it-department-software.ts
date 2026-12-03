@@ -33,5 +33,27 @@ export const itDepartmentSoftware = {
   empty: 'No software suggestions have been configured for this department.',
   noChanges: 'Select suggestions to remove or add software from the catalogue.',
   addedAt: 'Added on',
-  unknown: 'Not available'
+  unknown: 'Not available',
+  proposals: {
+    title: 'Department software proposals',
+    description: 'Review and accept or reject software suggestion proposals submitted for this department.',
+    stateFilter: 'Proposal status',
+    states: {
+      PENDING: 'Pending',
+      ACCEPTED: 'Accepted',
+      REJECTED: 'Rejected'
+    },
+    empty: 'No software proposals found for this department.',
+    proposedBy: 'Proposed by',
+    proposedAt: 'Proposed on',
+    reason: 'Proposal reason',
+    decisionReason: 'Rejection reason',
+    accept: 'Accept',
+    reject: 'Reject',
+    rejectTitle: 'Reject software proposal',
+    rejectReasonLabel: 'Rejection reason',
+    rejectReasonHint: 'Explain why this proposal is rejected (1–500 characters).',
+    rejectConfirm: 'Confirm rejection',
+    ownProposalBlocked: 'You cannot decide on a proposal that you created.'
+  }
 } as const

@@ -23,22 +23,39 @@ function daysBetween(fromDate: string, toDate: string): number {
   return Math.round((endMs - startMs) / 86_400_000)
 }
 
-function formatDurationSeconds(seconds: number | null | undefined, emptyLabel: string): string {
+type DurationLabels = {
+  daysHours: (days: number, hours: number) => string
+  hoursMinutes: (hours: number, minutes: number) => string
+  minutesSeconds: (minutes: number, seconds: number) => string
+  seconds: (seconds: number) => string
+}
+
+function formatDurationSeconds(
+  seconds: number | null | undefined,
+  emptyLabel: string,
+  labels: DurationLabels
+): string {
   if (seconds === null || seconds === undefined) return emptyLabel
   const rounded = Math.max(0, Math.round(seconds))
   const days = Math.floor(rounded / 86_400)
   const hours = Math.floor((rounded % 86_400) / 3600)
   const minutes = Math.floor((rounded % 3600) / 60)
   const remainingSeconds = rounded % 60
-  if (days > 0) return `${days}d ${hours}h`
-  if (hours > 0) return `${hours}h ${minutes}m`
-  if (minutes > 0) return `${minutes}m ${remainingSeconds}s`
-  return `${remainingSeconds}s`
+  if (days > 0) return labels.daysHours(days, hours)
+  if (hours > 0) return labels.hoursMinutes(hours, minutes)
+  if (minutes > 0) return labels.minutesSeconds(minutes, remainingSeconds)
+  return labels.seconds(remainingSeconds)
 }
 
 export function TimingSummaryReport() {
   const { t: translate } = useTranslation('admin')
   const { formatNumber } = useDashboardFormat()
+  const durationLabels: DurationLabels = {
+    daysHours: (days, hours) => translate('kpi2.duration.daysHours', { days, hours }),
+    hoursMinutes: (hours, minutes) => translate('kpi2.duration.hoursMinutes', { hours, minutes }),
+    minutesSeconds: (minutes, seconds) => translate('kpi2.duration.minutesSeconds', { minutes, seconds }),
+    seconds: (seconds) => translate('kpi2.duration.seconds', { seconds })
+  }
   const defaultRange = useMemo(() => {
     const today = new Date()
     const thirtyDaysAgo = new Date(today.getTime() - 30 * 86_400_000)
@@ -129,25 +146,30 @@ export function TimingSummaryReport() {
                     {formatNumber(summary.counted)}
                   </dd>
                   <dd className='mt-1 font-mono text-xs tabular-nums text-muted-foreground'>
-                    {translate('kpi2.excludedHeadWait')}: {formatDurationSeconds(summary.excludedHeadWaitSeconds, '0s')}
+                    {translate('kpi2.excludedHeadWait')}:{' '}
+                    {formatDurationSeconds(
+                      summary.excludedHeadWaitSeconds,
+                      translate('kpi2.duration.zero'),
+                      durationLabels
+                    )}
                   </dd>
                 </div>
                 <div className='rounded-xl border border-border/80 bg-surface p-4 shadow-[0_1px_2px_rgb(0_0_0/4%)]'>
                   <dt className='text-xs font-medium text-muted-foreground'>{translate('kpi2.medianTotal')}</dt>
                   <dd className='mt-2 font-mono text-2xl font-semibold tabular-nums'>
-                    {formatDurationSeconds(summary.medianTotalSeconds, translate('none'))}
+                    {formatDurationSeconds(summary.medianTotalSeconds, translate('none'), durationLabels)}
                   </dd>
                 </div>
                 <div className='rounded-xl border border-border/80 bg-surface p-4 shadow-[0_1px_2px_rgb(0_0_0/4%)]'>
                   <dt className='text-xs font-medium text-muted-foreground'>{translate('kpi2.medianApproval')}</dt>
                   <dd className='mt-2 font-mono text-2xl font-semibold tabular-nums'>
-                    {formatDurationSeconds(summary.medianApprovalSeconds, translate('none'))}
+                    {formatDurationSeconds(summary.medianApprovalSeconds, translate('none'), durationLabels)}
                   </dd>
                 </div>
                 <div className='rounded-xl border border-border/80 bg-surface p-4 shadow-[0_1px_2px_rgb(0_0_0/4%)]'>
                   <dt className='text-xs font-medium text-muted-foreground'>{translate('kpi2.medianGrant')}</dt>
                   <dd className='mt-2 font-mono text-2xl font-semibold tabular-nums'>
-                    {formatDurationSeconds(summary.medianGrantSeconds, translate('none'))}
+                    {formatDurationSeconds(summary.medianGrantSeconds, translate('none'), durationLabels)}
                   </dd>
                 </div>
               </dl>
@@ -173,7 +195,7 @@ export function TimingSummaryReport() {
                               <span className='font-mono text-xs tabular-nums text-muted-foreground'>
                                 {translate('kpi2.sampleCount')}: {formatNumber(segment.count)} ·{' '}
                                 <strong className='text-foreground'>
-                                  {formatDurationSeconds(segment.medianSeconds, translate('none'))}
+                                  {formatDurationSeconds(segment.medianSeconds, translate('none'), durationLabels)}
                                 </strong>
                               </span>
                             </div>
@@ -202,7 +224,11 @@ export function TimingSummaryReport() {
                       <div className='flex items-center justify-between gap-3 text-sm'>
                         <dt className='text-muted-foreground'>{translate('kpi2.medianApproval')}</dt>
                         <dd className='font-mono font-semibold tabular-nums'>
-                          {formatDurationSeconds(summary.renewals.medianApprovalSeconds, translate('none'))}
+                          {formatDurationSeconds(
+                            summary.renewals.medianApprovalSeconds,
+                            translate('none'),
+                            durationLabels
+                          )}
                         </dd>
                       </div>
                     </dl>

@@ -1,3 +1,4 @@
+import { ItDateInput } from '~/features/dashboard/it-admin/shared/components/it-date-input'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DepartmentTransferListParams } from '~/shared/api/generated/model/department-transfers'
@@ -60,7 +61,7 @@ export function TransferFilters({
             label={translate(key)}
             hint={key === 'graceEndsBefore' ? translate('graceEndsBeforeHint') : undefined}
           >
-            <input name={key} type='date' defaultValue={params[key] ?? ''} className={itInputClass} />
+            <ItDateInput name={key} defaultValue={params[key] ?? ''} className={itInputClass} />
           </ItField>
         ))}
         <button type='submit' className={itButtonClass}>

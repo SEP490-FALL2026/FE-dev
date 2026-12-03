@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useCurrencyList } from '~/shared/api/generated/operations/currencies/currency-list'
 import { MoneyInput } from '~/shared/ui/money-input'
-import { ItField, itInputClass } from '../../shared/components/it-form'
+import { ItDateInput, ItField, ItMonthInput, itInputClass } from '../../shared/components/it-form'
 import { ItChoiceSelect } from '../../shared/components/it-choice-select'
 import { itMoneyPattern } from '../../shared/components/it-money-pattern'
 
@@ -20,11 +20,13 @@ export type InvoiceDraft = {
 export function InvoiceFields({
   draft,
   onChange,
-  disabled
+  disabled,
+  fieldErrors
 }: {
   draft: InvoiceDraft
   onChange: (key: keyof InvoiceDraft, value: string) => void
   disabled: boolean
+  fieldErrors?: Partial<Record<keyof InvoiceDraft, string>>
 }) {
   const { t: translate, i18n } = useTranslation('itInvoices')
   const { t: translatePlaceholder } = useTranslation('itPlaceholders')
@@ -60,9 +62,36 @@ export function InvoiceFields({
             </ItField>
           )
         }
-        const type = key === 'issuedOn' ? 'date' : key === 'month' ? 'month' : key === 'quantity' ? 'number' : 'text'
+        if (key === 'issuedOn') {
+          return (
+            <ItField key={key} label={translate(key)} hint={translate(`hints.${key}`)} error={fieldErrors?.[key]}>
+              <ItDateInput
+                className={itInputClass}
+                required={required}
+                disabled={disabled}
+                value={draft[key]}
+                min='2000-01-01'
+                onChange={(event) => onChange(key, event.target.value)}
+              />
+            </ItField>
+          )
+        }
+        if (key === 'month') {
+          return (
+            <ItField key={key} label={translate(key)} hint={translate(`hints.${key}`)} error={fieldErrors?.[key]}>
+              <ItMonthInput
+                className={itInputClass}
+                required={required}
+                disabled={disabled}
+                value={draft[key]}
+                onChange={(event) => onChange(key, event.target.value)}
+              />
+            </ItField>
+          )
+        }
+        const type = key === 'quantity' ? 'number' : 'text'
         return (
-          <ItField key={key} label={translate(key)} hint={translate(`hints.${key}`)}>
+          <ItField key={key} label={translate(key)} hint={translate(`hints.${key}`)} error={fieldErrors?.[key]}>
             <input
               placeholder={translatePlaceholder(`invoice.${key}`)}
               className={itInputClass}
