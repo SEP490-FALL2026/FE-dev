@@ -35,7 +35,7 @@ function KpiCard({
 }: {
   label: string
   value: ReactNode
-  caption: ReactNode
+  caption?: ReactNode
   icon: LucideIcon
   tone: keyof typeof tones
   badge?: ReactNode
@@ -61,7 +61,7 @@ function KpiCard({
           </dd>
           {badge}
         </div>
-        <dd className='text-xs text-muted-foreground [text-wrap:pretty]'>{caption}</dd>
+        {caption && <dd className='text-xs text-muted-foreground [text-wrap:pretty]'>{caption}</dd>}
       </div>
     </div>
   )
@@ -123,13 +123,7 @@ export function CostCenterKpis({
         icon={Lock}
         tone='held'
       />
-      <KpiCard
-        label={translate('kpis.pending')}
-        value={full(totals.pendingSpend)}
-        caption={translate('kpis.pendingCaption')}
-        icon={Clock}
-        tone='held'
-      />
+      <KpiCard label={translate('kpis.pending')} value={full(totals.pendingSpend)} icon={Clock} tone='held' />
       <KpiCard
         label={translate('kpis.spent')}
         value={full(totals.spent)}
@@ -201,7 +195,6 @@ export function CompanyBudgetLines({ company }: { company: CompanyBudgetFigures 
     {
       key: 'pool',
       label: translate('company.sharedPoolUnallocated'),
-      hint: translate('company.sharedPoolUnallocatedHint'),
       value: money(company.sharedPoolUnallocated)
     },
     {

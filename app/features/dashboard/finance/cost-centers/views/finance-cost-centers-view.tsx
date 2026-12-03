@@ -87,7 +87,6 @@ export function FinanceCostCentersView({
   return (
     <FinancePage
       title={translate('costCenters')}
-      description={translate('costCentersDescription')}
       actions={
         <FinanceButton variant='primary' onClick={() => setCreating(true)}>
           {translate('costCenterActions.create')}

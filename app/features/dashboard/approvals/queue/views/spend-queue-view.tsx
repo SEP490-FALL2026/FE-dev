@@ -12,7 +12,7 @@ export function ApprovalQueueView({
 }) {
   const { t: translate } = useTranslation('approvalsSpend')
   return (
-    <ApprovalsPage icon={Clock} title={translate('queue')} description={translate('layout.queueDescription')}>
+    <ApprovalsPage icon={Clock} title={translate('queue')}>
       <ApprovalsSection title={translate('layout.requestsTitle')} description={translate('pageScope')}>
         <SpendAnalysisQueue />
         <SpendApprovalList

@@ -17,13 +17,13 @@ export const financeBudget = {
     save: 'Lưu phiên bản',
     edit: 'Sửa số liệu',
     revise: 'Lập bản sửa đổi',
-    send: 'Gửi quyết định',
-    confirmSend: 'Xác nhận gửi',
+    send: 'Gửi duyệt',
+    confirmSend: 'Xác nhận gửi duyệt',
     addLine: 'Thêm dòng',
     editLine: 'Sửa dòng',
     saveLine: 'Lưu dòng',
-    moveWindow: 'Dời cửa sổ mua',
-    saveWindow: 'Lưu cửa sổ',
+    moveWindow: 'Đổi thời gian mua dự kiến',
+    saveWindow: 'Lưu thời gian mua',
     import: 'Nhập dòng từ tệp',
     upload: 'Tải tệp lên',
     openProposals: 'Chọn đề xuất',
@@ -40,13 +40,13 @@ export const financeBudget = {
     reserve: 'Ngân sách dự phòng',
     reserveMode: 'Nhập dự phòng theo',
     reservePercent: 'Dự phòng (% số cơ sở)',
-    carriedOver: 'Chạy sang năm sau',
+    carriedOver: 'Cam kết chuyển sang năm sau',
     shortfall: 'Phần thiếu',
     reserveReason: 'Lý do điều chỉnh dự phòng',
-    baseReason: 'Lý do đổi số cơ sở',
+    baseReason: 'Lý do đổi ngân sách cơ sở',
     lineType: 'Loại dòng',
     priorityRank: 'Thứ hạng ưu tiên',
-    flags: 'Cờ',
+    flags: 'Cảnh báo',
     highValuePercent: 'Ngưỡng giá trị cao (%)',
     highValueAmount: 'Ngưỡng số tiền cao',
     currency: 'Tiền tệ',
@@ -56,9 +56,9 @@ export const financeBudget = {
     description: 'Mô tả',
     amount: 'Số tiền',
     planId: 'ID gói',
-    seats: 'Số ghế',
-    windowFrom: 'Cửa sổ mua từ',
-    windowTo: 'Cửa sổ mua đến',
+    seats: 'Số suất',
+    windowFrom: 'Dự kiến mua từ ngày',
+    windowTo: 'Dự kiến mua đến ngày',
     servicePeriodMonths: 'Thời gian dịch vụ (tháng)',
     repeatCycle: 'Chu kỳ lặp',
     quoteValidUntil: 'Hạn báo giá',
@@ -76,7 +76,7 @@ export const financeBudget = {
     before: 'Trước',
     after: 'Sau',
     field: 'Trường',
-    proposal: 'Đề xuất nguồn',
+    proposal: 'Đề xuất gốc',
     decision: 'Lý do quyết định'
   },
   states: {
@@ -86,12 +86,12 @@ export const financeBudget = {
     REVIEWED: 'Đã rà soát',
     CLOSED_FISCAL_YEAR_ENDED: 'Năm tài chính kết thúc',
     DRAFT: 'Nháp',
-    SENT: 'Đã gửi duyệt',
+    SENT: 'Chờ duyệt',
     APPROVED: 'Đã duyệt',
     REJECTED: 'Đã từ chối',
-    CHANGES_REQUESTED: 'Yêu cầu sửa',
+    CHANGES_REQUESTED: 'Đã trả về để sửa',
     SUPERSEDED: 'Đã thay thế',
-    EXPIRED: 'Hết hạn'
+    EXPIRED: 'Hết hiệu lực'
   },
   baseReasonHint: 'Nêu lý do khi đổi số cơ sở của phiên bản đã lập.',
   zbbHint: 'Giải trình ZBB rút gọn: nhập đủ bốn ý hoặc để trống cả bốn.',
@@ -109,7 +109,7 @@ export const financeBudget = {
     PROPOSAL: 'Từ đề xuất của trưởng phòng',
     BASELINE_NO_HEAD: 'Từ số liệu nền (chưa có trưởng phòng)',
     BASELINE_NO_PROPOSAL: 'Từ số liệu nền (phòng không nộp đề xuất)',
-    ADJUSTMENT: 'Do điều chỉnh ngân sách tạo ra'
+    ADJUSTMENT: 'Từ điều chỉnh ngân sách'
   },
   budgetCycle: {
     title: 'Kỳ lập ngân sách',
@@ -120,25 +120,25 @@ export const financeBudget = {
     delete: 'Xóa bản nháp',
     available: 'Phần dành cho các phòng',
     draftHint: 'Bản nháp: trưởng phòng chưa nhận thông báo. Mở kỳ để các phòng nộp đề xuất.',
-    lockedHint: 'Kỳ đã tự khóa sau hạn nộp nên không sửa được nữa.',
+    lockedHint: 'Kỳ tự khóa khi hết hạn nộp đề xuất. Bạn không thể sửa thông tin kỳ đã khóa.',
     unallocated: 'Chưa phân bổ',
-    overByWarning: 'Các phiên bản vượt phần dành cho các phòng {{amount}}. Giảm số của phòng này hoặc phòng khác.',
+    overByWarning:
+      'Tổng ngân sách các phiên bản vượt phần dành cho các phòng {{amount}}. Hãy giảm ngân sách của một hoặc nhiều phòng.',
     versionsAdjustmentNote: 'Tổng phiên bản đã gồm {{amount}} do điều chỉnh ngân sách đã duyệt.',
     versionsOutsideListedNote: 'Tổng phiên bản gồm {{amount}} của các phòng không còn trong danh sách (phòng đã dừng).',
-    versionsInOtherCurrencyNote: '{{count}} phiên bản khác tiền tệ của kỳ nên bị bỏ khỏi tổng.',
+    versionsInOtherCurrencyNote: '{{count}} phiên bản dùng đồng tiền khác nên chưa được tính vào tổng của kỳ.',
     buildFromBaseline: 'Lập từ số liệu nền',
     baselineRefusal: {
       CYCLE_NOT_OPEN: 'Kỳ chưa mở nên chưa lập được',
-      DEPARTMENT_NOT_IN_CYCLE: 'Phòng không thuộc các phòng của năm',
+      DEPARTMENT_NOT_IN_CYCLE: 'Phòng này không thuộc kỳ lập ngân sách của năm',
       BEFORE_DEADLINE: 'Chưa qua hạn nộp, trưởng phòng còn nộp đề xuất được',
-      HAS_PROPOSAL: 'Có đề xuất: lập phiên bản từ đề xuất'
+      HAS_PROPOSAL: 'Phòng đã nộp đề xuất. Hãy lập phiên bản từ đề xuất đó.'
     },
     detailTitle: 'Kỳ lập ngân sách {{year}}',
     annualCeiling: 'Trần ngân sách phần mềm năm',
     ceilingHint: 'Số do ban lãnh đạo giao, nhập bằng VND.',
     sharedPoolReserve: 'Dự phòng kho dùng chung',
-    sharedPoolHint:
-      'Số kiểm soát cho chi phí phần mềm dùng chung của cả công ty (không thuộc phòng nào), không phải quỹ.',
+    sharedPoolHint: 'Mức dùng để theo dõi chi phí phần mềm dùng chung của công ty, tách khỏi ngân sách từng phòng.',
     submissionDeadline: 'Hạn nộp đề xuất',
     decisionDeadline: 'Hạn duyệt',
     edit: 'Sửa thông tin kỳ',
@@ -146,8 +146,8 @@ export const financeBudget = {
     editSubmit: 'Lưu thay đổi',
     ceilingReason: 'Lý do đổi số tiền',
     ceilingReasonHint: 'Kỳ đang mở: dời hạn nộp, đổi Trần năm hoặc Dự phòng kho đều bắt buộc có lý do.',
-    reserveOverCeiling: 'Dự phòng kho dùng chung không nên lớn hơn Trần ngân sách năm.',
-    deadlinePast: 'Kỳ đang mở: hạn nộp không được về trước hôm nay.',
+    reserveOverCeiling: 'Dự phòng kho dùng chung không được vượt trần ngân sách năm.',
+    deadlinePast: 'Kỳ đang mở. Hãy chọn hạn nộp từ hôm nay trở đi.',
     openedAt: 'Mở lúc {{time}}',
     openConfirm: 'Mở kỳ cho năm {{year}}? Trưởng phòng của mọi phòng sẽ nhận thông báo và bắt đầu nộp đề xuất.',
     deleteConfirm: 'Xóa bản nháp kỳ năm {{year}}? Không hoàn tác được.',
@@ -159,9 +159,9 @@ export const financeBudget = {
     baseline: {
       computedAt: 'Tính lúc {{time}}',
       poolCost: 'Chưa phân bổ — kho dùng chung (suất Trống)',
-      poolIdle: 'Suất Trống',
-      poolSoftware: 'Thuê bao còn suất Trống',
-      unknownCost: 'Có thuê bao chưa có giá dùng được; chi phí của thuê bao đó không nằm trong tổng.',
+      poolIdle: 'Suất trống',
+      poolSoftware: 'Thuê bao còn suất trống',
+      unknownCost: 'Thuê bao chưa có giá hợp lệ chưa được tính vào tổng chi phí.',
       seats: 'Suất',
       estimated: 'Chi phí ước tính cả năm',
       spent: 'Thực chi năm nay',
@@ -169,11 +169,11 @@ export const financeBudget = {
       unitPrice: 'Giá tháng',
       months: 'Số tháng',
       kpi3: 'KPI-3',
-      renew: 'Gợi ý Renew',
+      renew: 'Gợi ý gia hạn',
       truncated: 'Hiển thị {{shown}} / {{total}} thuê bao.'
     },
     baselineTitle: 'Số liệu nền',
-    packageTitle: 'Gói tổng hợp các phòng',
+    packageTitle: 'Tổng hợp ngân sách các phòng',
     proposalsTotal: 'Tổng đề xuất',
     versionsTotal: 'Tổng phiên bản',
     proposalsOverAvailable: 'Tổng đề xuất vượt phần Trần dành cho các phòng.',
@@ -181,10 +181,10 @@ export const financeBudget = {
     version: 'Phiên bản',
     noProposal: 'Chưa nộp',
     noVersion: 'Chưa lập',
-    baselineAllowed: 'Lập được từ số liệu nền',
+    baselineAllowed: 'Có thể lập từ số liệu nền',
     status: {
       DRAFT: 'Bản nháp',
-      OPEN: 'Đang mở',
+      OPEN: 'Đang nhận đề xuất',
       LOCKED: 'Đã khóa'
     },
     headStatus: {
@@ -207,13 +207,13 @@ export const financeBudget = {
     LINE_UPDATED: 'Cập nhật dòng',
     LINES_ADDED: 'Thêm dòng',
     LINES_IMPORTED: 'Nhập dòng từ tệp',
-    WINDOW_MOVED: 'Dời cửa sổ mua',
+    WINDOW_MOVED: 'Đổi thời gian mua dự kiến',
     ATTACHMENT_ADDED: 'Thêm hồ sơ đính kèm',
     ATTACHMENT_REMOVED: 'Gỡ hồ sơ đính kèm'
   },
   template: {
-    download: 'Tải file mẫu đề nghị ngân sách',
-    failed: 'Không tải được file mẫu.'
+    download: 'Tải mẫu đề xuất ngân sách',
+    failed: 'Không tải được tệp mẫu.'
   },
   reserveMode: {
     percent: 'Tỷ lệ % số cơ sở',
@@ -241,25 +241,23 @@ export const financeBudget = {
     baseReason: 'Lý do đổi số cơ sở',
     reserveReason: 'Lý do dự phòng khác mặc định',
     defaultReserve: 'Dự phòng theo mặc định hiện hành',
-    decisionBy: 'Người quyết',
-    decisionAt: 'Quyết lúc',
+    decisionBy: 'Người quyết định',
+    decisionAt: 'Ngày quyết định',
     decisionResult: 'Quyết định gần nhất',
     noDecision: 'Chưa có quyết định',
     sentColumn: 'Gửi lúc',
     createdColumn: 'Lập lúc'
   },
   versionNotices: {
-    waitingNoApprover:
-      'Chưa có Người duyệt chi dùng được nên phiên bản đang chờ có kiểm soát. Không ai quyết thay; Super Admin đã được báo.',
+    waitingNoApprover: 'Phiên bản đang chờ phân công Người duyệt chi. Quản trị hệ thống đã được thông báo.',
     detached:
       'Đề xuất gốc đã bị rút hoặc trả về nên bản nháp này đã tách khỏi đề xuất: không sửa hay gửi được nữa. Chờ đề xuất mới rồi lập lại.',
-    neverCurrent: 'Năm tài chính kết thúc trước khi phiên bản được duyệt nên nó không bao giờ là ngân sách hiện hành.',
+    neverCurrent: 'Năm tài chính đã kết thúc trước khi phiên bản được duyệt. Phiên bản này chưa từng có hiệu lực.',
     expired: 'Phiên bản đã hết hạn khi đóng năm; chỉ còn để đối chiếu.'
   },
   versionFlags: {
-    belowCarriedOver:
-      'Cơ sở cộng dự phòng thấp hơn phần trung tâm chi phí này đang mang sang năm. Chỉ cảnh báo, không chặn gửi hay duyệt.',
-    noProposalSubmitted: 'Lập từ số liệu nền vì phòng không nộp đề xuất. Người duyệt chi sẽ thấy cờ này.'
+    belowCarriedOver: 'Tổng ngân sách thấp hơn số tiền đã cam kết chuyển sang năm này. Bạn vẫn có thể gửi duyệt.',
+    noProposalSubmitted: 'Phòng chưa nộp đề xuất. Phiên bản được lập từ số liệu nền.'
   },
   reserveReasonHint: 'Dự phòng khác mức mặc định nên cần lý do khi gửi duyệt.',
   yearRange: 'Năm gồm 4 chữ số, từ 2000 đến 2200.',

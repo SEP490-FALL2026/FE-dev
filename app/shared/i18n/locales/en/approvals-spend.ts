@@ -328,7 +328,6 @@ export const approvalsSpend = {
     CROSS_CHECK_PENDING: 'Waiting for confirmation of other items in this selection'
   },
   layout: {
-    queueDescription: 'Review and decide each request waiting for spend approval.',
     requestsTitle: 'Requests waiting for a spend decision',
     queueEmpty: 'No request is waiting for your spend decision',
     queueEmptyHint:

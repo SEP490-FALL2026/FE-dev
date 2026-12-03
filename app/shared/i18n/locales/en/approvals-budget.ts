@@ -1,6 +1,5 @@
 export const approvalsBudget = {
   title: 'Annual budget approvals',
-  pageDescription: 'Review budget versions sent by Finance and the department proposals behind them.',
   versionTitle: 'Budget version',
   versionSubtitle: '{{code}} · Fiscal year {{year}} · Version {{number}}',
   versionInfo: 'Version details',
@@ -222,7 +221,6 @@ export const approvalsBudget = {
     transferReasons: { COST_CENTER_CHANGE: 'Cost Center change' },
     deadlineKinds: { AUTO_RENEWAL_INCIDENT: 'Automatic renewal incident', EXPIRY_MARKED: 'Marked expired' },
     title: 'In-year budget',
-    description: 'Decide budget adjustments and review budget periods and renewal incidents.',
     periods: 'Review periods',
     periodsNote: 'Finance closes each month and signs the quarterly review. This view is read-only.',
     periodDescription:
@@ -284,8 +282,6 @@ export const approvalsBudget = {
   },
   layout: {
     yearPlaceholder: 'Choose a budget year, type to search',
-    versionsDescription:
-      'Versions Finance built for each Cost Center. Open a version sent for approval to decide on it.',
     versionsEmpty: 'No budget version matches the filters',
     historyEntries: 'Recorded changes',
     decisionReasonPlaceholder: 'For example: the receiving Cost Center has enough budget until the end of the quarter',

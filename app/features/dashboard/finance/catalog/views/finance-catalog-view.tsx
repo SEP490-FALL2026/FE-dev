@@ -95,7 +95,7 @@ export function FinanceCatalogView({
     )
   }
   return (
-    <FinancePage title={translate('catalog')} description={translate('catalogDescription')}>
+    <FinancePage title={translate('catalog')}>
       <div role='group' aria-label={translate('catalogDetail.parts')} className='flex flex-wrap gap-2'>
         {(['applications', 'contracts', 'workspaces', 'renewals'] as const).map((value) => (
           <FinanceButton

@@ -19,7 +19,6 @@ export const financeSettings = {
     reserve: 'Reserve in force',
     reserveCaption: 'Department reserves; adjustments never change this',
     pending: 'Awaiting spend approval',
-    pendingCaption: 'Requests waiting for the Spending Approver',
     spent: 'Actual spend',
     spentCaption: 'All cost centers',
     held: 'Held commitments',
@@ -47,18 +46,15 @@ export const financeSettings = {
     sharedPoolReserve: 'Shared-pool reserve',
     sharedPoolReserveHint: 'A control figure for the shared pool, not the budget of any department.',
     sharedPoolUnallocated: 'Unallocated — shared pool',
-    sharedPoolUnallocatedHint: 'Paid idle seats, compared with the shared-pool reserve.',
     noCostCenter: 'Unallocated Cost Center',
     noCostCenterHint: 'Seat-months of departments with no Cost Center.',
     companySpent: 'Company spend',
-    companySpentHint: 'Every invoice of the year, including the shared-pool invoices.',
+    companySpentHint: 'Includes shared-pool invoices.',
     overReserve: 'The shared-pool line is over the shared-pool reserve. This only warns.'
   },
   charts: {
     usage: 'Budget usage',
-    usageHint: 'The budget in force split into spent, held commitments, awaiting spend approval and what is left.',
     structure: 'Budget structure',
-    structureHint: 'The base and reserve of the budget in force, including approved adjustments.',
     overBudget: 'Spending and commitments are over the total budget.',
     empty: 'There is no budget figure to chart yet.'
   },
@@ -159,8 +155,6 @@ export const financeSettings = {
     renameSubmit: 'Save name',
     renameHint: 'Only the name changes; the code, the department and the history stay.'
   },
-  costCentersDescription: 'Each department cost center with its current budget for the year.',
-  catalogDescription: 'Applications, plans and subscriptions tracked for cost.',
   overview: 'Overview',
   namePlaceholder: 'e.g. Engineering',
   filteredByPlan: 'Filtered by plan: {{name}}',
