@@ -1,4 +1,4 @@
-﻿import { useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { useAccessRequestInternalRegister } from '~/shared/api/generated/operations/access-requests/access-request-internal-register'
@@ -8,6 +8,7 @@ import { ItField, ItFormDialog, itInputClass } from '../../shared/components/it-
 import { useItMutationFeedback } from '../../shared/hooks/use-it-mutation-feedback'
 import { getAccessRequestAssessmentGetQueryKey } from '~/shared/api/generated/operations/access-requests/access-request-assessment-get'
 import { AssessmentQuote } from './assessment-quote'
+import { isValidMoneyAmount } from '~/shared/lib/money'
 export function InternalRegistrationDialog({
   item,
   canAct,
@@ -27,7 +28,14 @@ export function InternalRegistrationDialog({
   const feedback = useItMutationFeedback([getAccessRequestAssessmentGetQueryKey(item.requestId)], onClose)
   const mutation = useAccessRequestInternalRegister()
   async function submit() {
-    if (!canAct || lock.current || mutation.isPending || !name.trim()) return
+    if (
+      !canAct ||
+      lock.current ||
+      mutation.isPending ||
+      !name.trim() ||
+      (quote && !isValidMoneyAmount(quote.unitPrice.amount))
+    )
+      return
     lock.current = true
     try {
       await mutation.mutateAsync({

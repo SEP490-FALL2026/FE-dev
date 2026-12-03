@@ -9,6 +9,11 @@ import { needItem } from '../../../../../test/fixtures/manager-integration'
 import { ManagerNeedQueue } from './components/manager-need-queue'
 
 const server = setupServer(
+  http.get('*/api/v1/decision-analyses', () =>
+    HttpResponse.json({
+      data: { items: [], pagination: { page: 1, pageSize: 20, totalItems: 0, totalPages: 0 }, truncated: false }
+    })
+  ),
   http.get('*/api/v1/need-decisions', () =>
     HttpResponse.json({
       success: true,
@@ -46,4 +51,91 @@ it('marks overdue waiting steps without marking a future due date', async () => 
   expect(within(screen.getByRole('row', { name: /Overdue tool/ })).getByText('Overdue')).toBeInTheDocument()
   expect(within(screen.getByRole('row', { name: /Future tool/ })).queryByText('Overdue')).not.toBeInTheDocument()
   expect(onOpen).not.toHaveBeenCalled()
+})
+
+it('shows current assessment annotations on the manual queue and refreshes them after invalidation', async () => {
+  let label = 'Initial finding'
+  server.use(
+    http.get('*/api/v1/decision-analyses', () =>
+      HttpResponse.json({
+        data: {
+          items: [
+            {
+              requestId: needItem.requestId,
+              employeeId: null,
+              ticketRef: null,
+              stepKind: 'NEED',
+              level: 'CONSIDER',
+              provisional: false,
+              mainFinding: { code: 'TEST', label },
+              policyPassed: { passed: 1, total: 2 }
+            }
+          ],
+          pagination: { page: 1, pageSize: 20, totalItems: 1, totalPages: 1 },
+          truncated: false
+        }
+      })
+    )
+  )
+  await setAppLanguage('en', false)
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter>
+        <ManagerNeedQueue onOpen={vi.fn()} />
+      </MemoryRouter>
+    </QueryClientProvider>
+  )
+  const row = await screen.findByRole('row', { name: /Overdue tool/ })
+  expect(await within(row).findByText(/Initial finding/)).toBeVisible()
+  label = 'Updated finding'
+  await client.invalidateQueries({ predicate: (query) => String(query.queryKey[0]).endsWith('/decision-analyses') })
+  expect(await within(row).findByText(/Updated finding/)).toBeVisible()
+  expect(within(row).queryByText(/Initial finding/)).not.toBeInTheDocument()
+})
+
+it('does not show an internal beneficiary identifier in group assessment annotations', async () => {
+  const beneficiaryId = 'e8308b33-197c-4730-9a26-642fef8bfb46'
+  server.use(
+    http.get('*/api/v1/need-decisions', () =>
+      HttpResponse.json({
+        success: true,
+        data: {
+          items: [{ ...needItem, type: 'GROUP_GRANT', softwareName: 'Group tool', plan: null }],
+          pagination: { page: 1, pageSize: 20, totalItems: 1, totalPages: 1 }
+        }
+      })
+    ),
+    http.get('*/api/v1/decision-analyses', () =>
+      HttpResponse.json({
+        data: {
+          items: [
+            {
+              requestId: needItem.requestId,
+              employeeId: beneficiaryId,
+              ticketRef: null,
+              stepKind: 'NEED',
+              level: 'CONSIDER',
+              provisional: false,
+              mainFinding: null,
+              policyPassed: { passed: 0, total: 0 }
+            }
+          ],
+          pagination: { page: 1, pageSize: 20, totalItems: 1, totalPages: 1 },
+          truncated: false
+        }
+      })
+    )
+  )
+  await setAppLanguage('en', false)
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter>
+        <ManagerNeedQueue onOpen={vi.fn()} />
+      </MemoryRouter>
+    </QueryClientProvider>
+  )
+  const row = await screen.findByRole('row', { name: /Group tool/ })
+  expect(await within(row).findByText(/Consider/)).toBeVisible()
+  expect(within(row).queryByText(new RegExp(beneficiaryId))).not.toBeInTheDocument()
 })

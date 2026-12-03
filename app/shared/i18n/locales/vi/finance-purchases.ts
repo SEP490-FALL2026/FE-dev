@@ -68,7 +68,7 @@ export const financePurchases: Translation<typeof english> = {
     sameDecider: 'Bạn là người nộp hóa đơn này nên phải có người khác ký.',
     notSubmitted: 'Hóa đơn không còn chờ quyết định. Danh sách đã được tải lại.',
     alreadyClosed: 'Hồ sơ đã đóng. Danh sách đã được tải lại.',
-    differenceInvalid: 'Phần chênh phải từ 0 trở lên, và lớn hơn 0 khi nghi chi ngoài quy trình.',
+    differenceInvalid: 'Nhập phần chênh từ 1 đến 1.000.000.000.000 VND.',
     documentInvalid: 'Có tệp chưa sẵn sàng hoặc không phải chứng từ mua.',
     uploadFailed: 'Chưa tải tệp xong. Hãy chọn lại tệp và thử lại.',
     uploadType: 'Chỉ nhận tệp PDF, PNG hoặc JPEG.',
@@ -85,7 +85,7 @@ export const financePurchases: Translation<typeof english> = {
     oopRevokeNotAllowed: 'Chỉ thu hồi được tài khoản thuộc tài sản của công ty.',
     oopRevokeEvidenceMissing: 'Thu hồi cần xác nhận đã hủy gia hạn/thanh toán và đính kèm chứng từ.',
     oopSpendRecorded: 'Ca đã có khoản chi được ghi nhận nên không thể đóng là báo động giả.',
-    oopAmountInvalid: 'Số tiền phải lớn hơn 0.',
+    oopAmountInvalid: 'Nhập số tiền từ 1 đến 1.000.000.000.000 VND.',
     generic: 'Thao tác không thành công. Dữ liệu đã được tải lại.'
   },
   invoice: {

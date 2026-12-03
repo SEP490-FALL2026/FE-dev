@@ -3,8 +3,37 @@ export interface Money {
   currency: string
 }
 
+export const MIN_MONEY_AMOUNT = 1
+export const MAX_MONEY_AMOUNT = 1_000_000_000_000
+
+/** Validate raw entered VND decimals exactly, including fractions at the upper boundary. */
+export function isValidMoneyAmount(value: unknown): boolean {
+  if (typeof value !== 'string' && typeof value !== 'number') return false
+  const raw = String(value)
+  if (!/^\d+(?:\.\d+)?$/.test(raw)) return false
+  const [integer, fraction = ''] = raw.split('.')
+  const whole = BigInt(integer)
+  const ceiling = BigInt(MAX_MONEY_AMOUNT)
+  return whole >= BigInt(MIN_MONEY_AMOUNT) && (whole < ceiling || (whole === ceiling && !/[1-9]/.test(fraction)))
+}
+
+export function isOptionalMoneyAmount(value: unknown): boolean {
+  return value === '' || value === null || value === undefined || isValidMoneyAmount(value)
+}
+
 export function isDecimal(value: string): boolean {
   return /^\d+(?:\.\d+)?$/.test(value)
+}
+
+/** Put VND's code after the locale-formatted amount, while leaving other currency formats untouched. */
+export function formatCurrencyParts(parts: Intl.NumberFormatPart[], currency: string): string {
+  if (currency !== 'VND') return parts.map((part) => part.value).join('')
+  const formattedParts = parts.filter((part) => part.type !== 'currency')
+  const amount = formattedParts
+    .map((part) => part.value)
+    .join('')
+    .trim()
+  return `${amount} VND`
 }
 
 /** Turn an amount in the currency's smallest unit (string, e.g. "150000" USD cents) into an exact decimal Money. */
@@ -28,7 +57,7 @@ export function formatMoney(money: Money | null | undefined, locale: string): st
   const currencyFormat = new Intl.NumberFormat(locale, { style: 'currency', currency: money.currency })
   const precision = Math.max(currencyFormat.resolvedOptions().minimumFractionDigits ?? 0, fraction.length)
   const groupedInteger = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(BigInt(integer))
-  return new Intl.NumberFormat(locale, {
+  const parts = new Intl.NumberFormat(locale, {
     style: 'currency',
     currency: money.currency,
     minimumFractionDigits: precision,
@@ -36,9 +65,9 @@ export function formatMoney(money: Money | null | undefined, locale: string): st
   })
     .formatToParts(negative ? -1 : 1)
     .map((part) => {
-      if (part.type === 'integer') return groupedInteger
-      if (part.type === 'fraction') return fraction.padEnd(precision, '0')
-      return part.value
+      if (part.type === 'integer') return { ...part, value: groupedInteger }
+      if (part.type === 'fraction') return { ...part, value: fraction.padEnd(precision, '0') }
+      return part
     })
-    .join('')
+  return formatCurrencyParts(parts, money.currency)
 }

@@ -52,10 +52,10 @@ export function CostChart({
           <YAxis
             axisLine={false}
             fontSize={11}
-            tick={{ fill: 'var(--theme-muted-foreground)' }}
+            tick={{ fill: 'var(--theme-muted-foreground)', style: { whiteSpace: 'nowrap' } }}
             tickFormatter={formatCompact}
             tickLine={false}
-            width={48}
+            width={140}
           />
           <Tooltip
             contentStyle={{

@@ -12,6 +12,7 @@ import type { PlanDetailResponseDtoData } from '~/shared/api/generated/model/pla
 import { ItQueryState } from '../../shared/components/it-query-state'
 import { ItField, ItFormDialog, itInputClass, itButtonClass } from '../../shared/components/it-form'
 import { useItMutationFeedback } from '../../shared/hooks/use-it-mutation-feedback'
+import { isOptionalMoneyAmount } from '~/shared/lib/money'
 export function CatalogPlanEditor({ id, onClose }: { id: string; onClose: () => void }) {
   const query = usePlanGet(id, { query: { staleTime: 0, refetchOnMount: 'always' } })
   const editor = useCatalogEditorSnapshot(query)
@@ -89,7 +90,7 @@ function PlanFields({
         )
         const name = String(values.get('name') ?? '').trim()
         const referenceAmount = String(values.get('referencePrice') ?? '').trim()
-        if (!name) return
+        if (!name || !isOptionalMoneyAmount(referenceAmount)) return
         const initialCommitment = plan.referenceCommitmentMonths ? String(plan.referenceCommitmentMonths) : ''
         update.mutate({
           id: plan.id,

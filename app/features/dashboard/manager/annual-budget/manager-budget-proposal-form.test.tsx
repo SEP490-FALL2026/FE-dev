@@ -14,7 +14,7 @@ beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
 afterEach(() => server.resetHandlers())
 afterAll(() => server.close())
 
-it('submits the exact unformatted requested amount with selected BM-10 files', async () => {
+it('blocks out-of-range amounts and submits the exact ceiling with selected BM-10 files', async () => {
   await setAppLanguage('vi', false)
   const submitted = vi.fn()
   server.use(
@@ -55,11 +55,14 @@ it('submits the exact unformatted requested amount with selected BM-10 files', a
   fireEvent.click(await screen.findByRole('checkbox', { name: /BM-10.xlsx/ }))
   await waitFor(() => expect(screen.getByRole('button', { name: 'Gửi' })).toBeEnabled())
   fireEvent.click(screen.getByRole('button', { name: 'Gửi' }))
+  expect(submitted).not.toHaveBeenCalled()
+  fireEvent.input(screen.getByRole('textbox', { name: 'Số tiền' }), { target: { value: '1000000000000' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Gửi' }))
   await waitFor(() =>
     expect(submitted).toHaveBeenCalledWith({
       year: 2027,
       costCenterId: employeeId,
-      requestedAmount: { amount: '9007199254740993' },
+      requestedAmount: { amount: '1000000000000' },
       attachmentIds: [requestId]
     })
   )

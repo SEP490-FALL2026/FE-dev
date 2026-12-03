@@ -4,6 +4,10 @@ import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useNeedDecisionList } from '~/shared/api/generated/operations/need-decisions/need-decision-list'
+import {
+  getDecisionAnalysisListQueryKey,
+  useDecisionAnalysisList
+} from '~/shared/api/generated/operations/ai-assist/decision-analysis-list'
 import { useDashboardFormat } from '../../../dashboard-ui'
 import { useManagerPage } from '../../shared/hooks/use-manager-page'
 import { ManagerDataTable } from '../../shared/components/manager-data-table'
@@ -23,9 +27,10 @@ import {
   NeedQueueResponseDtoDataItemsItemDeciderRole as QUEUE_ROLE
 } from '~/shared/api/generated/model/need-decisions'
 import { REQUEST_TYPE } from '../enums/need-decision'
+import { ANALYSIS_STEP_KIND } from '../enums/decision-analysis'
 
 export function ManagerNeedQueue({ onOpen, employeeId }: { onOpen: (id: string) => void; employeeId?: string }) {
-  const { t: translate } = useTranslation('manager')
+  const { t: translate, i18n } = useTranslation('manager')
   const { t: employeeTranslate } = useTranslation('employee')
   const { formatDate, formatNumber } = useDashboardFormat()
   const [params, setParams] = useSearchParams()
@@ -35,6 +40,11 @@ export function ManagerNeedQueue({ onOpen, employeeId }: { onOpen: (id: string) 
   const data = !query.isError ? query.data?.data : null
   const [selected, setSelected] = useState<NeedQueueItem[]>([])
   const [viewedAnalyses, setViewedAnalyses] = useState<Record<string, string | null>>({})
+  const analysisParams = { page: 1, pageSize: 20 }
+  const analysisQuery = useDecisionAnalysisList(analysisParams, {
+    query: { queryKey: [...getDecisionAnalysisListQueryKey(analysisParams), i18n.resolvedLanguage] }
+  })
+  const annotations = !analysisQuery.isError ? (analysisQuery.data?.data?.items ?? []) : []
   const [deciding, setDeciding] = useState(false)
   const eligible = (row: NeedQueueItem) =>
     row.stepKind === QUEUE_STEP.NEED &&
@@ -55,6 +65,14 @@ export function ManagerNeedQueue({ onOpen, employeeId }: { onOpen: (id: string) 
     <ManagerSection title={translate('needQueue')}>
       <ManagerAnalysisQueue
         requests={visible}
+        onOpenRequest={onOpen}
+        onOpenTicket={(ticketId) =>
+          setParams((previous) => {
+            const next = new URLSearchParams(previous)
+            next.set('ticketId', ticketId)
+            return next
+          })
+        }
         onAnalysisId={(stepId, analysisId) =>
           setViewedAnalyses((previous) =>
             previous[stepId] === analysisId ? previous : { ...previous, [stepId]: analysisId }
@@ -188,6 +206,28 @@ export function ManagerNeedQueue({ onOpen, employeeId }: { onOpen: (id: string) 
                       <p className='max-w-64 truncate font-medium text-foreground' title={names}>
                         {names}
                       </p>
+                      {annotations
+                        .filter(
+                          (item) =>
+                            item.stepKind === ANALYSIS_STEP_KIND.NEED &&
+                            group.some(
+                              (row) =>
+                                row.requestId === item.requestId &&
+                                (row.type === REQUEST_TYPE.GROUP_GRANT) === Boolean(item.employeeId)
+                            )
+                        )
+                        .map((item) => (
+                          <p
+                            key={`${item.requestId}:${item.employeeId ?? ''}`}
+                            className='text-xs text-muted-foreground'
+                          >
+                            {item.employeeId && `${translate('analysis.personLabel')} · `}
+                            {item.levelLabel ?? translate(`analysis.levels.${item.level}`)}
+                            {item.provisional && ` · ${translate('analysis.provisional')}`}
+                            {item.mainFinding && ` · ${item.mainFinding.label}`}
+                            {item.policyPassed.total > 0 && ` · ${translate('analysis.passed', item.policyPassed)}`}
+                          </p>
+                        ))}
                     </div>
                   </div>
                 )

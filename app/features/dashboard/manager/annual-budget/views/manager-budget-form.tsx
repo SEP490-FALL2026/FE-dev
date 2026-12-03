@@ -34,6 +34,7 @@ import { ManagerBudgetTemplate } from '../components/manager-budget-template'
 import { useBudgetContext } from '../hooks/use-budget-context'
 import { budgetAmountPattern, BUDGET_PROPOSAL_FILE_LIMIT } from '../budget-limits'
 import { ManagerBudgetAmountInput } from '../components/manager-budget-amount-input'
+import { isValidMoneyAmount } from '~/shared/lib/money'
 
 export function ManagerBudgetForm({
   id,
@@ -164,7 +165,7 @@ function ProposalForm({
           const form = new FormData(event.currentTarget)
           const note = String(form.get('note') ?? '').trim()
           const amount = String(form.get('requestedAmount') ?? '')
-          if (!new RegExp(`^${budgetAmountPattern}$`).test(amount)) return
+          if (!new RegExp(`^${budgetAmountPattern}$`).test(amount) || !isValidMoneyAmount(amount)) return
           action.mutate({
             year: Number(form.get('year')),
             costCenterId,

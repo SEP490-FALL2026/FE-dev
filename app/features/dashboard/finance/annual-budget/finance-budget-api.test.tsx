@@ -10,6 +10,7 @@ import { FinanceBudgetNegotiationView } from './views/finance-budget-negotiation
 import { budgetSideList } from './budget-test-fixtures'
 
 const money = { amount: '9007199254740993.25', currency: 'USD' }
+const proposalAmount = { amount: '900000000000.25', currency: 'USD' }
 const costCenter = { id: 'center-1', code: 'ENG', name: 'Engineering API' }
 const proposal = {
   id: 'proposal-1',
@@ -17,7 +18,7 @@ const proposal = {
   year: 2027,
   state: 'SUBMITTED',
   previousProposalId: null,
-  total: money,
+  total: proposalAmount,
   submittedAt: '2026-11-01T00:00:00Z',
   submittedBy: null,
   returned: null,
@@ -167,7 +168,7 @@ describe('finance annual budget API workflows', () => {
     expect(JSON.parse(request?.data)).toEqual({
       source: 'PROPOSAL',
       proposalId: 'proposal-1',
-      base: { amount: money.amount }
+      base: { amount: proposalAmount.amount }
     })
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('budget-negotiation', { id: 'version-1' }))
   })

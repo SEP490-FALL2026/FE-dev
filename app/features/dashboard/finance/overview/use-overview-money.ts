@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { formatCurrencyParts } from '~/shared/lib/money'
 
 export interface OverviewMoney {
   full: (value: number) => string
@@ -12,6 +13,8 @@ export function useOverviewMoney(currency: string | null): OverviewMoney {
     ? { style: 'currency', currency, maximumFractionDigits: 0 }
     : { maximumFractionDigits: 0 }
   const full = new Intl.NumberFormat(i18n.language, options)
-  const compact = new Intl.NumberFormat(i18n.language, { ...options, notation: 'compact', maximumFractionDigits: 1 })
-  return { full: (value) => full.format(value), compact: (value) => compact.format(value) }
+  return {
+    full: (value) => (currency ? formatCurrencyParts(full.formatToParts(value), currency) : full.format(value)),
+    compact: (value) => (currency ? formatCurrencyParts(full.formatToParts(value), currency) : full.format(value))
+  }
 }

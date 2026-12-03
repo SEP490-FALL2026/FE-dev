@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { MoneyInput } from '~/shared/ui/money-input'
 import { useTranslation } from 'react-i18next'
 import type { VersionBodyDto } from '~/shared/api/generated/model/budget-versions/versionBodyDto'
+import { isOptionalMoneyAmount, isValidMoneyAmount } from '~/shared/lib/money'
 import { AdminFormDialog as FinanceFormDialog } from '~/shared/ui/form-dialog'
 import { FinanceField, FinanceSelect, financeInputClass } from '../../shared/components/finance-ui'
-import { isDecimal } from '../../shared/finance-money'
 import { useDefaultReservePercent } from '../../shared/hooks/use-default-reserve-percent'
 import { amountsEqual, isDefaultReserve } from '../../shared/finance-validation'
 
@@ -56,9 +56,9 @@ export function BudgetVersionForm({
   const [reason, setReason] = useState(initial.reserveReason ?? '')
   const [baseReason, setBaseReason] = useState('')
   const [invalid, setInvalid] = useState(false)
-  const baseOk = isDecimal(base)
+  const baseOk = isValidMoneyAmount(base)
   const amountMode = mode === 'amount'
-  const reserveOk = !amountMode || !reserve || isDecimal(reserve)
+  const reserveOk = !amountMode || isOptionalMoneyAmount(reserve)
   const percentOk = amountMode || !percent || (percentPattern.test(percent) && Number(percent) <= 100)
   // The API wants a reason when the base of an existing version changes.
   const baseChanged = askBaseReason && baseOk && !amountsEqual(base, initial.base?.amount ?? '')
@@ -111,12 +111,12 @@ export function BudgetVersionForm({
           required
           label={translate('fields.base')}
           hint={translate('decimalHint')}
-          error={invalid && !isDecimal(base) ? translate('fieldInvalid') : null}
+          error={invalid && !isValidMoneyAmount(base) ? translate('fieldInvalid') : null}
         >
           <MoneyInput
             required
             maxLength={40}
-            aria-invalid={invalid && !isDecimal(base)}
+            aria-invalid={invalid && !isValidMoneyAmount(base)}
             className={amountClass}
             placeholder={translate('placeholders.amount')}
             value={base}
@@ -138,11 +138,11 @@ export function BudgetVersionForm({
           {amountMode ? (
             <FinanceField
               label={translate('fields.reserve')}
-              error={invalid && !isDecimal(reserve) && reserve ? translate('fieldInvalid') : null}
+              error={invalid && !isOptionalMoneyAmount(reserve) ? translate('fieldInvalid') : null}
             >
               <MoneyInput
                 maxLength={40}
-                aria-invalid={invalid && Boolean(reserve) && !isDecimal(reserve)}
+                aria-invalid={invalid && !isOptionalMoneyAmount(reserve)}
                 className={amountClass}
                 placeholder={translate('placeholders.reserve')}
                 value={reserve}

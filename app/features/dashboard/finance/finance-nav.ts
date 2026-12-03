@@ -33,7 +33,6 @@ export type FinanceTranslationKey =
   | 'budgetAdjustments'
   | 'seatCharges'
   | 'outOfProcess'
-  | 'vendorTax'
   | 'budgetParameters'
   | 'policies'
 
@@ -84,10 +83,7 @@ export const financeAreas: readonly FinanceArea[] = [
   {
     key: 'catalog',
     icon: Store,
-    tabs: [
-      { key: 'saas-cost', icon: Store, translationKey: 'catalog' },
-      { key: 'vendor-tax', icon: Store, translationKey: 'vendorTax' }
-    ]
+    tabs: [{ key: 'saas-cost', icon: Store, translationKey: 'catalog' }]
   },
   {
     key: 'close',

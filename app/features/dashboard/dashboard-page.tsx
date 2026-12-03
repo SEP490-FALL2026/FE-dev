@@ -10,6 +10,7 @@ import { LoadingIndicator } from '~/shared/ui/page-loading'
 import { getAuthState, subscribeAuthSession } from '../auth/auth-session'
 import { PolicyAcknowledgementGate } from '~/entities/policy/components/policy-acknowledgement-gate'
 import { canCreatePersonalRequest } from '~/entities/request/personal-request-permission'
+import { formatCurrencyParts } from '~/shared/lib/money'
 
 import { DashboardHeader } from './components/dashboard-header'
 import { DashboardLed } from './components/dashboard-led'
@@ -166,9 +167,21 @@ export function DashboardPage({ role }: { role: UserRole }) {
     updateTab(tab, extraParams)
 
   const formatCurrency = (value: number) =>
-    new Intl.NumberFormat(locale, { currency: 'VND', maximumFractionDigits: 0, style: 'currency' }).format(value)
+    formatCurrencyParts(
+      new Intl.NumberFormat(locale, { currency: 'VND', maximumFractionDigits: 0, style: 'currency' }).formatToParts(
+        value
+      ),
+      'VND'
+    )
   const formatCompact = (value: number) =>
-    new Intl.NumberFormat(locale, { maximumFractionDigits: 1, notation: 'compact' }).format(value)
+    formatCurrencyParts(
+      new Intl.NumberFormat(locale, {
+        currency: 'VND',
+        maximumFractionDigits: 0,
+        style: 'currency'
+      }).formatToParts(value),
+      'VND'
+    )
   const formatNumber = (value: number) => new Intl.NumberFormat(locale).format(value)
   const formatDate = (value: string) =>
     new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', year: 'numeric' }).format(

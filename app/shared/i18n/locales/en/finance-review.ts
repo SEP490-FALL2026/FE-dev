@@ -164,7 +164,7 @@ export const financeReview = {
     from: 'From Cost Center',
     to: 'To Cost Center',
     transferReason: 'The department changed Cost Center during the year',
-    amountInvalid: 'Enter an amount greater than 0.',
+    amountInvalid: 'Enter an amount from 1 to 1,000,000,000,000 VND.',
     unallocatedHint: 'Not yet allocated in {{year}}: {{amount}}',
     sameCostCenter: 'Choose two different Cost Centers.',
     createdAt: 'Asked',

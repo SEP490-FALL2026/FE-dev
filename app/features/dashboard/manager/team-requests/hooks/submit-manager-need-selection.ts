@@ -83,7 +83,7 @@ export async function submitManagerNeedSelection(
             return {
               ...item,
               requestId: result.requestId,
-              requestName: source?.plan?.applicationName ?? source?.softwareName ?? result.requestId,
+              requestName: source?.plan?.applicationName ?? source?.softwareName ?? undefined,
               personName: source?.beneficiary?.fullName ?? source?.requester.fullName
             }
           })

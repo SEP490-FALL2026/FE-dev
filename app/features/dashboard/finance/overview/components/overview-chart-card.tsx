@@ -148,4 +148,8 @@ export function OverviewDataTable({
 /** Categorical slots are assigned in fixed order; callers fold anything past the sixth into "other". */
 export const chartSlotCount = 6
 export const chartSlot = (index: number) => `var(--theme-chart-${index + 1})`
-export const chartAxisTick = { fill: 'var(--theme-muted-foreground)', fontSize: 11 }
+export const chartAxisTick = {
+  fill: 'var(--theme-muted-foreground)',
+  fontSize: 11,
+  style: { whiteSpace: 'nowrap' as const }
+}

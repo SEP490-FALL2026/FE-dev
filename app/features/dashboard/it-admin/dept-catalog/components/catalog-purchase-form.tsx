@@ -231,7 +231,7 @@ export function CatalogPurchaseForm({
                 <MoneyInput
                   inputMode='numeric'
                   pattern={itMoneyPattern(i18n.resolvedLanguage, false)}
-                  maxLength={16}
+                  maxLength={13}
                   value={unitAmount}
                   onValueChange={setUnitAmount}
                   className={itInputClass}

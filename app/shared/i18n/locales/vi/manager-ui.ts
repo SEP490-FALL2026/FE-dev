@@ -1,7 +1,7 @@
 /** Presentation copy of the redesigned Manager screens (pickers, placeholders, section titles). */
 export const managerUi = {
   currency: 'VND',
-  amountFormat: 'Nhập số tiền VND nguyên, không âm, tối đa 16 chữ số.',
+  amountFormat: 'Nhập số tiền nguyên từ 1 đến 1.000.000.000.000 VND.',
   loadFailed: 'Không tải được danh sách. Đóng rồi mở lại để thử lại.',
   statePlaceholder: 'Chọn trạng thái (gõ để tìm)',
   create: {

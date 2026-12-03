@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next'
 import type { CycleResponseDtoData } from '~/shared/api/generated/model/budget-cycles'
 import { AdminFormDialog } from '~/shared/ui/form-dialog'
 import { MoneyInput } from '~/shared/ui/money-input'
+import { isOptionalMoneyAmount, isValidMoneyAmount } from '~/shared/lib/money'
 import { FinanceField, financeInputClass } from '../../shared/components/finance-ui'
-import { isDecimal } from '../../shared/finance-money'
 import { CYCLE_STATUS } from '../enums/cycle-status'
 import { useBudgetCycleActions } from '../hooks/use-budget-cycle-actions'
 
@@ -17,18 +17,20 @@ const sameAmount = (left: string, right: string) =>
 /** Edit of a cycle that is not locked: deadlines, priorities, ceiling and shared-pool reserve (an open cycle needs a reason to move the deadline or change an amount). */
 export function CycleEditDialog({ cycle, onClose }: { cycle: Cycle; onClose: () => void }) {
   const { t: translate } = useTranslation('financeBudget')
+  const initialCeiling = cycle.annualCeiling.amount
+  const initialReserve = cycle.sharedPoolReserve?.amount ?? ''
   const [submissionDeadline, setSubmissionDeadline] = useState(cycle.submissionDeadline)
   const [decisionDeadline, setDecisionDeadline] = useState(cycle.decisionDeadline)
-  const [ceiling, setCeiling] = useState(cycle.annualCeiling.amount)
-  const [reserve, setReserve] = useState(cycle.sharedPoolReserve?.amount ?? '')
+  const [ceiling, setCeiling] = useState(initialCeiling)
+  const [reserve, setReserve] = useState(initialReserve)
   const [priorities, setPriorities] = useState(cycle.priorities ?? '')
   const [reason, setReason] = useState('')
   const { update } = useBudgetCycleActions(cycle.year)
 
-  const ceilingValid = isDecimal(ceiling)
+  const ceilingValid = isValidMoneyAmount(ceiling)
   const ceilingChanged = ceilingValid && !sameAmount(ceiling, cycle.annualCeiling.amount)
-  const reserveValid = isDecimal(reserve)
-  const reserveChanged = reserveValid && !sameAmount(reserve, cycle.sharedPoolReserve?.amount ?? '')
+  const reserveValid = isOptionalMoneyAmount(reserve)
+  const reserveChanged = Boolean(reserve) && reserveValid && !sameAmount(reserve, cycle.sharedPoolReserve?.amount ?? '')
   const deadlinesOrdered = !submissionDeadline || !decisionDeadline || submissionDeadline <= decisionDeadline
   const isOpen = cycle.status === CYCLE_STATUS.OPEN
   const deadlineMoved = submissionDeadline !== cycle.submissionDeadline

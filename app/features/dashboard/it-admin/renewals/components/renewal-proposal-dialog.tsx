@@ -18,6 +18,7 @@ import { useItMutationFeedback } from '../../shared/hooks/use-it-mutation-feedba
 import { RenewalChoice } from '../enums/renewal-choice'
 import { AdjustmentOutcome as RenewalOutcome } from '../enums/renewal-outcome'
 import { RenewalPeriodFields } from './renewal-period-fields'
+import { isValidMoneyAmount } from '~/shared/lib/money'
 
 export function RenewalProposalDialog({
   subscription,
@@ -110,6 +111,14 @@ export function RenewalProposalDialog({
             toast.info(translate('adjustmentChanged'))
             return
           }
+          const renewalLines = fresh.lines?.length ? readRenewalLines(form, fresh.lines) : undefined
+          if (needsPeriod && fresh.lines?.length && !renewalLines) return
+          if (
+            needsPeriod &&
+            !fresh.lines?.length &&
+            (!/^\d+$/.test(text('amount')) || !isValidMoneyAmount(text('amount')))
+          )
+            return
           const data: SubscriptionRenewalProposeBodyDto = {
             subscriptionId: subscription.id,
             choice,
@@ -117,7 +126,7 @@ export function RenewalProposalDialog({
             ...(choice !== RenewalChoice.CANCEL
               ? fresh.lines?.length
                 ? {
-                    lines: readRenewalLines(form, fresh.lines).map(({ subscriptionLineId, quantity }) => ({
+                    lines: renewalLines!.map(({ subscriptionLineId, quantity }) => ({
                       subscriptionLineId,
                       quantity
                     }))
@@ -134,7 +143,7 @@ export function RenewalProposalDialog({
               ? {
                   nextPeriod: {
                     ...(fresh.lines?.length
-                      ? { lines: readRenewalLines(form, fresh.lines) }
+                      ? { lines: renewalLines! }
                       : {
                           purchasedQuantity: Number(text('purchasedQuantity')),
                           unitPrice: { amount: text('amount'), currency: 'VND' }

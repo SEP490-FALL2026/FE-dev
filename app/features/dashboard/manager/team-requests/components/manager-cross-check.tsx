@@ -44,7 +44,7 @@ export function ManagerCrossCheck({
             </p>
             {item.requestName && <p className='text-sm font-medium'>{item.requestName}</p>}
             {!item.requestName && !item.personName && (item.employeeId || item.requestId) && (
-              <p className='text-sm font-medium [overflow-wrap:anywhere]'>{item.employeeId ?? item.requestId}</p>
+              <p className='text-sm font-medium'>{translate('analysis.item', { id: index + 1 })}</p>
             )}
             {item.personName && <p className='text-sm font-medium'>{item.personName}</p>}
             <label className='flex min-h-11 items-center gap-2 text-sm'>

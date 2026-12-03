@@ -12,7 +12,10 @@ import { ManagerCrossCheck } from './components/manager-cross-check'
 import { getAccessRequestDecisionAnalysisGetQueryKey } from '~/shared/api/generated/operations/ai-assist/access-request-decision-analysis-get'
 
 const writes = vi.fn()
-const server = setupServer(...policyStepHandlers)
+const server = setupServer(
+  ...policyStepHandlers,
+  http.get('*/api/v1/access-requests/:id/decision-analysis', () => HttpResponse.json({}, { status: 503 }))
+)
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
 afterAll(() => server.close())
 afterEach(() => server.resetHandlers())
@@ -27,6 +30,20 @@ function mount(child: React.ReactNode) {
     </QueryClientProvider>
   )
 }
+
+it('uses a readable fallback when mismatch metadata has only an internal identifier', () => {
+  const uuid = 'e8308b33-197c-4730-9a26-642fef8bfb46'
+  mount(
+    <ManagerCrossCheck
+      busy={false}
+      onClose={vi.fn()}
+      onConfirm={vi.fn()}
+      items={[{ employeeId: uuid, questionCode: '1.2-08', heldPlanName: 'Existing plan' }]}
+    />
+  )
+  expect(screen.queryByText(uuid)).not.toBeInTheDocument()
+  expect(screen.getByText('Item 1')).toBeVisible()
+})
 
 it('shows all held plans, falls back to the legacy name, and requires every confirmation', () => {
   const onConfirm = vi.fn()
@@ -87,18 +104,23 @@ it('replaces the viewed ID when a newer card arrives and clears it on OFF', asyn
       <ManagerDecisionAnalysis id={requestId} onAnalysisId={onAnalysisId} />
     </QueryClientProvider>
   )
-  fireEvent.click(screen.getByRole('button', { name: 'View decision assessment' }))
   await waitFor(() => expect(onAnalysisId).toHaveBeenLastCalledWith('old-id'))
   act(() =>
-    client.setQueryData(getAccessRequestDecisionAnalysisGetQueryKey(requestId), {
-      data: { analysis: { ...card, analysisId: 'new-id', modelStatus: 'DONE' } }
-    })
+    client.setQueriesData(
+      { queryKey: getAccessRequestDecisionAnalysisGetQueryKey(requestId) },
+      {
+        data: { analysis: { ...card, analysisId: 'new-id', modelStatus: 'DONE' } }
+      }
+    )
   )
   await waitFor(() => expect(onAnalysisId).toHaveBeenLastCalledWith('new-id'))
   act(() =>
-    client.setQueryData(getAccessRequestDecisionAnalysisGetQueryKey(requestId), {
-      data: { analysis: { ...card, analysisId: null, modelStatus: 'OFF' } }
-    })
+    client.setQueriesData(
+      { queryKey: getAccessRequestDecisionAnalysisGetQueryKey(requestId) },
+      {
+        data: { analysis: { ...card, analysisId: null, modelStatus: 'OFF' } }
+      }
+    )
   )
   await waitFor(() => expect(onAnalysisId).toHaveBeenLastCalledWith(null))
 })
@@ -141,7 +163,7 @@ it('requires explicit confirmation of every mismatch and preserves the original 
   })
 })
 
-it('loads assistance only when opened and leaves the core decision available after an analysis failure', async () => {
+it('loads queue assistance only when opened and allows a retry after an analysis failure', async () => {
   const reads = vi.fn()
   server.use(
     http.get('*/api/v1/access-requests/:id/decision-analysis', () => {
@@ -149,9 +171,9 @@ it('loads assistance only when opened and leaves the core decision available aft
       return HttpResponse.json({}, { status: 503 })
     })
   )
-  mount(<ManagerDecisionAnalysis id={requestId} />)
+  mount(<ManagerDecisionAnalysis id={requestId} inQueue />)
   expect(reads).not.toHaveBeenCalled()
-  fireEvent.click(screen.getByRole('button', { name: 'View decision assessment' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Run assessment' }))
   await waitFor(() => expect(reads).toHaveBeenCalledTimes(1))
   expect(await screen.findByRole('button', { name: 'Retry' })).toBeEnabled()
 })
@@ -199,7 +221,6 @@ it.each([
       <ManagerDecisionAnalysis id={requestId} ticket={ticket} employeeId={employeeId} />
     </QueryClientProvider>
   )
-  fireEvent.click(screen.getByRole('button', { name: 'View decision assessment' }))
   await waitFor(() => expect(reads).toHaveBeenCalledTimes(1))
   await screen.findByText('No points to review were recorded.')
   fireEvent.click(screen.getByRole('button', { name: 'Hide decision assessment' }))
@@ -235,7 +256,6 @@ it('sends feedback for a specific group finding and prevents duplicate feedback'
     })
   )
   mount(<ManagerDecisionAnalysis id={requestId} employeeId='person-1' />)
-  fireEvent.click(screen.getByRole('button', { name: 'View decision assessment' }))
   fireEvent.click(await screen.findByText('Give feedback'))
   const useful = await screen.findByRole('button', { name: 'Useful' })
   fireEvent.click(useful)

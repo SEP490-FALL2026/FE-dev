@@ -194,7 +194,9 @@ export function InvoiceAiReading({
   const startErrorKey = startErrorTarget?.documentId === selectedFile.id ? startErrorTarget.key : null
   const appliedCount = reading && appliedState?.readingId === reading.id ? appliedState.count : null
   const needsCheck = reading && appliedState?.readingId === reading.id ? appliedState.needsCheck : []
-  const suggestedCheckFields = needsCheck.filter((item): item is { key: Exclude<keyof InvoiceDraft, 'paymentSource'>; value: string } => item.value !== null)
+  const suggestedCheckFields = needsCheck.filter(
+    (item): item is { key: Exclude<keyof InvoiceDraft, 'paymentSource'>; value: string } => item.value !== null
+  )
   const extractedLines = reading?.status === 'COMPLETED' ? (reading.result?.lines ?? []) : []
   const isOcr = reading?.textSource === 'OCR'
   const isRetry = reading?.status === 'FAILED'
@@ -231,7 +233,13 @@ export function InvoiceAiReading({
             onClick={() => start.mutate(selectedFile.id)}
           >
             <Sparkles aria-hidden='true' className='mr-1.5 inline size-4' strokeWidth={1.5} />
-            {translate(start.isPending || isPolling ? 'aiReading.reading' : isRetry ? 'aiReading.retryAction' : 'aiReading.action')}
+            {translate(
+              start.isPending || isPolling
+                ? 'aiReading.reading'
+                : isRetry
+                  ? 'aiReading.retryAction'
+                  : 'aiReading.action'
+            )}
           </button>
         )}
         {reading?.simulated && (

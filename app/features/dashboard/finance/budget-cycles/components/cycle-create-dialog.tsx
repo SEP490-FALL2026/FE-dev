@@ -2,8 +2,8 @@ import { useState, type FormEvent } from 'react'
 import { MoneyInput } from '~/shared/ui/money-input'
 import { useTranslation } from 'react-i18next'
 import { AdminFormDialog } from '~/shared/ui/form-dialog'
+import { isValidMoneyAmount } from '~/shared/lib/money'
 import { FinanceField, financeInputClass } from '../../shared/components/finance-ui'
-import { isDecimal } from '../../shared/finance-money'
 import { useBudgetCycleActions } from '../hooks/use-budget-cycle-actions'
 
 const MIN_YEAR = 2000
@@ -26,8 +26,8 @@ export function CycleCreateDialog({ onClose, onCreated }: { onClose: () => void;
   // The API opens the current year and the years to come, not a year that has passed.
   const yearValid =
     Number.isInteger(yearNumber) && yearNumber >= Math.max(MIN_YEAR, new Date().getFullYear()) && yearNumber <= MAX_YEAR
-  const ceilingValid = isDecimal(ceiling)
-  const reserveValid = isDecimal(reserve)
+  const ceilingValid = isValidMoneyAmount(ceiling)
+  const reserveValid = isValidMoneyAmount(reserve)
   // The API does not stop it, so the form does: the shared-pool reserve is a slice of the annual ceiling.
   const reserveOverCeiling = ceilingValid && reserveValid && Number(reserve) > Number(ceiling)
   const deadlinesOrdered = !submissionDeadline || !decisionDeadline || submissionDeadline <= decisionDeadline

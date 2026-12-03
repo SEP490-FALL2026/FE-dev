@@ -8,6 +8,7 @@ import { ItField, ItFormDialog, itInputClass, itButtonClass } from './it-form'
 import { ItQueryState } from './it-query-state'
 import { useLotOptions } from '../hooks/use-lot-options'
 import { useLicenseLotFeedback } from '../hooks/use-license-lot-feedback'
+import { isValidMoneyAmount } from '~/shared/lib/money'
 
 export function LicenseLotEditor({
   lot,
@@ -39,7 +40,7 @@ export function LicenseLotEditor({
     !changed &&
     dirty &&
     (!needsReason || !!reason.trim()) &&
-    (priceLocked || (/^\d+$/.test(amount) && /[1-9]/.test(amount))) &&
+    (priceLocked || (/^\d+$/.test(amount) && isValidMoneyAmount(amount))) &&
     contracts.isSuccess &&
     !contracts.isFetching
   return (
@@ -89,7 +90,7 @@ export function LicenseLotEditor({
           value={amount}
           onValueChange={setAmount}
           inputMode='numeric'
-          maxLength={16}
+          maxLength={13}
           className={itInputClass}
         />
       </ItField>

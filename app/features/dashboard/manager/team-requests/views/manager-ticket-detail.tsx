@@ -164,7 +164,17 @@ export function ManagerTicketDetail({
             </details>
           </ManagerSection>
           {canDecide && ticket.requester.employeeId !== employeeId && (
-            <ManagerTicketNeedDecision key={ticket.id} id={ticket.id} employeeId={employeeId} />
+            <ManagerTicketNeedDecision
+              key={ticket.id}
+              id={ticket.id}
+              employeeId={employeeId}
+              itemLabels={Object.fromEntries(
+                items.map((item) => [
+                  item.requestId,
+                  `${item.plan.name} · ${t('analysis.item', { id: item.position })}`
+                ])
+              )}
+            />
           )}
         </>
       )}

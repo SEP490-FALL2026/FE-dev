@@ -14,8 +14,8 @@ const row = (code: string, name: string, total: number): CostCenterRow => ({
 })
 const rows = [row('CC-BOD', 'Ban Giám đốc', 55000000), row('CC-ENG', 'Phòng Kỹ thuật', 660000000)]
 const money = {
-  full: (value: number) => `${new Intl.NumberFormat('vi-VN').format(value)} ₫`,
-  compact: (value: number) => `${value / 1000000} Tr ₫`
+  full: (value: number) => `${new Intl.NumberFormat('vi-VN').format(value)} VND`,
+  compact: (value: number) => `${new Intl.NumberFormat('vi-VN').format(value)} VND`
 }
 
 describe('BudgetShareChart', () => {
@@ -25,15 +25,15 @@ describe('BudgetShareChart', () => {
 
   it('shows the full total, and the full amount of a slice while it is pointed at', () => {
     render(<BudgetShareChart rows={rows} money={money} />)
-    expect(screen.getByText('715.000.000 ₫')).toBeTruthy()
-    expect(screen.queryByText(/Tr ₫/)).toBeNull()
+    expect(screen.getByText('715.000.000 VND')).toBeTruthy()
+    expect(screen.queryByText(/Tr VND/)).toBeNull()
 
     const legendRow = screen.getByText('Phòng Kỹ thuật').closest('li') as HTMLElement
     fireEvent.mouseEnter(legendRow)
-    expect(screen.getByText('660.000.000 ₫')).toBeTruthy()
-    expect(screen.queryByText('715.000.000 ₫')).toBeNull()
+    expect(screen.getByText('660.000.000 VND')).toBeTruthy()
+    expect(screen.queryByText('715.000.000 VND')).toBeNull()
 
     fireEvent.mouseLeave(legendRow)
-    expect(screen.getByText('715.000.000 ₫')).toBeTruthy()
+    expect(screen.getByText('715.000.000 VND')).toBeTruthy()
   })
 })
