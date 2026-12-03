@@ -57,6 +57,82 @@ const decision = {
   }
 }
 
+it('passes the viewed assessment for each independent request without leaking IDs to other requests', async () => {
+  const unseen: NeedQueueItem = { ...second, requestId: planId, stepId: planId }
+  const viewed = { [needItem.stepId]: 'analysis-a', [second.stepId]: 'analysis-b' }
+  remaining = [needItem, second, unseen]
+  await submitManagerNeedSelection(
+    [needItem, second, unseen],
+    { ...decision, analysisId: 'unrelated' },
+    managerId,
+    new Set(),
+    vi.fn(),
+    undefined,
+    viewed
+  )
+  expect(sent).toHaveBeenCalledWith(requestId, { ...decision, analysisId: 'analysis-a' })
+  expect(sent).toHaveBeenCalledWith(otherId, { ...decision, analysisId: 'analysis-b' })
+  expect(sent).toHaveBeenCalledWith(planId, decision)
+})
+
+it('carries a viewed card from the analysis queue to the selected request decision', async () => {
+  server.use(
+    http.get('*/api/v1/decision-analyses', () =>
+      HttpResponse.json({
+        data: {
+          items: [
+            {
+              requestId,
+              employeeId: null,
+              stepKind: 'NEED',
+              level: 'CONSIDER',
+              provisional: false,
+              mainFinding: null,
+              policyPassed: { passed: 0, total: 0 }
+            }
+          ],
+          pagination: { totalPages: 1 },
+          truncated: false
+        }
+      })
+    ),
+    http.get('*/api/v1/access-requests/:id/decision-analysis', () =>
+      HttpResponse.json({
+        data: {
+          analysis: {
+            analysisId: 'analysis-viewed',
+            level: 'CONSIDER',
+            modelStatus: 'OFF',
+            simulated: false,
+            provisional: true,
+            policyPassed: { passed: 0, total: 0 },
+            policyChecks: [],
+            facts: [],
+            findings: [],
+            questions: []
+          }
+        }
+      })
+    )
+  )
+  mount()
+  await screen.findByText('Test Software')
+  fireEvent.click(screen.getByRole('button', { name: 'Analyze' }))
+  const analysisDialog = within(screen.getByRole('dialog'))
+  fireEvent.click(await analysisDialog.findByRole('button', { name: 'Run assessment' }))
+  await analysisDialog.findByText('Model assistance is off; rule checks remain available.')
+  fireEvent.click(analysisDialog.getByRole('button', { name: 'Close' }))
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Select requests on this page' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Review selected requests' }))
+  await answerChecklist()
+  const dialog = within(screen.getByRole('dialog'))
+  fireEvent.click(dialog.getByRole('radio', { name: 'Approve need' }))
+  fireEvent.click(dialog.getByRole('button', { name: 'Confirm' }))
+  await waitFor(() => expect(sent).toHaveBeenCalledTimes(2))
+  expect(sent).toHaveBeenCalledWith(requestId, { ...decision, analysisId: 'analysis-viewed' })
+  expect(sent).toHaveBeenCalledWith(otherId, decision)
+})
+
 it('keeps cross-check pending ticket items retryable and resends the original selection with confirmations', async () => {
   const rows = [needItem, second].map((row, index) => ({
     ...row,
@@ -195,6 +271,53 @@ it('sends same-ticket requests through the generated batch route in ticket order
   expect(sent).not.toHaveBeenCalled()
 })
 
+it('resends the original group lines after a cross-check, even if the list changes', async () => {
+  const line = {
+    employee: person,
+    state: 'AWAITING_NEED',
+    needStep: { state: 'PENDING', assignee: { employeeId: managerId } }
+  }
+  const calls: unknown[] = []
+  server.use(
+    http.get('*/api/v1/access-requests/:id/lines', () => HttpResponse.json(pageResponse(calls.length ? [] : [line]))),
+    http.post('*/api/v1/access-requests/:id/line-need-decisions', async ({ request }) => {
+      calls.push(await request.json())
+      if (calls.length === 1)
+        return HttpResponse.json(
+          {
+            error: {
+              code: 'POLICY.CROSS_CHECK_UNCONFIRMED',
+              details: { mismatches: [{ employeeId, questionCode: '1.2-08' }] }
+            }
+          },
+          { status: 422 }
+        )
+      return HttpResponse.json({ success: true, data: { request: { id: requestId } } })
+    })
+  )
+  const rows = [{ ...needItem, type: 'GROUP_GRANT' as const }]
+  const settled = new Set<string>()
+  const snapshots = new Map()
+  let mismatch: ReturnType<typeof readCrossCheck> = null
+  try {
+    await submitManagerNeedSelection(rows, decision, managerId, settled, vi.fn(), undefined, undefined, snapshots)
+  } catch (error) {
+    mismatch = readCrossCheck(error)
+  }
+  expect(mismatch).toHaveLength(1)
+  await submitManagerNeedSelection(
+    rows,
+    { ...decision, confirmations: mismatch! },
+    managerId,
+    settled,
+    vi.fn(),
+    undefined,
+    undefined,
+    snapshots
+  )
+  expect(calls[1]).toEqual({ ...(calls[0] as object), confirmations: [{ employeeId, questionCode: '1.2-08' }] })
+})
+
 it('uses the group line route with all pending beneficiaries assigned to the current manager', async () => {
   const line = {
     employee: person,
@@ -238,21 +361,28 @@ it('does not repeat confirmed decisions after a later request fails', async () =
   let rejectSecond = true
   const calls = vi.fn()
   server.use(
-    http.post('*/api/v1/access-requests/:id/need-decision', async ({ params }) => {
-      calls(params.id)
+    http.post('*/api/v1/access-requests/:id/need-decision', async ({ params, request }) => {
+      calls(params.id, await request.json())
       if (params.id === otherId && rejectSecond)
         return HttpResponse.json({ error: { code: 'ACCESS_REQUEST.STEP_NOT_PENDING' } }, { status: 409 })
       return HttpResponse.json({ success: true, data: { request: { ...managerRequest, id: params.id } } })
     })
   )
   const settled = new Set<string>()
+  const viewed = { [needItem.stepId]: 'analysis-a', [second.stepId]: 'analysis-b' }
   await expect(
-    submitManagerNeedSelection([needItem, second], decision, managerId, settled, vi.fn())
+    submitManagerNeedSelection([needItem, second], decision, managerId, settled, vi.fn(), undefined, viewed)
   ).rejects.toBeDefined()
   rejectSecond = false
-  expect(await submitManagerNeedSelection([needItem, second], decision, managerId, settled, vi.fn())).toBe(true)
+  expect(
+    await submitManagerNeedSelection([needItem, second], decision, managerId, settled, vi.fn(), undefined, viewed)
+  ).toBe(true)
   expect(calls.mock.calls.filter(([id]) => id === requestId)).toHaveLength(1)
   expect(calls.mock.calls.filter(([id]) => id === otherId)).toHaveLength(2)
+  expect(calls.mock.calls.filter(([id]) => id === otherId).map(([, body]) => body)).toEqual([
+    { ...decision, analysisId: 'analysis-b' },
+    { ...decision, analysisId: 'analysis-b' }
+  ])
 })
 
 it('stops the batch when a write has no confirmed request result', async () => {

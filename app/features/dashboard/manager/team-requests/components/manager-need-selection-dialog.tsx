@@ -2,6 +2,7 @@ import { NEED_RESULT_REASON } from '../enums/decision-analysis'
 import { ManagerCrossCheck } from './manager-cross-check'
 import { readCrossCheck, type CrossCheckMismatch } from '../hooks/need-cross-check'
 import type { NeedSelectionBody } from '../hooks/submit-manager-need-selection'
+import type { LineNeedDecisionBodyDto } from '~/shared/api/generated/model/group-requests'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getNeedDecisionListQueryKey } from '~/shared/api/generated/operations/need-decisions/need-decision-list'
@@ -25,10 +26,14 @@ import {
 export function ManagerNeedSelectionDialog({
   rows,
   employeeId,
+  ticketAnalysis,
+  requestAnalyses,
   onClose
 }: {
   rows: readonly NeedQueueItem[]
   employeeId?: string
+  ticketAnalysis?: { ticketId: string; analysisId: string }
+  requestAnalyses?: Readonly<Record<string, string | null>>
   onClose: () => void
 }) {
   const { t: translate } = useTranslation('manager')
@@ -38,12 +43,20 @@ export function ManagerNeedSelectionDialog({
   const [mismatches, setMismatches] = useState<CrossCheckMismatch[] | null>(null)
   const [submitted, setSubmitted] = useState<NeedSelectionBody | null>(null)
   const settled = useRef(new Set<string>())
+  const groupBodies = useRef(new Map<string, LineNeedDecisionBodyDto>())
   const checklist = usePolicyChecklist(POLICY_STEP.NEED_REVIEW)
   const noReason = useChecklistNoReason(checklist)
   const action = useManagerAction({
     mutationFn: (body: NeedSelectionBody) =>
-      submitManagerNeedSelection(rows, body, employeeId, settled.current, (result) =>
-        setResults((previous) => ({ ...previous, [result.requestId]: result }))
+      submitManagerNeedSelection(
+        rows,
+        body,
+        employeeId,
+        settled.current,
+        (result) => setResults((previous) => ({ ...previous, [result.requestId]: result })),
+        ticketAnalysis,
+        requestAnalyses,
+        groupBodies.current
       ),
     invalidate: [getNeedDecisionListQueryKey()],
     validateSuccess: (complete) => complete,
@@ -115,6 +128,7 @@ export function ManagerNeedSelectionDialog({
             checklist: checklist.body,
             ...(choice.decision !== NEED_DECISION.APPROVE ? { reason } : {})
           }
+          groupBodies.current.clear()
           setSubmitted(body)
           action.mutate(body)
         }}

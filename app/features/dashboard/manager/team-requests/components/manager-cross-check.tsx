@@ -35,11 +35,17 @@ export function ManagerCrossCheck({
           >
             <p className='text-sm'>
               {translate('crossCheck.details', {
-                plan: item.heldPlanName ?? translate('notReported'),
+                plan: item.heldPlans?.length
+                  ? item.heldPlans.map((plan) => plan.planName).join(', ')
+                  : (item.heldPlanName ?? translate('notReported')),
                 group: item.groupName ?? translate('notReported'),
                 question: item.questionCode
               })}
             </p>
+            {item.requestName && <p className='text-sm font-medium'>{item.requestName}</p>}
+            {!item.requestName && !item.personName && (item.employeeId || item.requestId) && (
+              <p className='text-sm font-medium [overflow-wrap:anywhere]'>{item.employeeId ?? item.requestId}</p>
+            )}
             {item.personName && <p className='text-sm font-medium'>{item.personName}</p>}
             <label className='flex min-h-11 items-center gap-2 text-sm'>
               <input

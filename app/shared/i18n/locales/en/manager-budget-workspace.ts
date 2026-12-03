@@ -38,6 +38,8 @@ export const managerBudgetWorkspace = {
     forecast: 'Year-end forecast',
     priceIncrease: 'Known price increases'
   },
+  pendingYearNote:
+    'Pending spend at the snapshot includes requests still awaiting approval from the previous year in the current year at their last budget check amount; this may be lower than the full-year cost after repricing.',
   pace: 'Spending pace',
   explanation: 'Department explanation',
   explain: 'Add explanation',

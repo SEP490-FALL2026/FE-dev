@@ -58,6 +58,7 @@ export function ManagerGroupDecisions({
   const [individual, setIndividual] = useState(false)
   const [common, setCommon] = useState<ManagerDecisionChoice>({ decision: '', reason: '' })
   const [choices, setChoices] = useState<Record<string, ManagerDecisionChoice>>({})
+  const [analysisIds, setAnalysisIds] = useState<Record<string, string | null>>({})
   const choiceFor = (personId: string) => (individual ? (choices[personId] ?? { decision: '', reason: '' }) : common)
   const confirmationCurrent =
     !!confirmation &&
@@ -119,7 +120,8 @@ export function ManagerGroupDecisions({
                 ...(needsReason ? { reason } : {})
               })
             }
-            setConfirmation({ lines: decisions, checklist: checklist.body })
+            const analysisId = pending.length === 1 ? analysisIds[pending[0].employee.employeeId] : null
+            setConfirmation({ lines: decisions, checklist: checklist.body, ...(analysisId ? { analysisId } : {}) })
           }}
         >
           <fieldset disabled={action.blocked || !requestPending} className='space-y-4'>
@@ -160,7 +162,17 @@ export function ManagerGroupDecisions({
                   <ManagerStatus value={line.state} />
                 </div>
                 {pending.includes(line) && requestPending && (
-                  <ManagerDecisionAnalysis id={id} employeeId={line.employee.employeeId} />
+                  <ManagerDecisionAnalysis
+                    id={id}
+                    employeeId={line.employee.employeeId}
+                    onAnalysisId={(analysisId) =>
+                      setAnalysisIds((previous) =>
+                        previous[line.employee.employeeId] === analysisId
+                          ? previous
+                          : { ...previous, [line.employee.employeeId]: analysisId }
+                      )
+                    }
+                  />
                 )}
                 {individual && pending.includes(line) && (
                   <ManagerDecisionFields
