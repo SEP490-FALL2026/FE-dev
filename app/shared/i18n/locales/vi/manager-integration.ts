@@ -19,6 +19,8 @@ export const managerIntegration = {
   noNeed: 'Không có yêu cầu chờ bạn duyệt',
   requester: 'Người gửi',
   people: '{{number}} người',
+  people_one: '{{number}} người',
+  people_other: '{{number}} người',
   dueOn: 'Hạn xử lý',
   sharing: 'Điều khoản chia sẻ tài khoản',
   sharingValues: { ALLOWED: 'Cho phép chia sẻ', NOT_ALLOWED: 'Không cho phép chia sẻ' },

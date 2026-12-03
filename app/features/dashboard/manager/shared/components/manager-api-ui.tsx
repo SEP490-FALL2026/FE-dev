@@ -24,7 +24,15 @@ const InvalidFields = createContext<readonly string[]>([])
 export function ManagerFormErrors({ fields, children }: { fields: readonly string[]; children: ReactNode }) {
   return <InvalidFields value={fields}>{children}</InvalidFields>
 }
-export function ManagerField({ label, children }: { label: string; children: ReactNode }) {
+export function ManagerField({
+  label,
+  children,
+  reserveError = true
+}: {
+  label: string
+  children: ReactNode
+  reserveError?: boolean
+}) {
   const fields = useContext(InvalidFields)
   const id = useId()
   const { t: translate } = useTranslation('manager')
@@ -38,9 +46,11 @@ export function ManagerField({ label, children }: { label: string; children: Rea
       {input
         ? cloneElement(input, { 'aria-invalid': invalid || undefined, 'aria-describedby': invalid ? id : undefined })
         : children}
-      <span id={id} className='min-h-5 text-xs text-danger'>
-        {invalid ? translate('validation') : null}
-      </span>
+      {(reserveError || invalid) && (
+        <span id={id} className='min-h-5 text-xs text-danger'>
+          {invalid ? translate('validation') : null}
+        </span>
+      )}
     </label>
   )
 }

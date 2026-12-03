@@ -1,4 +1,5 @@
 import { ManagerTicketNeedDecision } from '../components/manager-ticket-need-decision'
+import { ManagerTicketProgress } from '../components/manager-ticket-progress'
 import { useQueries } from '@tanstack/react-query'
 import { ArrowLeft, Boxes, Building2, Calendar, UserRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -45,10 +46,6 @@ export function ManagerTicketDetail({
     requests.every((request) => request && request.businessReason === requests[0]?.businessReason)
       ? requests[0]?.businessReason
       : undefined
-  const applicationNames = items
-    .map((item, index) => requests[index]?.plan?.applicationName ?? item.plan.name)
-    .join(', ')
-  const planNames = items.map((item) => item.plan.name).join(', ')
   return (
     <div className='space-y-6'>
       <header className='flex items-start gap-3'>
@@ -56,17 +53,35 @@ export function ManagerTicketDetail({
           <ArrowLeft aria-hidden strokeWidth={1.5} className='size-4' />
         </ManagerButton>
         <div className='min-w-0 flex-1 space-y-1'>
-          <h1 className='truncate text-xl font-semibold sm:text-2xl' title={applicationNames}>
-            {applicationNames}
-          </h1>
-          <p className='truncate text-sm text-muted-foreground' title={planNames}>
-            {planNames}
-          </p>
+          <h1 className='text-xl font-semibold sm:text-2xl'>{flow('ticket.title')}</h1>
+          {ticket && (
+            <ul className='flex flex-wrap gap-2 pt-2'>
+              {items.map((item, index) => (
+                <li key={item.requestId} className='min-w-0 rounded-lg border border-border bg-surface px-3 py-2'>
+                  <span className='block break-words text-sm font-semibold'>
+                    {requests[index]?.plan?.applicationName ?? item.plan.name}
+                  </span>
+                  {requests[index]?.plan?.applicationName && (
+                    <span className='block break-words text-xs text-muted-foreground'>{item.plan.name}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </header>
       <ManagerQueryState query={query} empty={!ticket} />
       {ticket && (
         <>
+          <ManagerTicketProgress
+            ticket={ticket}
+            requests={requests}
+            loading={details.some((detail) => detail.isPending || detail.isFetching)}
+            incomplete={requests.some((request) => !request)}
+            onRetryDetails={() => {
+              for (const detail of details) void detail.refetch()
+            }}
+          />
           <ManagerSection title={t('requestDetail.requestInfo')}>
             {items.map((item, index) => {
               const request = requests[index]
@@ -164,17 +179,7 @@ export function ManagerTicketDetail({
             </details>
           </ManagerSection>
           {canDecide && ticket.requester.employeeId !== employeeId && (
-            <ManagerTicketNeedDecision
-              key={ticket.id}
-              id={ticket.id}
-              employeeId={employeeId}
-              itemLabels={Object.fromEntries(
-                items.map((item) => [
-                  item.requestId,
-                  `${item.plan.name} · ${t('analysis.item', { id: item.position })}`
-                ])
-              )}
-            />
+            <ManagerTicketNeedDecision key={ticket.id} id={ticket.id} employeeId={employeeId} />
           )}
         </>
       )}

@@ -1,4 +1,3 @@
-import { ManagerDecisionAnalysis } from './manager-decision-analysis'
 import { getAccessRequestTimingsGetQueryKey } from '~/shared/api/generated/operations/access-requests/access-request-timings-get'
 import { getNeedDecisionListQueryKey } from '~/shared/api/generated/operations/need-decisions/need-decision-list'
 import { getDecisionAnalysisListQueryKey } from '~/shared/api/generated/operations/ai-assist/decision-analysis-list'
@@ -46,7 +45,6 @@ export function ManagerNeedForm({ id }: { id: string }) {
   const { t: translate } = useTranslation('manager')
   const [decision, setDecision] = useState<NeedDecision>(NEED_DECISION.APPROVE)
   const [reason, setReason] = useState('')
-  const [analysisId, setAnalysisId] = useState<string | null>(null)
   const [confirmation, setConfirmation] = useState<NeedDecisionBodyDto | null>(null)
   const [mismatches, setMismatches] = useState<CrossCheckMismatch[] | null>(null)
   const checklist = usePolicyChecklist(POLICY_STEP.NEED_REVIEW)
@@ -94,13 +92,11 @@ export function ManagerNeedForm({ id }: { id: string }) {
           setConfirmation({
             decision: effectiveDecision,
             checklist: checklist.body,
-            ...(analysisId ? { analysisId } : {}),
             ...(needsReason ? { reason: reasonText } : {})
           })
         }}
       >
         <fieldset disabled={action.blocked} className='space-y-4'>
-          <ManagerDecisionAnalysis id={id} onAnalysisId={setAnalysisId} />
           <PolicyChecklist checklist={checklist} disabled={action.blocked} />
           <div className='grid gap-2 @min-[36rem]:grid-cols-3'>
             {decisionOptions.map((option) => {

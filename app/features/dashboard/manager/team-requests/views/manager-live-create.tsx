@@ -74,7 +74,7 @@ export function ManagerLiveCreate({ onOpen }: { onOpen: (id: string) => void }) 
               setPending(bodies)
             }}
           >
-            <fieldset disabled={locked} className='min-w-0 space-y-6'>
+            <fieldset disabled={locked} className='min-w-0 space-y-5'>
               <div className='space-y-4'>
                 {rows.map((row, index) => (
                   <ManagerGroupSoftwareItem
@@ -94,7 +94,7 @@ export function ManagerLiveCreate({ onOpen }: { onOpen: (id: string) => void }) 
                   </p>
                 )}
               </div>
-              <div className='space-y-4 border-t border-border/50 pt-5'>
+              <div className='space-y-3 border-t border-border/50 pt-4'>
                 <h3 className='section-accent text-sm font-semibold'>{translate('ui.create.peopleStep')}</h3>
                 <ManagerPeoplePicker
                   value={people}
@@ -105,7 +105,7 @@ export function ManagerLiveCreate({ onOpen }: { onOpen: (id: string) => void }) 
                   invalid={action.fields.some((field) => field.startsWith('lines.'))}
                 />
               </div>
-              <div className='space-y-4 border-t border-border/50 pt-5'>
+              <div className='space-y-3 border-t border-border/50 pt-4'>
                 <h3 className='section-accent text-sm font-semibold'>{translate('ui.create.reasonStep')}</h3>
                 <ManagerField label={translate('reason')}>
                   <textarea

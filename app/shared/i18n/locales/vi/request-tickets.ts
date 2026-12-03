@@ -57,6 +57,8 @@ export const requestTickets = {
   department: 'Phòng ban',
   status: { IN_PROGRESS: 'Đang xử lý', DONE: 'Đã hoàn tất' },
   selected: 'Đã chọn {{count}} mục',
+  selected_one: 'Đã chọn {{count}} mục',
+  selected_other: 'Đã chọn {{count}} mục',
   noAssigned: 'Hiện không có mục nào đang giao cho bạn ở bước quyết định này.',
   select: 'Chọn mục {{position}}',
   decision: 'Quyết định cho các mục đã chọn',

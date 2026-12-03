@@ -76,6 +76,8 @@ export const requestFlow = {
   baselineRows: 'Hiển thị {{count}} / {{total}} dòng thuê bao và gói',
   awaitingItAdmin: 'Đang chờ Super Admin phân công IT Admin phụ trách.',
   monthsValue: '{{count}} tháng',
+  monthsValue_one: '{{count}} tháng',
+  monthsValue_other: '{{count}} tháng',
   termRefusal: {
     TERM_REQUIRED: 'Vui lòng nhập thời gian sử dụng (số tháng).',
     TERM_MONTHS_OUT_OF_RANGE:
@@ -125,7 +127,7 @@ export const requestFlow = {
   supplement: 'Lý do thay đổi',
   dropMembers: 'Bỏ người khỏi yêu cầu',
   stage: 'Tiến độ duyệt chi',
-  WITHIN_BASE: 'Trong số cơ sở',
+  WITHIN_BASE: 'Trong ngân sách cơ sở',
   USES_RESERVE: 'Cần xác nhận dùng dự phòng',
   BLOCKED: 'Chưa thể trình',
   OVER_RESERVE: 'Vượt dự phòng còn lại',

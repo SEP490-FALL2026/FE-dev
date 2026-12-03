@@ -57,6 +57,8 @@ export const requestTickets = {
   department: 'Department',
   status: { IN_PROGRESS: 'In progress', DONE: 'Completed' },
   selected: '{{count}} items selected',
+  selected_one: '{{count}} item selected',
+  selected_other: '{{count}} items selected',
   noAssigned: 'There are no items currently assigned to you for this decision.',
   select: 'Select item {{position}}',
   decision: 'Decision for selected items',

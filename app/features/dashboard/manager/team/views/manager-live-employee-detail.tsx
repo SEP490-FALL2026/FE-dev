@@ -160,27 +160,19 @@ export function ManagerLiveEmployeeDetail({ departmentId, id, onBack, onSelectTa
 
               <div className='border-b border-border/40 pb-3'>
                 <dt className='text-xs text-muted-foreground'>{translate('employeeDetail.employmentType')}</dt>
-                <dd className='mt-1 text-sm font-medium text-foreground'>
-                  {deptMember?.status ? <ManagerStatus value={deptMember.status} /> : translate('profile.notAssigned')}
-                </dd>
+                <dd className='mt-1 text-sm font-medium text-foreground'>{translate('notReported')}</dd>
               </div>
 
               <div className='border-b border-border/40 pb-3'>
-                <dt className='text-xs text-muted-foreground'>{translate('employeeDetail.hireDate')}</dt>
+                <dt className='text-xs text-muted-foreground'>{translate('employeeDetail.memberSince')}</dt>
                 <dd className='mt-1 font-mono text-sm font-medium tabular-nums text-foreground'>
-                  {formatDate(deptMember?.memberSince ?? '')}
+                  {deptMember?.memberSince ? formatDate(deptMember.memberSince) : translate('notReported')}
                 </dd>
               </div>
 
               <div className='border-b border-border/40 pb-3'>
                 <dt className='text-xs text-muted-foreground'>{translate('employeeDetail.account')}</dt>
-                <dd className='mt-1 text-sm font-medium text-foreground'>
-                  {deptMember?.status ? (
-                    <ManagerStatus value={deptMember.status} />
-                  ) : (
-                    translate('employeeDetail.noAccount')
-                  )}
-                </dd>
+                <dd className='mt-1 text-sm font-medium text-foreground'>{translate('notReported')}</dd>
               </div>
             </dl>
           </ManagerSection>
@@ -188,7 +180,7 @@ export function ManagerLiveEmployeeDetail({ departmentId, id, onBack, onSelectTa
           {/* Department Placement History */}
           <ManagerSection>
             <h3 className='section-accent border-b border-border/50 pb-3 text-sm font-bold text-foreground'>
-              {translate('employeeDetail.history')}
+              {translate('employeeDetail.currentDepartment')}
             </h3>
             <ul className='mt-4 divide-y divide-border/50 text-sm'>
               <li className='flex items-center justify-between py-3'>

@@ -78,6 +78,8 @@ export const requestFlow = {
   baselineRows: 'Showing {{count}} / {{total}} subscription and plan rows',
   awaitingItAdmin: 'Waiting for Super Admin to assign an IT Admin in charge.',
   monthsValue: '{{count}} months',
+  monthsValue_one: '{{count}} month',
+  monthsValue_other: '{{count}} months',
   termRefusal: {
     TERM_REQUIRED: 'Enter the term of use in months.',
     TERM_MONTHS_OUT_OF_RANGE:

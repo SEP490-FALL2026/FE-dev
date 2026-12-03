@@ -19,6 +19,8 @@ export const managerIntegration = {
   noNeed: 'No requests awaiting your decision',
   requester: 'Requester',
   people: '{{number}} people',
+  people_one: '{{number}} person',
+  people_other: '{{number}} people',
   dueOn: 'Due date',
   sharing: 'Account sharing policy',
   sharingValues: { ALLOWED: 'Sharing allowed', NOT_ALLOWED: 'Sharing not allowed' },

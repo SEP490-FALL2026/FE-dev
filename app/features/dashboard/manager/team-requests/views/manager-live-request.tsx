@@ -97,13 +97,7 @@ export function ManagerLiveRequest({
       {request && <ManagerRequestTimings id={id} state={request.state} />}
 
       {request && (
-        <div
-          className={
-            request.type === REQUEST_TYPE.GROUP_GRANT || !canDecide
-              ? 'space-y-6'
-              : 'grid items-start gap-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(20rem,0.9fr)]'
-          }
-        >
+        <div className='space-y-6'>
           {/* Left Column: Request Details Card */}
           <ManagerSection title={translate('requestDetail.requestInfo')}>
             {/* Financial & Scope Metrics Strip */}

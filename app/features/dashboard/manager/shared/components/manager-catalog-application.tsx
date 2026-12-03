@@ -14,16 +14,18 @@ export type CatalogKind = '' | (typeof CATALOG_KIND)[keyof typeof CATALOG_KIND]
 export function ManagerCatalogKind({
   value,
   onChange,
-  disabled
+  disabled,
+  compact = false
 }: {
   value: CatalogKind
   onChange: (value: CatalogKind) => void
   disabled: boolean
+  compact?: boolean
 }) {
   const { t: translate } = useTranslation('employee')
   const { t: manager } = useTranslation('manager')
   return (
-    <ManagerField label={translate('catalog.kind')}>
+    <ManagerField label={translate('catalog.kind')} reserveError={!compact}>
       <ManagerSelect
         aria-label={translate('catalog.kind')}
         value={value}

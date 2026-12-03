@@ -48,14 +48,14 @@ export function ManagerCatalogPicker({
     )
   }, [plan, details, application?.value, onChange])
   return (
-    <section aria-label={translate('catalog.selection')} className='space-y-4'>
+    <section aria-label={translate('catalog.selection')} className={heading ? 'space-y-3' : 'space-y-4'}>
       <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
         {heading}
         <div className='w-full sm:ml-auto sm:w-64 sm:shrink-0'>
-          <ManagerCatalogKind value={kind} onChange={setKind} disabled={disabled} />
+          <ManagerCatalogKind value={kind} onChange={setKind} disabled={disabled} compact={!!heading} />
         </div>
       </div>
-      <div className='grid items-start gap-x-5 sm:grid-cols-2'>
+      <div className='grid items-start gap-x-5 gap-y-3 sm:grid-cols-2'>
         <ManagerCatalogApplication
           key={kind}
           kind={kind}
