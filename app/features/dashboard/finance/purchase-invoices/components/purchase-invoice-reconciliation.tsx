@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePurchaseInvoiceReconciliationGet } from '~/shared/api/generated/operations/purchase-invoices/purchase-invoice-reconciliation-get'
+import { InvoiceReconciliationResponseDtoDataReconciliationBasis as BASIS } from '~/shared/api/generated/model/purchase-invoices/invoiceReconciliationResponseDtoDataReconciliationBasis'
 import type { InvoiceReconciliationResponseDtoDataReconciliationRowsItem } from '~/shared/api/generated/model/purchase-invoices/invoiceReconciliationResponseDtoDataReconciliationRowsItem'
 import { Dialog } from '../../../dashboard-ui'
 import { FinanceButton, FinanceQueryState, FinanceSection } from '../../shared/components/finance-ui'
@@ -12,7 +13,8 @@ export function PurchaseInvoiceReconciliation({ id }: { id: string }) {
   const { t: translate, i18n } = useTranslation('financePurchases')
   const [open, setOpen] = useState(false)
   const query = usePurchaseInvoiceReconciliationGet(id, { query: { enabled: open, retry: false } })
-  const rows = query.data?.data?.reconciliation.rows
+  const reconciliation = query.data?.data?.reconciliation
+  const rows = reconciliation?.rows
   const showFile = rows?.some((row) => row.file !== null) ?? false
   const valueText = (value: ReconciliationValue) => {
     if (value === null) return translate('reconciliation.unavailable')
@@ -35,6 +37,9 @@ export function PurchaseInvoiceReconciliation({ id }: { id: string }) {
           <FinanceQueryState query={query}>
             {rows?.length ? (
               <>
+                {reconciliation?.basis === BASIS.AT_CONFIRMATION && (
+                  <p className='text-sm text-muted-foreground'>{translate('reconciliation.atConfirmation')}</p>
+                )}
                 <div className='divide-y divide-border/70 rounded-lg border border-border/70 bg-surface md:hidden'>
                   {rows.map((row) => (
                     <section key={row.field} className='space-y-3 p-4'>

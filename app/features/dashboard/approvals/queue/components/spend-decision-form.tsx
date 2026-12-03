@@ -47,7 +47,8 @@ export function SpendDecisionForm({
   ready,
   blocked,
   analysisId,
-  onSingleSuccess
+  onSingleSuccess,
+  onGroupSuccess
 }: {
   approval: SpendApproval
   isGroup: boolean
@@ -56,6 +57,7 @@ export function SpendDecisionForm({
   blocked: boolean
   analysisId?: string | null
   onSingleSuccess?: () => void | Promise<void>
+  onGroupSuccess?: () => void
 }) {
   const { t: translate } = useTranslation('approvalsSpend')
   const { t: translateChecklist } = useTranslation('approvals')
@@ -190,6 +192,7 @@ export function SpendDecisionForm({
         },
         onSuccess: () => {
           setCrossCheck(null)
+          onGroupSuccess?.()
         },
         onError: (error) => {
           const mismatches = readSpendCrossCheck(error)

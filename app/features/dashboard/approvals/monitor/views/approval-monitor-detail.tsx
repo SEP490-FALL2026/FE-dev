@@ -10,6 +10,7 @@ import { useRequestTermText } from '../../shared/hooks/use-request-term-text'
 import { requestTerm } from '~/entities/request/request-term'
 import { RequestProgressPanel } from '~/entities/request/components/request-progress-panel'
 import { RequestHistoryDisclosure } from '~/entities/request/components/request-history-disclosure'
+import { useBudgetCostCenterLabel } from '~/entities/budget/hooks/use-budget-cost-center-label'
 import { ApprovalsQueryState } from '../../shared/components/approvals-query-state'
 import {
   ApprovalsButton,
@@ -52,6 +53,7 @@ function MonitorDetailContent({ requestId }: { requestId: string }) {
   const checkOutcome = budgetCheck.data?.data?.budgetCheck?.outcome
   const data = query.data?.data
   const request = data && 'request' in data ? data.request : undefined
+  const costCenter = useBudgetCostCenterLabel(request?.costCenter, request?.budgetYear)
   const status = isAxiosError(query.error) ? query.error.response?.status : undefined
   if (query.isError && (status === 403 || status === 404))
     return (
@@ -118,7 +120,7 @@ function MonitorDetailContent({ requestId }: { requestId: string }) {
                 { label: translate('requester'), value: request.requester.fullName },
                 { label: translate('beneficiary'), value: request.beneficiary?.fullName ?? translate('unavailable') },
                 { label: translate('monitor.department'), value: request.department.name },
-                { label: translate('costCenter'), value: request.costCenter?.code ?? translate('unavailable') },
+                { label: translate('costCenter'), value: costCenter ?? translate('unavailable') },
                 {
                   label: translate('term'),
                   value: termText(

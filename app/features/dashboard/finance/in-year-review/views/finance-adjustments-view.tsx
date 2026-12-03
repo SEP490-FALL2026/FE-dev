@@ -1,11 +1,15 @@
 import { CalendarClock } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BudgetAdjustmentListState } from '~/shared/api/generated/model/budget-adjustments'
+import {
+  BudgetAdjustmentListState,
+  type AdjustmentListResponseDtoDataItemsItem
+} from '~/shared/api/generated/model/budget-adjustments'
 import { useBudgetAdjustmentList } from '~/shared/api/generated/operations/budget-adjustments'
 import { useBudgetCycleGet } from '~/shared/api/generated/operations/budget-cycles'
 import {
   FinanceButton,
+  FinanceDrawer,
   FinanceEmpty,
   FinanceField,
   FinancePage,
@@ -24,6 +28,8 @@ import { AdjustmentCreateDialog } from '../components/adjustment-create-dialog'
 import { CostCenterPicker } from '../components/cost-center-picker'
 
 const validYear = (value: string) => /^\d{4}$/.test(value) && Number(value) >= 2000 && Number(value) <= 2100
+const costCenterLabel = (costCenter: { code: string; name: string } | null) =>
+  costCenter ? `${costCenter.code} · ${costCenter.name}` : '—'
 
 export function FinanceAdjustmentsView() {
   const { t: translate, i18n } = useTranslation('financeReview')
@@ -31,6 +37,7 @@ export function FinanceAdjustmentsView() {
   const [state, setState] = useState<BudgetAdjustmentListState | ''>('')
   const [costCenterId, setCostCenterId] = useState('')
   const [creating, setCreating] = useState(false)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
   const query = useBudgetAdjustmentList({
     page,
     pageSize,
@@ -39,12 +46,11 @@ export function FinanceAdjustmentsView() {
     ...(costCenterId ? { costCenterId } : {})
   })
   const result = query.data?.data
+  const selected = result?.items.find((adjustment) => adjustment.id === selectedId)
   // An adjustment is only taken once the cycle of the year is locked (after the submission deadline).
   const cycleYear = validYear(year) ? Number(year) : new Date().getFullYear()
   const cycle = useBudgetCycleGet(cycleYear, { query: { retry: false } }).data?.data
   const cycleOpen = cycle?.status === 'DRAFT' || cycle?.status === 'OPEN'
-  const costCenterLabel = (costCenter: { code: string; name: string } | null) =>
-    costCenter ? `${costCenter.code} · ${costCenter.name}` : '—'
 
   return (
     <FinancePage
@@ -140,59 +146,29 @@ export function FinanceAdjustmentsView() {
             <FinanceTable
               items={result?.items ?? []}
               rowKey={(adjustment) => adjustment.id}
+              onOpen={(adjustment) => setSelectedId(adjustment.id)}
               columns={[
-                {
-                  key: 'year',
-                  label: translate('year'),
-                  numeric: true,
-                  align: 'center',
-                  render: (adjustment) => adjustment.year
-                },
                 {
                   key: 'kind',
                   label: translate('adjustments.kind'),
                   render: (adjustment) => (
                     <div>
-                      <div>{translate(`adjustments.kinds.${adjustment.kind}`)}</div>
-                      {adjustment.transferReason && (
-                        <div className='text-xs text-muted-foreground'>
-                          {translate(`adjustments.transferReasons.${adjustment.transferReason}`)}
-                        </div>
-                      )}
+                      <div className='font-medium'>{translate(`adjustments.kinds.${adjustment.kind}`)}</div>
+                      <div className='text-xs text-muted-foreground'>{adjustment.year}</div>
                     </div>
                   )
                 },
                 {
-                  key: 'from',
-                  label: translate('adjustments.from'),
-                  render: (adjustment) => costCenterLabel(adjustment.from)
-                },
-                {
-                  key: 'to',
-                  label: translate('adjustments.to'),
-                  render: (adjustment) => costCenterLabel(adjustment.to)
+                  key: 'costCenter',
+                  label: translate('costCenter'),
+                  render: ({ from, to }) =>
+                    from && to ? `${costCenterLabel(from)} → ${costCenterLabel(to)}` : costCenterLabel(from ?? to)
                 },
                 {
                   key: 'amount',
                   label: translate('amount'),
                   numeric: true,
                   render: (adjustment) => formatMoney(adjustment.amount, i18n.language)
-                },
-                {
-                  key: 'reason',
-                  label: translate('reason'),
-                  render: (adjustment) => <span title={adjustment.reason}>{adjustment.reason}</span>
-                },
-                {
-                  key: 'createdBy',
-                  label: translate('adjustments.createdAt'),
-                  render: (adjustment) =>
-                    adjustment.createdBy
-                      ? translate('adjustments.createdBy', {
-                          name: adjustment.createdBy.fullName,
-                          date: adjustment.createdAt.slice(0, 10)
-                        })
-                      : adjustment.createdAt.slice(0, 10)
                 },
                 {
                   key: 'state',
@@ -203,29 +179,6 @@ export function FinanceAdjustmentsView() {
                       label={translate(`adjustments.states.${adjustment.state}`)}
                     />
                   )
-                },
-                {
-                  key: 'decision',
-                  label: translate('adjustments.decision'),
-                  render: (adjustment) =>
-                    adjustment.decidedBy ? (
-                      <div className='space-y-0.5'>
-                        <div>
-                          {translate('adjustments.decidedBy', {
-                            name: adjustment.decidedBy.fullName,
-                            date: (adjustment.decidedAt ?? '').slice(0, 10)
-                          })}
-                        </div>
-                        {adjustment.decisionReason && (
-                          <div className='text-xs text-muted-foreground'>{adjustment.decisionReason}</div>
-                        )}
-                        {adjustment.createdVersionId && (
-                          <div className='text-xs text-muted-foreground'>{translate('adjustments.createdVersion')}</div>
-                        )}
-                      </div>
-                    ) : (
-                      translate('adjustments.pending')
-                    )
                 }
               ]}
             />
@@ -233,7 +186,72 @@ export function FinanceAdjustmentsView() {
           <FinancePagination pagination={result?.pagination} onPageChange={setPage} />
         </FinanceQueryState>
       </FinanceSection>
+      {selected && <AdjustmentDetail adjustment={selected} onClose={() => setSelectedId(null)} />}
       {creating && <AdjustmentCreateDialog onClose={() => setCreating(false)} />}
     </FinancePage>
+  )
+}
+
+function AdjustmentDetail({
+  adjustment,
+  onClose
+}: {
+  adjustment: AdjustmentListResponseDtoDataItemsItem
+  onClose: () => void
+}) {
+  const { t: translate, i18n } = useTranslation('financeReview')
+  const date = adjustment.createdAt.slice(0, 10)
+  const facts = [
+    { label: translate('year'), value: adjustment.year },
+    { label: translate('adjustments.kind'), value: translate(`adjustments.kinds.${adjustment.kind}`) },
+    { label: translate('adjustments.from'), value: costCenterLabel(adjustment.from) },
+    { label: translate('adjustments.to'), value: costCenterLabel(adjustment.to) },
+    { label: translate('amount'), value: formatMoney(adjustment.amount, i18n.language) },
+    {
+      label: translate('adjustments.createdAt'),
+      value: adjustment.createdBy
+        ? translate('adjustments.createdBy', { name: adjustment.createdBy.fullName, date })
+        : date
+    }
+  ]
+  return (
+    <FinanceDrawer title={translate('adjustments.detailTitle')} onClose={onClose}>
+      <FinanceStatus value={adjustment.state} label={translate(`adjustments.states.${adjustment.state}`)} />
+      <dl className='grid grid-cols-1 gap-4 text-sm sm:grid-cols-2'>
+        {facts.map(({ label, value }) => (
+          <div key={label} className='min-w-0'>
+            <dt className='text-muted-foreground'>{label}</dt>
+            <dd className='mt-1 font-medium [overflow-wrap:anywhere]'>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <FinanceSection title={translate('reason')}>
+        <p className='text-sm whitespace-pre-wrap [overflow-wrap:anywhere]'>{adjustment.reason}</p>
+        {adjustment.transferReason && (
+          <p className='text-sm text-muted-foreground'>
+            {translate(`adjustments.transferReasons.${adjustment.transferReason}`)}
+          </p>
+        )}
+      </FinanceSection>
+      <FinanceSection title={translate('adjustments.decision')}>
+        <p className='text-sm'>
+          {adjustment.state === 'PENDING'
+            ? translate('adjustments.pending')
+            : adjustment.decidedBy
+              ? translate('adjustments.decidedBy', {
+                  name: adjustment.decidedBy.fullName,
+                  date: adjustment.decidedAt?.slice(0, 10) ?? '—'
+                })
+              : (adjustment.decidedAt?.slice(0, 10) ?? '—')}
+        </p>
+        {adjustment.decisionReason && (
+          <dl className='space-y-1 text-sm'>
+            <dt className='text-muted-foreground'>{translate('adjustments.decisionReason')}</dt>
+            <dd className='whitespace-pre-wrap [overflow-wrap:anywhere]'>{adjustment.decisionReason}</dd>
+          </dl>
+        )}
+        {adjustment.createdVersionId && <p className='text-sm'>{translate('adjustments.createdVersion')}</p>}
+      </FinanceSection>
+    </FinanceDrawer>
   )
 }

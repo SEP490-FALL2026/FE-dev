@@ -1,7 +1,7 @@
 export const finance = {
   policies: 'Thư viện chính sách',
   budgetAdjustments: 'Điều chỉnh ngân sách',
-  seatCharges: 'Chi phí seat-tháng',
+  seatCharges: 'Chi phí theo suất',
   outOfProcess: 'Chi ngoài quy trình',
   vendorTax: 'Hồ sơ thuế nhà cung cấp',
   budgetParameters: 'Tham số ngân sách',

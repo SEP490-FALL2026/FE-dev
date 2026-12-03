@@ -101,9 +101,7 @@ it('calls decisionAnalysisList with level filter, shows truncated banner, and re
   expect(await within(dialog).findByText('Similar tool already held')).toBeInTheDocument()
   expect(listCalls).toHaveBeenCalledWith({ page: 1, pageSize: 20, level: null })
   expect(
-    within(dialog).getByText(
-      'Showing only the most recent analyses. Use the queue list to view all pending requests.'
-    )
+    within(dialog).getByText('Showing only the most recent analyses. Use the queue list to view all pending requests.')
   ).toBeInTheDocument()
 
   // Filter by level
@@ -123,11 +121,9 @@ it('calls decisionAnalysisList with level filter, shows truncated banner, and re
   expect(within(dialog).getByText('Seats are available.')).toBeInTheDocument()
 })
 
-it('requests a group assessment, exposes analysisId, and submits feedback', async () => {
+it('requests a group assessment, exposes analysisId, and submits feedback for its fact', async () => {
   const onAnalysisIdChange = vi.fn()
-  mount(
-    <SpendDecisionAnalysis id='group-request' employeeId='employee-1' onAnalysisIdChange={onAnalysisIdChange} />
-  )
+  mount(<SpendDecisionAnalysis id='group-request' employeeId='employee-1' onAnalysisIdChange={onAnalysisIdChange} />)
   expect(reads).not.toHaveBeenCalled()
   fireEvent.click(screen.getByRole('button', { name: 'Run assessment' }))
   await waitFor(() => expect(reads).toHaveBeenCalledExactlyOnceWith('group-request', 'employee-1'))
@@ -140,6 +136,7 @@ it('requests a group assessment, exposes analysisId, and submits feedback', asyn
   fireEvent.click(screen.getByRole('button', { name: 'Send feedback' }))
   await waitFor(() =>
     expect(feedbackCalls).toHaveBeenCalledExactlyOnceWith('group-request', 'employee-1', {
+      factCode: 'STOCK_FREE',
       verdict: 'USEFUL',
       note: 'Clear summary'
     })

@@ -102,13 +102,17 @@ export const financeReview = {
   },
   seats: {
     title: 'Cost by seat',
-    description:
-      'Seat-months of a finished month, one line per seat and department that held it, and the shared pool line of each subscription.',
+    description: 'Review seat charges and shared pool costs by month.',
     chooseMonth: 'Choose a year and a month to see the seat-months.',
-    empty: 'No seat-month for this month: the month has not ended, or the system has not worked it out yet.',
+    empty: 'No cost data matches the selected month and filters.',
+    noHolderCharges: 'No holder charges match these filters.',
+    seatDetail: 'Seat cost details',
+    poolDetail: 'Shared pool cost details',
+    poolBreakdown: 'Shared pool cost breakdown',
     subscription: 'Subscription',
     allSubscriptions: 'All subscriptions',
     employee: 'Holder',
+    employeeCode: 'Employee code',
     department: 'Department',
     days: 'Days held',
     monthlyPrice: 'Price of a month',
@@ -120,7 +124,9 @@ export const financeReview = {
     paidUnknown: 'Seats or price not known',
     invoiced: 'Invoiced',
     allocated: 'Allocated to departments',
+    allocatedShort: 'Allocated',
     unallocated: 'Unallocated — shared pool',
+    unallocatedShort: 'Unallocated',
     withoutCostCenter: 'Of which without a Cost Center',
     idleByLabel: {
       missedAdjustment: 'Missed adjustment',
@@ -135,6 +141,7 @@ export const financeReview = {
   adjustments: {
     verificationRequired: 'Check the adjustment list first',
     title: 'Budget adjustments',
+    detailTitle: 'Budget adjustment details',
     description:
       'Ask the Spending Approver to add, move, return or lower budget during the year. An adjustment can only be made once the cycle of the year is locked.',
     create: 'New adjustment',
