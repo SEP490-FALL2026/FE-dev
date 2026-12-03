@@ -12,7 +12,7 @@ import { ItField, ItFormDialog, itButtonClass, itInputClass } from '../../shared
 import { ItImportTemplateButton } from '../../shared/components/it-import-template-button'
 import { useItMutationFeedback } from '../../shared/hooks/use-it-mutation-feedback'
 import { CatalogSeatPreview } from './catalog-seat-preview'
-import { useDashboardFormat } from '../../../dashboard-ui'
+import { useItFormat as useDashboardFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 export function CatalogSeatBaseline({
   applicationId,
   applicationKind,

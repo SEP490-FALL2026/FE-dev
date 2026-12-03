@@ -1,14 +1,14 @@
 export const adminImportImpact = {
   importImpact: {
-    title: 'Ảnh hưởng của đợt nhập',
+    title: 'Dự kiến ảnh hưởng của đợt nhập',
     unplaced: 'Nhân viên mới chưa xếp phòng',
-    unplacedHelp: 'Có thể xếp phòng cho các hồ sơ này sau khi nhập.',
-    byDepartment: 'Nhân viên mới theo phòng',
-    missingHeads: 'Phòng chưa có trưởng phòng',
-    missingHeadsHelp: 'Yêu cầu từ các phòng này sẽ chờ đến khi được gán trưởng phòng.',
+    unplacedHelp: 'Bạn có thể xếp phòng cho các nhân sự này sau khi hoàn tất nhập.',
+    byDepartment: 'Nhân viên mới theo phòng ban',
+    missingHeads: 'Phòng ban chưa có trưởng phòng',
+    missingHeadsHelp: 'Các yêu cầu từ những phòng ban này sẽ tạm chờ cho đến khi có trưởng phòng.',
     reviewTitle: 'Nhân viên cần rà soát: {{count}}',
-    reviewHelp: 'Các nhân viên này đang giữ ghế nhưng không có trong tệp. Nhập dữ liệu không đánh dấu họ đã nghỉ việc.',
-    reviewShown: 'Đang hiển thị {{shown}} trong {{total}} nhân viên.',
-    seats: '{{count}} ghế đang được cấp'
+    reviewHelp: 'Các nhân viên này hiện đang được cấp bản quyền nhưng không có trong tệp. Việc nhập sẽ không tự đánh dấu họ nghỉ việc.',
+    reviewShown: 'Đang hiển thị {{shown}} / {{total}} nhân viên.',
+    seats: '{{count}} suất bản quyền đang cấp'
   }
 } as const

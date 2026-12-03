@@ -7,7 +7,7 @@ import {
 } from '~/shared/api/generated/operations/saas-issues/saas-issue-entry-list'
 import { getSaasIssueListQueryKey } from '~/shared/api/generated/operations/saas-issues/saas-issue-list'
 import { useSaasIssueAddMessage } from '~/shared/api/generated/operations/saas-issues/saas-issue-add-message'
-import { useDashboardFormat } from '../../../dashboard-ui'
+import { useItFormat as useDashboardFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 import { ItQueryState, ItEmpty } from '../../shared/components/it-query-state'
 import { ItPagination } from '../../shared/components/it-pagination'
 import { ItField, itInputClass, itButtonClass, itPrimaryClass } from '../../shared/components/it-form'

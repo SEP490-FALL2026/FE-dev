@@ -1,3 +1,4 @@
+import { ItDateInput } from '~/features/dashboard/it-admin/shared/components/it-date-input'
 import { ItChoiceSelect } from '../../shared/components/it-choice-select'
 import { useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
@@ -15,7 +16,7 @@ import { ItField, ItFormDialog, itInputClass } from '../../shared/components/it-
 import { ItQueryState, ItEmpty } from '../../shared/components/it-query-state'
 import { ItPagination } from '../../shared/components/it-pagination'
 import { useSubscriptionLineFeedback } from '../hooks/use-subscription-line-feedback'
-import { useWorkspaceFormat } from '~/shared/hooks/use-workspace-format'
+import { useItFormat as useWorkspaceFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 import { InvoiceSourceLink } from '../../shared/components/invoice-source-link'
 
 export function SeatPurchaseDialog({
@@ -190,13 +191,7 @@ export function SeatPurchaseDialog({
           </ItQueryState>
           <ItPagination page={page} pageSize={20} total={candidates.data?.length ?? 0} onChange={setPage} />
           <ItField label={t('purchasedOn')}>
-            <input
-              name='purchasedOn'
-              type='date'
-              required
-              min={subscription.startDate ?? undefined}
-              className={itInputClass}
-            />
+            <ItDateInput name='purchasedOn' required min={subscription.startDate ?? undefined} className={itInputClass} />
           </ItField>
           <ItChoiceSelect
             label={t('purchaseMode')}

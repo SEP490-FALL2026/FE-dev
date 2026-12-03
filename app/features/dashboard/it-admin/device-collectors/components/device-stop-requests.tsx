@@ -8,7 +8,7 @@ import {
 import { useDeviceStopRequestComplete } from '~/shared/api/generated/operations/device-stop-requests/device-stop-request-complete'
 import { StopRequestState } from '../enums/stop-request-state'
 import { getDeviceGetQueryKey, useDeviceGet } from '~/shared/api/generated/operations/devices/device-get'
-import { useWorkspaceFormat } from '~/shared/hooks/use-workspace-format'
+import { useItFormat as useWorkspaceFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 import { ItQueryState, ItEmpty } from '../../shared/components/it-query-state'
 import { ItPagination } from '../../shared/components/it-pagination'
 import { ItChoiceSelect } from '../../shared/components/it-choice-select'

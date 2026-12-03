@@ -27,6 +27,10 @@ function localDateBoundaryIso(value: string, addDays = 0): string {
 
 export function SuperAdminAuditView() {
   const { t: translate } = useTranslation('admin')
+  const { t: translateAccounts } = useTranslation('adminAccounts')
+  const resourceTypes = translate('audit.resourceTypes', { returnObjects: true }) as Record<string, string>
+  const actorKinds = translate('audit.actorKinds', { returnObjects: true }) as Record<string, string>
+  const roleLabels = translateAccounts('roles', { returnObjects: true }) as Record<string, string>
   const { formatDateTime } = useDashboardFormat()
   const [searchParams, setSearchParams] = useSearchParams()
   const deepLinkedTaskId = searchParams.get('taskId')
@@ -287,7 +291,9 @@ export function SuperAdminAuditView() {
                         <p className='font-mono text-xs text-muted-foreground'>{eventItem.action}</p>
                       </td>
                       <td className='px-4 py-3 text-left'>
-                        <p className='font-medium text-foreground'>{eventItem.resourceType}</p>
+                        <p className='font-medium text-foreground'>
+                          {resourceTypes[eventItem.resourceType] ?? eventItem.resourceType}
+                        </p>
                         <p
                           className='max-w-48 truncate font-mono text-xs tabular-nums text-muted-foreground'
                           title={eventItem.resourceId}
@@ -296,7 +302,11 @@ export function SuperAdminAuditView() {
                         </p>
                       </td>
                       <td className='px-4 py-3 text-left'>
-                        <p className='text-foreground'>{eventItem.actorRoles.join(', ') || eventItem.actorKind}</p>
+                        <p className='text-foreground'>
+                          {eventItem.actorRoles.length > 0
+                            ? eventItem.actorRoles.map((role) => roleLabels[role] ?? role).join(', ')
+                            : (actorKinds[eventItem.actorKind] ?? eventItem.actorKind)}
+                        </p>
                         {eventItem.actorAppUserId && (
                           <p
                             className='max-w-40 truncate font-mono text-xs tabular-nums text-muted-foreground'

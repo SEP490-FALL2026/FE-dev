@@ -1,3 +1,4 @@
+import { ItDateInput } from '~/features/dashboard/it-admin/shared/components/it-date-input'
 import { useState } from 'react'
 import { ItChoiceSelect } from '../../shared/components/it-choice-select'
 import { useTranslation } from 'react-i18next'
@@ -91,10 +92,10 @@ export function WorkspaceSubscriptionCreate({
           onChange={setCommitment}
         />
         <ItField label={t('startDate')}>
-          <input name='startDate' required type='date' className={itInputClass} />
+          <ItDateInput name='startDate' required className={itInputClass} />
         </ItField>
         <ItField label={t('renewalDate')}>
-          <input name='renewalDate' required type='date' className={itInputClass} />
+          <ItDateInput name='renewalDate' required className={itInputClass} />
         </ItField>
         <ItChoiceSelect
           label={t('seatCounting')}

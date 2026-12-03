@@ -8,6 +8,8 @@ export {
 import { cloneElement, isValidElement, useId, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MoneyInput } from '~/shared/ui/money-input'
+export { ItDateInput, ItMonthInput } from './it-date-input'
+import { ItDateInput, ItMonthInput } from './it-date-input'
 
 export function ItField({
   label,
@@ -27,7 +29,9 @@ export function ItField({
   const control =
     isValidElement(children) &&
     ((typeof children.type === 'string' && ['input', 'textarea', 'select'].includes(children.type)) ||
-      children.type === MoneyInput)
+      children.type === MoneyInput ||
+      children.type === ItDateInput ||
+      children.type === ItMonthInput)
       ? (children as ReactElement<{
           id?: string
           type?: string

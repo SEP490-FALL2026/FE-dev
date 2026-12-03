@@ -14,6 +14,7 @@ export function ManagerTicketNeedDecision({ id, employeeId }: { id: string; empl
   const { t: translate } = useTranslation('manager')
   const [open, setOpen] = useState(false)
   const [selected, setSelected] = useState<string[] | null>(null)
+  const [analysisId, setAnalysisId] = useState<string | null>(null)
   const query = useQuery({
     queryKey: [...getNeedDecisionListQueryKey(), 'ticket', id],
     queryFn: async ({ signal }) => {
@@ -29,7 +30,7 @@ export function ManagerTicketNeedDecision({ id, employeeId }: { id: string; empl
   const rows = (query.data ?? []).filter((row) => selected === null || selected.includes(row.requestId))
   return (
     <section className='space-y-4'>
-      <ManagerDecisionAnalysis id={id} ticket />
+      <ManagerDecisionAnalysis id={id} ticket onAnalysisId={setAnalysisId} />
       <ManagerQueryState query={query} empty={query.isSuccess && !query.data.length} />
       {(query.data ?? []).map((row) => (
         <label key={row.requestId} className='flex min-h-11 items-center gap-2 text-sm'>
@@ -51,7 +52,12 @@ export function ManagerTicketNeedDecision({ id, employeeId }: { id: string; empl
         {translate('needSelection.open')}
       </ManagerButton>
       {open && query.data && (
-        <ManagerNeedSelectionDialog rows={rows} employeeId={employeeId} onClose={() => setOpen(false)} />
+        <ManagerNeedSelectionDialog
+          rows={rows}
+          employeeId={employeeId}
+          ticketAnalysis={analysisId ? { ticketId: id, analysisId } : undefined}
+          onClose={() => setOpen(false)}
+        />
       )}
     </section>
   )

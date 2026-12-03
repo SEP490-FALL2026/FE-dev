@@ -1,6 +1,6 @@
 import { ArrowUpRight, Building2, UserRound, UsersRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useDashboardFormat } from '../../../dashboard-ui'
+import { useItFormat as useDashboardFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 
 const cardTones = [
   { wash: 'bg-primary/10', shape: 'border-primary/20 bg-primary/10', icon: 'text-primary-ink' },

@@ -8,6 +8,7 @@ import {
   usePurchaseInvoiceGet,
   usePurchaseInvoiceReturn
 } from '~/shared/api/generated/operations/purchase-invoices'
+import { getPurchaseInvoiceReconciliationGetQueryKey } from '~/shared/api/generated/operations/purchase-invoices/purchase-invoice-reconciliation-get'
 import { useCostCenterList } from '~/shared/api/generated/operations/cost-centers'
 import { AdminFormDialog } from '~/shared/ui/form-dialog'
 import {
@@ -117,7 +118,9 @@ export function PurchaseInvoiceDetail({ id, onBack, onOpenInvoice, onOpenRequest
                   {invoice.resubmittedAsId ? translate('invoice.resubmitted') : translate('invoice.notResubmitted')}
                 </p>
               )}
-              {invoice.state === 'SUBMITTED' && <PurchaseInvoiceReconciliation key={id} id={id} />}
+              {(invoice.state === 'SUBMITTED' || invoice.state === 'CONFIRMED') && (
+                <PurchaseInvoiceReconciliation key={id} id={id} />
+              )}
               <FinanceSection title={translate('ui.amounts')}>
                 <FinanceStatGrid columns={4}>
                   <FinanceStat
@@ -310,7 +313,14 @@ function SignDialog({
   onClose: () => void
 }) {
   const { t: translate } = useTranslation('financePurchases')
-  const feedback = usePurchasesFeedback([getPurchaseInvoiceGetQueryKey(id), getPurchaseInvoiceListQueryKey()], onClose)
+  const feedback = usePurchasesFeedback(
+    [
+      getPurchaseInvoiceGetQueryKey(id),
+      getPurchaseInvoiceListQueryKey(),
+      getPurchaseInvoiceReconciliationGetQueryKey(id)
+    ],
+    onClose
+  )
   const confirm = usePurchaseInvoiceConfirm({ mutation: feedback })
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import axios from 'axios'
-import { Sparkles } from 'lucide-react'
+import { AlertTriangle, Sparkles } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { purchaseInvoiceReadingCreate } from '~/shared/api/generated/operations/purchase-invoice-readings/purchase-invoice-reading-create'
 import { usePurchaseInvoiceReadingGet } from '~/shared/api/generated/operations/purchase-invoice-readings/purchase-invoice-reading-get'
@@ -12,6 +12,7 @@ import type { InvoiceDraft } from './invoice-fields'
 
 const POLL_INTERVAL_MS = 3_000
 const POLL_MAX_DURATION_MS = 5 * 60 * 1_000
+const SUPPORTED_INVOICE_FILE = /\.(pdf|png|jpe?g)$/i
 
 const FIELD_TO_DRAFT: readonly [
   keyof InvoiceReadingResponseDtoDataReadingResultFields,
@@ -26,33 +27,50 @@ const FIELD_TO_DRAFT: readonly [
   ['netAmount', 'netAmount']
 ]
 
+type NeedsCheckField = {
+  key: Exclude<keyof InvoiceDraft, 'paymentSource'>
+  value: string | null
+}
+
 function extractDraftPatch(fields: InvoiceReadingResponseDtoDataReadingResultFields, lineCount: number) {
   const patch: Partial<InvoiceDraft> = {}
-  const needsCheck: (keyof InvoiceDraft)[] = []
+  const needsCheck: NeedsCheckField[] = []
   const multiLine = lineCount > 1
   for (const [sourceKey, draftKey] of FIELD_TO_DRAFT) {
     if (multiLine && (draftKey === 'quantity' || draftKey === 'unitPrice')) continue
     const entry = fields[sourceKey]
     if (!entry) continue
+    const normalizedValue = entry.value != null && entry.value !== '' ? String(entry.value) : null
     if (entry.status === 'NEEDS_CHECK') {
-      needsCheck.push(draftKey)
+      needsCheck.push({ key: draftKey, value: normalizedValue })
       continue
     }
     if (entry.status !== 'VERIFIED') continue
-    if (entry.value != null && entry.value !== '') {
-      patch[draftKey] = String(entry.value)
+    if (normalizedValue !== null) {
+      patch[draftKey] = normalizedValue
     }
   }
   return { patch, needsCheck }
 }
 
-function resolveStartErrorKey(error: unknown) {
-  const code = axios.isAxiosError<{ error?: { code?: string } }>(error) ? error.response?.data?.error?.code : undefined
-  if (code === 'AI.DISABLED') return 'disabled' as const
-  if (code === 'AI.RATE_LIMITED') return 'rateLimited' as const
-  if (code === 'INVOICE_READING.FILE_TOO_LARGE') return 'fileTooLarge' as const
-  if (code === 'AI.PROVIDER_UNAVAILABLE') return 'providerUnavailable' as const
-  return 'failed' as const
+function resolveStartError(error: unknown) {
+  const response = axios.isAxiosError<{ error?: { code?: string; details?: { retryAfterSeconds?: unknown } } }>(error)
+    ? error.response
+    : undefined
+  const code = response?.data?.error?.code
+  let retryAfterSeconds = 0
+  if (code === 'AI.RATE_LIMITED' || response?.status === 429) {
+    const fromDetails = Number(response?.data?.error?.details?.retryAfterSeconds)
+    const rawHeader = response?.headers?.['retry-after']
+    const fromHeader = Number(Array.isArray(rawHeader) ? rawHeader[0] : rawHeader)
+    if (Number.isFinite(fromDetails) && fromDetails > 0) retryAfterSeconds = Math.ceil(fromDetails)
+    else if (Number.isFinite(fromHeader) && fromHeader > 0) retryAfterSeconds = Math.ceil(fromHeader)
+  }
+  if (code === 'AI.DISABLED') return { key: 'disabled' as const, retryAfterSeconds: 0 }
+  if (code === 'AI.RATE_LIMITED' || response?.status === 429) return { key: 'rateLimited' as const, retryAfterSeconds }
+  if (code === 'INVOICE_READING.FILE_TOO_LARGE') return { key: 'fileTooLarge' as const, retryAfterSeconds: 0 }
+  if (code === 'AI.PROVIDER_UNAVAILABLE') return { key: 'providerUnavailable' as const, retryAfterSeconds: 0 }
+  return { key: 'failed' as const, retryAfterSeconds: 0 }
 }
 
 export function InvoiceAiReading({
@@ -67,29 +85,44 @@ export function InvoiceAiReading({
   onApply: (patch: Partial<InvoiceDraft>) => void
 }) {
   const { t: translate } = useTranslation('itInvoices')
-  const pdfs = documents.filter((item) => item.name.toLowerCase().endsWith('.pdf'))
-  const latestPdfId = pdfs[pdfs.length - 1]?.id ?? ''
+  const readableFiles = documents.filter((item) => SUPPORTED_INVOICE_FILE.test(item.name))
+  const latestFileId = readableFiles[readableFiles.length - 1]?.id ?? ''
   const [selection, setSelection] = useState<{ id: string; latestId: string } | null>(null)
-  const pdf =
-    (selection && selection.latestId === latestPdfId ? pdfs.find((item) => item.id === selection.id) : undefined) ??
-    pdfs[pdfs.length - 1]
+  const selectedFile =
+    (selection && selection.latestId === latestFileId
+      ? readableFiles.find((item) => item.id === selection.id)
+      : undefined) ?? readableFiles[readableFiles.length - 1]
   const [readingTarget, setReadingTarget] = useState<{ id: string; documentId: string } | null>(null)
   const [startErrorTarget, setStartErrorTarget] = useState<{
     documentId: string
-    key: ReturnType<typeof resolveStartErrorKey>
+    key: ReturnType<typeof resolveStartError>['key']
   } | null>(null)
+  const [cooldownUntil, setCooldownUntil] = useState(0)
+  const [cooldownSeconds, setCooldownSeconds] = useState(0)
   const [disabledByPolicy, setDisabledByPolicy] = useState(false)
   const [timedOutReadingId, setTimedOutReadingId] = useState('')
   const [appliedState, setAppliedState] = useState<{
     readingId: string
     count: number
-    needsCheck: (keyof InvoiceDraft)[]
+    needsCheck: NeedsCheckField[]
   } | null>(null)
   const appliedReadingId = useRef('')
   const pollStartedAt = useRef(0)
 
-  const readingId = pdf && readingTarget?.documentId === pdf.id ? readingTarget.id : ''
+  const readingId = selectedFile && readingTarget?.documentId === selectedFile.id ? readingTarget.id : ''
   const timedOut = Boolean(readingId && timedOutReadingId === readingId)
+
+  useEffect(() => {
+    if (!cooldownUntil) return
+    const tick = () => {
+      const remaining = Math.max(0, Math.ceil((cooldownUntil - Date.now()) / 1000))
+      setCooldownSeconds(remaining)
+      if (remaining === 0) setCooldownUntil(0)
+    }
+    tick()
+    const timer = window.setInterval(tick, 1000)
+    return () => window.clearInterval(timer)
+  }, [cooldownUntil])
 
   const start = useMutation({
     retry: false,
@@ -113,9 +146,16 @@ export function InvoiceAiReading({
       }
     },
     onError: (error, documentId) => {
-      const key = resolveStartErrorKey(error)
-      if (key === 'disabled') setDisabledByPolicy(true)
-      else setStartErrorTarget({ documentId, key })
+      const resolved = resolveStartError(error)
+      if (resolved.key === 'disabled') {
+        setDisabledByPolicy(true)
+        return
+      }
+      setStartErrorTarget({ documentId, key: resolved.key })
+      if (resolved.retryAfterSeconds > 0) {
+        setCooldownUntil(Date.now() + resolved.retryAfterSeconds * 1000)
+        setCooldownSeconds(resolved.retryAfterSeconds)
+      }
     }
   })
 
@@ -150,27 +190,30 @@ export function InvoiceAiReading({
     if (keys.length > 0) onApply(patch)
   }, [reading, readingId, onApply])
 
-  if (!pdf) return null
-  const startErrorKey = startErrorTarget?.documentId === pdf.id ? startErrorTarget.key : null
+  if (!selectedFile) return null
+  const startErrorKey = startErrorTarget?.documentId === selectedFile.id ? startErrorTarget.key : null
   const appliedCount = reading && appliedState?.readingId === reading.id ? appliedState.count : null
   const needsCheck = reading && appliedState?.readingId === reading.id ? appliedState.needsCheck : []
+  const suggestedCheckFields = needsCheck.filter((item): item is { key: Exclude<keyof InvoiceDraft, 'paymentSource'>; value: string } => item.value !== null)
   const extractedLines = reading?.status === 'COMPLETED' ? (reading.result?.lines ?? []) : []
+  const isOcr = reading?.textSource === 'OCR'
+  const isRetry = reading?.status === 'FAILED'
 
   return (
     <section className='space-y-2 rounded-lg border border-border/70 bg-surface-subtle/50 p-3'>
-      {pdfs.length > 1 && (
+      {readableFiles.length > 1 && (
         <label className='grid gap-1 text-xs font-medium text-foreground'>
           <span>{translate('aiReading.selectFile')}</span>
           <select
             className={itInputClass}
             disabled={disabled || start.isPending || isPolling}
-            value={pdf.id}
+            value={selectedFile.id}
             onChange={(event) => {
-              setSelection({ id: event.target.value, latestId: latestPdfId })
+              setSelection({ id: event.target.value, latestId: latestFileId })
               setStartErrorTarget(null)
             }}
           >
-            {pdfs.map((item) => (
+            {readableFiles.map((item) => (
               <option key={item.id} value={item.id}>
                 {item.name}
               </option>
@@ -183,12 +226,12 @@ export function InvoiceAiReading({
           <button
             type='button'
             className={itButtonClass}
-            disabled={disabled || start.isPending || isPolling}
+            disabled={disabled || start.isPending || isPolling || cooldownSeconds > 0}
             aria-busy={start.isPending || isPolling}
-            onClick={() => start.mutate(pdf.id)}
+            onClick={() => start.mutate(selectedFile.id)}
           >
             <Sparkles aria-hidden='true' className='mr-1.5 inline size-4' strokeWidth={1.5} />
-            {translate(start.isPending || isPolling ? 'aiReading.reading' : 'aiReading.action')}
+            {translate(start.isPending || isPolling ? 'aiReading.reading' : isRetry ? 'aiReading.retryAction' : 'aiReading.action')}
           </button>
         )}
         {reading?.simulated && (
@@ -205,7 +248,9 @@ export function InvoiceAiReading({
       )}
       {startErrorKey && startErrorKey !== 'disabled' && (
         <p role='status' className='text-xs text-danger-ink'>
-          {translate(`aiReading.${startErrorKey}`)}
+          {startErrorKey === 'rateLimited' && cooldownSeconds > 0
+            ? translate('aiReading.rateLimitedCountdown', { seconds: cooldownSeconds })
+            : translate(`aiReading.${startErrorKey}`)}
         </p>
       )}
       {timedOut && (
@@ -225,17 +270,61 @@ export function InvoiceAiReading({
       )}
       {reading?.status === 'COMPLETED' && appliedCount !== null && (
         <div role='status' className='space-y-2 text-xs'>
+          {isOcr && (
+            <div className='flex items-start gap-2 rounded-md border border-warning/40 bg-warning/10 px-2.5 py-2 text-warning-ink'>
+              <AlertTriangle aria-hidden='true' className='mt-0.5 size-4 shrink-0' strokeWidth={1.5} />
+              <p className='font-medium'>{translate('aiReading.ocrBanner')}</p>
+            </div>
+          )}
           <p className='font-medium text-foreground'>
             {appliedCount > 0
               ? translate('aiReading.applied', { count: appliedCount })
               : translate('aiReading.noFields')}
           </p>
           {needsCheck.length > 0 && (
-            <p className='text-warning-ink'>
-              {translate('aiReading.needsCheck', {
-                fields: needsCheck.map((key) => translate(key)).join(', ')
-              })}
-            </p>
+            <div className='space-y-1.5 rounded-md border border-warning/30 bg-surface p-2.5'>
+              <div className='flex flex-wrap items-center justify-between gap-2'>
+                <p className='text-warning-ink'>
+                  {translate('aiReading.needsCheck', {
+                    fields: needsCheck.map((item) => translate(item.key)).join(', ')
+                  })}
+                </p>
+                {suggestedCheckFields.length > 1 && (
+                  <button
+                    type='button'
+                    className={itButtonClass}
+                    disabled={disabled}
+                    onClick={() => {
+                      const patch: Partial<InvoiceDraft> = {}
+                      for (const item of suggestedCheckFields) patch[item.key] = item.value
+                      onApply(patch)
+                    }}
+                  >
+                    {translate('aiReading.applyAllSuggested')}
+                  </button>
+                )}
+              </div>
+              {suggestedCheckFields.length > 0 && (
+                <ul className='divide-y divide-border/50'>
+                  {suggestedCheckFields.map((item) => (
+                    <li key={item.key} className='flex flex-wrap items-center justify-between gap-2 py-1.5'>
+                      <span className='min-w-0 flex-1 text-foreground'>
+                        <span className='text-muted-foreground'>{translate(item.key)}:</span>{' '}
+                        <span className='font-mono font-medium'>{item.value}</span>
+                      </span>
+                      <button
+                        type='button'
+                        className={itButtonClass}
+                        disabled={disabled}
+                        onClick={() => onApply({ [item.key]: item.value })}
+                      >
+                        {translate('aiReading.applySuggested')}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           )}
           {reading.result?.textTruncated && <p className='text-warning-ink'>{translate('aiReading.truncated')}</p>}
           {reading.result?.checks.map((check) => (
@@ -258,19 +347,13 @@ export function InvoiceAiReading({
                     </tr>
                   </thead>
                   <tbody className='divide-y divide-border/60'>
-                    {extractedLines.map((item, index) => (
-                      <tr key={`${item.subscriptionLineId ?? 'line'}-${index}`}>
-                        <td className='px-2 py-1'>{item.description.value ?? translate('unavailable')}</td>
-                        <td className='px-2 py-1 text-right font-mono tabular-nums'>
-                          {item.quantity.value ?? translate('unavailable')}
-                        </td>
-                        <td className='px-2 py-1 text-right font-mono tabular-nums'>
-                          {item.unitPrice.value ?? translate('unavailable')}
-                        </td>
-                        <td className='px-2 py-1 text-right font-mono tabular-nums'>
-                          {item.amount.value ?? translate('unavailable')}
-                        </td>
-                        <td className='px-2 py-1 font-mono'>{item.period.value ?? translate('unavailable')}</td>
+                    {extractedLines.map((line, index) => (
+                      <tr key={index}>
+                        <td className='px-2 py-1'>{line.description.value ?? '—'}</td>
+                        <td className='px-2 py-1 text-right font-mono tabular-nums'>{line.quantity.value ?? '—'}</td>
+                        <td className='px-2 py-1 text-right font-mono tabular-nums'>{line.unitPrice.value ?? '—'}</td>
+                        <td className='px-2 py-1 text-right font-mono tabular-nums'>{line.amount.value ?? '—'}</td>
+                        <td className='px-2 py-1 font-mono tabular-nums'>{line.period.value ?? '—'}</td>
                       </tr>
                     ))}
                   </tbody>

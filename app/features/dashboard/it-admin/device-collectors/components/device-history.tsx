@@ -2,7 +2,7 @@ import { Activity, Laptop, UserRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { ParseKeys } from 'i18next'
 import type { DeviceDetailResponseDtoData } from '~/shared/api/generated/model/devices'
-import { useWorkspaceFormat } from '~/shared/hooks/use-workspace-format'
+import { useItFormat as useWorkspaceFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 
 export function DeviceHistory({ device }: { device: NonNullable<DeviceDetailResponseDtoData> }) {
   const { t: translate } = useTranslation('itDevices')

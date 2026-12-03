@@ -396,7 +396,7 @@ export const dashboard = {
     },
     shadowIt: {
       extra: itAdminShadowItExtra,
-      title: 'Shadow IT Discovery',
+      title: 'New Software Assessment',
       subtitle: 'Collect evidence from 3 sources (Finance, IdP, Collectors) and review audited findings',
       channelFinance: 'Finance Source (Card Statements)',
       channelIdp: 'IdP Source (OAuth Logins)',

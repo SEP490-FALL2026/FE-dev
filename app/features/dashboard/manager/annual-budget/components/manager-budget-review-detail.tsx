@@ -73,6 +73,7 @@ export function ManagerBudgetReviewDetail({
               )}
             </dl>
             <p className='text-xs text-muted-foreground'>{t('budgetWorkspace.snapshotHint')}</p>
+            <p className='text-xs text-muted-foreground'>{t('budgetWorkspace.pendingYearNote')}</p>
           </>
         )}
         {data &&

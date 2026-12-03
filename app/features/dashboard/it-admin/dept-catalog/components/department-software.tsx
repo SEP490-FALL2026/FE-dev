@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useDepartmentSoftwareList } from '~/shared/api/generated/operations/department-software-list/department-software-list'
-import { useDashboardFormat } from '../../../dashboard-ui'
+import { useItFormat as useDashboardFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 import { ItQueryState } from '../../shared/components/it-query-state'
 import { ItPagination } from '../../shared/components/it-pagination'
 import { itButtonClass, itPrimaryClass } from '../../shared/components/it-form'
 import { DepartmentSoftwareEditor } from './department-software-editor'
+import { DepartmentSoftwareProposals } from './department-software-proposals'
 
 export function DepartmentSoftware({
   departmentId,
@@ -70,6 +71,7 @@ export function DepartmentSoftware({
         )}
       </ItQueryState>
       <ItPagination page={page} pageSize={20} total={query.data?.data?.pagination.totalItems ?? 0} onChange={setPage} />
+      <DepartmentSoftwareProposals departmentId={departmentId} canManage={canManage} />
     </section>
   )
 }

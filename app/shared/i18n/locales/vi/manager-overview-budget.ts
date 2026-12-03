@@ -16,6 +16,8 @@ export const managerOverviewBudget = {
   spent: 'Đã chi',
   committed: 'Đã cam kết',
   pending: 'Chờ quyết chi',
+  pendingYearNote:
+    'Từ ngày 01/01, yêu cầu còn chờ duyệt chi từ năm trước được tính vào năm hiện tại theo số của lần kiểm ngân sách cuối; số này có thể thấp hơn chi phí cả năm sau khi định giá lại.',
   runningUncommitted: 'Chi phí đang chạy không cam kết',
   remaining: 'Còn lại, gồm dự phòng',
   notAvailable: 'Chưa có dữ liệu',

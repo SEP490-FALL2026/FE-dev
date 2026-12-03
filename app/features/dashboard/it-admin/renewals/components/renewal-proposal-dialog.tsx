@@ -10,7 +10,7 @@ import {
 } from '~/shared/api/generated/operations/subscription-renewals/subscription-renewal-adjustment-get'
 import { getSubscriptionRenewalListQueryKey } from '~/shared/api/generated/operations/subscription-renewals/subscription-renewal-list'
 import type { SubscriptionRenewalProposeBodyDto } from '~/shared/api/generated/model/subscription-renewals'
-import { useWorkspaceFormat } from '~/shared/hooks/use-workspace-format'
+import { useItFormat as useWorkspaceFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 import { ItField, ItFormDialog, itInputClass } from '../../shared/components/it-form'
 import { ItQueryState } from '../../shared/components/it-query-state'
 import { ItChoiceSelect } from '../../shared/components/it-choice-select'

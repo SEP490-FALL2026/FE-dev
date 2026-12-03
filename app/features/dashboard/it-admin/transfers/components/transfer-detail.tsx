@@ -6,7 +6,7 @@ import {
 import { getDepartmentTransferListQueryKey } from '~/shared/api/generated/operations/department-transfers/department-transfer-list'
 import { useDepartmentTransferRevocationReopen } from '~/shared/api/generated/operations/department-transfers/department-transfer-revocation-reopen'
 import { formatMoney, moneyFromMinor } from '~/shared/lib/money'
-import { useDashboardFormat } from '../../../dashboard-ui'
+import { useItFormat as useDashboardFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 import { ItQueryState, ItEmpty } from '../../shared/components/it-query-state'
 import { itButtonClass } from '../../shared/components/it-form'
 import { ItHandoverPanel } from '../../shared/components/it-handover-panel'

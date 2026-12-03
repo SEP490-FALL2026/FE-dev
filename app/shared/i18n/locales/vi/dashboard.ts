@@ -394,7 +394,7 @@ export const dashboard = {
     },
     shadowIt: {
       extra: itAdminShadowItExtra,
-      title: 'Phát hiện phần mềm ngoài danh mục (Shadow IT)',
+      title: 'Thẩm định phần mềm ngoài danh mục',
       subtitle: 'Thu thập bằng chứng từ 3 nguồn (Sao kê, IdP, Thiết bị) và rà soát các phát hiện có kiểm toán',
       channelFinance: 'Nguồn Tài chính (Sao kê chi tiêu)',
       channelIdp: 'Nguồn Hệ định danh (IdP OAuth)',

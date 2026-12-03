@@ -16,7 +16,7 @@ import { FinanceTable } from '../../shared/components/finance-table'
 import { formatMoney } from '../../shared/finance-money'
 import { useAllSubscriptions } from '../../shared/hooks/use-finance-departments'
 import { CostCenterPicker } from '../components/cost-center-picker'
-import { PoolCostBreakdown } from '~/entities/budget/components/pool-cost-breakdown'
+import { SeatChargeDetails, type SeatChargeDetail } from '../components/seat-charge-details'
 
 const months = Array.from({ length: 12 }, (_, index) => index + 1)
 const validYear = (value: string) => /^\d{4}$/.test(value) && Number(value) >= 2000 && Number(value) <= 2100
@@ -29,6 +29,7 @@ export function FinanceSeatChargesView() {
   const [costCenterId, setCostCenterId] = useState('')
   const [subscriptionId, setSubscriptionId] = useState('')
   const [page, setPage] = useState(1)
+  const [detail, setDetail] = useState<SeatChargeDetail | null>(null)
   // The seat-month and its pool line only carry the subscription id: the names come from the catalogue.
   const subscriptions = useAllSubscriptions()
   const ready = validYear(year)
@@ -44,6 +45,8 @@ export function FinanceSeatChargesView() {
     { query: { enabled: ready } }
   )
   const result = query.data?.data
+  const seats = result?.items ?? []
+  const poolLines = result?.poolLines ?? []
   const money = (value: { amount: string; currency: string } | null | undefined) => formatMoney(value, i18n.language)
   const subscriptionItems = subscriptions.data ?? []
   const subscriptionNames = new Map(
@@ -131,71 +134,52 @@ export function FinanceSeatChargesView() {
         <FinanceEmpty message={translate('seats.chooseMonth')} />
       ) : (
         <FinanceQueryState query={query}>
-          {(result?.items.length ?? 0) === 0 && (result?.poolLines.length ?? 0) === 0 ? (
+          {seats.length === 0 && poolLines.length === 0 && !result?.pagination.totalItems ? (
             <FinanceEmpty message={translate('seats.empty')} />
           ) : (
             <>
-              <FinanceSection title={translate('ui.seatLines')}>
-                <FinanceTable
-                  items={result?.items ?? []}
-                  rowKey={(item) => item.id}
-                  columns={[
-                    {
-                      key: 'subscription',
-                      label: translate('seats.subscription'),
-                      render: (item) => subscriptionName(item.subscriptionId)
-                    },
-                    {
-                      key: 'employee',
-                      label: translate('seats.employee'),
-                      render: (item) =>
-                        item.employee ? `${item.employee.fullName} (${item.employee.employeeCode})` : '—'
-                    },
-                    {
-                      key: 'department',
-                      label: translate('seats.department'),
-                      render: (item) => item.department?.name ?? '—'
-                    },
-                    {
-                      key: 'costCenter',
-                      label: translate('costCenter'),
-                      render: (item) =>
-                        item.costCenter
-                          ? `${item.costCenter.code} · ${item.costCenter.name}`
-                          : translate('noCostCenter')
-                    },
-                    {
-                      key: 'days',
-                      label: translate('seats.days'),
-                      numeric: true,
-                      align: 'center',
-                      render: (item) => `${item.days}/${item.daysInMonth}`
-                    },
-                    {
-                      key: 'monthlyPrice',
-                      label: translate('seats.monthlyPrice'),
-                      numeric: true,
-                      render: (item) => money(item.monthlyPrice)
-                    },
-                    { key: 'amount', label: translate('amount'), numeric: true, render: (item) => money(item.amount) },
-                    {
-                      key: 'applied',
-                      label: translate('seats.appliedToCommitment'),
-                      numeric: true,
-                      render: (item) => money(item.appliedToCommitment)
-                    }
-                  ]}
-                />
-                <FinancePagination pagination={result?.pagination} onPageChange={setPage} />
-              </FinanceSection>
-              {(result?.poolLines.length ?? 0) > 0 && (
-                <FinanceSection title={translate('seats.poolTitle')}>
-                  <p className='text-sm leading-relaxed text-muted-foreground [text-wrap:pretty]'>
-                    {translate('seats.poolHint')}
-                  </p>
+              {seats.length ? (
+                <FinanceSection title={translate('ui.seatLines')}>
                   <FinanceTable
-                    items={result?.poolLines ?? []}
+                    items={seats}
+                    rowKey={(item) => item.id}
+                    onOpen={(row) => setDetail({ kind: 'seat', row })}
+                    columns={[
+                      {
+                        key: 'subscription',
+                        label: translate('seats.subscription'),
+                        render: (item) => subscriptionName(item.subscriptionId)
+                      },
+                      {
+                        key: 'employee',
+                        label: translate('seats.employee'),
+                        render: (item) =>
+                          item.employee ? `${item.employee.fullName} (${item.employee.employeeCode})` : '—'
+                      },
+                      {
+                        key: 'costCenter',
+                        label: translate('costCenter'),
+                        render: (item) =>
+                          item.costCenter
+                            ? `${item.costCenter.code} · ${item.costCenter.name}`
+                            : translate('noCostCenter')
+                      },
+                      { key: 'amount', label: translate('amount'), numeric: true, render: (item) => money(item.amount) }
+                    ]}
+                  />
+                </FinanceSection>
+              ) : (
+                <p role='status' className='text-sm text-muted-foreground'>
+                  {translate('seats.noHolderCharges')}
+                </p>
+              )}
+              <FinancePagination pagination={result?.pagination} onPageChange={setPage} />
+              {poolLines.length > 0 && (
+                <FinanceSection title={translate('seats.poolTitle')}>
+                  <FinanceTable
+                    items={poolLines}
                     rowKey={(line) => line.subscriptionId}
+                    onOpen={(row) => setDetail({ kind: 'pool', row })}
                     columns={[
                       {
                         key: 'subscription',
@@ -227,41 +211,31 @@ export function FinanceSeatChargesView() {
                         render: (line) => (line.paid ? money(line.paid) : translate('seats.paidUnknown'))
                       },
                       {
-                        key: 'invoiced',
-                        label: translate('seats.invoiced'),
-                        numeric: true,
-                        render: (line) => money(line.invoiced)
-                      },
-                      {
                         key: 'allocated',
-                        label: translate('seats.allocated'),
+                        label: translate('seats.allocatedShort'),
                         numeric: true,
                         render: (line) => money(line.allocated)
                       },
                       {
-                        key: 'withoutCostCenter',
-                        label: translate('seats.withoutCostCenter'),
-                        numeric: true,
-                        render: (line) => money(line.withoutCostCenter)
-                      },
-                      {
                         key: 'unallocated',
-                        label: translate('seats.unallocated'),
+                        label: translate('seats.unallocatedShort'),
                         numeric: true,
                         render: (line) => money(line.unallocated)
                       }
                     ]}
                   />
-                  {result?.poolLines.map((line) => (
-                    <FinanceSection key={line.subscriptionId} title={subscriptionName(line.subscriptionId)}>
-                      <PoolCostBreakdown pool={line} />
-                    </FinanceSection>
-                  ))}
                 </FinanceSection>
               )}
             </>
           )}
         </FinanceQueryState>
+      )}
+      {detail && (
+        <SeatChargeDetails
+          detail={detail}
+          subscription={subscriptionName(detail.row.subscriptionId)}
+          onClose={() => setDetail(null)}
+        />
       )}
     </FinancePage>
   )

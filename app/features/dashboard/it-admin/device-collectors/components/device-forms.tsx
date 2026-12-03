@@ -12,7 +12,7 @@ import { deviceCreate } from '~/shared/api/generated/operations/devices/device-c
 import { deviceHolderChange } from '~/shared/api/generated/operations/devices/device-holder-change'
 import { deviceRetire } from '~/shared/api/generated/operations/devices/device-retire'
 import { usePlanList } from '~/shared/api/generated/operations/plans/plan-list'
-import { ItField, ItFormDialog, itInputClass } from '../../shared/components/it-form'
+import { ItDateInput, ItField, ItFormDialog, itInputClass } from '../../shared/components/it-form'
 import { ItDirectoryLookup } from '../../shared/components/it-directory-lookup'
 import { useDeviceFeedback } from '../hooks/use-device-feedback'
 import { useDeviceAccess } from '../hooks/use-device-access'
@@ -86,15 +86,23 @@ export function DeviceCreateDialog({ onClose }: { onClose: () => void }) {
       </ItField>
       {(['hostname', 'os', 'handedOverOn'] as const).map((field) => (
         <ItField key={field} label={translate(field)} hint={translate(`hints.${field}`)}>
-          <input
-            placeholder={translatePlaceholder(`device.${field}`)}
-            className={itInputClass}
-            value={draft[field]}
-            required={field !== 'handedOverOn'}
-            type={field === 'handedOverOn' ? 'date' : 'text'}
-            maxLength={field === 'os' ? 60 : field === 'hostname' ? 63 : undefined}
-            onChange={(event) => setDraft({ ...draft, [field]: event.target.value })}
-          />
+          {field === 'handedOverOn' ? (
+            <ItDateInput
+              className={itInputClass}
+              value={draft[field]}
+              onChange={(event) => setDraft({ ...draft, [field]: event.target.value })}
+            />
+          ) : (
+            <input
+              placeholder={translatePlaceholder(`device.${field}`)}
+              className={itInputClass}
+              value={draft[field]}
+              required
+              type='text'
+              maxLength={field === 'os' ? 60 : 63}
+              onChange={(event) => setDraft({ ...draft, [field]: event.target.value })}
+            />
+          )}
         </ItField>
       ))}
       <ItField label={translate('serialNumber')}>
@@ -195,7 +203,7 @@ export function DeviceActionDialog({
     (action === 'retire'
       ? !access.canRetire || !activations.isSuccess || activations.isFetching || !decisionsReady
       : !access.canChangeHolder ||
-        !access.managedDepartments.some((item) => item.id === departmentId) ||
+        (!needsRemoval && !access.managedDepartments.some((item) => item.id === departmentId)) ||
         value === detail.data.data.holder?.id ||
         (needsRemoval && (!removal || (removal === 'NOT_REMOVABLE' && !removalNote.trim()))))
   const feedback = useDeviceFeedback(device.id, device.registrationId, onClose)
@@ -246,7 +254,7 @@ export function DeviceActionDialog({
       {action === 'holder' ? (
         <>
           <ItDirectoryLookup
-            departments={access.managedDepartments}
+            departments={needsRemoval ? undefined : access.managedDepartments}
             onSelectDepartment={setDepartmentId}
             mode='employee'
             required

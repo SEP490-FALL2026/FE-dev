@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { OffboardingRightPageResponseDtoDataItemsItem } from '~/shared/api/generated/model'
-import { useDashboardFormat } from '../../../dashboard-ui'
+import { useItFormat as useDashboardFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 
 export function OffboardingRightContext({
   right

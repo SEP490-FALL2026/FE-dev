@@ -1,3 +1,4 @@
+import { ItDateInput } from '~/features/dashboard/it-admin/shared/components/it-date-input'
 import { useCatalogEditorSnapshot } from '../hooks/use-catalog-editor-snapshot'
 import { getSubscriptionSeatUsageQueryKey } from '~/shared/api/generated/operations/subscriptions/subscription-seat-usage'
 import { useMeGet } from '~/shared/api/generated/operations/me/me-get'
@@ -178,7 +179,7 @@ function SubscriptionFields({
           </p>
         )}
         <ItField label={translate('startDate')} hint={translate('help.startDate')}>
-          <input name='startDate' type='date' defaultValue={subscription.startDate ?? ''} className={itInputClass} />
+          <ItDateInput name='startDate' defaultValue={subscription.startDate ?? ''} className={itInputClass} />
         </ItField>
       </div>
       {subscription.lines.length > 0 && (

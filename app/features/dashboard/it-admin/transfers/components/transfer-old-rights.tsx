@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { DepartmentTransferGet200 } from '~/shared/api/generated/model'
-import { useDashboardFormat } from '../../../dashboard-ui'
+import { useItFormat as useDashboardFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 import { itButtonClass } from '../../shared/components/it-form'
 
 type Transfer = NonNullable<DepartmentTransferGet200['data']>

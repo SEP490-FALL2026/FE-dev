@@ -12,11 +12,12 @@ const IDLE_SIMPLE_LABELS = ['missedAdjustment', 'reducible'] as const
 const POOL_FLAGS = ['NO_PRICE', 'NO_QUANTITY'] as const
 
 /** Render backend cost categories without subtracting money or treating unavailable costs as zero. */
-export function PoolCostBreakdown({ pool }: { pool: PoolCosts }) {
+export function PoolCostBreakdown({ pool, layout = 'grid' }: { pool: PoolCosts; layout?: 'grid' | 'list' }) {
   const { t: translate, i18n } = useTranslation('common')
   const { t: translateReview } = useTranslation('financeReview')
   const activeFlags = POOL_FLAGS.filter((flag) => pool.flags?.[flag])
   const idleByLabel = pool.idleCostByLabel
+  const isList = layout === 'list'
 
   return (
     <div className='space-y-3'>
@@ -32,45 +33,68 @@ export function PoolCostBreakdown({ pool }: { pool: PoolCosts }) {
           ))}
         </div>
       )}
-      <dl className='grid gap-4 text-sm sm:grid-cols-2'>
+      <dl
+        className={
+          isList
+            ? 'divide-y divide-border/60 rounded-xl border border-border/70 bg-surface text-sm'
+            : 'grid gap-4 text-sm sm:grid-cols-2'
+        }
+      >
         {(['idleCost', 'invoiceVariance', 'deviceLotPurchases', 'replacementKeys'] as const).map((category) => (
-          <div key={category}>
-            <dt className='text-right text-xs text-muted-foreground'>{translate(`budgetCosts.${category}`)}</dt>
-            <dd className='mt-1 text-right font-mono tabular-nums'>
+          <div
+            key={category}
+            className={
+              isList ? 'grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 px-3 py-3 sm:px-4' : undefined
+            }
+          >
+            <dt
+              className={isList ? 'font-medium [overflow-wrap:anywhere]' : 'text-right text-xs text-muted-foreground'}
+            >
+              {translate(`budgetCosts.${category}`)}
+            </dt>
+            <dd className={`text-right font-mono tabular-nums ${isList ? 'font-semibold' : 'mt-1'}`}>
               {pool[category]
                 ? (formatDecimalMoney(pool[category], i18n.language) ?? translate('budgetCosts.unavailable'))
                 : translate('budgetCosts.unavailable')}
             </dd>
             {category === 'idleCost' && idleByLabel && (
-              <dl className='mt-2 space-y-1 border-t border-border/50 pt-2 text-xs'>
-                {IDLE_SIMPLE_LABELS.map((label) => (
-                  <div key={label} className='flex items-center justify-between gap-2'>
-                    <dt className='text-muted-foreground'>{translateReview(`seats.idleByLabel.${label}`)}</dt>
-                    <dd className='font-mono tabular-nums'>
-                      {formatDecimalMoney(idleByLabel[label], i18n.language) ?? translate('budgetCosts.unavailable')}
-                    </dd>
-                  </div>
-                ))}
-                {Object.entries(idleByLabel.lockedUntil).map(([date, amount]) => (
-                  <div key={date} className='flex items-center justify-between gap-2'>
-                    <dt className='text-muted-foreground'>
-                      {translateReview('seats.idleByLabel.lockedUntil')} ({date})
-                    </dt>
-                    <dd className='font-mono tabular-nums'>
-                      {formatDecimalMoney(amount, i18n.language) ?? translate('budgetCosts.unavailable')}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+              <dd className={isList ? 'col-span-2' : undefined}>
+                <dl
+                  className={
+                    isList
+                      ? 'mt-2 space-y-2 rounded-lg bg-surface-subtle px-3 py-2 text-xs'
+                      : 'mt-2 space-y-1 border-t border-border/50 pt-2 text-xs'
+                  }
+                >
+                  {IDLE_SIMPLE_LABELS.map((label) => (
+                    <div key={label} className='flex items-center justify-between gap-2'>
+                      <dt className='text-muted-foreground'>{translateReview(`seats.idleByLabel.${label}`)}</dt>
+                      <dd className='font-mono tabular-nums'>
+                        {formatDecimalMoney(idleByLabel[label], i18n.language) ?? translate('budgetCosts.unavailable')}
+                      </dd>
+                    </div>
+                  ))}
+                  {Object.entries(idleByLabel.lockedUntil).map(([date, amount]) => (
+                    <div key={date} className='flex items-center justify-between gap-2'>
+                      <dt className='text-muted-foreground'>
+                        {translateReview('seats.idleByLabel.lockedUntil')} ({date})
+                      </dt>
+                      <dd className='font-mono tabular-nums'>
+                        {formatDecimalMoney(amount, i18n.language) ?? translate('budgetCosts.unavailable')}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </dd>
             )}
             {category === 'invoiceVariance' && (
-              <p className='mt-1 text-right text-xs text-muted-foreground'>
+              <dd className={`mt-1 text-xs text-muted-foreground ${isList ? 'col-span-2' : 'text-right'}`}>
                 {translate('budgetCosts.inReview', {
                   amount:
                     formatDecimalMoney(pool.invoiceVarianceInReview, i18n.language) ??
                     translate('budgetCosts.unavailable')
                 })}
-              </p>
+              </dd>
             )}
           </div>
         ))}

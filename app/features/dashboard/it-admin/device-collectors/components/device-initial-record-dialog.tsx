@@ -1,3 +1,4 @@
+import { ItDateInput } from '~/features/dashboard/it-admin/shared/components/it-date-input'
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -125,8 +126,7 @@ export function DeviceInitialRecordDialog({ onClose }: { onClose: () => void }) 
       {draft.holderEmployeeId && (
         <>
           <ItField label={translate('handedOverOn')} hint={translate('hints.handedOverOn')}>
-            <input
-              type='date'
+            <ItDateInput
               className={itInputClass}
               value={draft.handedOverOn}
               onChange={(event) => setDraft({ ...draft, handedOverOn: event.target.value })}

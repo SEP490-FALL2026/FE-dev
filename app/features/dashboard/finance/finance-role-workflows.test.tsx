@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { http, HttpResponse, delay } from 'msw'
 import { setupServer } from 'msw/node'
@@ -158,6 +158,116 @@ it.each([
   await waitFor(() => expect(calls.some((url) => url.pathname.endsWith(endpoint))).toBe(true))
   expect(screen.queryByText('finance.budgetAdjustments')).not.toBeInTheDocument()
   expect(writes).toHaveLength(0)
+})
+
+it('shows an adjustment summary and opens its read-only decision details from the list', async () => {
+  server.use(
+    http.get('*/api/v1/budget-adjustments', () =>
+      envelope(
+        pageData([
+          {
+            id,
+            year: 2026,
+            kind: 'TRANSFER',
+            from: { code: 'ENG', name: 'Engineering' },
+            to: { code: 'DES', name: 'Design' },
+            amount: money('5000000'),
+            reason: 'Move unused funds to Design.',
+            transferReason: null,
+            state: 'APPROVED',
+            createdBy: { fullName: 'Finance Owner' },
+            createdAt: '2026-11-30T00:00:00Z',
+            decidedBy: { fullName: 'Spending Owner' },
+            decidedAt: '2026-12-02T00:00:00Z',
+            decisionReason: 'Approved for the planned renewal.',
+            createdVersionId: id
+          }
+        ])
+      )
+    )
+  )
+  mount('budget-adjustments')
+  const table = await screen.findByRole('table')
+  const row = within(table).getByRole('row', { name: /Transfer.*Engineering.*Design.*Approved/i })
+  expect(within(row).getByText(/5,000,000/)).toBeInTheDocument()
+  expect(within(table).queryByText('Move unused funds to Design.')).not.toBeInTheDocument()
+  const open = within(row).getByRole('button', { name: 'View details' })
+  open.focus()
+  fireEvent.click(open)
+
+  const detail = screen.getByRole('dialog', { name: 'Budget adjustment details' })
+  expect(within(detail).getByText('Move unused funds to Design.')).toBeInTheDocument()
+  expect(within(detail).getByText('Finance Owner · 2026-11-30')).toBeInTheDocument()
+  expect(within(detail).getByText('Decided by Spending Owner on 2026-12-02')).toBeInTheDocument()
+  expect(within(detail).getByText('Approved for the planned renewal.')).toBeInTheDocument()
+  expect(within(detail).getByText(/budget version of kind ADJUSTMENT/)).toBeInTheDocument()
+  fireEvent.keyDown(detail, { key: 'Escape' })
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(open).toHaveFocus()
+  expect(writes).toHaveLength(0)
+})
+
+const sharedPool = {
+  subscriptionId: id,
+  paid: money('1000000'),
+  invoiced: money('900000'),
+  allocated: money('600000'),
+  withoutCostCenter: money('0'),
+  unallocated: money('400000'),
+  idleCost: money('400000'),
+  invoiceVariance: money('0'),
+  invoiceVarianceInReview: money('0'),
+  deviceLotPurchases: money('0'),
+  replacementKeys: money('0'),
+  flags: { NO_PRICE: false, NO_QUANTITY: false }
+}
+
+it('opens seat and shared-pool details from compact summaries', async () => {
+  server.use(
+    http.get('*/api/v1/seat-month-charges', () =>
+      envelope({
+        ...pageData([
+          {
+            id,
+            subscriptionId: id,
+            employee: { fullName: 'Seat Holder', employeeCode: 'NV-01' },
+            department: { name: 'Engineering' },
+            costCenter: center,
+            days: 15,
+            daysInMonth: 30,
+            monthlyPrice: money('1000000'),
+            amount: money('500000'),
+            appliedToCommitment: money('100000')
+          }
+        ]),
+        poolLines: [sharedPool]
+      })
+    )
+  )
+  mount('seat-charges')
+  const seatTable = await screen.findByRole('region', { name: 'Seat-months by holder' })
+  const poolTable = screen.getByRole('region', { name: 'Shared pool lines' })
+  expect(within(seatTable).getAllByText(/500,000/).length).toBeGreaterThan(0)
+  expect(within(seatTable).queryByText('Price of a month')).not.toBeInTheDocument()
+  expect(within(poolTable).queryByText('Idle seat cost')).not.toBeInTheDocument()
+  fireEvent.click(within(within(seatTable).getByRole('table')).getByRole('button', { name: 'View details' }))
+  const seat = screen.getByRole('dialog', { name: 'Seat cost details' })
+  expect(within(seat).getByText('Price of a month')).toBeInTheDocument()
+  expect(within(seat).getByText('Taken from commitment')).toBeInTheDocument()
+  fireEvent.keyDown(seat, { key: 'Escape' })
+
+  fireEvent.click(within(within(poolTable).getByRole('table')).getByRole('button', { name: 'View details' }))
+  const pool = screen.getByRole('dialog', { name: 'Shared pool cost details' })
+  expect(within(pool).getByText('Invoiced')).toBeInTheDocument()
+  expect(within(pool).getByText('Idle seat cost')).toBeInTheDocument()
+})
+
+it('keeps the shared pool visible with a short notice when there are no holder rows', async () => {
+  server.use(http.get('*/api/v1/seat-month-charges', () => envelope({ ...pageData(), poolLines: [sharedPool] })))
+  mount('seat-charges')
+  expect(await screen.findByRole('region', { name: 'Shared pool lines' })).toBeInTheDocument()
+  expect(screen.getByText('No holder charges match these filters.')).toBeInTheDocument()
+  expect(screen.queryByRole('region', { name: 'Seat-months by holder' })).not.toBeInTheDocument()
 })
 it('saves the parameter with a required trimmed reason only once and retains the draft after validation failure', async () => {
   server.use(

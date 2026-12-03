@@ -4,7 +4,7 @@ import { useSubscriptionList } from '~/shared/api/generated/operations/subscript
 import { ItEmpty, ItQueryState } from '../../shared/components/it-query-state'
 import { ItPagination } from '../../shared/components/it-pagination'
 import { itButtonClass } from '../../shared/components/it-form'
-import { useWorkspaceFormat } from '~/shared/hooks/use-workspace-format'
+import { useItFormat as useWorkspaceFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 
 export function CatalogPlanSubscriptions({ planId, onEdit }: { planId: string; onEdit: (id: string) => void }) {
   const { t } = useTranslation('itCatalog')

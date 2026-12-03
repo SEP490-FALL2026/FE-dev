@@ -6,6 +6,7 @@ export const financePurchases: Translation<typeof english> = {
   reconciliation: {
     title: 'Đối chiếu hóa đơn',
     open: 'Xem đối chiếu',
+    atConfirmation: 'Tại thời điểm xác nhận',
     hide: 'Ẩn đối chiếu',
     field: 'Thông tin',
     entered: 'IT nhập',

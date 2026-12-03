@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useUsageEmployeeSoftwareGet } from '~/shared/api/generated/operations/usage-overview/usage-employee-software-get'
-import { useDashboardFormat } from '~/features/dashboard/dashboard-ui'
+import { useItFormat as useDashboardFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 import { ItQueryState } from '../../shared/components/it-query-state'
 import { itButtonClass } from '../../shared/components/it-form'
 import { useUsageNavigation } from '../hooks/use-usage-navigation'

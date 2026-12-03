@@ -4,7 +4,7 @@ import { useDepartmentTechnicalMemberList } from '~/shared/api/generated/operati
 import { useDepartmentToolsInUse } from '~/shared/api/generated/operations/departments/department-tools-in-use'
 import type { DepartmentToolsResponseDtoDataItemsItem } from '~/shared/api/generated/model/departments/departmentToolsResponseDtoDataItemsItem'
 import type { DepartmentTechnicalMembersResponseDtoDataItemsItem } from '~/shared/api/generated/model/departments/departmentTechnicalMembersResponseDtoDataItemsItem'
-import { useDashboardFormat } from '../../../dashboard-ui'
+import { useItFormat as useDashboardFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 import { ItDetailDialog } from '../../shared/components/it-detail-dialog'
 import { ItQueryState, ItEmpty } from '../../shared/components/it-query-state'
 import { ItPagination } from '../../shared/components/it-pagination'

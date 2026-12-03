@@ -7,7 +7,7 @@ import { CatalogLicenseLots } from '../shared/components/catalog-license-lots'
 import { ItPagination } from '../shared/components/it-pagination'
 import { ItQueryState } from '../shared/components/it-query-state'
 import { itButtonClass } from '../shared/components/it-form'
-import { useDashboardFormat } from '../../dashboard-ui'
+import { useItFormat as useDashboardFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 import { StockHolders } from './stock-holders'
 import { StockMetrics } from './stock-metrics'
 

@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ItChoiceSelect } from '../../shared/components/it-choice-select'
-import { ItField, itInputClass } from '../../shared/components/it-form'
+import { ItDateInput, ItField, itInputClass } from '../../shared/components/it-form'
 import { K1ChecklistFields, type K1ChecklistTicks } from './k1-checklist-fields'
 
 export function ProvisioningRenewalFields({
@@ -29,9 +29,8 @@ export function ProvisioningRenewalFields({
   return (
     <>
       <ItField label={translate('paidThroughOn')} hint={translate('fieldHints.paidThroughOn')}>
-        <input
+        <ItDateInput
           required
-          type='date'
           className={itInputClass}
           value={paidThroughOn}
           onChange={(event) => setPaidThroughOn(event.target.value)}

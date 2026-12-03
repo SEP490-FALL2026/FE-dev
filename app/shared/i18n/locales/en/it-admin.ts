@@ -215,7 +215,7 @@ export const itAdmin = {
     'usage-import': 'Usage data imports have no API. The software catalog and initial seat baseline are available.',
     'device-collectors': 'Device management and telemetry have no API.',
     'license-optimization': 'Usage analytics and license optimization recommendations have no API.',
-    'shadow-it': 'Shadow IT detection has no API. External software requests follow the access request workflow.',
+    'shadow-it': 'External software requests follow the new software assessment workflow.',
     identities: 'Usage identity matching has no API.',
     renewals: 'Renewal proposals have no API.'
   },

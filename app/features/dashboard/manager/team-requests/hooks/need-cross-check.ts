@@ -4,6 +4,8 @@ export type CrossCheckMismatch = {
   requestId?: string
   employeeId?: string
   personName?: string
+  requestName?: string
+  heldPlans?: { planId: string; planName: string }[]
   note?: string
   questionCode: string
   heldPlanName?: string

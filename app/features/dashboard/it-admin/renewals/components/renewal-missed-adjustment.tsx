@@ -3,13 +3,13 @@ import { useTranslation } from 'react-i18next'
 import { useSubscriptionRenewalMissedAdjustmentKpiGet } from '~/shared/api/generated/operations/subscription-renewals/subscription-renewal-missed-adjustment-kpi-get'
 import { useSubscriptionGet } from '~/shared/api/generated/operations/subscriptions/subscription-get'
 import { formatDecimalMoney } from '~/shared/lib/format-decimal-money'
-import { useWorkspaceFormat } from '~/shared/hooks/use-workspace-format'
-import { ItField, itInputClass, itButtonClass } from '../../shared/components/it-form'
+import { useItFormat } from '../../shared/hooks/use-it-format'
+import { ItField, ItMonthInput, itInputClass, itButtonClass } from '../../shared/components/it-form'
 import { ItQueryState, ItEmpty } from '../../shared/components/it-query-state'
 
 export function RenewalMissedAdjustment({ subscriptionId }: { subscriptionId: string }) {
   const { t, i18n } = useTranslation('itInventory')
-  const { formatNumber, formatMonthYear } = useWorkspaceFormat()
+  const { formatNumber, formatMonthYear } = useItFormat()
   const [draft, setDraft] = useState([''])
   const [months, setMonths] = useState<string[]>()
   const valid =
@@ -39,8 +39,7 @@ export function RenewalMissedAdjustment({ subscriptionId }: { subscriptionId: st
           {draft.map((month, index) => (
             <div key={index} className='flex items-end gap-3'>
               <ItField label={t('month')}>
-                <input
-                  type='month'
+                <ItMonthInput
                   required
                   value={month}
                   onChange={(event) =>

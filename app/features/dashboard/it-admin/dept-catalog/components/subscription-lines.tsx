@@ -1,7 +1,7 @@
 import type { SubscriptionResponseDtoData } from '~/shared/api/generated/model/subscriptions'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useWorkspaceFormat } from '~/shared/hooks/use-workspace-format'
+import { useItFormat as useWorkspaceFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 import { formatDecimalMoney } from '~/shared/lib/format-decimal-money'
 import { itButtonClass } from '../../shared/components/it-form'
 import { SeatLedger } from './seat-ledger'

@@ -16,6 +16,8 @@ export function AuditEventDetail({
 }) {
   const { t: translate } = useTranslation('admin')
   const { formatDateTime } = useDashboardFormat()
+  const resourceTypes = translate('audit.resourceTypes', { returnObjects: true }) as Record<string, string>
+  const actorKinds = translate('audit.actorKinds', { returnObjects: true }) as Record<string, string>
   return (
     <div
       role='dialog'
@@ -41,7 +43,9 @@ export function AuditEventDetail({
           <dl className='grid gap-3 rounded-xl border border-border/70 bg-surface-subtle/50 p-4 text-xs sm:grid-cols-2'>
             <div>
               <dt className='text-muted-foreground'>{translate('audit.resourceType')}</dt>
-              <dd className='mt-1 font-mono font-medium text-foreground'>{event.resourceType}</dd>
+              <dd className='mt-1 font-medium text-foreground'>
+                {resourceTypes[event.resourceType] ?? event.resourceType}
+              </dd>
             </div>
             <div>
               <dt className='text-muted-foreground'>{translate('audit.resourceId')}</dt>
@@ -52,7 +56,7 @@ export function AuditEventDetail({
             <div>
               <dt className='text-muted-foreground'>{translate('audit.actor')}</dt>
               <dd className='mt-1 font-mono text-foreground [overflow-wrap:anywhere]'>
-                {event.actorAppUserId ?? event.actorKind}
+                {event.actorAppUserId ?? actorKinds[event.actorKind] ?? event.actorKind}
               </dd>
             </div>
             <div>

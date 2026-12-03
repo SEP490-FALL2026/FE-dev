@@ -3,7 +3,7 @@ import type { SubscriptionRenewalAdjustmentResponseDtoDataAdjustmentLinesItem } 
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SubscriptionRenewalProposeBodyDtoNextPeriodBillingCycle as BillingCycle } from '~/shared/api/generated/model/subscription-renewals/subscriptionRenewalProposeBodyDtoNextPeriodBillingCycle'
-import { ItField, itInputClass } from '../../shared/components/it-form'
+import { ItDateInput, ItField, itInputClass } from '../../shared/components/it-form'
 import { ItChoiceSelect } from '../../shared/components/it-choice-select'
 export function RenewalPeriodFields({
   quantity,
@@ -76,9 +76,8 @@ export function RenewalPeriodFields({
         </ItField>
         {(['startDate', 'endDate', 'renewalDate', 'noticeDeadline'] as const).map((key) => (
           <ItField key={key} label={translate(key)} hint={translate(`fieldHints.${key}`)}>
-            <input
+            <ItDateInput
               name={key}
-              type='date'
               required={key === 'startDate'}
               defaultValue={key === 'startDate' ? renewalOn : undefined}
               className={itInputClass}

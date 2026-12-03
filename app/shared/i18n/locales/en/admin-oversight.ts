@@ -55,7 +55,21 @@ export const adminOversight = {
       unassignedItAdmin: 'Awaiting IT Admin',
       reporter: 'Reporter',
       responseDueOn: 'Response due',
-      noSaasIssues: 'No software issues found.'
+      noSaasIssues: 'No software issues found.',
+      seatSources: {
+        INITIAL: 'Initial',
+        TOP_UP: 'Top-up',
+        RENEWAL: 'Renewal',
+        CORRECTION: 'Vendor correction',
+        REDUCTION: 'Mid-term reduction',
+        OUT_OF_PROCESS: 'Out of process'
+      },
+      workspaceAdminRoles: {
+        OWNER: 'Owner',
+        PRIMARY_OWNER: 'Primary owner',
+        ADMIN: 'Administrator',
+        BILLING_ADMIN: 'Billing admin'
+      }
     },
     groupBy: 'Group results by',
     itAdmin: 'Technology administrator',

@@ -1,3 +1,4 @@
+import { ItDateInput } from '~/features/dashboard/it-admin/shared/components/it-date-input'
 import { useTranslation } from 'react-i18next'
 import type { SubscriptionResponseDtoData } from '~/shared/api/generated/model/subscriptions'
 import { ItField, itInputClass } from '../../shared/components/it-form'
@@ -15,18 +16,11 @@ export function SubscriptionPeriodFields({
     <fieldset className='grid gap-4 sm:grid-cols-2' onChange={onDirty}>
       {(['endDate', 'renewalDate'] as const).map((key) => (
         <ItField key={key} label={t(key)}>
-          <input type='date' name={key} defaultValue={subscription[key] ?? ''} className={itInputClass} />
+          <ItDateInput name={key} defaultValue={subscription[key] ?? ''} className={itInputClass} />
         </ItField>
       ))}
       <ItField label={t('deadline.declared')} hint={t('deadline.hint')}>
-        <input
-          type='date'
-          name='noticeDeadline'
-          defaultValue={
-            subscription.noticeDeadline?.source === 'DECLARED' ? (subscription.noticeDeadline.value ?? '') : ''
-          }
-          className={itInputClass}
-        />
+        <ItDateInput name='noticeDeadline' defaultValue={ subscription.noticeDeadline?.source === 'DECLARED' ? (subscription.noticeDeadline.value ?? '') : '' } className={itInputClass} />
       </ItField>
       <ItField label={t('noticePeriodDays')}>
         <input

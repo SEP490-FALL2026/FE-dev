@@ -1,7 +1,7 @@
 import { FileText, Layers3 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { ContractResponseDtoDataContract } from '~/shared/api/generated/model/contracts'
-import { useDashboardFormat } from '../../../dashboard-ui'
+import { useItFormat as useDashboardFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 import { itButtonClass, itPrimaryClass } from '../../shared/components/it-form'
 
 export function ContractDetailContent({

@@ -7,20 +7,25 @@ export const itInvoices = {
   coveredLinesHint: 'Leave unselected when the invoice covers all lines.',
   aiReading: {
     action: 'Read invoice fields automatically',
-    selectFile: 'PDF file to read',
+    retryAction: 'Re-read invoice',
+    selectFile: 'Invoice file to read',
     reading: 'Reading invoice…',
-    hint: 'Automatically extracts fields from uploaded PDF invoices (PNG/JPEG photos are not supported yet). Always review extracted fields before previewing and submitting.',
+    hint: 'Automatically extracts fields from uploaded PDF (up to 3 pages) or PNG/JPEG image invoices (up to 5 MB). Always review extracted fields before previewing and submitting.',
     simulatedBadge: 'Simulated — not AI',
+    ocrBanner: 'Read from image (OCR) — please verify every field carefully.',
     applied: 'Auto-filled {{count}} verified fields from the invoice. Please review before previewing.',
-    noFields: 'No verified fields could be auto-filled. Please enter the details manually.',
-    needsCheck: 'Fields needing manual verification and entry: {{fields}}',
+    noFields: 'No verified fields could be auto-filled. Review any suggested values below or enter manually.',
+    needsCheck: 'Fields needing manual verification: {{fields}}',
+    applySuggested: 'Apply',
+    applyAllSuggested: 'Apply all suggested values',
     truncated: 'The invoice text was truncated; please verify all amounts against the original file.',
     notReadable:
-      'This PDF invoice could not be read automatically (it may be a scanned file). Please enter the details manually.',
-    failed: 'Automatic invoice reading failed. You can still enter the details manually.',
+      'This invoice file could not be read automatically (PDF over 3 pages, oversized image, corrupted, or password-protected). Please enter the details manually.',
+    failed: 'Automatic invoice reading failed. You can click "Re-read invoice" or enter the details manually.',
     disabled: 'Automatic invoice reading is currently disabled. Please enter the details manually.',
-    rateLimited: 'You have reached the limit of 20 invoice readings per hour. Please enter the details manually.',
-    fileTooLarge: 'The PDF exceeds the 5 MiB limit for automatic reading. Please enter the details manually.',
+    rateLimited: 'You have reached the limit of 20 invoice readings per hour. Please try again later or enter manually.',
+    rateLimitedCountdown: 'Rate limit reached (20 readings/hour). Please wait {{seconds}}s or enter manually.',
+    fileTooLarge: 'The file exceeds the 5 MB limit for automatic reading. Please enter the details manually.',
     providerUnavailable:
       'The invoice reading service is temporarily unavailable. You can retry later or enter the details manually.',
     timedOut: 'Automatic invoice reading timed out after 5 minutes. Please enter the details manually.',
@@ -36,6 +41,11 @@ export const itInvoices = {
       TOTAL_MISMATCH: 'Total amount does not match net amount plus tax.',
       FUTURE_ISSUE_DATE: 'The invoice issue date is in the future.'
     }
+  },
+  dateErrors: {
+    issuedInFuture: 'Invoice date cannot be after today ({{today}}).',
+    serviceMonthOutOfRange: 'Service month must be between {{earliest}} and {{latest}}.',
+    issuedTooOld: 'Invoice date must be on or after 2000-01-01.'
   },
   title: 'Purchase invoices',
   subtitle: 'Submit an invoice after each purchase and follow returned invoices and periods without one.',

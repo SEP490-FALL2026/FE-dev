@@ -4,7 +4,7 @@ import { useLicenseLotList } from '~/shared/api/generated/operations/license-lot
 import { ItQueryState, ItEmpty } from '../../shared/components/it-query-state'
 import { ItPagination } from '../../shared/components/it-pagination'
 import { itButtonClass } from '../../shared/components/it-form'
-import { useDashboardFormat } from '../../../dashboard-ui'
+import { useItFormat as useDashboardFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 import { LicenseLotDetail } from '../../shared/components/license-lot-detail'
 
 /** The existing K4 inventory reads purchases as license lots in wave 3. */

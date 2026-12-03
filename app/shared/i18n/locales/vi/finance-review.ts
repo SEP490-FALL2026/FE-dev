@@ -105,13 +105,17 @@ export const financeReview: Shape<typeof en> = {
   },
   seats: {
     title: 'Chi phí theo suất',
-    description:
-      'Suất-tháng của một tháng đã kết thúc, mỗi dòng là một suất và một phòng người giữ, cùng dòng kho dùng chung của từng thuê bao.',
+    description: 'Xem chi phí theo người giữ suất và chi phí kho dùng chung từng tháng.',
     chooseMonth: 'Chọn năm và tháng để xem suất-tháng.',
-    empty: 'Tháng này chưa có suất-tháng: tháng chưa kết thúc hoặc hệ thống chưa tính.',
+    empty: 'Không có dữ liệu chi phí phù hợp với tháng và bộ lọc đã chọn.',
+    noHolderCharges: 'Không có chi phí theo người giữ phù hợp với bộ lọc.',
+    seatDetail: 'Chi tiết chi phí theo suất',
+    poolDetail: 'Chi tiết chi phí kho dùng chung',
+    poolBreakdown: 'Các khoản chi phí kho dùng chung',
     subscription: 'Thuê bao',
     allSubscriptions: 'Mọi thuê bao',
     employee: 'Người giữ',
+    employeeCode: 'Mã nhân viên',
     department: 'Phòng',
     days: 'Số ngày giữ',
     monthlyPrice: 'Giá một tháng',
@@ -123,7 +127,9 @@ export const financeReview: Shape<typeof en> = {
     paidUnknown: 'Chưa biết số suất hoặc giá',
     invoiced: 'Hóa đơn',
     allocated: 'Đã phân cho các phòng',
+    allocatedShort: 'Đã phân bổ',
     unallocated: 'Chưa phân bổ — kho dùng chung',
+    unallocatedShort: 'Chưa phân bổ',
     withoutCostCenter: 'Trong đó chưa có trung tâm chi phí',
     idleByLabel: {
       missedAdjustment: 'Lỡ nhịp điều chỉnh',
@@ -138,6 +144,7 @@ export const financeReview: Shape<typeof en> = {
   adjustments: {
     verificationRequired: 'Cần kiểm tra danh sách điều chỉnh',
     title: 'Điều chỉnh ngân sách',
+    detailTitle: 'Chi tiết điều chỉnh ngân sách',
     description:
       'Đề nghị Người duyệt chi bổ sung, chuyển, trả lại hoặc giảm ngân sách trong năm. Chỉ lập được khi kỳ lập ngân sách của năm đã khóa.',
     create: 'Lập điều chỉnh',

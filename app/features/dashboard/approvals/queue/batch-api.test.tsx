@@ -21,6 +21,8 @@ let failureCode = 'VALIDATION_ERROR'
 let policyVersion = 'policy-1'
 let returnedOutcome = 'SKIPPED'
 let financeState = 'AWAITING_FINANCE_REVIEW'
+let singleBatchState: string | null = null
+let batchDepartmentName: string | null = 'Engineering'
 const batch = {
   id: batchId,
   department: { id: 'department', code: 'CC-ENG' },
@@ -76,6 +78,8 @@ beforeEach(async () => {
   policyVersion = 'policy-1'
   returnedOutcome = 'SKIPPED'
   financeState = 'AWAITING_FINANCE_REVIEW'
+  singleBatchState = null
+  batchDepartmentName = 'Engineering'
   await setAppLanguage('en', false)
   apiClient.defaults.adapter = async (config) => {
     calls.push(config)
@@ -124,14 +128,40 @@ beforeEach(async () => {
           }
         }
       }
+    if (config.url?.endsWith('/spend-batches'))
+      return {
+        config,
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        data: {
+          success: true,
+          data: {
+            items: batchDepartmentName
+              ? [{ ...batch, department: { ...batch.department, name: batchDepartmentName } }]
+              : [],
+            pagination: { page: 1, pageSize: 1, totalItems: batchDepartmentName ? 1 : 0, totalPages: 1 }
+          }
+        }
+      }
+    const page = config.params?.page ?? 1
     const data = config.url?.endsWith('/items')
       ? {
-          items: items.map((item) =>
-            item.requestId === financeRequestId ? { ...item, requestState: financeState } : item
-          ),
-          pagination: { page: config.params?.page ?? 1, pageSize: 50, totalItems: 51, totalPages: 2 }
+          items: singleBatchState
+            ? [{ ...items[0], requestState: singleBatchState }]
+            : page === 2
+              ? [items[0]]
+              : items.map((item) =>
+                  item.requestId === financeRequestId ? { ...item, requestState: financeState } : item
+                ),
+          pagination: {
+            page,
+            pageSize: 50,
+            totalItems: singleBatchState ? 1 : 51,
+            totalPages: singleBatchState ? 1 : 2
+          }
         }
-      : { batch }
+      : { batch: { ...batch, itemCount: singleBatchState ? 1 : batch.itemCount } }
     return { config, status: 200, statusText: 'OK', headers: {}, data: { success: true, data } }
   }
 })
@@ -144,6 +174,55 @@ afterEach(() => {
 })
 
 describe('Spending Approver batch API', () => {
+  it('shows the department name alongside the code for a directly opened batch', async () => {
+    setup()
+    expect(await screen.findByText('Engineering')).toBeInTheDocument()
+    expect(screen.getByText('CC-ENG')).toBeInTheDocument()
+    expect(calls).toContainEqual(
+      expect.objectContaining({
+        url: expect.stringMatching(/\/spend-batches$/),
+        params: expect.objectContaining({ departmentId: batch.department.id, pageSize: 1 })
+      })
+    )
+  })
+
+  it('keeps the department code visible when the batch list has no matching department', async () => {
+    batchDepartmentName = null
+    setup()
+    expect(await screen.findByText('CC-ENG')).toBeInTheDocument()
+    await waitFor(() => expect(calls.some((config) => config.url?.endsWith('/spend-batches'))).toBe(true))
+    expect(screen.queryByText('Engineering')).not.toBeInTheDocument()
+  })
+
+  it('preselects the only eligible request while leaving review and approval to the approver', async () => {
+    singleBatchState = 'AWAITING_SPEND_DECISION'
+    setup()
+    const [selection] = await screen.findAllByRole('checkbox', { name: 'Select request #1' })
+    const approve = screen.getByRole('button', { name: 'Approve' })
+    expect(selection).toBeChecked()
+    expect(approve).toBeDisabled()
+    expect(calls.some((config) => config.method === 'post')).toBe(false)
+
+    fireEvent.click(selection)
+    expect(selection).not.toBeChecked()
+    fireEvent.click(selection)
+    fireEvent.click(screen.getByRole('checkbox', { name: approvals.checklist.agreeAll }))
+    fireEvent.click(approve)
+    await waitFor(() => expect(calls.some((config) => config.method === 'post')).toBe(true))
+    expect(JSON.parse(calls.find((config) => config.method === 'post')?.data)).toMatchObject({
+      decision: 'APPROVE',
+      requestIds: [firstRequestId]
+    })
+  })
+
+  it('does not preselect a single request that no longer awaits a spending decision', async () => {
+    singleBatchState = 'REJECTED'
+    setup()
+    const [selection] = await screen.findAllByRole('checkbox', { name: 'Select request #1' })
+    expect(selection).toBeDisabled()
+    expect(selection).not.toBeChecked()
+  })
+
   it('allows a reviewed Finance request that is now awaiting the spending decision', async () => {
     financeState = 'AWAITING_SPEND_DECISION'
     setup()

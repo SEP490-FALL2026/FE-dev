@@ -14,7 +14,7 @@ import {
   getDepartmentTechnicalMemberListQueryKey
 } from '~/shared/api/generated/operations/departments/department-technical-member-list'
 import { useCatalogSearch } from '~/shared/hooks/use-catalog-search'
-import { useWorkspaceFormat } from '~/shared/hooks/use-workspace-format'
+import { useItFormat as useWorkspaceFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 import { ItPageHeader, ItSegmented } from '../../shared/components/it-page-header'
 import { ItField, itButtonClass, itInputClass, itPrimaryClass } from '../../shared/components/it-form'
 import { ItQueryState, ItEmpty } from '../../shared/components/it-query-state'
