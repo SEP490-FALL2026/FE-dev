@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AssessmentPatchDto } from '~/shared/api/generated/model/access-requests/assessmentPatchDto'
 import { ItDateInput, ItField, itInputClass, itButtonClass } from '../../shared/components/it-form'
+import { MoneyInput } from '~/shared/ui/money-input'
+import { itMoneyPattern } from '../../shared/components/it-money-pattern'
 export function AssessmentQuote({
   quote,
   onChange
@@ -9,7 +11,7 @@ export function AssessmentQuote({
   quote: AssessmentPatchDto['quote']
   onChange: (quote: AssessmentPatchDto['quote']) => void
 }) {
-  const { t: translate } = useTranslation('itNewSoftware')
+  const { t: translate, i18n } = useTranslation('itNewSoftware')
   const { t: translatePlaceholder } = useTranslation('itPlaceholders')
   const [enabled, setEnabled] = useState(false)
   return (
@@ -40,21 +42,28 @@ export function AssessmentQuote({
                       onChange({ ...quote, [key]: value || null })
                     }}
                   />
+                ) : key === 'amount' ? (
+                  <MoneyInput
+                    required
+                    inputMode='decimal'
+                    maxLength={40}
+                    pattern={itMoneyPattern(i18n.resolvedLanguage)}
+                    value={quote?.unitPrice.amount ?? ''}
+                    onValueChange={(amount) => {
+                      if (quote) onChange({ ...quote, unitPrice: { ...quote.unitPrice, amount } })
+                    }}
+                    className={itInputClass}
+                  />
                 ) : (
                   <input
                     placeholder={translatePlaceholder(`quote.${key}`)}
                     className={itInputClass}
-                    readOnly={key === 'currency'}
-                    required={key === 'amount' || key === 'currency'}
+                    readOnly
+                    required
                     type='text'
-                    maxLength={key === 'amount' ? 40 : 3}
-                    pattern={key === 'currency' ? '[A-Z]{3}' : undefined}
-                    value={quote?.unitPrice[key] ?? ''}
-                    onChange={(event) => {
-                      if (!quote) return
-                      const value = event.target.value
-                      onChange({ ...quote, unitPrice: { ...quote.unitPrice, [key]: value } })
-                    }}
+                    maxLength={3}
+                    pattern='[A-Z]{3}'
+                    value={quote?.unitPrice.currency ?? ''}
                   />
                 )}
               </ItField>

@@ -2,7 +2,7 @@
 export const negotiation = {
   activeUsers: '{{active}}/{{requested}} người dùng đang hoạt động',
   amountInvalid: 'Nhập số tiền hợp lệ (từ 0 trở lên).',
-  amountLabel: 'Số Tài chính đề xuất cho {{software}} (₫)',
+  amountLabel: 'Số Tài chính đề xuất cho {{software}} (VND)',
   base: 'Chi phí SaaS theo Tài chính',
   buffer: 'Dự phòng',
   bufferLabel: 'Tỷ lệ dự phòng (%)',
@@ -39,7 +39,7 @@ export const negotiation = {
   openDetail: 'Phân tích',
   openDetailFor: 'Phân tích đề xuất của {{department}}',
   openSummary: 'Mở tổng hợp phòng ban',
-  otherLabel: 'Chi phí khác (₫)',
+  otherLabel: 'Chi phí khác (VND)',
   readOnly: {
     APPROVED: 'Ngân sách đã được phê duyệt; số liệu chỉ để xem.',
     NEGOTIATED: 'Đã hoàn tất phân tích; số liệu chỉ để xem.',

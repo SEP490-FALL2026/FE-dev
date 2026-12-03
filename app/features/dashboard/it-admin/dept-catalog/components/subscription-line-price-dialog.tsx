@@ -7,6 +7,8 @@ import type {
 } from '~/shared/api/generated/model/subscriptions'
 import { ItField, ItFormDialog, itButtonClass, itInputClass } from '../../shared/components/it-form'
 import { useSubscriptionLineFeedback } from '../hooks/use-subscription-line-feedback'
+import { isValidMoneyAmount } from '~/shared/lib/money'
+import { MoneyInput } from '~/shared/ui/money-input'
 
 export function SubscriptionLinePriceDialog({
   subscription,
@@ -27,7 +29,7 @@ export function SubscriptionLinePriceDialog({
   const feedback = useSubscriptionLineFeedback(subscription.id, line.id, onClose)
   const mutation = useSubscriptionLineUpdate({ mutation: { ...feedback, retry: false } })
 
-  const amountValid = /^\d+$/.test(amount.trim()) && /[1-9]/.test(amount.trim())
+  const amountValid = /^\d+$/.test(amount.trim()) && isValidMoneyAmount(amount.trim())
   const parsedMin = minimumSeats.trim() ? Number(minimumSeats.trim()) : null
   const minValid = parsedMin === null || (Number.isInteger(parsedMin) && parsedMin >= 1 && parsedMin <= 1_000_000)
   const valid =
@@ -76,14 +78,13 @@ export function SubscriptionLinePriceDialog({
         </div>
       )}
       <ItField label={translate('price')} required>
-        <input
-          name='linePriceAmount'
+        <MoneyInput
           required
           inputMode='numeric'
-          pattern='[0-9]+'
+          maxLength={13}
           placeholder={translate('placeholders.price')}
           value={amount}
-          onChange={(event) => setAmount(event.target.value)}
+          onValueChange={setAmount}
           className={itInputClass}
         />
       </ItField>

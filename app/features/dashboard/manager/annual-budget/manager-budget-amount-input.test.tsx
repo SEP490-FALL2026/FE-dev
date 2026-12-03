@@ -104,18 +104,18 @@ it('formats each keystroke immediately and keeps the caret after the entered dig
   expect(input).toHaveValue('250.000.000')
 })
 
-it('retains exact digits beyond the safe integer range across locale changes', async () => {
+it('marks exact digits beyond the money ceiling invalid across locale changes', async () => {
   mount()
   const input = focusAmount()
   insert(input, '9007199254740993')
   expect(input).toHaveValue('9.007.199.254.740.993')
   fireEvent.blur(input)
   expect(input).toHaveValue('9.007.199.254.740.993')
-  expect(input).toBeValid()
+  expect(input).toBeInvalid()
   expect(rawAmount()).toBe('9007199254740993')
   await setAppLanguage('en', false)
   expect(input).toHaveValue('9,007,199,254,740,993')
-  expect(input).toBeValid()
+  expect(input).toBeInvalid()
   expect(rawAmount()).toBe('9007199254740993')
 })
 
@@ -144,11 +144,23 @@ it('loads resubmission values and forwards the server field error to the visible
   expect(rawAmount()).toBe('123200000')
 })
 
-it('allows zero for known year-end needs', () => {
+it('rejects zero for known year-end needs', () => {
   mount('0')
   expect(screen.getByRole('textbox')).toHaveValue('0')
-  expect(screen.getByRole('textbox')).toBeValid()
+  expect(screen.getByRole('textbox')).toBeInvalid()
   expect(rawAmount()).toBe('0')
+})
+
+it('accepts both inclusive VND boundaries and rejects the next integer', () => {
+  mount('1')
+  const input = screen.getByRole('textbox')
+  expect(input).toBeValid()
+  expect(screen.getByText('VND')).toBeVisible()
+  fireEvent.change(input, { target: { value: '1000000000000' } })
+  expect(input).toBeValid()
+  expect(rawAmount()).toBe('1000000000000')
+  fireEvent.change(input, { target: { value: '1000000000001' } })
+  expect(input).toBeInvalid()
 })
 
 it('blocks malformed or fractional pastes in both locales', async () => {

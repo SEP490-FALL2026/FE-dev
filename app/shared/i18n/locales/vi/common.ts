@@ -1,6 +1,9 @@
 import { notificationMessages } from './notification-messages'
 import { budgetCostLabels } from './role-contract-updates'
 export const common = {
+  moneyInput: {
+    range: 'Nhập số tiền từ 1 đến 1.000.000.000.000 VND.'
+  },
   budgetCosts: {
     ...budgetCostLabels,
     runningUncommitted: 'Chi phí đang chạy chưa có commitment',

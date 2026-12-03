@@ -1,12 +1,14 @@
 import type { SubscriptionResponseDtoData, UpdateSubscriptionBodyDto } from '~/shared/api/generated/model/subscriptions'
+import { isOptionalMoneyAmount } from '~/shared/lib/money'
 
 export function buildSubscriptionUpdate(
   form: FormData,
   existing: NonNullable<SubscriptionResponseDtoData>
-): UpdateSubscriptionBodyDto {
+): UpdateSubscriptionBodyDto | undefined {
   const result: UpdateSubscriptionBodyDto = {}
   const read = (name: string) => String(form.get(name) ?? '').trim()
   const amount = read('amount')
+  if (!isOptionalMoneyAmount(amount) || (amount !== '' && !/^\d+$/.test(amount))) return
   if (
     !existing.lines.length &&
     amount &&
@@ -32,6 +34,7 @@ export function buildSubscriptionUpdate(
     if (form.has(`${key}Present`) && form.has(key) !== existing[key]) result[key] = form.has(key)
   }
   const originalAmount = read('originalAmount')
+  if (form.has('originalAmount') && !isOptionalMoneyAmount(originalAmount)) return
   const originalCurrency = read('originalCurrency').toUpperCase()
   if (
     form.has('originalAmount') &&

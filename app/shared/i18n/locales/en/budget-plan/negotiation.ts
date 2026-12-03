@@ -2,7 +2,7 @@
 export const negotiation = {
   activeUsers: '{{active}} of {{requested}} users active',
   amountInvalid: 'Enter a valid amount (0 or more).',
-  amountLabel: 'Finance amount for {{software}} (₫)',
+  amountLabel: 'Finance amount for {{software}} (VND)',
   base: 'SaaS cost per Finance',
   buffer: 'Buffer',
   bufferLabel: 'Buffer rate (%)',
@@ -39,7 +39,7 @@ export const negotiation = {
   openDetail: 'Analyse',
   openDetailFor: 'Analyse the proposal from {{department}}',
   openSummary: 'Open the department summary',
-  otherLabel: 'Other costs (₫)',
+  otherLabel: 'Other costs (VND)',
   readOnly: {
     APPROVED: 'The budget is approved; figures are read-only.',
     NEGOTIATED: 'Analysis is complete; figures are read-only.',

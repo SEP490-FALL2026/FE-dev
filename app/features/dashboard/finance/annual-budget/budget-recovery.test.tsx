@@ -40,20 +40,30 @@ describe('budget recovery workflows', () => {
   })
 
   it('rebuilds a rejected version from its original proposal with exact figures', async () => {
-    currentVersion = { ...apiVersion, state: 'REJECTED' }
+    currentVersion = {
+      ...apiVersion,
+      state: 'REJECTED',
+      base: { amount: '900000000000.25', currency: 'USD' },
+      reserve: { amount: '90000000000.025', currency: 'USD' },
+      reservePercent: 10,
+      total: { amount: '990000000000.275', currency: 'USD' }
+    }
     const navigate = vi.fn()
     renderBudget(<FinanceBudgetNegotiationView itemId={apiVersion.id} onSelectTab={navigate} />)
     fireEvent.click(await screen.findByRole('button', { name: 'Rebuild rejected version' }))
+    const base = screen.getByLabelText(/^Base amount/) as HTMLInputElement
+    expect(base.value).toBe('900,000,000,000.25')
     fireEvent.click(screen.getByRole('button', { name: 'Save version' }))
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('budget-negotiation', { id: 'replacement-version' }))
     const request = requests.find((item) => item.method === 'post' && item.url?.endsWith('/budget-versions'))
     expect(JSON.parse(request?.data)).toMatchObject({
       proposalId: 'proposal-1',
-      base: { amount: apiVersion.base.amount }
+      base: { amount: '900000000000.25' }
     })
   })
 
   it('keeps figure edit draft when the write fails', async () => {
+    currentVersion = { ...apiVersion, reserve: { amount: '100', currency: 'USD' } }
     renderBudget(<FinanceBudgetNegotiationView itemId={apiVersion.id} />)
     fireEvent.click(await screen.findByRole('button', { name: 'Edit figures' }))
     fireEvent.change(screen.getByLabelText(/^Base amount/), { target: { value: '1234.56' } })
@@ -61,7 +71,9 @@ describe('budget recovery workflows', () => {
     offline = true
     fireEvent.click(screen.getByRole('button', { name: 'Save version' }))
     await waitFor(() =>
-      expect(requests.some((item) => item.method !== 'get' && item.url?.endsWith(`/budget-versions/${apiVersion.id}`))).toBe(true)
+      expect(
+        requests.some((item) => item.method !== 'get' && item.url?.endsWith(`/budget-versions/${apiVersion.id}`))
+      ).toBe(true)
     )
     expect(screen.getByLabelText(/^Base amount/)).toHaveValue('1,234.56')
     expect(screen.getByLabelText(/Reason for changing the base/)).toHaveValue('Offline update')

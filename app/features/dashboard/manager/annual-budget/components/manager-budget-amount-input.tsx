@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type InputHTMLAttributes } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatMoneyInput } from '~/shared/ui/money-input'
+import { isOptionalMoneyAmount } from '~/shared/lib/money'
 import { managerInputClass } from '../../shared/components/manager-api-ui'
 
 const digitsOf = (text: string) => text.replace(/[^0-9]/g, '')
@@ -28,6 +29,11 @@ export function ManagerBudgetAmountInput({
   const rawAmount = amount.replace(/^0+(?=\d)/, '')
   const display = formatMoneyInput(rawAmount, locale)
   const integerPattern = english ? '[0-9]{1,3}(,[0-9]{3}){0,5}|[0-9]{1,16}' : '[0-9]{1,3}(\\.[0-9]{3}){0,5}|[0-9]{1,16}'
+  const invalid = !isOptionalMoneyAmount(rawAmount)
+
+  useLayoutEffect(() => {
+    inputRef.current?.setCustomValidity(invalid ? t('ui.amountFormat') : '')
+  }, [invalid, t])
 
   useLayoutEffect(() => {
     const input = inputRef.current
@@ -64,7 +70,8 @@ export function ManagerBudgetAmountInput({
         {...props}
         ref={inputRef}
         type='text'
-        className={`${managerInputClass} pr-14 text-left font-mono tabular-nums`}
+        className={`${managerInputClass} pr-14 text-right font-mono tabular-nums`}
+        aria-invalid={invalid || props['aria-invalid'] || undefined}
         value={compositionValue ?? display}
         onChange={(event) => {
           const text = event.target.value

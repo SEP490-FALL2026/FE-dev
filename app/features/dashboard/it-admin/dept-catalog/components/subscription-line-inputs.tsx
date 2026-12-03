@@ -41,7 +41,7 @@ export function SubscriptionLineInputs({
             <MoneyInput
               required
               inputMode='numeric'
-              maxLength={16}
+              maxLength={13}
               value={row.amount}
               onValueChange={(amount) =>
                 setRows((previous) => previous.map((item) => (item.key === row.key ? { ...item, amount } : item)))

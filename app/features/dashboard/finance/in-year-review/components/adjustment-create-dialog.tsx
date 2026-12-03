@@ -9,9 +9,9 @@ import {
 import { useBudgetCycleGet, useBudgetCyclePackage } from '~/shared/api/generated/operations/budget-cycles'
 import { AdminFormDialog } from '~/shared/ui/form-dialog'
 import { MoneyInput } from '~/shared/ui/money-input'
+import { isValidMoneyAmount } from '~/shared/lib/money'
 import { FinanceField, FinanceSelect, financeInputClass } from '../../shared/components/finance-ui'
 import { formatMoney } from '../../shared/finance-money'
-import { isDecimal } from '../../shared/finance-money'
 import { useAdjustmentActions } from '../hooks/use-in-year-actions'
 import { CostCenterPicker } from './cost-center-picker'
 import { getFinanceError } from '../../shared/finance-errors'
@@ -63,7 +63,7 @@ export function AdjustmentCreateDialog({ onClose }: { onClose: () => void }) {
   const shape = adjustmentShape[kind]
   const yearNumber = Number(year)
   const yearValid = Number.isInteger(yearNumber) && yearNumber >= MIN_YEAR && yearNumber <= MAX_YEAR
-  const amountValid = isDecimal(amount) && /[1-9]/.test(amount)
+  const amountValid = isValidMoneyAmount(amount)
   const sameCostCenter = shape.from && shape.to && Boolean(fromId) && fromId === toId
   // BE only takes an adjustment once the cycle of the year is locked; a year with no cycle is left to the API.
   const cycle = cycleQuery.data?.data

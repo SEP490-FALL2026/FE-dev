@@ -23,7 +23,8 @@ export const itInvoices = {
       'This invoice file could not be read automatically (PDF over 3 pages, oversized image, corrupted, or password-protected). Please enter the details manually.',
     failed: 'Automatic invoice reading failed. You can click "Re-read invoice" or enter the details manually.',
     disabled: 'Automatic invoice reading is currently disabled. Please enter the details manually.',
-    rateLimited: 'You have reached the limit of 20 invoice readings per hour. Please try again later or enter manually.',
+    rateLimited:
+      'You have reached the limit of 20 invoice readings per hour. Please try again later or enter manually.',
     rateLimitedCountdown: 'Rate limit reached (20 readings/hour). Please wait {{seconds}}s or enter manually.',
     fileTooLarge: 'The file exceeds the 5 MB limit for automatic reading. Please enter the details manually.',
     providerUnavailable:

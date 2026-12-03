@@ -450,7 +450,7 @@ export const employeeRequestItems: EmployeeRequestItem[] = [
 export const catalogSoftwareList: CatalogSoftwareItem[] = [
   {
     category: 'Design',
-    cost: '350.000 ₫/tháng',
+    cost: '350.000 VND/tháng',
     descriptionKey: 'requestNewSoftware.catalog.figmaDesc',
     id: 'figma',
     isAvailable: true,
@@ -461,7 +461,7 @@ export const catalogSoftwareList: CatalogSoftwareItem[] = [
   },
   {
     category: 'Development',
-    cost: '500.000 ₫/tháng',
+    cost: '500.000 VND/tháng',
     descriptionKey: 'requestNewSoftware.catalog.githubDesc',
     id: 'github',
     isAvailable: true,
@@ -472,7 +472,7 @@ export const catalogSoftwareList: CatalogSoftwareItem[] = [
   },
   {
     category: 'Project Management',
-    cost: '210.000 ₫/tháng',
+    cost: '210.000 VND/tháng',
     descriptionKey: 'requestNewSoftware.catalog.jiraDesc',
     id: 'jira',
     isAvailable: true,
@@ -482,7 +482,7 @@ export const catalogSoftwareList: CatalogSoftwareItem[] = [
   },
   {
     category: 'Productivity',
-    cost: '240.000 ₫/tháng',
+    cost: '240.000 VND/tháng',
     descriptionKey: 'requestNewSoftware.catalog.notionDesc',
     id: 'notion',
     isAvailable: true,
@@ -493,7 +493,7 @@ export const catalogSoftwareList: CatalogSoftwareItem[] = [
   },
   {
     category: 'Development',
-    cost: '320.000 ₫/tháng',
+    cost: '320.000 VND/tháng',
     descriptionKey: 'requestNewSoftware.catalog.linearDesc',
     id: 'linear',
     isAvailable: true,
@@ -503,7 +503,7 @@ export const catalogSoftwareList: CatalogSoftwareItem[] = [
   },
   {
     category: 'Development',
-    cost: '290.000 ₫/tháng',
+    cost: '290.000 VND/tháng',
     descriptionKey: 'requestNewSoftware.catalog.postmanDesc',
     id: 'postman',
     isAvailable: true,

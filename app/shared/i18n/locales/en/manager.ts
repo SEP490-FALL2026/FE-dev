@@ -1,3 +1,4 @@
+import { managerAnalysis } from './manager-analysis'
 import { managerUi } from './manager-ui'
 import { managerGhost } from './manager-ghost-seats'
 import { managerBudgetWorkspace } from './manager-budget-workspace'
@@ -7,64 +8,7 @@ import { managerIntegration } from './manager-integration'
 import { managerRequestForm } from './manager-request-form'
 import { managerBudgetForm } from './manager-budget-form'
 export const manager = {
-  analysis: {
-    open: 'View decision assessment',
-    hide: 'Hide decision assessment',
-    queue: 'Requests needing attention',
-    queueHint: 'Review requests by assessment level before deciding.',
-    manualHint: 'Select each request to view decision assistance.',
-    pageOnly: 'Requests on the current queue page.',
-    noRequests: 'No requests awaiting review on this page.',
-    groupHint: 'To view an assessment, open the group request in the queue and select a beneficiary.',
-    result: 'Result',
-    assessmentLevel: 'Assessment level',
-    provisional: 'provisional',
-    keyPoints: 'Points to review',
-    noFindings: 'No points to review were recorded.',
-    resultHint: 'Run to load the assessment for this request.',
-    run: 'Run assessment',
-    currentOnly: 'Requests currently awaiting your decision. This list is not scan history.',
-    requestFallback: 'Request awaiting review',
-    openRequest: 'View request',
-    showQueue: 'Analyze',
-    hideQueue: 'Hide list',
-    title: 'Decision assistance',
-    hint: 'Information to help you review this request.',
-    details: 'View supporting facts and suggested questions',
-    facts: 'Supporting facts',
-    questions: 'Suggested questions',
-    level: 'Assessment level',
-    simulated: 'Simulated — not AI',
-    passed: '{{passed}}/{{total}} policy checks passed',
-    feedbackNote: 'Feedback note (optional)',
-    feedbackAction: 'Give feedback',
-    evidenceDetails: 'View evidence and checks',
-    allLevels: 'All levels',
-    listError: 'Could not load assessments. The review queue remains available.',
-    loading: 'Loading assessments…',
-    timedOut: 'The AI reading is not finished.',
-    reload: 'Reload',
-    noAssessment: 'No assessment on this page.',
-    personId: 'Beneficiary: {{id}}',
-    previous: 'Previous',
-    next: 'Next',
-    page: 'Page {{page}} / {{total}}',
-    item: 'Item {{id}}',
-    sources: 'Checked {{done}}/{{total}} sources',
-    confidence: 'Confidence: {{value}}',
-    relation: 'Reason comparison: {{value}}',
-    feedbackSaved: 'Feedback recorded',
-    truncated: 'Results are limited. Check the need queue as well.',
-    levels: { NO_ISSUE_FOUND: 'No issue found', CONSIDER: 'Consider', ASK_MORE: 'Ask more' },
-    model: {
-      OFF: 'Model assistance is off; rule checks remain available.',
-      PENDING: 'Analysis pending; you can still decide.',
-      DONE: 'Analysis complete',
-      FAILED: 'Model assistance failed; you can still decide.'
-    },
-    check: { PASS: 'Passed', FAIL: 'Failed', SYSTEM_CHECKED: 'System checked', NOT_CHECKED: 'Not checked' },
-    feedback: { USEFUL: 'Useful', WRONG: 'Wrong' }
-  },
+  analysis: managerAnalysis,
   crossCheck: {
     title: 'Confirm approval',
     hint: 'Review and confirm each mismatch before approving.',

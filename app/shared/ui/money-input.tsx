@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type ChangeEvent, type InputHTMLAttributes } from 'react'
 import { useTranslation } from 'react-i18next'
+import { isOptionalMoneyAmount, MAX_MONEY_AMOUNT, MIN_MONEY_AMOUNT } from '~/shared/lib/money'
 
 interface Separators {
   group: string
@@ -18,6 +19,8 @@ function separatorsOf(locale: string): Separators {
 export function parseMoneyInput(text: string, locale: string): string {
   const { decimal } = separatorsOf(locale)
   let cleaned = text.trim()
+  // Preserve invalid signs/exponents so validation can reject them without changing their meaning.
+  if (/[+-]|\d[eE]/.test(cleaned)) return cleaned
   // A pasted plain decimal such as 1000.5 is not a grouping: a group always has three digits after it.
   if (decimal !== '.' && /^\d+\.\d{1,2}$/.test(cleaned)) cleaned = cleaned.replace('.', decimal)
   let result = ''
@@ -49,15 +52,21 @@ type Props = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 
 }
 
 const isDigit = (char: string) => char >= '0' && char <= '9'
+const currencyCode = 'VND'
 
 /** Amount field that shows 1000 as 1.000 (vi) or 1,000 (en) while the form keeps the plain number. */
 export function MoneyInput({ value, onValueChange, inputMode = 'decimal', maxLength, onKeyDown, ...props }: Props) {
-  const { i18n } = useTranslation()
+  const { t, i18n } = useTranslation('common')
   const locale = i18n.language
   const { decimal, group } = separatorsOf(locale)
   const ref = useRef<HTMLInputElement>(null)
   const caret = useRef<number | null>(null)
   const display = formatMoneyInput(value, locale)
+  const invalid = !isOptionalMoneyAmount(value) || (maxLength !== undefined && value.length > maxLength)
+
+  useLayoutEffect(() => {
+    ref.current?.setCustomValidity(invalid ? t('moneyInput.range') : '')
+  }, [invalid, t])
 
   useLayoutEffect(() => {
     const input = ref.current
@@ -78,47 +87,60 @@ export function MoneyInput({ value, onValueChange, inputMode = 'decimal', maxLen
     const text = event.target.value
     const before = text.slice(0, event.target.selectionStart ?? text.length)
     caret.current = [...before].filter((char) => isDigit(char) || char === decimal).length
-    // maxLength counts the digits of the number, not the separators the field adds.
+    // Validate overlong raw amounts; truncating a paste could turn it into a different valid amount.
     const inputType = (event.nativeEvent as InputEvent).inputType
     // A grouping separator left behind while editing (1.000 -> 1.00) is not a decimal.
     // Keep the plain-decimal paste fallback for values such as 1000.5 in Vietnamese.
     const edited = inputType && inputType !== 'insertFromPaste' ? text.split(group).join('') : text
-    onValueChange(parseMoneyInput(edited, locale).slice(0, maxLength))
+    onValueChange(parseMoneyInput(edited, locale))
   }
 
   return (
-    <input
-      {...props}
-      ref={ref}
-      inputMode={inputMode}
-      autoComplete='off'
-      value={display}
-      onChange={change}
-      onKeyDown={(event) => {
-        onKeyDown?.(event)
-        if (
-          event.defaultPrevented ||
-          event.altKey ||
-          event.ctrlKey ||
-          event.metaKey ||
-          event.nativeEvent.isComposing ||
-          props.readOnly
-        )
-          return
-        const start = event.currentTarget.selectionStart ?? 0
-        if (start !== event.currentTarget.selectionEnd) return
-        const backward = event.key === 'Backspace' && display[start - 1] === group
-        const forward = event.key === 'Delete' && display[start] === group
-        if (!backward && !forward) return
-        const offset = [...display.slice(0, start)].filter((char) => isDigit(char) || char === decimal).length
-        const index = backward ? offset - 1 : offset
-        if (index < 0 || index >= value.length || value[index] === '.') return
-        event.preventDefault()
-        const next = value.slice(0, index) + value.slice(index + 1)
-        const normalized = next.replace(/^0+(?=\d)/, '')
-        caret.current = Math.max(0, index - (next.length - normalized.length))
-        onValueChange(normalized)
-      }}
-    />
+    <span className='relative block min-w-0'>
+      <input
+        {...props}
+        type='text'
+        min={MIN_MONEY_AMOUNT}
+        max={MAX_MONEY_AMOUNT}
+        className={`${props.className ?? ''} w-full pr-14 text-right font-mono tabular-nums`}
+        aria-invalid={invalid || props['aria-invalid'] || undefined}
+        ref={ref}
+        inputMode={inputMode}
+        autoComplete='off'
+        value={display}
+        onChange={change}
+        onKeyDown={(event) => {
+          onKeyDown?.(event)
+          if (
+            event.defaultPrevented ||
+            event.altKey ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.nativeEvent.isComposing ||
+            props.readOnly
+          )
+            return
+          const start = event.currentTarget.selectionStart ?? 0
+          if (start !== event.currentTarget.selectionEnd) return
+          const backward = event.key === 'Backspace' && display[start - 1] === group
+          const forward = event.key === 'Delete' && display[start] === group
+          if (!backward && !forward) return
+          const offset = [...display.slice(0, start)].filter((char) => isDigit(char) || char === decimal).length
+          const index = backward ? offset - 1 : offset
+          if (index < 0 || index >= value.length || value[index] === '.') return
+          event.preventDefault()
+          const next = value.slice(0, index) + value.slice(index + 1)
+          const normalized = next.replace(/^0+(?=\d)/, '')
+          caret.current = Math.max(0, index - (next.length - normalized.length))
+          onValueChange(normalized)
+        }}
+      />
+      <span
+        aria-hidden
+        className='pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-muted-foreground'
+      >
+        {currencyCode}
+      </span>
+    </span>
   )
 }

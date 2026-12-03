@@ -12,8 +12,8 @@ import {
 import { AdminFormDialog } from '~/shared/ui/form-dialog'
 import { useDebouncedValue } from '~/shared/lib/use-debounced-value'
 import { MoneyInput } from '~/shared/ui/money-input'
+import { isValidMoneyAmount } from '~/shared/lib/money'
 import { FinanceButton, FinanceField, FinanceSelect, financeInputClass } from '../../shared/components/finance-ui'
-import { isDecimal } from '../../shared/finance-money'
 import { useCostCenterLabel } from '../../shared/hooks/use-cost-center-label'
 import { usePurchasesFeedback } from '../../purchase-invoices/hooks/use-purchases-feedback'
 import {
@@ -63,7 +63,7 @@ export function OutOfProcessCloseDialog({
   const close = useOutOfProcessCaseClose({ mutation: feedback })
 
   const recording = outcome === 'RECORD_SPENT'
-  const amountValid = isDecimal(amount) && Number(amount) > 0
+  const amountValid = isValidMoneyAmount(amount)
   const valid = Boolean(note.trim()) && (!recording || (amountValid && documents.length > 0))
 
   const addFile = (file: File | undefined) => {

@@ -46,4 +46,57 @@ describe('BudgetVersionForm validation', () => {
     save()
     expect(onSubmit).toHaveBeenCalled()
   })
+
+  it('blocks zero and amounts above the VND ceiling, then submits the inclusive ceiling', async () => {
+    const onSubmit = mount(false)
+    const base = screen.getByLabelText(/^Base amount/)
+    fireEvent.change(base, { target: { value: '0' } })
+    save()
+    expect(onSubmit).not.toHaveBeenCalled()
+    await Promise.resolve()
+    fireEvent.change(base, { target: { value: '1000000000001' } })
+    save()
+    expect(onSubmit).not.toHaveBeenCalled()
+    await Promise.resolve()
+    fireEvent.change(base, { target: { value: '1000000000000' } })
+    save()
+    expect(onSubmit).toHaveBeenCalledWith({ base: { amount: '1000000000000' } })
+  })
+
+  it('keeps the original foreign currency amount populated and shows the shared VND suffix', () => {
+    const onSubmit = vi.fn()
+    renderBudget(
+      <BudgetVersionForm
+        initial={{ base: { amount: '2500' } }}
+        currency='USD'
+        askBaseReason={false}
+        pending={false}
+        onClose={() => undefined}
+        onSubmit={onSubmit}
+      />
+    )
+    const base = screen.getByLabelText(/^Base amount/) as HTMLInputElement
+    expect(base.value).toBe('2,500')
+    expect(screen.getByText('USD')).toBeVisible()
+    expect(screen.getByText('VND')).toBeVisible()
+    save()
+    expect(onSubmit).toHaveBeenCalledWith({ base: { amount: '2500' } })
+  })
+
+  it('does not require a change reason when the original foreign currency amount is unchanged', () => {
+    const onSubmit = vi.fn()
+    renderBudget(
+      <BudgetVersionForm
+        initial={{ base: { amount: '2500' } }}
+        currency='USD'
+        askBaseReason
+        pending={false}
+        onClose={() => undefined}
+        onSubmit={onSubmit}
+      />
+    )
+    expect((screen.getByLabelText(/^Base amount/) as HTMLInputElement).value).toBe('2,500')
+    save()
+    expect(onSubmit).toHaveBeenCalledWith({ base: { amount: '2500' } })
+  })
 })

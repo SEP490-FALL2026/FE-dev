@@ -1,4 +1,5 @@
 import type { DeclareSubscriptionBodyDto } from '~/shared/api/generated/model/subscriptions'
+import { isOptionalMoneyAmount, isValidMoneyAmount } from '~/shared/lib/money'
 export function buildSubscriptionCreate(form: FormData, planId: string): DeclareSubscriptionBodyDto | undefined {
   const kind = form.get('kind')
   if (kind !== 'TERM') return
@@ -18,8 +19,8 @@ export function buildSubscriptionCreate(form: FormData, planId: string): Declare
       planIds.some(
         (id, index) =>
           !id ||
-          !/^[0-9]+$/.test(amounts[index] ?? '') ||
-          !/[1-9]/.test(amounts[index] ?? '') ||
+          !/^\d+$/.test(amounts[index] ?? '') ||
+          !isValidMoneyAmount(amounts[index]) ||
           !/^\d+$/.test(quantities[index] ?? '') ||
           Number(quantities[index]) > 1000000000 ||
           (!!minimums[index] &&
@@ -27,6 +28,7 @@ export function buildSubscriptionCreate(form: FormData, planId: string): Declare
       ))
   )
     return
+  if (!planIds.length && (!isOptionalMoneyAmount(amount) || (amount !== '' && !/^\d+$/.test(amount)))) return
   return {
     ...(planIds.length
       ? {

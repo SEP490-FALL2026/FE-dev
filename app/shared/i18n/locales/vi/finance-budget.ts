@@ -135,7 +135,7 @@ export const financeBudget = {
     },
     detailTitle: 'Kỳ lập ngân sách {{year}}',
     annualCeiling: 'Trần ngân sách phần mềm năm',
-    ceilingHint: 'Số do ban lãnh đạo giao, nhập theo tiền tệ báo cáo.',
+    ceilingHint: 'Số do ban lãnh đạo giao, nhập bằng VND.',
     sharedPoolReserve: 'Dự phòng kho dùng chung',
     sharedPoolHint:
       'Số kiểm soát cho chi phí phần mềm dùng chung của cả công ty (không thuộc phòng nào), không phải quỹ.',
@@ -346,8 +346,8 @@ export const financeBudget = {
     confirmRemove: 'Gỡ tệp'
   },
   sendHint: 'Gửi phiên bản này cho Người duyệt chi để quyết định.',
-  decimalHint: 'Nhập số tiền thập phân không âm bằng tiền tệ báo cáo.',
-  invalid: 'Kiểm tra các trường bắt buộc và số tiền thập phân.',
+  decimalHint: 'Nhập số tiền từ 1 đến 1.000.000.000.000 VND.',
+  invalid: 'Kiểm tra các trường bắt buộc và số tiền từ 1 đến 1.000.000.000.000 VND.',
   importResult: 'Đã thêm {{added}} dòng; từ chối {{rejected}} dòng.',
   system: 'Hệ thống',
   yes: 'Có',

@@ -1,6 +1,7 @@
 import { ManagerDecisionAnalysis } from './manager-decision-analysis'
 import { getAccessRequestTimingsGetQueryKey } from '~/shared/api/generated/operations/access-requests/access-request-timings-get'
 import { getNeedDecisionListQueryKey } from '~/shared/api/generated/operations/need-decisions/need-decision-list'
+import { getDecisionAnalysisListQueryKey } from '~/shared/api/generated/operations/ai-assist/decision-analysis-list'
 import { getManagerDashboardGetQueryKey } from '~/shared/api/generated/operations/dashboards/manager-dashboard-get'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -57,6 +58,7 @@ export function ManagerNeedForm({ id }: { id: string }) {
       getAccessRequestTimingsGetQueryKey(id),
       getSpendQueueListQueryKey(),
       getNeedDecisionListQueryKey(),
+      getDecisionAnalysisListQueryKey(),
       getManagerDashboardGetQueryKey()
     ],
     onSuccess: () => {

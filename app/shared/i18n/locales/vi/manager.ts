@@ -1,3 +1,4 @@
+import { managerAnalysis } from './manager-analysis'
 import { managerUi } from './manager-ui'
 import { managerGhost } from './manager-ghost-seats'
 import { managerBudgetWorkspace } from './manager-budget-workspace'
@@ -7,64 +8,7 @@ import { managerIntegration } from './manager-integration'
 import { managerRequestForm } from './manager-request-form'
 import { managerBudgetForm } from './manager-budget-form'
 export const manager = {
-  analysis: {
-    open: 'Xem đánh giá hồ sơ',
-    hide: 'Ẩn đánh giá hồ sơ',
-    queue: 'Hồ sơ cần chú ý',
-    queueHint: 'Xem hồ sơ theo mức đánh giá trước khi duyệt.',
-    manualHint: 'Chọn từng yêu cầu để xem đánh giá hỗ trợ.',
-    pageOnly: 'Các yêu cầu trên trang hàng chờ hiện tại.',
-    noRequests: 'Không có yêu cầu chờ duyệt trên trang này.',
-    groupHint: 'Để xem đánh giá, mở yêu cầu nhóm trong hàng chờ và chọn người thụ hưởng.',
-    result: 'Kết quả',
-    assessmentLevel: 'Mức đánh giá',
-    provisional: 'tạm thời',
-    keyPoints: 'Điểm cần xem xét',
-    noFindings: 'Chưa ghi nhận điểm cần xem xét.',
-    resultHint: 'Chọn chạy để tải đánh giá của yêu cầu này.',
-    run: 'Chạy đánh giá',
-    currentOnly: 'Các yêu cầu đang chờ bạn duyệt. Danh sách này không phải lịch sử quét.',
-    requestFallback: 'Yêu cầu đang chờ duyệt',
-    openRequest: 'Xem yêu cầu',
-    showQueue: 'Phân tích',
-    hideQueue: 'Ẩn danh sách',
-    title: 'Đánh giá hỗ trợ',
-    hint: 'Thông tin tham khảo để bạn xem xét hồ sơ.',
-    details: 'Xem căn cứ và câu hỏi gợi ý',
-    facts: 'Căn cứ',
-    questions: 'Câu hỏi gợi ý',
-    level: 'Mức đánh giá',
-    simulated: 'Giả lập — không phải AI',
-    passed: 'Đối chiếu đạt {{passed}}/{{total}} câu',
-    feedbackNote: 'Ghi chú phản hồi (không bắt buộc)',
-    feedbackAction: 'Gửi phản hồi',
-    evidenceDetails: 'Xem căn cứ và đối chiếu',
-    allLevels: 'Tất cả mức',
-    listError: 'Không tải được danh sách đánh giá. Hàng duyệt vẫn sử dụng được.',
-    loading: 'Đang tải đánh giá…',
-    timedOut: 'Phần AI chưa xong.',
-    reload: 'Tải lại',
-    noAssessment: 'Không có đánh giá trên trang này.',
-    personId: 'Người thụ hưởng: {{id}}',
-    previous: 'Trang trước',
-    next: 'Trang sau',
-    page: 'Trang {{page}} / {{total}}',
-    item: 'Mục {{id}}',
-    sources: 'Đã đọc {{done}}/{{total}} căn cứ',
-    confidence: 'Độ tin cậy: {{value}}',
-    relation: 'Đối chiếu lý do: {{value}}',
-    feedbackSaved: 'Đã ghi phản hồi',
-    truncated: 'Danh sách có giới hạn. Hãy kiểm tra thêm hàng chờ nhu cầu.',
-    levels: { NO_ISSUE_FOUND: 'Chưa thấy điểm vướng', CONSIDER: 'Cân nhắc', ASK_MORE: 'Cần hỏi thêm' },
-    model: {
-      OFF: 'Phần model đang tắt; vẫn có kết quả đối chiếu theo luật.',
-      PENDING: 'Đang phân tích; bạn vẫn có thể quyết định.',
-      DONE: 'Phân tích hoàn tất',
-      FAILED: 'Không tải được phần model; vẫn có thể quyết định.'
-    },
-    check: { PASS: 'Đạt', FAIL: 'Không đạt', SYSTEM_CHECKED: 'Hệ thống đã kiểm tra', NOT_CHECKED: 'Chưa kiểm tra' },
-    feedback: { USEFUL: 'Hữu ích', WRONG: 'Sai' }
-  },
+  analysis: managerAnalysis,
   crossCheck: {
     title: 'Xác nhận vẫn duyệt',
     hint: 'Kiểm tra và xác nhận từng điểm lệch trước khi duyệt.',

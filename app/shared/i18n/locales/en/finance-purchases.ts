@@ -66,7 +66,7 @@ export const financePurchases = {
     sameDecider: 'You submitted this invoice yourself, so another person must sign it.',
     notSubmitted: 'The invoice is no longer waiting for a decision. The list has been reloaded.',
     alreadyClosed: 'The case is already closed. The list has been reloaded.',
-    differenceInvalid: 'The difference must be 0 or more, and above 0 when you suspect out-of-process spend.',
+    differenceInvalid: 'Enter a difference from 1 to 1,000,000,000,000 VND.',
     documentInvalid: 'One of the files is not ready or is not a purchase document.',
     uploadFailed: 'The file upload did not finish. Choose the file again and retry.',
     uploadType: 'Only PDF, PNG or JPEG files are accepted.',
@@ -83,7 +83,7 @@ export const financePurchases = {
     oopRevokeNotAllowed: 'Only company-owned accounts can be revoked.',
     oopRevokeEvidenceMissing: 'Revoking needs confirmation that the renewal or payment was cancelled, plus a document.',
     oopSpendRecorded: 'The case already has spend recorded, so it cannot be closed as a false alarm.',
-    oopAmountInvalid: 'The amount must be above 0.',
+    oopAmountInvalid: 'Enter an amount from 1 to 1,000,000,000,000 VND.',
     generic: 'The action failed. The data has been reloaded.'
   },
   invoice: {

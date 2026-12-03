@@ -138,7 +138,7 @@ export const financeBudget = {
     },
     detailTitle: 'Budget cycle {{year}}',
     annualCeiling: 'Annual software budget ceiling',
-    ceilingHint: 'The figure set by leadership, in the reporting currency.',
+    ceilingHint: 'The figure set by leadership, entered in VND.',
     sharedPoolReserve: 'Reserve for shared software',
     sharedPoolHint:
       'A control figure for the cost of software shared across the company (it belongs to no department), not a fund.',
@@ -351,8 +351,8 @@ export const financeBudget = {
     confirmRemove: 'Remove file'
   },
   sendHint: 'Send this version to the spending approver for a decision.',
-  decimalHint: 'Enter a nonnegative decimal amount in the reporting currency.',
-  invalid: 'Review the required fields and decimal amounts.',
+  decimalHint: 'Enter an amount from 1 to 1,000,000,000,000 VND.',
+  invalid: 'Review the required fields and money amounts (1–1,000,000,000,000 VND).',
   importResult: 'Added {{added}} lines; rejected {{rejected}} rows.',
   system: 'System',
   yes: 'Yes',
