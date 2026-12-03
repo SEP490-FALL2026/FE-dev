@@ -9,6 +9,7 @@ import {
 } from '~/shared/api/generated/operations/invoice-discrepancies'
 import { AdminFormDialog } from '~/shared/ui/form-dialog'
 import { MoneyInput } from '~/shared/ui/money-input'
+import { isValidMoneyAmount } from '~/shared/lib/money'
 import {
   FinanceButton,
   FinanceDetailPage,
@@ -20,7 +21,7 @@ import {
   FinanceStatus,
   financeInputClass
 } from '../../shared/components/finance-ui'
-import { formatMoney, isDecimal } from '../../shared/finance-money'
+import { formatMoney } from '../../shared/finance-money'
 import { usePurchasesFeedback } from '../../purchase-invoices/hooks/use-purchases-feedback'
 
 type Outcome = (typeof InvoiceDiscrepancyClosureBodyDtoOutcome)[keyof typeof InvoiceDiscrepancyClosureBodyDtoOutcome]
@@ -175,10 +176,7 @@ function CloseDialog({ id, onClose }: { id: string; onClose: () => void }) {
     onClose
   )
   const close = useInvoiceDiscrepancyClose({ mutation: feedback })
-  const differenceValid =
-    isDecimal(difference) &&
-    !difference.startsWith('-') &&
-    (outcome !== InvoiceDiscrepancyClosureBodyDtoOutcome.OUT_OF_PROCESS_SUSPECTED || /[1-9]/.test(difference))
+  const differenceValid = isValidMoneyAmount(difference)
   const valid = Boolean(reason.trim()) && differenceValid
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()

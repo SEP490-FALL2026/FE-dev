@@ -7,6 +7,7 @@ import { ItQueryState } from '../../shared/components/it-query-state'
 import { useVendorPlans } from '../hooks/use-vendor-plans'
 import { useSubscriptionLineFeedback } from '../hooks/use-subscription-line-feedback'
 import { SubscriptionLineInputs } from './subscription-line-inputs'
+import { isValidMoneyAmount } from '~/shared/lib/money'
 
 export function SubscriptionLineEditor({
   subscription,
@@ -48,7 +49,7 @@ export function SubscriptionLineEditor({
           !plans.data?.some((plan) => plan.id === planId) ||
           subscription.lines.some((line) => line.plan.id === planId && !line.closedOn) ||
           !/^\d+$/.test(amount) ||
-          !/[1-9]/.test(amount)
+          !isValidMoneyAmount(amount)
         )
           return
         mutation.mutate({

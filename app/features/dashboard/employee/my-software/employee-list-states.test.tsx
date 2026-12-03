@@ -32,7 +32,7 @@ describe('Employee software and request states', () => {
 
     expect(screen.getAllByRole('article')).toHaveLength(6)
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
-    expect(screen.queryByText(/Monthly Allocation|₫/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Monthly Allocation|VND/)).not.toBeInTheDocument()
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Details' })[0])
     expect(onSelectTab).toHaveBeenCalledWith('software-detail', { id: '1' })

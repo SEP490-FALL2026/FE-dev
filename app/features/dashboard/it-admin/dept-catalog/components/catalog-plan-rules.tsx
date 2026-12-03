@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MoneyInput } from '~/shared/ui/money-input'
 import { itMoneyPattern } from '../../shared/components/it-money-pattern'
@@ -7,6 +7,7 @@ import { CreateApplicationBodyDtoPlanSharingPolicy } from '~/shared/api/generate
 import { CreateApplicationBodyDtoPlanKeyBinding } from '~/shared/api/generated/model/applications/createApplicationBodyDtoPlanKeyBinding'
 import type { CreateApplicationBodyDtoPlan } from '~/shared/api/generated/model/applications'
 import { ItField, itInputClass } from '../../shared/components/it-form'
+import { isOptionalMoneyAmount } from '~/shared/lib/money'
 
 export function readPlanRules(values: FormData, provisioningType: CreateApplicationBodyDtoPlan['provisioningType']) {
   const controlLevel = Object.values(CreateApplicationBodyDtoPlanControlLevel).find(
@@ -28,7 +29,12 @@ export function readPlanRules(values: FormData, provisioningType: CreateApplicat
   const revocationNote = String(values.get('revocationNote') ?? '').trim()
   const referenceAmount = String(values.get('referencePrice') ?? '').trim()
   const isBundled = provisioningType === 'K4' && keyBinding === 'DEVICE_BUNDLED'
-  if ((provisioningType !== 'K5' && !controlLevel) || (dataLossOnRemoval && !revocationNote)) return null
+  if (
+    (provisioningType !== 'K5' && !controlLevel) ||
+    (dataLossOnRemoval && !revocationNote) ||
+    !isOptionalMoneyAmount(referenceAmount)
+  )
+    return null
   return {
     ...(provisioningType !== 'K5' && controlLevel ? { controlLevel } : {}),
     ...(sharingPolicy ? { sharingPolicy } : {}),

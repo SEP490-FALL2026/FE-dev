@@ -1,11 +1,17 @@
 import { useTranslation } from 'react-i18next'
 import type { SubscriptionRenewalAdjustmentResponseDtoDataAdjustmentLinesItem as Line } from '~/shared/api/generated/model/subscription-renewals'
 import { ItField, itInputClass } from '../../shared/components/it-form'
+import { MoneyInput } from '~/shared/ui/money-input'
+import { isOptionalMoneyAmount } from '~/shared/lib/money'
+import { useState } from 'react'
+import { itMoneyPattern } from '../../shared/components/it-money-pattern'
 
 export function readRenewalLines(form: FormData, lines: Line[]) {
-  return lines.map((line) => {
+  const amounts = lines.map((line) => String(form.get(`lineAmount-${line.subscriptionLineId}`) ?? '').trim())
+  if (amounts.some((amount) => !isOptionalMoneyAmount(amount) || (amount !== '' && !/^\d+$/.test(amount)))) return
+  return lines.map((line, index) => {
     const quantity = form.get(`lineQuantity-${line.subscriptionLineId}`)
-    const amount = String(form.get(`lineAmount-${line.subscriptionLineId}`) ?? '').trim()
+    const amount = amounts[index]
     return {
       subscriptionLineId: line.subscriptionLineId,
       quantity: quantity === null ? line.target : Number(quantity),
@@ -15,7 +21,8 @@ export function readRenewalLines(form: FormData, lines: Line[]) {
 }
 
 export function RenewalLineFields({ lines }: { lines: Line[] }) {
-  const { t } = useTranslation('itRenewals')
+  const { t, i18n } = useTranslation('itRenewals')
+  const [amounts, setAmounts] = useState<Record<string, string>>({})
   return (
     <div className='space-y-3 sm:col-span-2'>
       {lines.map((line) => (
@@ -37,13 +44,20 @@ export function RenewalLineFields({ lines }: { lines: Line[] }) {
             />
           </ItField>
           <ItField label={t('monthlyUnitPrice')} hint={t('linePriceOptional')}>
-            <input
-              name={`lineAmount-${line.subscriptionLineId}`}
+            <MoneyInput
               inputMode='numeric'
-              pattern='[0-9]{1,16}'
+              maxLength={13}
+              pattern={itMoneyPattern(i18n.resolvedLanguage, false)}
+              value={amounts[line.subscriptionLineId] ?? ''}
+              onValueChange={(value) => setAmounts((previous) => ({ ...previous, [line.subscriptionLineId]: value }))}
               className={itInputClass}
             />
           </ItField>
+          <input
+            type='hidden'
+            name={`lineAmount-${line.subscriptionLineId}`}
+            value={amounts[line.subscriptionLineId] ?? ''}
+          />
         </fieldset>
       ))}
     </div>

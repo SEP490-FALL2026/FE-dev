@@ -25,6 +25,11 @@ const sent = vi.fn()
 let remaining = [needItem, second]
 const server = setupServer(
   ...policyStepHandlers,
+  http.get('*/api/v1/decision-analyses', () =>
+    HttpResponse.json({
+      data: { items: [], pagination: { page: 1, pageSize: 20, totalItems: 0, totalPages: 0 }, truncated: false }
+    })
+  ),
   http.get('*/api/v1/need-decisions', () => HttpResponse.json(pageResponse(remaining))),
   http.post('*/api/v1/access-requests/:id/need-decision', async ({ request, params }) => {
     sent(params.id, await request.json())

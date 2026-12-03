@@ -4,8 +4,10 @@ import { readCrossCheck, type CrossCheckMismatch } from '../hooks/need-cross-che
 import type { NeedSelectionBody } from '../hooks/submit-manager-need-selection'
 import type { LineNeedDecisionBodyDto } from '~/shared/api/generated/model/group-requests'
 import { useRef, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { getNeedDecisionListQueryKey } from '~/shared/api/generated/operations/need-decisions/need-decision-list'
+import { getDecisionAnalysisListQueryKey } from '~/shared/api/generated/operations/ai-assist/decision-analysis-list'
 import { PolicyChecklist, useChecklistNoReason } from '~/entities/policy/components/policy-checklist'
 import { usePolicyChecklist } from '~/entities/policy/hooks/use-policy-checklist'
 import { POLICY_STEP } from '~/entities/policy/policy-steps'
@@ -38,14 +40,24 @@ export function ManagerNeedSelectionDialog({
 }) {
   const { t: translate } = useTranslation('manager')
   const { t: flow } = useTranslation('requestFlow')
+  const client = useQueryClient()
   const [choice, setChoice] = useState<ManagerDecisionChoice>({ decision: '', reason: '' })
   const [results, setResults] = useState<Record<string, NeedSelectionResult>>({})
   const [mismatches, setMismatches] = useState<CrossCheckMismatch[] | null>(null)
   const [submitted, setSubmitted] = useState<NeedSelectionBody | null>(null)
   const settled = useRef(new Set<string>())
   const groupBodies = useRef(new Map<string, LineNeedDecisionBodyDto>())
+  const submittedAnalyses = useRef<{
+    ticket?: { ticketId: string; analysisId: string }
+    requests?: Readonly<Record<string, string | null>>
+  }>({})
   const checklist = usePolicyChecklist(POLICY_STEP.NEED_REVIEW)
   const noReason = useChecklistNoReason(checklist)
+  const invalidateSettled = () => {
+    if (!settled.current.size) return
+    void client.invalidateQueries({ queryKey: getNeedDecisionListQueryKey() })
+    void client.invalidateQueries({ queryKey: getDecisionAnalysisListQueryKey() })
+  }
   const action = useManagerAction({
     mutationFn: (body: NeedSelectionBody) =>
       submitManagerNeedSelection(
@@ -54,11 +66,11 @@ export function ManagerNeedSelectionDialog({
         employeeId,
         settled.current,
         (result) => setResults((previous) => ({ ...previous, [result.requestId]: result })),
-        ticketAnalysis,
-        requestAnalyses,
+        submittedAnalyses.current.ticket,
+        submittedAnalyses.current.requests,
         groupBodies.current
       ),
-    invalidate: [getNeedDecisionListQueryKey()],
+    invalidate: [getNeedDecisionListQueryKey(), getDecisionAnalysisListQueryKey()],
     validateSuccess: (complete) => complete,
     successMessage: () => translate('needSelection.saved'),
     successTone: () =>
@@ -68,10 +80,12 @@ export function ManagerNeedSelectionDialog({
     handleExpectedError: (error) => {
       const items = readCrossCheck(error)
       if (!items) return false
+      invalidateSettled()
       setMismatches(items)
       return true
     },
     onError: (error) => {
+      invalidateSettled()
       if (isPolicyVersionChanged(error)) checklist.reload()
     }
   })
@@ -129,6 +143,10 @@ export function ManagerNeedSelectionDialog({
             ...(choice.decision !== NEED_DECISION.APPROVE ? { reason } : {})
           }
           groupBodies.current.clear()
+          submittedAnalyses.current = {
+            ticket: ticketAnalysis ? { ...ticketAnalysis } : undefined,
+            requests: requestAnalyses ? { ...requestAnalyses } : undefined
+          }
           setSubmitted(body)
           action.mutate(body)
         }}

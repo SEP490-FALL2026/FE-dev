@@ -4,11 +4,12 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { setAppLanguage } from '~/shared/i18n/i18n'
 import { MoneyInput, formatMoneyInput, parseMoneyInput } from './money-input'
 
-function Harness({ onRaw }: { onRaw: (raw: string) => void }) {
+function Harness({ onRaw, maxLength }: { onRaw: (raw: string) => void; maxLength?: number }) {
   const [value, setValue] = useState('')
   return (
     <MoneyInput
       data-testid='amount'
+      maxLength={maxLength}
       value={value}
       onValueChange={(next) => {
         setValue(next)
@@ -78,5 +79,46 @@ describe('MoneyInput', () => {
   it('reads a pasted plain decimal as a decimal and a three digit tail as a group', () => {
     expect(parseMoneyInput('1000.5', 'vi')).toBe('1000.5')
     expect(parseMoneyInput('1.000', 'vi')).toBe('1000')
+  })
+
+  it('always shows a fixed VND suffix, including on an empty field', () => {
+    render(<Harness onRaw={() => {}} />)
+    expect(screen.getByText('VND')).toBeVisible()
+    fireEvent.change(screen.getByTestId('amount'), { target: { value: '1000' } })
+    expect(screen.getByText('VND')).toBeVisible()
+  })
+
+  it('invalidates zero and values above the ceiling and recovers at both boundaries', () => {
+    render(<Harness onRaw={() => {}} />)
+    const input = screen.getByTestId('amount') as HTMLInputElement
+    for (const value of ['0', '0,5', '1000000000001', '1000000000000,00000001']) {
+      fireEvent.change(input, { target: { value } })
+      expect(input).toBeInvalid()
+      expect(input.validationMessage).toContain('VND')
+    }
+    for (const value of ['1', '1000000000000', '']) {
+      fireEvent.change(input, { target: { value } })
+      expect(input).toBeValid()
+    }
+  })
+
+  it('does not turn negative or exponent input into a different valid amount', () => {
+    render(<Harness onRaw={() => {}} />)
+    const input = screen.getByTestId('amount')
+    for (const value of ['-100', '+100', '1e6']) {
+      fireEvent.change(input, { target: { value } })
+      expect(input).toHaveValue(value)
+      expect(input).toBeInvalid()
+    }
+  })
+
+  it('keeps an overlong paste invalid instead of truncating it to the valid ceiling', () => {
+    let raw = ''
+    render(<Harness maxLength={13} onRaw={(value) => (raw = value)} />)
+    const input = screen.getByTestId('amount')
+    fireEvent.change(input, { target: { value: '10000000000001' } })
+    expect(raw).toBe('10000000000001')
+    expect(input).toHaveValue('10.000.000.000.001')
+    expect(input).toBeInvalid()
   })
 })

@@ -1,7 +1,7 @@
 /** Presentation copy of the redesigned Manager screens (pickers, placeholders, section titles). */
 export const managerUi = {
   currency: 'VND',
-  amountFormat: 'Enter a non-negative whole VND amount, up to 16 digits.',
+  amountFormat: 'Enter a whole amount from 1 to 1,000,000,000,000 VND.',
   loadFailed: 'The list could not be loaded. Close and reopen it to try again.',
   statePlaceholder: 'Choose a status (type to search)',
   create: {

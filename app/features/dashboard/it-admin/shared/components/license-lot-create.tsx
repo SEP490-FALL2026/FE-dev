@@ -11,6 +11,7 @@ import { ItField, ItFormDialog, itInputClass } from './it-form'
 import { ItQueryState } from './it-query-state'
 import { useLotOptions } from '../hooks/use-lot-options'
 import { useLicenseLotFeedback } from '../hooks/use-license-lot-feedback'
+import { isValidMoneyAmount } from '~/shared/lib/money'
 
 export function LicenseLotCreate({
   planId,
@@ -64,7 +65,7 @@ export function LicenseLotCreate({
     !contracts.isFetching &&
     (!hasConsole || (workspaces.isSuccess && !workspaces.isFetching)) &&
     /^\d+$/.test(amount) &&
-    /[1-9]/.test(amount)
+    isValidMoneyAmount(amount)
   return (
     <ItFormDialog
       wide
@@ -119,7 +120,7 @@ export function LicenseLotCreate({
           <MoneyInput
             required
             inputMode='numeric'
-            maxLength={16}
+            maxLength={13}
             value={amount}
             onValueChange={setAmount}
             className={itInputClass}

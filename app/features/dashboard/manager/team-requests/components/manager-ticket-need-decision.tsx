@@ -10,7 +10,15 @@ import { ManagerButton, ManagerQueryState } from '../../shared/components/manage
 import { ManagerNeedSelectionDialog } from './manager-need-selection-dialog'
 import { ManagerDecisionAnalysis } from './manager-decision-analysis'
 
-export function ManagerTicketNeedDecision({ id, employeeId }: { id: string; employeeId: string }) {
+export function ManagerTicketNeedDecision({
+  id,
+  employeeId,
+  itemLabels
+}: {
+  id: string
+  employeeId: string
+  itemLabels?: Record<string, string>
+}) {
   const { t: translate } = useTranslation('manager')
   const [open, setOpen] = useState(false)
   const [selected, setSelected] = useState<string[] | null>(null)
@@ -30,7 +38,17 @@ export function ManagerTicketNeedDecision({ id, employeeId }: { id: string; empl
   const rows = (query.data ?? []).filter((row) => selected === null || selected.includes(row.requestId))
   return (
     <section className='space-y-4'>
-      <ManagerDecisionAnalysis id={id} ticket onAnalysisId={setAnalysisId} />
+      <ManagerDecisionAnalysis
+        id={id}
+        ticket
+        onAnalysisId={setAnalysisId}
+        requestLabels={{
+          ...Object.fromEntries(
+            (query.data ?? []).map((row) => [row.requestId, row.plan?.applicationName ?? row.softwareName])
+          ),
+          ...itemLabels
+        }}
+      />
       <ManagerQueryState query={query} empty={query.isSuccess && !query.data.length} />
       {(query.data ?? []).map((row) => (
         <label key={row.requestId} className='flex min-h-11 items-center gap-2 text-sm'>
@@ -45,7 +63,7 @@ export function ManagerTicketNeedDecision({ id, employeeId }: { id: string; empl
               )
             }
           />
-          {row.plan?.applicationName ?? row.softwareName ?? row.requestId}
+          {row.plan?.applicationName ?? row.softwareName ?? translate('analysis.requestFallback')}
         </label>
       ))}
       <ManagerButton primary disabled={!rows.length || query.isFetching || query.isError} onClick={() => setOpen(true)}>

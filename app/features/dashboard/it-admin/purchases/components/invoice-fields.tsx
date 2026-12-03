@@ -56,7 +56,8 @@ export function InvoiceFields({
                 required={required}
                 disabled={disabled}
                 value={draft[key]}
-                pattern={`(?=(?:[^0-9]*[0-9]){1,${key === 'unitPrice' ? 32 : 16}}[^0-9]*$)${itMoneyPattern(i18n.resolvedLanguage, key === 'unitPrice')}`}
+                maxLength={key === 'unitPrice' ? 32 : 13}
+                pattern={itMoneyPattern(i18n.resolvedLanguage, key === 'unitPrice')}
                 onValueChange={(value) => onChange(key, value)}
               />
             </ItField>

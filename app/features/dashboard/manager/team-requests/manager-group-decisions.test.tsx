@@ -36,6 +36,7 @@ const lines = [
 const written = vi.fn()
 const server = setupServer(
   ...managerReadHandlers,
+  http.get('*/api/v1/access-requests/:id/decision-analysis', () => HttpResponse.json({}, { status: 503 })),
   http.get('*/api/v1/access-requests/:id/lines', () => HttpResponse.json(pageResponse(lines))),
   http.post('*/api/v1/access-requests/:id/line-need-decisions', async ({ request }) => {
     written(await request.json())

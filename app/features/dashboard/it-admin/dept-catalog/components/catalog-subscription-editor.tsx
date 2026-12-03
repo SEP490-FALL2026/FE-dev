@@ -112,6 +112,7 @@ function SubscriptionFields({
         if (blocked || pending) return
         const values = new FormData(event.currentTarget)
         const data = buildSubscriptionUpdate(values, subscription)
+        if (!data) return
         if (!Object.keys(data).length) return
         const cycle = data.billingCycle ?? subscription.billingCycle
         const commitment = data.commitmentTermMonths ?? subscription.commitmentTermMonths
@@ -162,7 +163,7 @@ function SubscriptionFields({
               placeholder={translate('placeholders.amount')}
               inputMode='numeric'
               pattern={itMoneyPattern(i18n.resolvedLanguage, false)}
-              maxLength={16}
+              maxLength={13}
               value={unitAmount}
               onValueChange={setUnitAmount}
               className={itInputClass}

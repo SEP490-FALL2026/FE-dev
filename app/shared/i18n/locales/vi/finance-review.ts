@@ -167,7 +167,7 @@ export const financeReview: Shape<typeof en> = {
     from: 'Từ trung tâm chi phí',
     to: 'Đến trung tâm chi phí',
     transferReason: 'Phòng đã đổi trung tâm chi phí giữa năm',
-    amountInvalid: 'Nhập số tiền lớn hơn 0.',
+    amountInvalid: 'Nhập số tiền từ 1 đến 1.000.000.000.000 VND.',
     unallocatedHint: 'Phần chưa phân bổ của năm {{year}}: {{amount}}',
     sameCostCenter: 'Chọn hai trung tâm chi phí khác nhau.',
     createdAt: 'Lập',

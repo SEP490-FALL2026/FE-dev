@@ -1,4 +1,4 @@
-﻿import { useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
@@ -20,6 +20,7 @@ import { refreshItWorkAccess } from '../../shared/hooks/use-it-work-access'
 import type { AccessRequestResponseDtoDataRequest } from '~/shared/api/generated/model/access-requests'
 import { TicketReference } from '~/entities/request/tickets/ticket-reference'
 import { RequestReply } from '~/entities/request/tickets/request-reply'
+import { isValidMoneyAmount } from '~/shared/lib/money'
 
 export function AssessmentDialog({
   item,
@@ -77,6 +78,8 @@ export function AssessmentDialog({
   const pending = save.isPending || complete.isPending || reject.isPending
   async function submit() {
     if (!canAct || lock.current || pending || (mode !== 'save' && (!decisionReady || !checklist))) return
+    const quote = draft.quote === undefined && item.quote ? item.quote : draft.quote
+    if (mode === 'save' && quote && !isValidMoneyAmount(quote.unitPrice.amount)) return
     lock.current = true
     try {
       if (mode === 'save') await save.mutateAsync({ id: item.requestId, data: draft })

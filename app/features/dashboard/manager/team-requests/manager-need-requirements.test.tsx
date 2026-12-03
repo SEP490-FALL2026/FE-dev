@@ -19,6 +19,7 @@ const matching = {
   termConfirmationRequired: false
 }
 const server = setupServer(
+  http.get('*/api/v1/access-requests/:id/decision-analysis', () => HttpResponse.json({}, { status: 503 })),
   http.get('*/api/v1/need-decisions', () => HttpResponse.json(pageResponse([matching]))),
   ...managerReadHandlers,
   http.get('*/api/v1/access-requests/:id', () =>

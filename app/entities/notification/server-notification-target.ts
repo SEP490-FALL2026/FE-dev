@@ -126,8 +126,6 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
           return { tab: 'seat-charges', params: {} }
         case 'outOfProcessCaseList':
           return { tab: 'out-of-process', params: {} }
-        case 'vendorTaxProfileGet':
-          return detail('vendor-tax')
         case 'operatingParameterList':
           return { tab: 'budget-parameters', params: {} }
         case 'subscriptionDeadlineEventList':

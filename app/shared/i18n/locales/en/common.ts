@@ -1,6 +1,9 @@
 import { notificationMessages } from './notification-messages'
 import { budgetCostLabels } from './role-contract-updates'
 export const common = {
+  moneyInput: {
+    range: 'Enter an amount from 1 to 1,000,000,000,000 VND.'
+  },
   budgetCosts: {
     ...budgetCostLabels,
     runningUncommitted: 'Running uncommitted cost',

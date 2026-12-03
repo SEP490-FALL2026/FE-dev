@@ -28,7 +28,7 @@ export function CostCenterBudgetChart({ rows, money }: { rows: readonly CostCent
               axisLine={false}
               tickLine={false}
               tick={chartAxisTick}
-              width={56}
+              width={140}
               tickFormatter={(value: number) => money.compact(value)}
             />
             <Tooltip

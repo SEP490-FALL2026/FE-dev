@@ -150,7 +150,6 @@ it.each([
   ['budget-adjustments', '/budget-adjustments'],
   ['seat-charges', '/seat-month-charges'],
   ['out-of-process', '/out-of-process-cases'],
-  ['vendor-tax', '/vendors'],
   ['budget-parameters', '/operating-parameters'],
   ['policies', '/policies']
 ] as const)('makes the %s workflow reachable through the real Finance screen', async (tab, endpoint) => {

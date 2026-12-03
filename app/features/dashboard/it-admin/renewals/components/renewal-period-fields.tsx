@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { SubscriptionRenewalProposeBodyDtoNextPeriodBillingCycle as BillingCycle } from '~/shared/api/generated/model/subscription-renewals/subscriptionRenewalProposeBodyDtoNextPeriodBillingCycle'
 import { ItDateInput, ItField, itInputClass } from '../../shared/components/it-form'
 import { ItChoiceSelect } from '../../shared/components/it-choice-select'
+import { MoneyInput } from '~/shared/ui/money-input'
+import { itMoneyPattern } from '../../shared/components/it-money-pattern'
 export function RenewalPeriodFields({
   quantity,
   renewalOn,
@@ -16,8 +18,9 @@ export function RenewalPeriodFields({
   annual: boolean
   lines?: SubscriptionRenewalAdjustmentResponseDtoDataAdjustmentLinesItem[]
 }) {
-  const { t: translate } = useTranslation('itRenewals')
+  const { t: translate, i18n } = useTranslation('itRenewals')
   const [billingCycle, setBillingCycle] = useState<BillingCycle>(annual ? BillingCycle.ANNUAL : BillingCycle.MONTHLY)
+  const [amount, setAmount] = useState('')
   return (
     <>
       <input type='hidden' name='billingCycle' value={billingCycle} />{' '}
@@ -51,14 +54,17 @@ export function RenewalPeriodFields({
         />
         {!lines.length && (
           <ItField label={translate('amount')} hint={translate('fieldHints.amount')}>
-            <input
-              name='amount'
+            <MoneyInput
               required
               inputMode='numeric'
-              pattern='[0-9]{1,16}'
-              placeholder={translate('amountPlaceholder')}
+              maxLength={13}
+              pattern={itMoneyPattern(i18n.resolvedLanguage, false)}
+              value={amount}
+              onValueChange={setAmount}
               className={itInputClass}
+              placeholder={translate('amountPlaceholder')}
             />
+            <input type='hidden' name='amount' value={amount} />
           </ItField>
         )}
         <ItField label={translate('currency')} hint={translate('fieldHints.currency')}>

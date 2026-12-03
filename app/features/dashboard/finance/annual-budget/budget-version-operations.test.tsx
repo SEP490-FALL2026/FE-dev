@@ -86,13 +86,20 @@ describe('budget version API operations', () => {
   const write = (suffix: string) =>
     requests.find((request) => request.method !== 'get' && request.url?.endsWith(suffix))
   it('updates figures with exact decimals and invalidates the version', async () => {
+    currentVersion = {
+      ...apiVersion,
+      base: { amount: '900000000000.25', currency: 'USD' },
+      reserve: { amount: '90000000000.025', currency: 'USD' },
+      reservePercent: 10,
+      total: { amount: '990000000000.275', currency: 'USD' }
+    }
     mount()
     fireEvent.click(await screen.findByRole('button', { name: 'Edit figures' }))
-    fireEvent.change(screen.getByLabelText(/^Base amount/), { target: { value: '9007199254740993.99' } })
+    fireEvent.change(screen.getByLabelText(/^Base amount/), { target: { value: '999999999999.99' } })
     fireEvent.change(screen.getByLabelText(/Reason for changing the base/), { target: { value: 'Leadership change' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save version' }))
     await waitFor(() => expect(write('/budget-versions/version-1')).toBeDefined())
-    expect(JSON.parse(write('/budget-versions/version-1')?.data).base.amount).toBe('9007199254740993.99')
+    expect(JSON.parse(write('/budget-versions/version-1')?.data).base.amount).toBe('999999999999.99')
     await waitFor(() =>
       expect(
         requests.filter((request) => request.method === 'get' && request.url?.endsWith('/budget-versions/version-1'))
@@ -130,6 +137,7 @@ describe('budget version API operations', () => {
     expect(selectTab).toHaveBeenCalledWith('budget-negotiation', { id: 'version-1' })
   })
   it('retains a rejected draft', async () => {
+    currentVersion = { ...apiVersion, reserve: { amount: '100', currency: 'USD' } }
     rejectWrite = true
     mount()
     fireEvent.click(await screen.findByRole('button', { name: 'Edit figures' }))

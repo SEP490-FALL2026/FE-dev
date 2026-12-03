@@ -17,7 +17,7 @@ import type {
 import { ItFormDialog, itButtonClass } from '../../shared/components/it-form'
 import { useItMutationFeedback } from '../../shared/hooks/use-it-mutation-feedback'
 import { getItError } from '../../shared/hooks/it-errors'
-import { formatMoney } from '~/shared/lib/money'
+import { formatMoney, isOptionalMoneyAmount, isValidMoneyAmount } from '~/shared/lib/money'
 import { InvoiceFields, type InvoiceDraft } from './invoice-fields'
 import { InvoiceDocumentUpload } from './invoice-document-upload'
 import { InvoiceAiReading } from './invoice-ai-reading'
@@ -70,7 +70,9 @@ export function InvoiceEntry({
     getPurchaseInvoiceMissingPeriodListQueryKey()
   ])
   function resolveFieldErrors(error: unknown): Partial<Record<keyof InvoiceDraft, string>> {
-    if (!axios.isAxiosError<{ error?: { code?: string; message?: string; details?: Record<string, unknown> } }>(error)) {
+    if (
+      !axios.isAxiosError<{ error?: { code?: string; message?: string; details?: Record<string, unknown> } }>(error)
+    ) {
       return {}
     }
     const payload = error.response?.data?.error
@@ -78,9 +80,7 @@ export function InvoiceEntry({
     const details = payload?.details
     if (code === 'PURCHASE_INVOICE.ISSUED_IN_FUTURE') {
       return {
-        issuedOn:
-          payload?.message ||
-          translate('dateErrors.issuedInFuture', { today: String(details?.today ?? '') })
+        issuedOn: payload?.message || translate('dateErrors.issuedInFuture', { today: String(details?.today ?? '') })
       }
     }
     if (code === 'PURCHASE_INVOICE.SERVICE_MONTH_OUT_OF_RANGE') {
@@ -176,6 +176,14 @@ export function InvoiceEntry({
     }
   })
   const pending = previewMutation.isPending || submit.isPending
+  const validAmounts =
+    isValidMoneyAmount(draft.unitPrice) &&
+    isValidMoneyAmount(draft.netAmount) &&
+    /^\d+$/.test(draft.netAmount) &&
+    isOptionalMoneyAmount(draft.deductibleTax) &&
+    (draft.deductibleTax === '' || /^\d+$/.test(draft.deductibleTax)) &&
+    isOptionalMoneyAmount(draft.nonDeductibleTax) &&
+    (draft.nonDeductibleTax === '' || /^\d+$/.test(draft.nonDeductibleTax))
   return (
     <div ref={formContainer}>
       <ItFormDialog
@@ -185,7 +193,14 @@ export function InvoiceEntry({
         pending={pending || uploadPending}
         submitLabel={translate('confirm')}
         submitDisabled={
-          !access.canSubmit || denied || !linkReady || !preview || !documents.length || uncertain || uploading
+          !access.canSubmit ||
+          denied ||
+          !linkReady ||
+          !preview ||
+          !documents.length ||
+          uncertain ||
+          uploading ||
+          !validAmounts
         }
         onSubmit={(event) => {
           event.preventDefault()
@@ -198,6 +213,7 @@ export function InvoiceEntry({
             !pending &&
             !uploading &&
             !uncertain &&
+            validAmounts &&
             !lock.current
           ) {
             lock.current = true
@@ -309,7 +325,7 @@ export function InvoiceEntry({
           disabled={!access.canSubmit || denied || !linkReady || pending || !documents.length || uncertain || uploading}
           aria-busy={previewMutation.isPending}
           onClick={() => {
-            if (formContainer.current?.querySelector('form')?.reportValidity()) previewMutation.mutate()
+            if (validAmounts && formContainer.current?.querySelector('form')?.reportValidity()) previewMutation.mutate()
           }}
         >
           {translate(previewMutation.isPending ? 'pending' : 'preview')}

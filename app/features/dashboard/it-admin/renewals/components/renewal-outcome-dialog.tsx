@@ -15,6 +15,7 @@ import { ItField, ItFormDialog, itInputClass } from '../../shared/components/it-
 import { ItChoiceSelect } from '../../shared/components/it-choice-select'
 import { useItMutationFeedback } from '../../shared/hooks/use-it-mutation-feedback'
 import { RenewalOutcome } from '../enums/renewal-outcome'
+import { isValidMoneyAmount } from '~/shared/lib/money'
 
 export function RenewalOutcomeDialog({
   renewal,
@@ -68,10 +69,18 @@ export function RenewalOutcomeDialog({
           return
         const form = new FormData(event.currentTarget)
         const text = (key: string) => String(form.get(key) ?? '').trim()
+        const renewalLines = renewal.lines?.length ? readRenewalLines(form, renewal.lines) : undefined
+        if (showPeriod && renewal.lines?.length && !renewalLines) return
+        if (
+          showPeriod &&
+          !renewal.lines?.length &&
+          (!/^\d+$/.test(text('amount')) || !isValidMoneyAmount(text('amount')))
+        )
+          return
         const nextPeriod: SubscriptionRenewalOutcomeBodyDto['nextPeriod'] = showPeriod
           ? {
               ...(renewal.lines?.length
-                ? { lines: readRenewalLines(form, renewal.lines) }
+                ? { lines: renewalLines! }
                 : {
                     purchasedQuantity: Number(text('purchasedQuantity')),
                     unitPrice: { amount: text('amount'), currency: 'VND' }
