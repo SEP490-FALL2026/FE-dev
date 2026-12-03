@@ -86,7 +86,20 @@ export function FinanceScreen({ itemId, onSelectTab, tab }: FinanceScreenProps) 
       return (
         <FinanceCatalogView
           itemId={itemId}
-          onClose={() => onSelectTab('saas-cost')}
+          onClose={() =>
+            setParams((previous) => {
+              const next = new URLSearchParams(previous)
+              next.delete('id')
+              return next
+            })
+          }
+          onOpenSubscription={(id) =>
+            setParams((previous) => {
+              const next = new URLSearchParams(previous)
+              next.set('id', `subscription:${id}`)
+              return next
+            })
+          }
           view={(['applications', 'contracts', 'workspaces', 'renewals'] as const).find(
             (value) => params.get('catalogView') === value
           )}

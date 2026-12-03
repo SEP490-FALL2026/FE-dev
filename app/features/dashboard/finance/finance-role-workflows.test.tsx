@@ -10,6 +10,7 @@ import { setAppLanguage } from '~/shared/i18n/i18n'
 import { FinanceScreen } from './finance-screen'
 import type { FinanceTabKey } from './enums'
 import { CostCenterDetail } from './cost-centers/components/cost-center-detail'
+import { CostCenterCommitments } from './cost-centers/components/cost-center-commitments'
 import { formatMoney } from './shared/finance-money'
 
 const id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
@@ -157,6 +158,78 @@ it.each([
   await waitFor(() => expect(calls.some((url) => url.pathname.endsWith(endpoint))).toBe(true))
   expect(screen.queryByText('finance.budgetAdjustments')).not.toBeInTheDocument()
   expect(writes).toHaveLength(0)
+})
+
+it('opens the next page of commitments for the same cost center and year', async () => {
+  server.use(
+    http.get('*/api/v1/budget-commitments', ({ request }) => {
+      const url = new URL(request.url)
+      calls.push(url)
+      const page = Number(url.searchParams.get('page') ?? 1)
+      return envelope({
+        items: [
+          {
+            id: String(page),
+            request: { software: { name: `Commitment page ${page}` } },
+            amount: money('1000'),
+            held: money('1000'),
+            invoiced: null,
+            state: 'HELD',
+            createdAt: '2026-01-01T00:00:00Z'
+          }
+        ],
+        pagination: { page, pageSize: 50, totalItems: 51, totalPages: 2 }
+      })
+    })
+  )
+  const client = new QueryClient()
+  clients.push(client)
+  render(
+    <QueryClientProvider client={client}>
+      <CostCenterCommitments costCenterId={id} year={2026} />
+    </QueryClientProvider>
+  )
+  expect((await screen.findAllByText('Commitment page 1'))[0]).toBeVisible()
+  fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+  expect((await screen.findAllByText('Commitment page 2'))[0]).toBeVisible()
+  expect(
+    calls.some(
+      (url) =>
+        url.searchParams.get('page') === '2' &&
+        url.searchParams.get('costCenterId') === id &&
+        url.searchParams.get('year') === '2026'
+    )
+  ).toBe(true)
+})
+
+it('resolves the cost center of an out-of-process expense beyond the first page', async () => {
+  const laterCenter = { ...center, id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', code: 'LATE', name: 'Later center' }
+  server.use(
+    http.get('*/api/v1/cost-centers', ({ request }) => {
+      const page = Number(new URL(request.url).searchParams.get('page') ?? 1)
+      return envelope({
+        items: page === 1 ? [center] : [laterCenter],
+        pagination: { page, pageSize: 100, totalItems: 101, totalPages: 2 }
+      })
+    }),
+    http.get('*/api/v1/out-of-process-cases', () =>
+      envelope(
+        pageData([
+          {
+            id,
+            application: { name: 'Outside purchase' },
+            state: 'OPEN',
+            amount: money('1000'),
+            costCenterId: laterCenter.id,
+            revocation: { required: false },
+            openedAt: '2026-01-01T00:00:00Z'
+          }
+        ])
+      )
+    )
+  )
+  mount('out-of-process')
+  expect((await screen.findAllByText('LATE · Later center'))[0]).toBeVisible()
 })
 
 it('shows an adjustment summary and opens its read-only decision details from the list', async () => {

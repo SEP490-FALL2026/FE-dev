@@ -39,6 +39,8 @@ export const financeSettings = {
     unattached: { NO_BUDGET: 'Waiting for a budget: attaches when the version is approved' }
   },
   company: {
+    costDetails: 'Cost breakdown',
+    runningUncommitted: 'Running uncommitted cost',
     title: 'Company figures',
     none: 'None yet',
     annualCeiling: 'Annual software budget ceiling',
@@ -103,6 +105,7 @@ export const financeSettings = {
   searchVendorsPlaceholder: 'Vendor name',
   estimate: 'Estimate tax',
   estimateHint: 'This estimate is not a tax payable.',
+  estimateNoProfile: 'The vendor has no tax profile. Estimated tax is zero.',
   netAmount: 'Net amount',
   taxAmount: 'Tax amount',
   deductibleTaxAmount: 'Deductible tax',
@@ -312,6 +315,9 @@ export const financeSettings = {
     }
   },
   catalogDetail: {
+    backToApplication: 'Back to application',
+    subscriptionSections: 'Subscription sections',
+    renewalsAndAdjustments: 'Renewals and adjustments',
     parts: 'Catalog part',
     partLabels: { applications: 'Applications', contracts: 'Contracts' },
     functionalGroup: 'Functional group',

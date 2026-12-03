@@ -17,6 +17,7 @@ import {
   FinancePagination,
   FinanceQueryState,
   FinanceSearch,
+  FinanceSection,
   FinanceSelect,
   FinanceStatus,
   FinanceToolbar,
@@ -55,6 +56,7 @@ export function FinanceCostCentersView({
   const budgetYear = validYear(year) ? Number(year) : undefined
   const budgets = useCurrentBudgetsByCostCenter(budgetYear)
   const summary = useBudgetSummary(budgetYear)
+  const budgetCosts = summary.query.data?.data
   const activeCenters = useCostCenterList({ status: CostCenterListStatus.ACTIVE, page: 1, pageSize: 1 })
 
   const budgetOf = (item: CostCenterPageResponseDtoDataItemsItem) => budgets.data?.byCostCenter.get(item.id)
@@ -152,7 +154,15 @@ export function FinanceCostCentersView({
                 activeCenters={activeCenters.data?.data?.pagination.totalItems}
               />
               {summary.company && <CompanyBudgetLines company={summary.company} />}
-              {summary.query.data?.data && <BudgetCostBreakdown summary={summary.query.data.data} />}
+              {budgetCosts && (Object.keys(budgetCosts.totals).length > 0 || budgetCosts.sharedPoolLines) && (
+                <FinanceSection title={translate('company.costDetails')}>
+                  <BudgetCostBreakdown
+                    summary={budgetCosts}
+                    layout='cards'
+                    runningLabel={translate('company.runningUncommitted')}
+                  />
+                </FinanceSection>
+              )}
               <CostCenterCharts totals={summary.totals} />
             </div>
           )}

@@ -120,7 +120,7 @@ export function CostCenterDetail({
         </FinanceQueryState>
       </FinanceSection>
 
-      <CostCenterCommitments costCenterId={item.id} year={year} />
+      <CostCenterCommitments key={`${item.id}:${year}`} costCenterId={item.id} year={year} />
 
       <CostCenterBudgetVersions costCenterId={item.id} onSelectTab={onSelectTab} />
 

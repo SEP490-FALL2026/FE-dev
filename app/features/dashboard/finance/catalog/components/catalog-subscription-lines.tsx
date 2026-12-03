@@ -15,6 +15,7 @@ export function CatalogSubscriptionLines({ lines }: { lines: SubscriptionRespons
     <>
       <FinanceSection title={translate('catalogW3.lines')}>
         <FinanceTable
+          layout='wide-table'
           items={lines}
           rowKey={(line) => line.id}
           onOpen={(line) => setLineId(line.id)}

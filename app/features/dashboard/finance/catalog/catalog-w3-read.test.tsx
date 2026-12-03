@@ -57,13 +57,50 @@ it('opens a subscription directly from a Finance notification and keeps the deta
       : { data: { kpi: null } }
   )
   mount(<FinanceCatalogView itemId={`subscription:${id}`} onClose={onClose} />)
-  expect(await screen.findByRole('heading', { name: /Notified subscription/ })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { level: 1, name: /Notified subscription/ })).toBeInTheDocument()
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   expect(screen.queryByPlaceholderText('Search applications')).not.toBeInTheDocument()
   expect(request.mock.calls.some(([config]) => config.url?.endsWith(`/subscriptions/${id}`))).toBe(true)
   expect(request.mock.calls.some(([config]) => config.url?.endsWith('/applications'))).toBe(false)
   expect(request.mock.calls.every(([config]) => config.method === 'GET')).toBe(true)
-  fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+  expect(screen.queryByText('Design Pro')).not.toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Seats' }))
+  expect((await screen.findAllByText('Design Pro')).length).toBeGreaterThan(0)
+  fireEvent.click(screen.getByRole('button', { name: 'Back to list' }))
   expect(onClose).toHaveBeenCalledOnce()
+})
+
+it.each([
+  ['NO_PROFILE', 'The vendor has no tax profile. Estimated tax is zero.'],
+  ['NO_PRICE', 'Price not recorded']
+])('shows the meaning of a %s subscription estimate', async (basis, message) => {
+  const id = '3f6c2a1e-7b4d-4c8e-9a21-000000000101'
+  request.mockImplementation(async (config) =>
+    config.url?.endsWith(`/subscriptions/${id}`)
+      ? {
+          data: {
+            id,
+            planName: 'Test subscription',
+            kind: 'TERM',
+            status: 'DRAFT',
+            missing: [],
+            lines: [],
+            monthlyUnitPrice: basis === 'NO_PRICE' ? null : { amount: '1000', currency: 'VND' },
+            taxEstimate: {
+              basis,
+              estimatedCost: basis === 'NO_PRICE' ? '0' : '1000',
+              taxAmount: '0',
+              deductibleTaxAmount: '0',
+              nonDeductibleTaxAmount: '0'
+            }
+          }
+        }
+      : { data: { kpi: null } }
+  )
+  mount(<FinanceCatalogView itemId={`subscription:${id}`} onClose={vi.fn()} />)
+  const estimate = await screen.findByRole('region', { name: /estimate/i })
+  expect(estimate).toHaveTextContent(message)
+  if (basis === 'NO_PRICE') expect(estimate).not.toHaveTextContent('0 VND')
 })
 
 it('reads workspace list and details without exposing technical accounts or offering write actions', async () => {
@@ -131,6 +168,8 @@ it('opens only the selected line ledger and preserves decimal prices and purchas
   fireEvent.click(screen.getAllByRole('button', { name: 'View details' })[0])
   expect((await screen.findAllByText('MUA-000123')).length).toBeGreaterThan(0)
   expect(screen.getAllByText('REQ-001').length).toBeGreaterThan(0)
+  const ledger = screen.getByRole('region', { name: /^Seat ledger/ })
+  expect(ledger.querySelector('table')).toBeNull()
   expect(screen.getAllByText('Seat beneficiary').length).toBeGreaterThan(0)
   expect(screen.getAllByText('Ledger recorder').length).toBeGreaterThan(0)
   expect(request.mock.calls[0][0]).toMatchObject({ method: 'GET', params: { page: 1, pageSize: 10 } })

@@ -23,10 +23,12 @@ import { CatalogPlanDetail } from './catalog-plan-detail'
 
 export function FinanceCatalogDetail({
   application,
-  onClose
+  onClose,
+  onOpenSubscription
 }: {
   application: ApplicationPageResponseDtoDataItemsItem
   onClose: () => void
+  onOpenSubscription: (id: string) => void
 }) {
   const { t: translate } = useTranslation('financeSettings')
   const [page, setPage] = useState(1)
@@ -124,7 +126,12 @@ export function FinanceCatalogDetail({
           onClose={() => setOpenPlan(null)}
         />
       )}
-      <FinanceCatalogSubscriptions key={plan?.id ?? application.id} applicationId={application.id} planId={plan?.id} />
+      <FinanceCatalogSubscriptions
+        key={plan?.id ?? application.id}
+        applicationId={application.id}
+        planId={plan?.id}
+        onOpenSubscription={onOpenSubscription}
+      />
     </FinanceDrawer>
   )
 }

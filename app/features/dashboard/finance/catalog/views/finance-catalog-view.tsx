@@ -30,11 +30,13 @@ type CatalogPart = 'applications' | 'contracts' | 'workspaces' | 'renewals'
 export function FinanceCatalogView({
   itemId,
   onClose,
+  onOpenSubscription,
   view,
   onViewChange
 }: {
   itemId?: string
   onClose?: () => void
+  onOpenSubscription?: (id: string) => void
   view?: CatalogPart
   onViewChange?: (view: CatalogPart) => void
 }) {
@@ -44,13 +46,17 @@ export function FinanceCatalogView({
   const [status, setStatus] = useState<ApplicationListStatus | ''>('')
   const [page, setPage] = useState(1)
   const [selected, setSelected] = useState<ApplicationPageResponseDtoDataItemsItem | null>(null)
+  const [localSubscriptionId, setLocalSubscriptionId] = useState<string>()
   const [localPart, setLocalPart] = useState<CatalogPart>('applications')
   const part = view ?? localPart
   const setPart = (value: CatalogPart) => {
     setLocalPart(value)
     onViewChange?.(value)
   }
-  const subscriptionId = itemId?.match(/^subscription:([\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})$/i)?.[1]
+  const linkedSubscriptionId = itemId?.match(
+    /^subscription:([\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})$/i
+  )?.[1]
+  const subscriptionId = linkedSubscriptionId ?? localSubscriptionId
   const applications = useApplicationList(
     {
       search: debouncedSearch || undefined,
@@ -59,23 +65,35 @@ export function FinanceCatalogView({
       page,
       pageSize: 20
     },
-    { query: { enabled: !subscriptionId || !onClose } }
+    { query: { enabled: !subscriptionId } }
   )
-  if (subscriptionId && onClose)
-    return (
+  if (subscriptionId || selected) {
+    const subscriptionPage = subscriptionId && (
       <CatalogSubscriptionDetail
         key={subscriptionId}
         subscriptionId={subscriptionId}
-        planName={translate('subscriptions')}
-        onClose={onClose}
+        backLabel={selected ? translate('catalogDetail.backToApplication') : undefined}
+        onClose={linkedSubscriptionId && onClose ? onClose : () => setLocalSubscriptionId(undefined)}
       />
     )
-  if (selected)
     return (
-      <FinanceDetailPage>
-        <FinanceCatalogDetail key={selected.id} application={selected} onClose={() => setSelected(null)} />
-      </FinanceDetailPage>
+      <>
+        {subscriptionPage}
+        {selected && (
+          <div hidden={Boolean(subscriptionId)}>
+            <FinanceDetailPage>
+              <FinanceCatalogDetail
+                key={selected.id}
+                application={selected}
+                onClose={() => setSelected(null)}
+                onOpenSubscription={onOpenSubscription ?? setLocalSubscriptionId}
+              />
+            </FinanceDetailPage>
+          </div>
+        )}
+      </>
     )
+  }
   return (
     <FinancePage title={translate('catalog')} description={translate('catalogDescription')}>
       <div role='group' aria-label={translate('catalogDetail.parts')} className='flex flex-wrap gap-2'>

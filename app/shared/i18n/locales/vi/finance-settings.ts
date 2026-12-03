@@ -39,6 +39,8 @@ export const financeSettings = {
     unattached: { NO_BUDGET: 'Chờ ngân sách: tự gắn khi phiên bản được duyệt' }
   },
   company: {
+    costDetails: 'Chi tiết chi phí',
+    runningUncommitted: 'Chi phí đang chạy chưa có cam kết',
     title: 'Số liệu cấp công ty',
     none: 'Chưa có',
     annualCeiling: 'Trần ngân sách phần mềm năm',
@@ -103,6 +105,7 @@ export const financeSettings = {
   searchVendorsPlaceholder: 'Tên nhà cung cấp',
   estimate: 'Ước tính thuế',
   estimateHint: 'Đây là số ước tính, không phải nghĩa vụ thuế phải nộp.',
+  estimateNoProfile: 'Nhà cung cấp chưa có hồ sơ thuế. Thuế ước tính bằng 0.',
   netAmount: 'Giá trị trước thuế',
   taxAmount: 'Tiền thuế',
   deductibleTaxAmount: 'Thuế được khấu trừ',
@@ -307,6 +310,9 @@ export const financeSettings = {
     }
   },
   catalogDetail: {
+    backToApplication: 'Quay lại ứng dụng',
+    subscriptionSections: 'Nội dung thuê bao',
+    renewalsAndAdjustments: 'Gia hạn và điều chỉnh',
     parts: 'Phần của danh mục',
     partLabels: { applications: 'Ứng dụng', contracts: 'Hợp đồng' },
     functionalGroup: 'Nhóm chức năng',

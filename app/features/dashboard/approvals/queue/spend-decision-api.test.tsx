@@ -21,7 +21,7 @@ const checklistNoBody = {
   policyVersionId: 'policy-1',
   answers: [{ itemCode: 'review', answer: 'NO' }]
 }
-const initialApproval = () => ({
+const initialApproval = (cost: unknown = null) => ({
   requestId,
   routing: { mode: 'VIA_HEAD', oneStepReason: null },
   budgetSnapshot: null,
@@ -51,7 +51,7 @@ const initialApproval = () => ({
     planLineAttached: true
   },
   need: { decidedBy: requester, decidedAt: '2026-10-31T00:00:00Z', reason: null },
-  cost: null,
+  cost,
   assessment: null,
   decision: null
 })
@@ -241,6 +241,40 @@ function mount(initialUrl = '/', onSelectTab = vi.fn()) {
   )
   return client
 }
+
+it.each([
+  ['NO_PROFILE', 'NO_PROFILE', null, 'The vendor has no tax profile. Estimated tax is zero.', true],
+  ['NO_PRICE', 'NO_PRICE', null, 'A price is required to estimate costs.', false],
+  ['NOT_APPLICABLE', 'NOT_APPLICABLE', null, 'Tax estimates do not apply to this request.', false],
+  [
+    'DEFAULT_NO_PROFILE',
+    'ESTIMATE_NO_PROFILE',
+    'T2',
+    'The vendor has no tax profile, so the default tax of group T2 is used.',
+    true
+  ],
+  ['PROFILE', 'ESTIMATE', 'T1', 'Estimated from the vendor tax profile, group T1.', true]
+])('explains the %s estimate basis', async (basis, label, taxGroup, message, showsAmounts) => {
+  const zero = { amount: '0', currency: 'VND' }
+  approval = initialApproval({
+    basis,
+    label,
+    taxGroup,
+    preTax: zero,
+    tax: zero,
+    deductibleTax: zero,
+    nonDeductibleTax: zero,
+    estimatedCost: zero,
+    totalPayable: zero
+  })
+  mount()
+  const hint = await screen.findByText(message)
+  expect(hint).toBeVisible()
+  const section = hint.closest('section')
+  if (!section) throw new Error('The cost estimate section is missing')
+  const figures = within(section).queryAllByText('0 VND')
+  expect(figures).toHaveLength(showsAmounts ? 6 : 0)
+})
 async function chooseLine(value: 'Approve' | 'Reject' | 'Return', index = 0) {
   await waitFor(() => expect(screen.getAllByRole('combobox', { name: 'Decision' })[index]).toBeEnabled())
   fireEvent.click(screen.getAllByRole('combobox', { name: 'Decision' })[index])

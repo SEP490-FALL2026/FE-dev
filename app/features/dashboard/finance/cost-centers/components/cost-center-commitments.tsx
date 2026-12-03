@@ -1,33 +1,30 @@
-import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FinanceEmpty, FinanceQueryState, FinanceSection, FinanceStatus } from '../../shared/components/finance-ui'
+import {
+  FinanceEmpty,
+  FinancePagination,
+  FinanceQueryState,
+  FinanceSection,
+  FinanceStatus
+} from '../../shared/components/finance-ui'
 import { FinanceTable } from '../../shared/components/finance-table'
 import { formatMoney } from '../../shared/finance-money'
-import type { CommitmentListResponseDtoDataItemsItem } from '~/shared/api/generated/model/budget-commitments'
-import {
-  budgetCommitmentList,
-  getBudgetCommitmentListQueryKey
-} from '~/shared/api/generated/operations/budget-commitments/budget-commitment-list'
+import { useFinanceCommitments, type CommitmentItem } from '../../commitments/hooks/use-finance-commitments'
 
 export function CostCenterCommitments({ costCenterId, year }: { costCenterId: string; year?: number }) {
   const { t: translate, i18n } = useTranslation('financeSettings')
   const { t: translateFinance } = useTranslation('finance')
 
-  const query = useQuery({
-    queryKey: [...getBudgetCommitmentListQueryKey({ costCenterId, year, pageSize: 50 })],
-    queryFn: async ({ signal }) => {
-      const result = await budgetCommitmentList({ costCenterId, year, pageSize: 50 }, undefined, signal)
-      return result.data
-    }
-  })
-
-  const items = query.data?.items ?? []
+  const [page, setPage] = useState(1)
+  const query = useFinanceCommitments({ costCenterId, year, page, pageSize: 50 })
+  const result = query.data
+  const items = result?.items ?? []
 
   return (
     <FinanceSection title={translateFinance('costCenterPayments')}>
       <FinanceQueryState query={query}>
         {items.length > 0 ? (
-          <FinanceTable<CommitmentListResponseDtoDataItemsItem>
+          <FinanceTable<CommitmentItem>
             items={items}
             rowKey={(item) => item.id}
             columns={[
@@ -104,6 +101,7 @@ export function CostCenterCommitments({ costCenterId, year }: { costCenterId: st
         ) : (
           <FinanceEmpty message={translate('empty', { defaultValue: 'Chưa có khoản cam kết nào trong năm này.' })} />
         )}
+        <FinancePagination pagination={result?.pagination} onPageChange={setPage} />
       </FinanceQueryState>
     </FinanceSection>
   )

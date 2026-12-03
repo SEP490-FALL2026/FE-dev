@@ -1,4 +1,5 @@
 import { ArrowLeft, FileSearch, History, Landmark } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useBudgetVersionGet } from '~/shared/api/generated/operations/budget-versions/budget-version-get'
 import { useMeGet } from '~/shared/api/generated/operations/me/me-get'
@@ -6,12 +7,18 @@ import { ApprovalsButton, ApprovalsEmpty, ApprovalsPage, ApprovalsStatus } from 
 import { ApprovalsQueryState } from '../../shared/components/approvals-query-state'
 import { versionState } from '../enums/version-state'
 import type { ApprovalBudgetViewProps } from '../budget-view-props'
-import { ApprovalAnnualBudgetDecision, VERSION_DECISION_ANCHOR } from './approval-annual-budget-decision'
+import {
+  ApprovalAnnualBudgetDecision,
+  VERSION_DECISION_ANCHOR,
+  type BudgetVersionDecisionDenial
+} from './approval-annual-budget-decision'
 import { ApprovalAnnualBudgetSummary, ApprovalBudgetWaitingNotice } from './approval-annual-budget-summary'
 import { ApprovalBudgetAttachments } from './approval-budget-attachments'
 
 export function ApprovalAnnualBudgetDetail({ itemId, onSelectTab }: ApprovalBudgetViewProps & { itemId: string }) {
   const { t: translate } = useTranslation('approvalsBudget')
+  const { t: translateApprovals } = useTranslation('approvals')
+  const [decisionDenial, setDecisionDenial] = useState<BudgetVersionDecisionDenial | null>(null)
   const query = useBudgetVersionGet(itemId)
   const identity = useMeGet()
   const version = query.data?.data?.version
@@ -23,10 +30,10 @@ export function ApprovalAnnualBudgetDetail({ itemId, onSelectTab }: ApprovalBudg
     isSpendingApprover &&
     !!employeeId &&
     !ownVersion &&
+    !decisionDenial &&
     !identity.isError &&
-    !identity.isFetching &&
-    !query.isError &&
-    !query.isFetching
+    !query.isError
+  const decisionRefreshing = identity.isFetching || query.isFetching
   // The decision is the last block of the page; the button at the top takes the approver there.
   const scrollToDecision = () =>
     document.getElementById(VERSION_DECISION_ANCHOR)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
@@ -67,7 +74,7 @@ export function ApprovalAnnualBudgetDetail({ itemId, onSelectTab }: ApprovalBudg
                 </ApprovalsButton>
                 <ApprovalsQueryState query={identity}>
                   {canDecide && (
-                    <ApprovalsButton variant='primary' onClick={() => scrollToDecision()}>
+                    <ApprovalsButton variant='primary' disabled={decisionRefreshing} onClick={scrollToDecision}>
                       {translate('reviewDecision')}
                     </ApprovalsButton>
                   )}
@@ -75,14 +82,20 @@ export function ApprovalAnnualBudgetDetail({ itemId, onSelectTab }: ApprovalBudg
               </div>
             </div>
             <ApprovalBudgetWaitingNotice reason={version.waitingReason} />
-            {ownVersion && (
+            {(decisionDenial || ownVersion) && (
               <p role='status' className='rounded-xl border border-border/70 bg-surface-subtle p-4 text-sm'>
-                {translate('ownVersion')}
+                {decisionDenial ? translateApprovals(`errors.${decisionDenial}`) : translate('ownVersion')}
               </p>
             )}
             <ApprovalAnnualBudgetSummary version={version} />
             <ApprovalBudgetAttachments target='version' ownerId={itemId} />
-            {canDecide && <ApprovalAnnualBudgetDecision itemId={itemId} disabled={!canDecide} />}
+            {canDecide && (
+              <ApprovalAnnualBudgetDecision
+                itemId={itemId}
+                disabled={decisionRefreshing}
+                onDecisionDenied={setDecisionDenial}
+              />
+            )}
           </div>
         ) : (
           <ApprovalsEmpty />
