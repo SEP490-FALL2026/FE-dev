@@ -113,24 +113,34 @@ export function ManagerBudgetAdjustments({ year, costCenterId }: { year: number;
             <ManagerBudgetLabel group='adjustmentKinds' value={selected.kind} />
             <ManagerBudgetLabel group='adjustmentStates' value={selected.state} />
           </div>
-          <dl className='grid gap-4 text-sm sm:grid-cols-2'>
-            <div>
-              <dt className='text-muted-foreground'>{t('budgetWorkspace.from')}</dt>
-              <dd className='mt-1 break-words'>{selected.from?.name ?? t('notReported')}</dd>
-            </div>
-            <div>
-              <dt className='text-muted-foreground'>{t('budgetWorkspace.to')}</dt>
-              <dd className='mt-1 break-words'>{selected.to?.name ?? t('notReported')}</dd>
-            </div>
-            <div>
+          <dl className='mt-5 space-y-6 text-sm'>
+            <div className='border-y border-border/60 bg-surface-subtle/50 px-4 py-4'>
               <dt className='text-right text-muted-foreground'>{t('amount')}</dt>
-              <dd className='mt-1 text-right font-mono tabular-nums'>
+              <dd className='mt-1 text-right font-mono text-xl font-semibold tabular-nums'>
                 <ManagerMoney money={selected.amount} />
               </dd>
             </div>
-            <div>
-              <dt className='text-right text-muted-foreground'>{t('budgetWorkspace.createdAt')}</dt>
-              <dd className='mt-1 text-right font-mono tabular-nums'>{formatDateTime(selected.createdAt)}</dd>
+            <div className='grid gap-4 sm:grid-cols-2'>
+              <div className='min-w-0'>
+                <dt className='text-muted-foreground'>{t('budgetWorkspace.from')}</dt>
+                <dd className='mt-1 font-medium [overflow-wrap:anywhere]'>{selected.from?.name ?? t('notReported')}</dd>
+              </div>
+              <div className='min-w-0'>
+                <dt className='text-muted-foreground'>{t('budgetWorkspace.to')}</dt>
+                <dd className='mt-1 font-medium [overflow-wrap:anywhere]'>{selected.to?.name ?? t('notReported')}</dd>
+              </div>
+            </div>
+            <div className='grid gap-4 border-t border-border/60 pt-4 sm:grid-cols-2'>
+              <div>
+                <dt className='text-right text-muted-foreground'>{t('budgetWorkspace.createdAt')}</dt>
+                <dd className='mt-1 text-right font-mono tabular-nums'>{formatDateTime(selected.createdAt)}</dd>
+              </div>
+              {selected.decidedAt && (
+                <div>
+                  <dt className='text-right text-muted-foreground'>{t('budgetWorkspace.decidedAt')}</dt>
+                  <dd className='mt-1 text-right font-mono tabular-nums'>{formatDateTime(selected.decidedAt)}</dd>
+                </div>
+              )}
             </div>
             <div className='sm:col-span-2'>
               <dt className='text-muted-foreground'>{t('reason')}</dt>
@@ -140,12 +150,6 @@ export function ManagerBudgetAdjustments({ year, costCenterId }: { year: number;
               <div className='sm:col-span-2'>
                 <dt className='text-muted-foreground'>{t('budgetWorkspace.decisionReason')}</dt>
                 <dd className='mt-1 whitespace-pre-wrap [overflow-wrap:anywhere]'>{selected.decisionReason}</dd>
-              </div>
-            )}
-            {selected.decidedAt && (
-              <div>
-                <dt className='text-right text-muted-foreground'>{t('budgetWorkspace.decidedAt')}</dt>
-                <dd className='mt-1 text-right font-mono tabular-nums'>{formatDateTime(selected.decidedAt)}</dd>
               </div>
             )}
           </dl>

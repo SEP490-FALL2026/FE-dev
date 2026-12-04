@@ -15,10 +15,11 @@ import { ManagerLineWithdrawals } from '../components/manager-line-withdrawals'
 import { isHeadWithdrawalStage } from '../enums/withdrawal'
 import { ManagerSimilarSeats } from '../components/manager-similar-seats'
 import { useManagerNeedRequirements } from '../hooks/use-manager-need-requirements'
-import { RequestFlowSummary } from '~/entities/request/components/request-flow-summary'
+import { ManagerRequestSpend } from '../components/manager-request-spend'
 import { RequestHistoryDisclosure } from '~/entities/request/components/request-history-disclosure'
 import { requestTermLabel } from '~/entities/request/term-months'
 import { RequestRevision } from '~/entities/request/components/request-revision'
+import { RequestPlanSwitch } from '~/entities/request/components/request-plan-switch'
 import { TicketReference } from '~/entities/request/tickets/ticket-reference'
 import { RequestReply } from '~/entities/request/tickets/request-reply'
 
@@ -182,6 +183,7 @@ export function ManagerLiveRequest({
               </dd>
             </div>
             <RequestHistoryDisclosure key={id} id={id} />
+            <RequestPlanSwitch value={request.planSwitch} />
           </ManagerSection>
 
           {/* Right Column: Decision Actions */}
@@ -217,10 +219,12 @@ export function ManagerLiveRequest({
       )}
       {request && (
         <>
-          <RequestFlowSummary request={request} />
+          <ManagerRequestSpend request={request} />
           {request.state === ACCESS_REQUEST_STATE.AWAITING_REQUESTER_REVISION &&
             request.requester.employeeId === employeeId && (
               <RequestRevision
+                planSwitchRecovery
+                requestTab='request-approval'
                 request={request}
                 departmentId={request.department.id}
                 id={id}

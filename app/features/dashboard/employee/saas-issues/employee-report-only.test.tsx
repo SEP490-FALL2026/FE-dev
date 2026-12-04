@@ -10,6 +10,7 @@ import { EmployeeReportIssue } from './views/employee-report-issue'
 import { EmployeeIssueDetail } from './views/employee-issue-detail'
 
 const server = setupServer(
+  http.get('*/api/v1/saas-issues/:id/evidence-files', () => HttpResponse.json(pageResponse())),
   http.get('*/api/v1/saas-issues/options', () =>
     HttpResponse.json({
       success: true,

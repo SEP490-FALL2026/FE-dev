@@ -5,6 +5,7 @@ import { useGroupRequestCandidateList } from '~/shared/api/generated/operations/
 import { useDebouncedValue } from '~/shared/lib/use-debounced-value'
 import { ManagerSelect } from './manager-select'
 import type { ManagerChoice } from './manager-choice-select'
+import { ManagerQueryState } from './manager-api-ui'
 
 const PAGE_SIZE = 20
 const MAX_PAGE_SIZE = 100
@@ -77,6 +78,7 @@ export function ManagerPeoplePicker({
           onChange(multiple ? [...value, person] : [person])
         }}
       />
+      {query.isError && <ManagerQueryState query={query} />}
       <p id={hintId} className='text-xs leading-relaxed text-muted-foreground'>
         {translate('peoplePickerHint', { count: limit })}
       </p>

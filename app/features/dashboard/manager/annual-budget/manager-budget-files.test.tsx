@@ -24,20 +24,6 @@ const uploaded = {
   createdAt: new Date().toISOString(),
   expiresAt: '2099-01-01T00:00:00Z'
 }
-const line = {
-  lineType: 'RENEW',
-  priorityRank: 1,
-  zbb: null,
-  overCeiling: null,
-  position: 1,
-  description: 'Software',
-  amount: { amount: '1250.50' },
-  planId: null,
-  seats: null,
-  repeatCycle: 'ANNUAL',
-  quoteValidUntil: null,
-  note: null
-}
 let files: (typeof uploaded)[] = []
 const server = setupServer(
   http.get('*/api/v1/budget-attachments/mine', () => HttpResponse.json(pageResponse(files))),
@@ -71,10 +57,12 @@ function mount(children = <ManagerBudgetForm costCenterId={employeeId} costCente
 function fill() {
   for (const [label, value] of Object.entries({
     'Fiscal year': '2027',
-    Description: 'Software',
-    Amount: '1250.50'
+    Amount: '1250'
   }))
-    fireEvent.change(screen.getByLabelText(label), { target: { value } })
+    fireEvent.change(
+      screen.getByRole(label === 'Amount' ? 'textbox' : 'spinbutton', { name: new RegExp(`^${label}`) }),
+      { target: { value } }
+    )
 }
 function uploadHandlers(status = 200) {
   const declare = vi.fn()
@@ -116,7 +104,7 @@ function uploadHandlers(status = 200) {
   )
   return { declare, complete, storage }
 }
-it('uploads raw bytes, completes the upload, and submits only its ID with decimal money intact', async () => {
+it('uploads raw bytes, completes the upload, and submits its ID with the yearly VND amount', async () => {
   const handlers = uploadHandlers()
   const submitted = vi.fn()
   server.use(
@@ -149,19 +137,12 @@ it('uploads raw bytes, completes the upload, and submits only its ID with decima
     expect(submitted).toHaveBeenCalledWith({
       year: 2027,
       costCenterId: employeeId,
-      lines: [
-        {
-          description: 'Software',
-          lineType: 'RENEW',
-          priorityRank: 1,
-          amount: { amount: '1250.50' }
-        }
-      ],
+      requestedAmount: { amount: '1250' },
       attachmentIds: [fileId]
     })
   )
 })
-it('requires explicit selection of recovered uploads and omits unselected attachments', async () => {
+it('requires explicit selection of a recovered upload before submitting the proposal', async () => {
   files = [uploaded]
   const submitted = vi.fn()
   server.use(
@@ -173,9 +154,13 @@ it('requires explicit selection of recovered uploads and omits unselected attach
   mount()
   fill()
   expect(await screen.findByRole('checkbox', { name: /quote.pdf/ })).not.toBeChecked()
+  expect(screen.getByRole('button', { name: 'Submit' })).toBeDisabled()
+  expect(submitted).not.toHaveBeenCalled()
+  fireEvent.click(screen.getByRole('checkbox', { name: /quote.pdf/ }))
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Submit' })).toBeEnabled())
   fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
   await waitFor(() => expect(submitted).toHaveBeenCalledOnce())
-  expect(submitted.mock.calls[0][0]).not.toHaveProperty('attachmentIds')
+  expect(submitted.mock.calls[0][0].attachmentIds).toEqual([fileId])
 })
 it('does not complete or select a file when storage rejects the PUT', async () => {
   const handlers = uploadHandlers(403)
@@ -210,9 +195,11 @@ it('includes new uploads in resubmission without reusing attachments of the prev
   const submitted = vi.fn()
   server.use(
     http.get('*/api/v1/budget-proposals/:id', () =>
-      HttpResponse.json({ success: true, data: { proposal: { ...proposal, state: 'RETURNED' } } })
+      HttpResponse.json({
+        success: true,
+        data: { proposal: { ...proposal, state: 'RETURNED', requestedAmount: { amount: '1250', currency: 'VND' } } }
+      })
     ),
-    http.get('*/api/v1/budget-proposals/:id/lines', () => HttpResponse.json(pageResponse([line]))),
     http.post('*/api/v1/budget-proposals/:id/resubmission', async ({ request }) => {
       submitted(await request.json())
       return HttpResponse.json({ success: true, data: { proposal } })
@@ -220,6 +207,7 @@ it('includes new uploads in resubmission without reusing attachments of the prev
   )
   mount(<ManagerBudgetForm id={requestId} />)
   fireEvent.click(await screen.findByRole('checkbox', { name: /quote.pdf/ }))
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Submit revised proposal' })).toBeEnabled())
   fireEvent.click(screen.getByRole('button', { name: 'Submit revised proposal' }))
   await waitFor(() => expect(submitted).toHaveBeenCalledOnce())
   expect(submitted.mock.calls[0][0]).toMatchObject({ attachmentIds: [fileId] })

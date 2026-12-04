@@ -9,9 +9,10 @@ import { isResourceId } from '../../shared/manager-identifiers'
 import { ManagerBudgetLabel } from './manager-budget-label'
 import { ManagerBudgetReviewDetail } from './manager-budget-review-detail'
 import { REVIEW_LIGHT } from '../enums/review-light'
+import { ManagerBudgetFigures } from './manager-budget-figures'
 
 export function ManagerBudgetReviews({ year, costCenterId }: { year: number; costCenterId: string }) {
-  const { t } = useTranslation('manager')
+  const { t: translate } = useTranslation('manager')
   const { formatNumber } = useWorkspaceFormat()
   const [params, setParams] = useSearchParams()
   const paging = useManagerPage('reviewPage')
@@ -39,57 +40,65 @@ export function ManagerBudgetReviews({ year, costCenterId }: { year: number; cos
       />
     )
   return (
-    <ManagerSection title={t('budgetWorkspace.views.reviews')} description={t('budgetWorkspace.reviewHint')}>
-      <ManagerQueryState query={query} empty={!periods.length} />
-      {!query.isError && (
-        <ManagerDataTable
-          label={t('budgetWorkspace.views.reviews')}
-          items={periods}
-          rowKey={(period) => period.id}
-          columns={[
-            {
-              key: 'month',
-              label: t('budgetWorkspace.month'),
-              align: 'right',
-              render: (period) =>
-                t('budgetWorkspace.monthYear', { month: formatNumber(period.month), year: period.year })
-            },
-            {
-              key: 'kind',
-              label: t('budgetWorkspace.kind'),
-              render: (period) => <ManagerBudgetLabel group='periodKinds' value={period.kind} />
-            },
-            {
-              key: 'state',
-              label: t('status'),
-              render: (period) => <ManagerBudgetLabel group='periodStates' value={period.state} />
-            },
-            {
-              key: 'lights',
-              label: t('budgetWorkspace.light'),
-              render: (period) => (
-                <div className='flex flex-wrap gap-2'>
-                  {Object.values(REVIEW_LIGHT).map((light) => (
-                    <span key={light} className='inline-flex items-center gap-1'>
-                      <ManagerBudgetLabel group='lights' value={light} />
-                      <span className='font-mono text-xs tabular-nums'>{formatNumber(period.lightCounts[light])}</span>
-                    </span>
-                  ))}
-                </div>
-              )
+    <div className='space-y-6'>
+      <ManagerBudgetFigures year={year} costCenterId={costCenterId} />
+      <ManagerSection
+        title={translate('budgetWorkspace.views.reviews')}
+        description={translate('budgetWorkspace.reviewHint')}
+      >
+        <ManagerQueryState query={query} empty={!periods.length} />
+        {!query.isError && (
+          <ManagerDataTable
+            label={translate('budgetWorkspace.views.reviews')}
+            items={periods}
+            rowKey={(period) => period.id}
+            columns={[
+              {
+                key: 'month',
+                label: translate('budgetWorkspace.month'),
+                align: 'right',
+                render: (period) =>
+                  translate('budgetWorkspace.monthYear', { month: formatNumber(period.month), year: period.year })
+              },
+              {
+                key: 'kind',
+                label: translate('budgetWorkspace.kind'),
+                render: (period) => <ManagerBudgetLabel group='periodKinds' value={period.kind} />
+              },
+              {
+                key: 'state',
+                label: translate('status'),
+                render: (period) => <ManagerBudgetLabel group='periodStates' value={period.state} />
+              },
+              {
+                key: 'lights',
+                label: translate('budgetWorkspace.light'),
+                render: (period) => (
+                  <div className='flex flex-wrap gap-2'>
+                    {Object.values(REVIEW_LIGHT).map((light) => (
+                      <span key={light} className='inline-flex items-center gap-1'>
+                        <ManagerBudgetLabel group='lights' value={light} />
+                        <span className='font-mono text-xs tabular-nums'>
+                          {formatNumber(period.lightCounts[light])}
+                        </span>
+                      </span>
+                    ))}
+                  </div>
+                )
+              }
+            ]}
+            onOpen={(period) =>
+              setParams((previous) => {
+                const next = new URLSearchParams(previous)
+                next.set('reviewId', period.id)
+                next.delete('reviewLinePage')
+                return next
+              })
             }
-          ]}
-          onOpen={(period) =>
-            setParams((previous) => {
-              const next = new URLSearchParams(previous)
-              next.set('reviewId', period.id)
-              next.delete('reviewLinePage')
-              return next
-            })
-          }
-        />
-      )}
-      <ManagerPagination pagination={query.data?.data?.pagination} onPage={paging.onPage} busy={query.isFetching} />
-    </ManagerSection>
+          />
+        )}
+        <ManagerPagination pagination={query.data?.data?.pagination} onPage={paging.onPage} busy={query.isFetching} />
+      </ManagerSection>
+    </div>
   )
 }

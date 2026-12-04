@@ -61,6 +61,10 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
           return { tab: 'annual-budget', params: { budgetView: 'reviews' } }
         case 'budgetAdjustmentList':
           return { tab: 'annual-budget', params: { budgetView: 'adjustments' } }
+        case 'budgetAdjustmentRequestList':
+          return { tab: 'annual-budget', params: { budgetView: 'requests' } }
+        case 'budgetReviewFiguresGet':
+          return { tab: 'annual-budget', params: { budgetView: 'reviews' } }
         case 'budgetCommitmentList':
           return { tab: 'annual-budget', params: { budgetView: 'commitments' } }
       }

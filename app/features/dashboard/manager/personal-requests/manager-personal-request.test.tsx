@@ -105,3 +105,45 @@ it('requires another preview when the term changes and respects duplicate refusa
   expect(screen.queryByText('Requesting again during your transfer grace period')).not.toBeInTheDocument()
   expect(send).not.toHaveBeenCalled()
 })
+
+it.each([
+  ['en', 'NO_PRICE', 'No price yet'],
+  ['en', 'NOT_APPLICABLE', 'Not applicable'],
+  ['vi', 'NO_PRICE', 'Chưa có giá'],
+  ['vi', 'NOT_APPLICABLE', 'Không áp dụng']
+] as const)('uses the %s %s label in the real personal-request preview', async (language, basis, label) => {
+  const zero = { amount: '0', currency: 'VND' }
+  server.use(
+    http.post('*/api/v1/access-requests/preview', () =>
+      HttpResponse.json({
+        success: true,
+        data: {
+          preview: {
+            ...requestPreview,
+            costEstimate: {
+              basis,
+              label: basis,
+              taxGroup: null,
+              preTax: zero,
+              tax: zero,
+              deductibleTax: zero,
+              nonDeductibleTax: zero,
+              estimatedCost: zero,
+              totalPayable: zero
+            }
+          }
+        }
+      })
+    )
+  )
+  mount()
+  await waitFor(() => expect(screen.getByRole('combobox', { name: 'Software plan' })).toHaveValue('Standard'), {
+    timeout: 5000
+  })
+  fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'Need access' } })
+  fireEvent.change(screen.getByLabelText('Term of use (months)'), { target: { value: '6' } })
+  await setAppLanguage(language, false)
+  fireEvent.click(screen.getByRole('button', { name: language === 'en' ? 'Review request' : 'Xem trước yêu cầu' }))
+  expect(await screen.findByText(label)).toBeVisible()
+  expect(screen.queryByText(/₫|VND|USD/)).not.toBeInTheDocument()
+})

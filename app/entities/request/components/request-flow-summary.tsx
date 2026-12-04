@@ -36,7 +36,7 @@ export function RequestFlowSummary({ request }: { request: AccessRequestResponse
         </dl>
       )}
       {request.spend?.blockedReasons.map((reason) => (
-        <p key={reason} className='text-sm text-warning'>
+        <p key={reason} className='text-sm text-warning-ink'>
           {translate(reason, { defaultValue: translate('unknown') })}
         </p>
       ))}

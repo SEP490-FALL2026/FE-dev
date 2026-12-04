@@ -7,7 +7,14 @@ import { setAppLanguage } from '~/shared/i18n/i18n'
 import { requestId, softwareIssue } from '../../../../../test/fixtures/employee-api'
 import { EmployeeIssueDetail } from './views/employee-issue-detail'
 
-const server = setupServer()
+const server = setupServer(
+  http.get('*/api/v1/saas-issues/:id/evidence-files', () =>
+    HttpResponse.json({
+      success: true,
+      data: { items: [], pagination: { page: 1, pageSize: 20, totalItems: 0, totalPages: 1 } }
+    })
+  )
+)
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
 afterAll(() => server.close())
 afterEach(() => server.resetHandlers())

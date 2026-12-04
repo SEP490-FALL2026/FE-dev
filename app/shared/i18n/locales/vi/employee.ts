@@ -5,6 +5,13 @@ import { employeeUi } from './employee-ui'
 import { deviceSoftware } from './role-contract-updates'
 import { employeeRequestBundle } from './employee-request-bundle'
 export const employee = {
+  evidenceFiles: {
+    title: 'Tệp bằng chứng của IT',
+    empty: 'Chưa có tệp bằng chứng được gắn vào phiếu này.',
+    download: 'Tải {{name}}',
+    unavailable: 'Không còn truy cập được tệp bằng chứng này. Tải lại phiếu rồi thử lại.'
+  },
+  showAllRights: 'Xem tất cả quyền sử dụng',
   requestPaging: {
     range: '{{from}}–{{to}} trong {{total}} yêu cầu',
     range_one: '{{from}}–{{to}} trong {{total}} yêu cầu',
@@ -421,6 +428,7 @@ export const employee = {
     reopenExpired: 'Đã hết thời hạn mở lại báo lỗi.'
   },
   eligibility: {
+    HOLDS_OTHER_PLAN: 'Người này đang giữ gói trả phí khác của cùng ứng dụng. Họ cần tự gửi yêu cầu đổi gói cá nhân.',
     HEAD_IN_GROUP: 'Trưởng phòng không được là người thụ hưởng trong nhóm này',
     SPENDING_APPROVER: 'Người duyệt chi không được là người thụ hưởng',
     OUTSIDE_DEPARTMENT: 'Không thuộc phòng ban của bạn',

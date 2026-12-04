@@ -76,6 +76,55 @@ it('shows one checkbox and an exact total for a complete ticket', async () => {
   expect(within(grouped.closest('tr')!).getByText(/280,000/)).toBeInTheDocument()
 })
 
+it('shows the same server reserve figures in the queue and batch confirmation', async () => {
+  server.use(
+    http.get('*/api/v1/spend-queue', () =>
+      HttpResponse.json(
+        pageResponse([
+          {
+            ...returnedItem,
+            reserveDraw: { amount: '1300000', currency: 'VND' },
+            reserveDrawCap: { amount: '2000000', currency: 'VND' }
+          }
+        ])
+      )
+    )
+  )
+  mount()
+  const item = await screen.findByRole('checkbox', { name: 'Test Software' })
+  expect(screen.getByText('Reserve draw cap')).toBeVisible()
+  fireEvent.click(item)
+  fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
+  const dialog = within(screen.getByRole('dialog'))
+  expect(dialog.getByText('Reserve draw')).toBeVisible()
+  expect(dialog.getByText(/1,300,000/)).toBeVisible()
+  expect(dialog.getByText(/2,000,000/)).toBeVisible()
+  expect(written).not.toHaveBeenCalled()
+})
+
+it('keeps reserve figures in a standalone reserve confirmation without changing its payload', async () => {
+  server.use(
+    http.get('*/api/v1/spend-queue', () =>
+      HttpResponse.json(
+        pageResponse([
+          {
+            ...queueItem,
+            stage: 'RESERVE_CONFIRMATION',
+            reserveDraw: { amount: '0', currency: 'VND' },
+            reserveDrawCap: { amount: '2000000', currency: 'VND' }
+          }
+        ])
+      )
+    )
+  )
+  mount()
+  fireEvent.click(await screen.findByRole('button', { name: 'Confirm reserve use' }))
+  const dialog = within(screen.getByRole('dialog'))
+  expect(dialog.getByText('0 VND')).toBeVisible()
+  expect(dialog.getByText('Reserve draw cap')).toBeVisible()
+  expect(written).not.toHaveBeenCalled()
+})
+
 it('requires a reply and submits it together with the reserve confirmation and current checklist', async () => {
   mount()
   fireEvent.click(await screen.findByRole('checkbox', { name: 'Test Software' }))

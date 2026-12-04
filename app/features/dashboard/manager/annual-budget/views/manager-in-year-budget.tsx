@@ -7,6 +7,7 @@ import { ManagerBudgetReviews } from '../components/manager-budget-reviews'
 import { ManagerSeatMonthCharges } from '../components/manager-seat-month-charges'
 import { ManagerBudgetAdjustments } from '../components/manager-budget-adjustments'
 import { ManagerLongTermCommitments } from '../components/manager-long-term-commitments'
+import { ManagerBudgetRequests } from '../components/manager-budget-requests'
 
 export function ManagerInYearBudget({
   year,
@@ -17,18 +18,20 @@ export function ManagerInYearBudget({
   view: BudgetView
   scope: ReturnType<typeof useBudgetScope>
 }) {
-  const { t } = useTranslation('manager')
+  const { t: translate } = useTranslation('manager')
   if (scope.isPending || scope.isError) return <ManagerQueryState query={scope.query} />
   if (!scope.isCurrent || !isResourceId(scope.costCenterId ?? ''))
     return (
-      <ManagerSection title={t('budgetWorkspace.navigation')}>
+      <ManagerSection title={translate('budgetWorkspace.navigation')}>
         <p className='text-sm text-muted-foreground'>
-          {t(scope.isCurrent ? 'overviewBudget.noCostCenter' : 'budgetWorkspace.currentOnly')}
+          {translate(scope.isCurrent ? 'overviewBudget.noCostCenter' : 'budgetWorkspace.currentOnly')}
         </p>
       </ManagerSection>
     )
   const costCenterId = scope.costCenterId
   if (!costCenterId) return null
+  if (view === 'requests')
+    return <ManagerBudgetRequests key={`${year}:${costCenterId}`} year={year} costCenterId={costCenterId} />
   if (view === 'reviews') return <ManagerBudgetReviews year={year} costCenterId={costCenterId} />
   if (view === 'charges') return <ManagerSeatMonthCharges year={year} costCenterId={costCenterId} />
   if (view === 'commitments') return <ManagerLongTermCommitments year={year} costCenterId={costCenterId} />

@@ -16,6 +16,7 @@ import { useManagerGroupCreate } from './hooks/use-manager-group-create'
 const checked = vi.fn()
 const submitted = vi.fn()
 let termRefused = false
+let lineRefused = false
 const server = setupServer(
   http.get('*/api/v1/requestable-plans/:id', () =>
     HttpResponse.json({
@@ -42,10 +43,10 @@ const server = setupServer(
         ...groupCheck,
         termRefusal: termRefused ? 'TERM_MONTHS_OUT_OF_RANGE' : null,
         tooFewLines: body.lines.length < 2 ? { min: 2 } : null,
-        lines: body.lines.map((line) => ({
+        lines: body.lines.map((line, index) => ({
           employeeId: line.employeeId,
-          ok: true,
-          reason: null
+          ok: !lineRefused || index !== 0,
+          reason: lineRefused && index === 0 ? 'TERM_LONG_TERM_NOT_ALLOWED' : null
         }))
       }
     })
@@ -64,6 +65,7 @@ afterAll(() => server.close())
 afterEach(() => server.resetHandlers())
 beforeEach(async () => {
   termRefused = false
+  lineRefused = false
   checked.mockClear()
   submitted.mockClear()
   await setAppLanguage('en', false)
@@ -95,9 +97,11 @@ async function confirm() {
 it('checks and submits the same strict group body without removed fields', async () => {
   await mount()
   expect(screen.queryByLabelText('Expected spend date')).not.toBeInTheDocument()
-  expect(screen.queryByRole('checkbox', { name: 'Long-term use' })).not.toBeInTheDocument()
+  expect(screen.getByRole('checkbox', { name: 'Long-term use' })).not.toBeChecked()
   expect(screen.getByLabelText('Term of use (months)')).toBeRequired()
-  expect(screen.getByText('Required, from 1 to 12 months.')).toBeInTheDocument()
+  expect(
+    screen.getByText('Enter 1 to 12 months, or select long-term use (permanent employees only).')
+  ).toBeInTheDocument()
   expect(screen.queryByLabelText('Access end date (if applicable)')).not.toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
   await confirm()
@@ -115,6 +119,31 @@ it('requires at least two people', async () => {
   fireEvent.change(screen.getByLabelText('Term of use (months)'), { target: { value: '6' } })
   fireEvent.click(screen.getByRole('button', { name: 'Remove Robin' }))
   expect(screen.getByRole('button', { name: 'Submit' })).toBeDisabled()
+})
+it('checks and submits long-term use without sending a month count', async () => {
+  await mount()
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Long-term use' }))
+  expect(screen.getByLabelText('Term of use (months)')).toBeDisabled()
+  fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
+  await confirm()
+  const body = { planId, businessReason: 'Design work', lines: [{ employeeId }, { employeeId: planId }] }
+  expect(checked).toHaveBeenCalledExactlyOnceWith(body)
+  expect(submitted).toHaveBeenCalledExactlyOnceWith(body)
+})
+it('keeps long-term use selected and prevents submission when a member is ineligible', async () => {
+  lineRefused = true
+  await mount()
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Long-term use' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
+  const dialog = await screen.findByRole('dialog')
+  await within(dialog).findByText(
+    'Contractors, collaborators and interns can only be granted access for a number of months'
+  )
+  expect(within(dialog).getByRole('button', { name: 'Confirm' })).toBeDisabled()
+  expect(submitted).not.toHaveBeenCalled()
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+  expect(screen.getByRole('checkbox', { name: 'Long-term use' })).toBeChecked()
+  expect(screen.getByLabelText('Reason')).toHaveValue('Design work')
 })
 it('blocks confirmation when the server refuses the term', async () => {
   termRefused = true

@@ -20,7 +20,10 @@ import { EmployeeLiveCreateView } from './software-request/views/employee-live-c
 import { EmployeeIssueDetail } from './saas-issues/views/employee-issue-detail'
 import { EmployeeReportIssue } from './saas-issues/views/employee-report-issue'
 
-const server = setupServer(...employeeCatalogHandlers)
+const server = setupServer(
+  ...employeeCatalogHandlers,
+  http.get('*/api/v1/saas-issues/:id/evidence-files', () => HttpResponse.json(pageResponse()))
+)
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
 afterEach(() => server.resetHandlers())
 afterAll(() => server.close())

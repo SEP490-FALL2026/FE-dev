@@ -1,6 +1,10 @@
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
+import { isResourceId } from '../../shared/manager-identifiers'
 import { SoftwareProposalForm } from '~/entities/request/components/software-proposal-form'
 import { TicketForm } from '~/entities/request/tickets/ticket-form'
+import { RequestCostEstimate } from '~/entities/request/components/request-cost-estimate'
+import { RequestPlanSwitchSelector } from '~/entities/request/components/request-plan-switch-selector'
+import { PlanSwitchRecovery } from '~/entities/request/components/plan-switch-recovery'
 import { useCallback, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -16,7 +20,6 @@ import {
   ManagerButton,
   ManagerField,
   ManagerFormErrors,
-  ManagerMoney,
   ManagerQueryState,
   ManagerSection,
   managerInputClass
@@ -29,7 +32,7 @@ import { TermMonthsField } from '~/entities/request/components/term-months-field
 import { termMonthsPayload } from '~/entities/request/term-months'
 
 export function ManagerPersonalRequest({ onOpen }: { onOpen: (id: string) => void }) {
-  const { t } = useTranslation('requestFlow')
+  const { t: translate } = useTranslation('requestFlow')
   const { t: manager } = useTranslation('manager')
   const { formatDate } = useDashboardFormat()
   const [params, setParams] = useSearchParams()
@@ -49,12 +52,22 @@ export function ManagerPersonalRequest({ onOpen }: { onOpen: (id: string) => voi
   const [plan, setPlan] = useState<ManagerCatalogPlan | null>(null)
   const [reason, setReason] = useState('')
   const [termMonths, setTermMonths] = useState<number>()
-  const fingerprint = `${plan?.id ?? ''}:${termMonths ?? 'long-term'}`
+  const [switchFrom, setSwitchFrom] = useState<string>()
+  const [unconfirmedSource, setUnconfirmedSource] = useState(false)
+  const fingerprintOf = (source?: string) => `${plan?.id ?? ''}:${termMonths ?? 'long-term'}:${source ?? ''}`
+  const fingerprint = fingerprintOf(switchFrom)
   const preview = useMutation({
-    mutationFn: async (planId: string) => ({
-      response: await accessRequestPreview({ planId, ...termMonthsPayload(termMonths) }),
-      fingerprint
-    }),
+    mutationFn: async (source?: string) => {
+      if (!plan) throw new Error('PLAN_REQUIRED')
+      return {
+        response: await accessRequestPreview({
+          planId: plan.id,
+          ...termMonthsPayload(termMonths),
+          ...(source ? { switchFromAssignmentId: source } : {})
+        }),
+        fingerprint: fingerprintOf(source)
+      }
+    },
     retry: false
   })
   const checked =
@@ -64,16 +77,19 @@ export function ManagerPersonalRequest({ onOpen }: { onOpen: (id: string) => voi
     (choice: ManagerCatalogPlan | null) => {
       setPlan(choice)
       setTermMonths(undefined)
+      setSwitchFrom(undefined)
+      setUnconfirmedSource(false)
       resetPreview()
     },
     [resetPreview]
   )
   const action = useManagerAction({
     mutationFn: async () => {
-      if (!plan || !checked?.canSubmit) throw new Error('Preview required')
+      if (!plan || !checked?.canSubmit || unconfirmedSource) throw new Error('Preview required')
       const response = await accessRequestSubmit({
         planId: plan.id,
         businessReason: reason.trim(),
+        ...(switchFrom ? { switchFromAssignmentId: switchFrom } : {}),
         ...termMonthsPayload(termMonths)
       })
       if (!response.data?.request.id) throw new Error('Missing request result')
@@ -95,6 +111,7 @@ export function ManagerPersonalRequest({ onOpen }: { onOpen: (id: string) => voi
     return (
       <div className='space-y-4'>
         <TicketForm
+          requestTab='request-approval'
           onBusyChange={setTicketBusy}
           onDirty={() => setTicketDirty(true)}
           onCreated={(ticketId) =>
@@ -113,19 +130,19 @@ export function ManagerPersonalRequest({ onOpen }: { onOpen: (id: string) => voi
             else closeTicket()
           }}
         >
-          {t('ticket.back')}
+          {translate('ticket.back')}
         </ManagerButton>
         {leavingTicket && (
           <Dialog
             presentation='sheet'
-            title={t('ticket.unsavedTitle')}
-            hint={t('ticket.unsavedHint')}
+            title={translate('ticket.unsavedTitle')}
+            hint={translate('ticket.unsavedHint')}
             onClose={() => setLeavingTicket(false)}
           >
             <div className='flex justify-end gap-3'>
-              <ManagerButton onClick={() => setLeavingTicket(false)}>{t('ticket.keep')}</ManagerButton>
+              <ManagerButton onClick={() => setLeavingTicket(false)}>{translate('ticket.keep')}</ManagerButton>
               <ManagerButton primary onClick={closeTicket}>
-                {t('ticket.discard')}
+                {translate('ticket.discard')}
               </ManagerButton>
             </div>
           </Dialog>
@@ -135,7 +152,7 @@ export function ManagerPersonalRequest({ onOpen }: { onOpen: (id: string) => voi
   if (proposalMode)
     return (
       <div className='space-y-4'>
-        <ManagerButton onClick={() => setProposalMode(false)}>{t('proposalForm.back')}</ManagerButton>
+        <ManagerButton onClick={() => setProposalMode(false)}>{translate('proposalForm.back')}</ManagerButton>
         <SoftwareProposalForm
           onCreated={onOpen}
           onUsePlan={(planId) => {
@@ -162,19 +179,19 @@ export function ManagerPersonalRequest({ onOpen }: { onOpen: (id: string) => voi
             })
           }
         >
-          {t('ticket.create')}
+          {translate('ticket.create')}
         </ManagerButton>
         <ManagerButton disabled={busy} onClick={() => setProposalMode(true)}>
-          {t('proposalForm.open')}
+          {translate('proposalForm.open')}
         </ManagerButton>
       </div>
-      <ManagerSection title={t('departmentSoftware.personalRequest')}>
+      <ManagerSection title={translate('departmentSoftware.personalRequest')}>
         <ManagerFormErrors fields={action.fields}>
           <form
             className='space-y-5'
             onSubmit={(event) => {
               event.preventDefault()
-              if (!busy && reason.trim() && plan?.canSubmit && checked?.canSubmit) action.mutate()
+              if (!busy && !unconfirmedSource && reason.trim() && plan?.canSubmit && checked?.canSubmit) action.mutate()
             }}
           >
             <fieldset disabled={busy} className='space-y-4'>
@@ -212,38 +229,60 @@ export function ManagerPersonalRequest({ onOpen }: { onOpen: (id: string) => voi
             </fieldset>
             {preview.isError && (
               <ManagerQueryState
-                query={{ ...preview, isFetching: preview.isPending, refetch: () => plan && preview.mutate(plan.id) }}
+                query={{ ...preview, isFetching: preview.isPending, refetch: () => plan && preview.mutate(switchFrom) }}
               />
             )}
             {checked && (
               <div className='space-y-3 border-t border-border/60 pt-4'>
-                <div className='flex flex-wrap justify-between gap-3 text-sm'>
-                  <span>{t('departmentSoftware.estimate')}</span>
-                  <ManagerMoney money={checked.costEstimate?.estimatedCost ?? checked.pricing.amount} />
-                </div>
+                <RequestCostEstimate estimate={checked.costEstimate} />
+                <RequestPlanSwitchSelector
+                  key={`${plan?.id}:${switchFrom ?? ''}`}
+                  preview={checked}
+                  source={switchFrom}
+                  disabled={busy}
+                  onSelectionChange={() => setUnconfirmedSource(true)}
+                  onConfirm={(source) => {
+                    setSwitchFrom(source)
+                    setUnconfirmedSource(false)
+                    preview.mutate(source)
+                  }}
+                />
                 {checked.cost?.termCutAt && (
                   <p role='status' className='text-sm text-warning-ink'>
-                    {t('termCutAt', { date: formatDate(checked.cost.termCutAt) })}
+                    {translate('termCutAt', { date: formatDate(checked.cost.termCutAt) })}
                   </p>
                 )}
                 {checked.limitExemption === REQUEST_LIMIT_EXEMPTION.TRANSFER_GRACE && (
-                  <p className='text-sm text-primary-ink'>{t('personnel.exemption')}</p>
+                  <p className='text-sm text-primary-ink'>{translate('personnel.exemption')}</p>
                 )}
                 {!checked.canSubmit && (
                   <p role='status' className='text-sm text-warning-ink'>
                     {checked.termRefusal
-                      ? t(`termRefusal.${checked.termRefusal}`)
-                      : t(checked.limits.refusal ?? 'unknown', { defaultValue: t('unknown') })}
+                      ? translate(`termRefusal.${checked.termRefusal}`)
+                      : translate(checked.limits.refusal ?? 'unknown', { defaultValue: translate('unknown') })}
                   </p>
+                )}
+                {isResourceId(checked.limits.openRequestId ?? '') && (
+                  <Link
+                    className='inline-flex min-h-11 items-center text-sm text-primary-ink underline'
+                    to={{
+                      search: new URLSearchParams({
+                        tab: 'request-approval',
+                        id: checked.limits.openRequestId!
+                      }).toString()
+                    }}
+                  >
+                    {translate('openRequest')}
+                  </Link>
                 )}
                 <ol className='space-y-2 text-sm'>
                   {checked.chain.map((step) => (
                     <li key={step.sequence} className='flex flex-wrap justify-between gap-3'>
-                      <span>{t(step.kind, { defaultValue: t('unknown') })}</span>
+                      <span>{translate(step.kind, { defaultValue: translate('unknown') })}</span>
                       <span>
                         {step.assignee?.fullName ??
                           (step.waitingReason === REQUEST_WAITING_REASON.NO_DEPARTMENT_HEAD
-                            ? t('personnel.waitingHead')
+                            ? translate('personnel.waitingHead')
                             : manager('notReported'))}
                       </span>
                     </li>
@@ -252,13 +291,14 @@ export function ManagerPersonalRequest({ onOpen }: { onOpen: (id: string) => voi
               </div>
             )}
             <ManagerActionState action={action} />
+            <PlanSwitchRecovery error={action.error} context='submit' requestTab='request-approval' />
             <div className='flex flex-wrap justify-end gap-3 border-t border-border/60 pt-4'>
               {checked?.canSubmit ? (
                 <ManagerButton
                   primary
                   type='submit'
                   busy={action.isPending}
-                  disabled={busy || !plan?.canSubmit || !reason.trim()}
+                  disabled={busy || unconfirmedSource || !plan?.canSubmit || !reason.trim()}
                 >
                   {manager('submit')}
                 </ManagerButton>
@@ -268,10 +308,10 @@ export function ManagerPersonalRequest({ onOpen }: { onOpen: (id: string) => voi
                   busy={preview.isPending}
                   disabled={busy || !plan || !reason.trim()}
                   onClick={(event) => {
-                    if (plan && event.currentTarget.form?.reportValidity()) preview.mutate(plan.id)
+                    if (plan && event.currentTarget.form?.reportValidity()) preview.mutate(switchFrom)
                   }}
                 >
-                  {t('departmentSoftware.preview')}
+                  {translate('departmentSoftware.preview')}
                 </ManagerButton>
               )}
             </div>

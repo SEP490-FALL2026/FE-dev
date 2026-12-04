@@ -1,5 +1,6 @@
 import { ManagerTicketNeedDecision } from '../components/manager-ticket-need-decision'
 import { ManagerTicketProgress } from '../components/manager-ticket-progress'
+import { RequestPlanSwitch } from '~/entities/request/components/request-plan-switch'
 import { useQueries } from '@tanstack/react-query'
 import { ArrowLeft, Boxes, Building2, Calendar, UserRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -7,6 +8,7 @@ import { useRequestTicketGet } from '~/shared/api/generated/operations/request-t
 import { getAccessRequestGetQueryOptions } from '~/shared/api/generated/operations/access-requests/access-request-get'
 import { RequestEventTimeline } from '~/entities/request/components/request-event-timeline'
 import { requestTermLabel } from '~/entities/request/term-months'
+import { ManagerRequestSpend } from '../components/manager-request-spend'
 import { useDashboardFormat } from '../../../dashboard-ui'
 import {
   ManagerButton,
@@ -27,7 +29,7 @@ export function ManagerTicketDetail({
   canDecide: boolean
   onBack: () => void
 }) {
-  const { t } = useTranslation('manager')
+  const { t: translate } = useTranslation('manager')
   const { t: flow } = useTranslation('requestFlow')
   const { formatDate, formatDateTime } = useDashboardFormat()
   const query = useRequestTicketGet(id, { query: { retry: false } })
@@ -49,7 +51,7 @@ export function ManagerTicketDetail({
   return (
     <div className='space-y-6'>
       <header className='flex items-start gap-3'>
-        <ManagerButton onClick={onBack} aria-label={t('back')}>
+        <ManagerButton onClick={onBack} aria-label={translate('back')}>
           <ArrowLeft aria-hidden strokeWidth={1.5} className='size-4' />
         </ManagerButton>
         <div className='min-w-0 flex-1 space-y-1'>
@@ -82,7 +84,7 @@ export function ManagerTicketDetail({
               for (const detail of details) void detail.refetch()
             }}
           />
-          <ManagerSection title={t('requestDetail.requestInfo')}>
+          <ManagerSection title={translate('requestDetail.requestInfo')}>
             {items.map((item, index) => {
               const request = requests[index]
               return (
@@ -102,7 +104,7 @@ export function ManagerTicketDetail({
                   {request ? (
                     <dl className='grid gap-3 border-t border-border/60 pt-4 sm:grid-cols-3'>
                       <div className='min-w-0 rounded-md bg-surface-subtle/60 p-3'>
-                        <dt className='text-xs font-medium text-muted-foreground'>{t('total')}</dt>
+                        <dt className='text-xs font-medium text-muted-foreground'>{translate('total')}</dt>
                         <dd className='mt-1 break-words text-base font-semibold tabular-nums'>
                           <ManagerMoney money={request.pricing.amount} />
                         </dd>
@@ -112,7 +114,7 @@ export function ManagerTicketDetail({
                         <dd className='mt-1 font-semibold'>{requestTermLabel(request, flow, formatDate)}</dd>
                       </div>
                       <div className='min-w-0 rounded-md bg-surface-subtle/60 p-3'>
-                        <dt className='text-xs font-medium text-muted-foreground'>{t('status')}</dt>
+                        <dt className='text-xs font-medium text-muted-foreground'>{translate('status')}</dt>
                         <dd className='mt-1'>
                           <ManagerStatus value={request.state} />
                         </dd>
@@ -121,6 +123,7 @@ export function ManagerTicketDetail({
                   ) : (
                     <ManagerQueryState query={details[index]} empty={!details[index].isPending} />
                   )}
+                  {request && <ManagerRequestSpend request={request} />}
                 </article>
               )
             })}
@@ -128,27 +131,29 @@ export function ManagerTicketDetail({
               <div>
                 <dt className='flex items-center gap-1.5 text-xs text-muted-foreground'>
                   <UserRound aria-hidden strokeWidth={1.5} className='size-4' />
-                  {t('requestDetail.requester')}
+                  {translate('requestDetail.requester')}
                 </dt>
                 <dd className='mt-1 font-medium'>{ticket.requester.fullName}</dd>
               </div>
               <div>
                 <dt className='flex items-center gap-1.5 text-xs text-muted-foreground'>
                   <Building2 aria-hidden strokeWidth={1.5} className='size-4' />
-                  {t('requestDetail.department')}
+                  {translate('requestDetail.department')}
                 </dt>
                 <dd className='mt-1 font-medium'>{ticket.department.name}</dd>
               </div>
               <div>
                 <dt className='flex items-center gap-1.5 text-xs text-muted-foreground'>
                   <Calendar aria-hidden strokeWidth={1.5} className='size-4' />
-                  {t('requestDetail.submittedAt')}
+                  {translate('requestDetail.submittedAt')}
                 </dt>
                 <dd className='mt-1 font-medium tabular-nums'>{formatDateTime(ticket.submittedAt)}</dd>
               </div>
             </dl>
             <section className='space-y-2'>
-              <h2 className='text-xs font-semibold uppercase tracking-wider text-muted-foreground'>{t('reason')}</h2>
+              <h2 className='text-xs font-semibold uppercase tracking-wider text-muted-foreground'>
+                {translate('reason')}
+              </h2>
               <div className='space-y-3 rounded-lg border border-border/60 bg-surface-subtle/50 p-4'>
                 {sharedReason ? (
                   <p className='whitespace-pre-wrap break-words text-sm'>{sharedReason}</p>
@@ -166,6 +171,9 @@ export function ManagerTicketDetail({
                 )}
               </div>
             </section>
+            {requests.map((request) =>
+              request?.planSwitch ? <RequestPlanSwitch key={request.id} value={request.planSwitch} /> : null
+            )}
             <details className='border-t border-border/60 pt-3'>
               <summary className='cursor-pointer font-semibold'>{flow('timeline')}</summary>
               {items.map((item, index) => (

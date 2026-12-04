@@ -1,7 +1,11 @@
 import { requestPersonnel } from './request-personnel'
 import { requestTickets } from './request-tickets'
 import { requestProgress } from './request-progress'
+import { requestPlanSwitch } from './request-plan-switch'
 export const requestFlow = {
+  planSwitch: requestPlanSwitch,
+  HOLDS_OTHER_PLAN: requestPlanSwitch.errors.held,
+  OTHER_PLAN_REQUEST_OPEN: requestPlanSwitch.errors.open,
   ticket: requestTickets,
   baselinePurchased: 'Seat đã mua',
   baselineAssigned: 'Seat đã gán',
@@ -29,6 +33,8 @@ export const requestFlow = {
   renewalWindowUnknown: 'Chưa đến thời gian gửi gia hạn. Tải lại danh sách phần mềm trước khi thử lại.',
   renewalNotAllowed: 'Quyền sử dụng này hiện không thể gia hạn. Tải lại danh sách phần mềm để kiểm tra trạng thái.',
   renewalAlreadyRequested: 'Đã có yêu cầu gia hạn cho quyền sử dụng này.',
+  renewalBoundaryHint:
+    'Nếu quyền hiện tại đã tính tiền tháng hết hạn, kỳ gia hạn bắt đầu tính tiền từ tháng sau. Ngày kết thúc kỳ gia hạn không đổi.',
   reload: 'Tải lại yêu cầu',
   retryAfter: 'Thử lại sau {{seconds}} giây',
   VIA_HEAD: 'Duyệt nhu cầu và duyệt chi',
@@ -131,6 +137,14 @@ export const requestFlow = {
   USES_RESERVE: 'Cần xác nhận dùng dự phòng',
   BLOCKED: 'Chưa thể trình',
   OVER_RESERVE: 'Vượt dự phòng còn lại',
+  RESERVE_DRAW_OVER_CAP: 'Phần lấy từ dự phòng vượt 20% dự phòng của phòng',
+  reserveDraw: 'Phần lấy từ dự phòng',
+  reserveDrawCap: 'Trần lấy từ dự phòng',
+  costBasis: {
+    NO_PRICE: 'Chưa có giá',
+    NOT_APPLICABLE: 'Không áp dụng',
+    NO_PROFILE: 'Chưa có hồ sơ thuế — thuế ước tính bằng 0'
+  },
   NO_APPROVED_BUDGET: 'Năm này chưa có ngân sách được duyệt',
   PRICE_EXPIRED: 'Báo giá đã hết hiệu lực',
   reserveReason: 'Lý do sử dụng dự phòng',

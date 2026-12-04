@@ -127,6 +127,11 @@ export const requestTickets = {
     RETRYABLE: 'Có thể thử lại'
   },
   refused: {
+    HOLDS_OTHER_PLAN: 'Chọn gói đang giữ cần thay thế trong bước xem trước',
+    OTHER_PLAN_REQUEST_OPEN: 'Đã có yêu cầu mở cho gói khác của ứng dụng này',
+    SWITCH_SOURCE_INVALID: 'Tải lại xem trước và chọn quyền thay thế hợp lệ',
+    SWITCH_SOURCE_BUSY: 'Quyền được chọn đang có yêu cầu gia hạn hoặc đổi gói',
+    DUPLICATE_APPLICATION_IN_TICKET: 'Chỉ chọn một gói trả phí của mỗi ứng dụng trong một phiếu',
     PLAN_NOT_FOUND: 'Gói không còn khả dụng',
     APPLICATION_RETIRED: 'Ứng dụng không còn nhận yêu cầu',
     PLAN_BOUND_TO_DEVICE: 'Gói này được cấp theo máy công ty',

@@ -7,7 +7,14 @@ import { setupServer } from 'msw/node'
 import { MemoryRouter } from 'react-router'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setAppLanguage } from '~/shared/i18n/i18n'
-import { managerId, managerProfile, managerRequest, proposal } from '../../../../test/fixtures/manager-api'
+import {
+  managerId,
+  managerProfile,
+  managerRequest,
+  proposal,
+  managerProposalFile
+} from '../../../../test/fixtures/manager-api'
+import { answerChecklist, checklistBody } from '../../../../test/fixtures/policy'
 import {
   employeeId,
   requestId,
@@ -50,9 +57,9 @@ const memberHandlers = [
   )
 ]
 async function chooseEmployee() {
-  const select = await screen.findByLabelText('Employee')
-  await screen.findByRole('option', { name: 'Test Employee · EMP-001' })
-  fireEvent.change(select, { target: { value: employeeId } })
+  const select = await screen.findByRole('combobox', { name: 'Employee' })
+  fireEvent.click(select)
+  fireEvent.click(await screen.findByRole('option', { name: /Test Employee.*EMP-001/ }))
   return select
 }
 function mount(children: React.ReactNode, url = '/dashboard/manager') {
@@ -81,9 +88,10 @@ describe('Manager budget, group and personnel contracts', () => {
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Save changes' }))
     await waitFor(() => expect(written).toHaveBeenCalledWith({ reason: 'Update participants', termMonths: 3 }))
   })
-  it('submits decimal money unchanged and omits empty optional budget fields', async () => {
+  it('submits valid VND unchanged with the selected BM-10 and omits an empty note', async () => {
     const written = vi.fn()
     server.use(
+      http.get('*/api/v1/budget-attachments/mine', () => HttpResponse.json(pageResponse([managerProposalFile]))),
       http.post('*/api/v1/budget-proposals', async ({ request }) => {
         written(await request.json())
         return HttpResponse.json({ success: true, data: { proposal } }, { status: 201 })
@@ -91,21 +99,16 @@ describe('Manager budget, group and personnel contracts', () => {
     )
     mount(<ManagerBudgetForm costCenterId={employeeId} />)
     fireEvent.change(screen.getByLabelText('Fiscal year'), { target: { value: '2027' } })
-    fireEvent.change(screen.getByLabelText('Description'), { target: { value: 'Development licenses' } })
-    fireEvent.change(screen.getByLabelText('Amount'), { target: { value: '9007199254740993.25' } })
+    fireEvent.change(screen.getByRole('textbox', { name: /^Amount/ }), { target: { value: '1000000000000' } })
+    fireEvent.click(await screen.findByRole('checkbox', { name: /BM-10.xlsx/ }))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Submit' })).toBeEnabled())
     fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
     await waitFor(() => expect(written).toHaveBeenCalledTimes(1))
     expect(written).toHaveBeenCalledWith({
       year: 2027,
       costCenterId: employeeId,
-      lines: [
-        {
-          description: 'Development licenses',
-          lineType: 'RENEW',
-          priorityRank: 1,
-          amount: { amount: '9007199254740993.25' }
-        }
-      ]
+      requestedAmount: { amount: '1000000000000' },
+      attachmentIds: [managerProposalFile.id]
     })
   })
   it('uses only sendable BM-09 event kinds and waits for server confirmation before closing', async () => {
@@ -193,11 +196,11 @@ describe('Manager budget, group and personnel contracts', () => {
     mount(<ManagerLiveCreate onOpen={vi.fn()} />, '/dashboard/manager')
     await chooseCatalogPlan()
     await screen.findByText('Sharing not allowed')
-    fireEvent.change(screen.getByLabelText('Expected end date'), { target: { value: '2027-01-31' } })
+    fireEvent.change(screen.getByLabelText('Term of use (months)'), { target: { value: '6' } })
     fireEvent.click(screen.getByRole('combobox', { name: 'Beneficiaries' }))
     fireEvent.click(await screen.findByRole('option', { name: /Test Employee/ }))
-    fireEvent.click(screen.getByRole('option', { name: /Second Employee/ }))
-    fireEvent.keyDown(screen.getByRole('searchbox'), { key: 'Escape' })
+    fireEvent.click(screen.getByRole('combobox', { name: 'Beneficiaries' }))
+    fireEvent.click(await screen.findByRole('option', { name: /Second Employee/ }))
     fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'Team development' } })
     fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
     expect(await screen.findByText('This plan does not support multiple seats')).toBeInTheDocument()
@@ -213,6 +216,7 @@ describe('Manager budget, group and personnel contracts', () => {
       needStep: { id: requestId, state: 'PENDING', assignee: { ...person, employeeId: managerId } }
     }
     server.use(
+      http.get('*/api/v1/access-requests/:id/decision-analysis', () => HttpResponse.json({}, { status: 404 })),
       http.get('*/api/v1/access-requests/:id/lines', () =>
         HttpResponse.json(
           pageResponse([
@@ -232,9 +236,15 @@ describe('Manager budget, group and personnel contracts', () => {
     )
     mount(<ManagerGroupDecisions id={requestId} employeeId={managerId} requestPending />)
     fireEvent.click(await screen.findByRole('radio', { name: 'Approve need' }))
+    await answerChecklist()
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirm' }))
-    await waitFor(() => expect(written).toHaveBeenCalledWith({ lines: [{ employeeId, decision: 'APPROVE' }] }))
+    await waitFor(() =>
+      expect(written).toHaveBeenCalledWith({
+        lines: [{ employeeId, decision: 'APPROVE' }],
+        checklist: checklistBody('1.2')
+      })
+    )
   })
   it('preserves fields and shows retry countdown for rate limits', async () => {
     server.use(
@@ -251,6 +261,6 @@ describe('Manager budget, group and personnel contracts', () => {
     fireEvent.change(screen.getByLabelText('Proposed effective date'), { target: { value: '2026-11-15' } })
     fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
     expect(await screen.findByRole('button', { name: 'Retry in 2s' })).toBeDisabled()
-    expect(employeeSelect).toHaveValue(employeeId)
+    expect(employeeSelect).toHaveValue('Test Employee')
   })
 })

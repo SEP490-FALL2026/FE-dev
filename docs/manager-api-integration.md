@@ -1,5 +1,53 @@
 # Manager — tích hợp API ngày 31/10/2026
 
+## Cập nhật 04/12/2026: docs mới `3d26bd1` — budget-review-v2 và GH-4
+
+Đối chiếu thay đổi docs `123349d..3d26bd1`, vai Manager, luồng rà soát ngân sách trong năm, luồng đổi gói và Swagger live (503 operation). `api:validate` thành công; các DTO/operation generated hiện tại đã khớp nên không sinh lại hoặc sửa tay client.
+
+- **Ngân sách năm → Đề nghị chuyển ngân sách:** tạo ASK bằng số tiền và lý do; không gửi Cost Center nguồn/đích. Phòng chưa có ngân sách hiệu lực vẫn được xin. Chỉ mở tạo cho trưởng phòng hiện tại khi kỳ đã khóa và không có đề nghị SUBMITTED; BE quyết quyền và điều kiện cuối. Danh sách có phân trang, lọc trạng thái và câu trả lời Finance; đọc cả lịch sử GIVE. Pending/nhấn lặp, lỗi nghiệp vụ, 403/đọc lại phạm vi, 429 và kết quả ghi chưa xác định dùng cơ chế mutation Manager hiện có.
+- **GIVE chờ BE theo lựa chọn của người dùng:** chưa mở tạo GIVE. Swagger không cho Manager gọi danh sách Cost Center (Finance/Super Admin) hoặc danh sách phòng (IT/Super Admin), chưa có nguồn hợp lệ để chọn phòng nhận. Không dùng API của vai khác hoặc bắt nhập UUID.
+- **Rà soát ngân sách:** thêm đèn hiện tại, ngày/tháng tính, số cơ sở, dự phòng, thực chi, cam kết, chờ duyệt chi, còn lại, dự kiến cuối năm và tốc độ chi do BE trả. Phân trang tới dòng Cost Center đang chọn, không tự tính lại ngân sách. Nội dung phân biệt quý 3/6/9 với lịch sử MONTH.
+- **Phiên bản ngân sách:** APPROVED_AWAITING_ISSUE hiển thị Chờ ban hành, khác APPROVED/Đã ban hành. Người duyệt chi duyệt xong vẫn cần Finance ban hành để có hiệu lực. Điều chỉnh là lịch sử chỉ xem; chuyển ngân sách do Finance thực hiện, không đưa quyết định điều chỉnh sang Manager.
+- **Đổi gói:** yêu cầu cá nhân Manager và phiếu nhiều mục có chọn/xác nhận quyền nguồn, xem trước lại và gửi `switchFromAssignmentId` đúng vị trí. Khi đang kiểm tra hoặc thay quyền nguồn, chặn gửi trước xác nhận. Chi tiết Request/phiếu hiển thị `planSwitch`; link yêu cầu đang mở và phục hồi lỗi ở workspace Manager. Nhóm không đổi gói; hướng dẫn người thụ hưởng tự gửi cá nhân. Selector dùng chung ở entities, không import nội bộ Employee sang Manager.
+- **Thông báo VI/EN:** bổ sung ban hành phiên bản, nhắc quý, chuyển ngân sách và trả lời đề nghị; server target dẫn tới tab đề nghị hoặc rà soát, giữ năm/phạm vi hợp lệ.
+
+Các thay đổi có sẵn trước lượt Manager được giữ nguyên. Không sửa AGENTS.md, ARCHITECTURE.md, UI_UX_DESIGN_GUIDELINES.md, package.json, lockfile hoặc generated. Các kết quả bên dưới là lịch sử; kiểm chứng cho revision mới được ghi riêng ở mục này.
+
+Kiểm chứng revision mới:
+
+- Hồi quy đầu: **318/318 test** Manager, Request, thông báo, đổi gói Employee và i18n qua. Sau bổ sung tốc độ chi và chặn gửi trong khi kiểm tra phiếu: **30/30 test** liên quan qua. Lượt hồi quy rộng cuối có **311/319 qua** khi chạy cùng các kiểm tra khác; bốn file có tám lỗi được chạy lại riêng một worker, **27/27 qua**. Không coi lượt rộng 311/319 là một lần chạy toàn xanh.
+- `api:validate`, ESLint/Prettier toàn bộ file thuộc phạm vi, `git diff --check`, build production và kiểm tra bundle budget qua. Không có file source trong phạm vi vượt 500 dòng hoặc view vượt 400 dòng.
+- `pnpm typecheck` còn **13 lỗi có sẵn ngoài phạm vi** tại Approver, Finance và IT; không có lỗi trong Manager/Request vừa sửa. `pnpm check` dừng ở **45 file định dạng có sẵn ngoài phạm vi**; không sửa lan sang các file đó.
+- Đã xem ảnh ASK, đèn hiện tại, phiên bản chờ ban hành, đổi gói và chi tiết thay gói ở **1440px/390px, sáng/tối**, dùng shell thật với API giả lập; không tràn ngang hoặc lỗi JavaScript trên các trang kiểm tra. Đèn hiện tại được chụp lại sau khi thêm tốc độ chi. VI/EN được kiểm tra qua bộ i18n. Chưa xác minh ghi nghiệp vụ bằng tài khoản BE thật; không gửi nghiệp vụ lên VPS dùng chung.
+
+## Cập nhật 04/12/2026: đồng bộ các màn Manager với docs `123349d`
+
+Nguồn: [vai Manager](../../docs/Figma%20UI-UX/API-Integration/roles/manager.md), luật giá và dự phòng của MF-1,
+contract Orval hiện có. `api:validate` đọc Swagger live thành công; không sửa tay hoặc sinh lại generated trong lượt này.
+Docs mô tả 491 operation; Swagger vừa đối chiếu trong phiên có 503 operation. Các workflow ngoài baseline docs
+(đổi gói, đề nghị điều chỉnh ngân sách của trưởng phòng và OTP ngân sách) không được dựng thêm ở Manager.
+
+- Xem trước Request cá nhân dùng component chi phí chung, rẽ nhánh theo `costEstimate.basis`:
+  `NO_PRICE` / `NOT_APPLICABLE` hiện nhãn, không hiển thị số 0 như giá thật; `PROFILE` / `NO_PROFILE` giữ nguyên số BE trả.
+- Hàng trình lô, Request đơn, từng mục của phiếu, hộp xác nhận dự phòng và xác nhận trình lô hiển thị
+  `reserveDraw` / `reserveDrawCap` khi BE trả đủ hai trường. Không tính lại trần 20 %, cộng các mục của phiếu
+  hoặc suy ra tổng dự phòng. Phiếu có trạng thái khác nhau giữ lý do chặn và số dự phòng cạnh đúng phần mềm.
+- Nhóm K2 có lựa chọn _Dùng lâu dài_: bỏ `termMonths` trong cả kiểm tra và gửi; BE quyết định điều kiện từng thành viên.
+  Thành viên không đủ điều kiện khiến nút xác nhận bị khóa, giữ lựa chọn và lý do khi quay lại form.
+- Bộ chọn thành viên có lỗi tải và nút thử lại; lựa chọn đã có được giữ. Fixture và test Manager dùng checklist,
+  `replyNotes`, BM-10 tổng tiền VND + tệp, trường dự phòng và `adjustmentRequestId` theo generated hiện tại.
+- Giữ hành vi đã chốt: không hiện lại bảng kết quả từng mục sau trình lô; không gửi thay một người;
+  chỉ một gói cho Request nhóm. Trần nhóm Manager vẫn là 100 theo API, đồng thời ghi nhận mâu thuẫn với BRD ≤ 10;
+  không tự thay đổi giới hạn nghiệp vụ hoặc tài liệu rules để giải quyết mâu thuẫn này.
+
+Kiểm chứng hiện tại: **222/222 test trong 43 file** (toàn bộ Manager, ca giá/dự phòng Employee và Request dùng chung) pass;
+lint và Prettier phạm vi sửa pass; build production và kiểm tra bundle budget pass.
+Đã xem giao diện thật với API giả lập ở 1440px/390px: hàng trình lô, chi tiết Request,
+form nhóm và xem trước thiếu giá; có VI/EN và sáng/tối, không tràn ngang, không có lỗi console trên trang kiểm tra cuối.
+Không gửi nghiệp vụ tới BE thật. `pnpm typecheck` còn **13 lỗi ngoài Manager** tại Approver, Finance, IT;
+hai fixture Manager đã hết lỗi. `pnpm check` dừng ở **46 file định dạng có sẵn ngoài phạm vi sửa**.
+Các kết quả lịch sử bên dưới không thay thế kiểm tra hiện tại.
+
 ## Cập nhật 28/11/2026: contract đợt 1–3 trên các màn hiện có
 
 Client được sinh lại từ Swagger live `/api/docs-json` qua `orval.config.ts` (472 operation); không sửa tay generated.

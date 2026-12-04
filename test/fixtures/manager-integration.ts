@@ -109,7 +109,11 @@ export const managerCatalogHandlers = [
   )
 ]
 export const managerReadHandlers = [
+  http.get('*/api/v1/budget-review-figures', () => HttpResponse.json({ success: true, data: null })),
   ...policyStepHandlers,
+  http.get('*/api/v1/me/department-transfer', () => HttpResponse.json({ success: true, data: null })),
+  http.get('*/api/v1/me/departure-notice', () => HttpResponse.json({ success: true, data: null })),
+  http.get('*/api/v1/access-requests/:id/supplements', () => HttpResponse.json(pageResponse([]))),
   http.get('*/api/v1/me', () => HttpResponse.json({ success: true, data: managerProfile })),
   http.get('*/api/v1/budgets/mine', ({ request }) =>
     HttpResponse.json({

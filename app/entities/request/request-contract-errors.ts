@@ -1,6 +1,11 @@
 import axios from 'axios'
 
 const requestErrors = {
+  'ACCESS_REQUEST.HOLDS_OTHER_PLAN': 'planSwitch.errors.held',
+  'ACCESS_REQUEST.OTHER_PLAN_REQUEST_OPEN': 'planSwitch.errors.open',
+  'ACCESS_REQUEST.SWITCH_SOURCE_INVALID': 'planSwitch.errors.invalid',
+  'ACCESS_REQUEST.SWITCH_SOURCE_BUSY': 'planSwitch.errors.busy',
+  'RENEWAL_REQUEST.SWITCH_PENDING': 'planSwitch.errors.renewal',
   'ACCESS_REQUEST.REPLY_NOTE_REQUIRED': 'ticket.replyRequired',
   'ACCESS_REQUEST.NOT_PRICEABLE': 'ticket.priceRequired',
   'SPEND.REPLY_NOTE_NOT_IN_BATCH': 'ticket.error',

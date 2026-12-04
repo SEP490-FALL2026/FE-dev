@@ -1,9 +1,9 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import { MemoryRouter } from 'react-router'
-import { afterAll, beforeAll, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest'
 import { setAppLanguage } from '~/shared/i18n/i18n'
 import { needItem } from '../../../../../test/fixtures/manager-integration'
 import { ManagerNeedQueue } from './components/manager-need-queue'
@@ -36,6 +36,7 @@ const server = setupServer(
 )
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
 afterAll(() => server.close())
+afterEach(() => server.resetHandlers())
 
 it('marks overdue waiting steps without marking a future due date', async () => {
   await setAppLanguage('en', false)
@@ -53,7 +54,7 @@ it('marks overdue waiting steps without marking a future due date', async () => 
   expect(onOpen).not.toHaveBeenCalled()
 })
 
-it('shows current assessment annotations on the manual queue and refreshes them after invalidation', async () => {
+it('loads assessment annotations on demand and refreshes the open assessment queue after invalidation', async () => {
   let label = 'Initial finding'
   server.use(
     http.get('*/api/v1/decision-analyses', () =>
@@ -87,11 +88,14 @@ it('shows current assessment annotations on the manual queue and refreshes them 
     </QueryClientProvider>
   )
   const row = await screen.findByRole('row', { name: /Overdue tool/ })
-  expect(await within(row).findByText(/Initial finding/)).toBeVisible()
+  expect(within(row).queryByText(/Initial finding/)).not.toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Analyze' }))
+  const queue = within(screen.getByRole('dialog'))
+  expect(await queue.findByText(/Initial finding/)).toBeVisible()
   label = 'Updated finding'
   await client.invalidateQueries({ predicate: (query) => String(query.queryKey[0]).endsWith('/decision-analyses') })
-  expect(await within(row).findByText(/Updated finding/)).toBeVisible()
-  expect(within(row).queryByText(/Initial finding/)).not.toBeInTheDocument()
+  expect(await queue.findByText(/Updated finding/)).toBeVisible()
+  expect(queue.queryByText(/Initial finding/)).not.toBeInTheDocument()
 })
 
 it('does not show an internal beneficiary identifier in group assessment annotations', async () => {
@@ -135,7 +139,9 @@ it('does not show an internal beneficiary identifier in group assessment annotat
       </MemoryRouter>
     </QueryClientProvider>
   )
-  const row = await screen.findByRole('row', { name: /Group tool/ })
-  expect(await within(row).findByText(/Consider/)).toBeVisible()
-  expect(within(row).queryByText(new RegExp(beneficiaryId))).not.toBeInTheDocument()
+  await screen.findByRole('row', { name: /Group tool/ })
+  fireEvent.click(screen.getByRole('button', { name: 'Analyze' }))
+  const queue = within(screen.getByRole('dialog'))
+  expect(await queue.findByText(/Consider/)).toBeVisible()
+  expect(queue.queryByText(new RegExp(beneficiaryId))).not.toBeInTheDocument()
 })

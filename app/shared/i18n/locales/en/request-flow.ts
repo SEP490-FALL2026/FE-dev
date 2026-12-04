@@ -1,7 +1,11 @@
 import { requestPersonnel } from './request-personnel'
 import { requestTickets } from './request-tickets'
 import { requestProgress } from './request-progress'
+import { requestPlanSwitch } from './request-plan-switch'
 export const requestFlow = {
+  planSwitch: requestPlanSwitch,
+  HOLDS_OTHER_PLAN: requestPlanSwitch.errors.held,
+  OTHER_PLAN_REQUEST_OPEN: requestPlanSwitch.errors.open,
   ticket: requestTickets,
   baselinePurchased: 'Purchased seats',
   baselineAssigned: 'Assigned seats',
@@ -30,6 +34,8 @@ export const requestFlow = {
   renewalWindowUnknown: 'The renewal window is not open yet. Reload your software before trying again.',
   renewalNotAllowed: 'This access cannot be renewed now. Reload your software to check its status.',
   renewalAlreadyRequested: 'This access already has a pending renewal request.',
+  renewalBoundaryHint:
+    'If the current access already covers its expiry month, renewal billing starts the following month. The renewal end date stays the same.',
   reload: 'Reload request',
   retryAfter: 'Try again in {{seconds}} seconds',
   VIA_HEAD: 'Department review and spending approval',
@@ -136,6 +142,14 @@ export const requestFlow = {
   USES_RESERVE: 'Reserve confirmation required',
   BLOCKED: 'Blocked',
   OVER_RESERVE: 'Exceeds the available reserve',
+  RESERVE_DRAW_OVER_CAP: 'The reserve draw exceeds 20% of the department reserve',
+  reserveDraw: 'Reserve draw',
+  reserveDrawCap: 'Reserve draw cap',
+  costBasis: {
+    NO_PRICE: 'No price yet',
+    NOT_APPLICABLE: 'Not applicable',
+    NO_PROFILE: 'No tax profile — estimated tax is zero'
+  },
   NO_APPROVED_BUDGET: 'No approved budget for this year',
   PRICE_EXPIRED: 'The quote has expired',
   reserveReason: 'Reason for using the reserve',

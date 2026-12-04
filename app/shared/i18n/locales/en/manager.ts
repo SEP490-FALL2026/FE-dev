@@ -8,7 +8,9 @@ import { managerRenewals } from './manager-renewals'
 import { managerIntegration } from './manager-integration'
 import { managerRequestForm } from './manager-request-form'
 import { managerBudgetForm } from './manager-budget-form'
+import { managerBudgetReviewV2 } from './manager-budget-review-v2'
 export const manager = {
+  budgetReviewV2: managerBudgetReviewV2,
   analysis: managerAnalysis,
   crossCheck: {
     title: 'Confirm approval',
@@ -365,6 +367,7 @@ export const manager = {
     confirmRejectText: 'Are you sure you want to REJECT this software need?'
   },
   errors: {
+    ...managerBudgetReviewV2.errors,
     ghostChanged: 'This recommendation changed or was paused. Review the latest information before deciding.',
     ghostNotRevocable: 'This seat cannot be revoked now. Reload the queue.',
     ghostExemption: 'Choose a valid exemption date after today, no more than 12 months ahead.',

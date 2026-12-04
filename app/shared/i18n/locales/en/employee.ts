@@ -5,6 +5,13 @@ import { employeeUi } from './employee-ui'
 import { deviceSoftware } from './role-contract-updates'
 import { employeeRequestBundle } from './employee-request-bundle'
 export const employee = {
+  evidenceFiles: {
+    title: 'IT evidence files',
+    empty: 'No evidence files have been attached to this report.',
+    download: 'Download {{name}}',
+    unavailable: 'This evidence file is no longer accessible. Reload the report and try again.'
+  },
+  showAllRights: 'Show all software access',
   requestPaging: {
     range: '{{from}}–{{to}} of {{total}} requests',
     range_one: '{{from}}–{{to}} of {{total}} request',
@@ -428,6 +435,8 @@ export const employee = {
     reopenExpired: 'The issue reopening window has expired.'
   },
   eligibility: {
+    HOLDS_OTHER_PLAN:
+      'This person holds another paid plan of this application. They must request a plan replacement individually.',
     HEAD_IN_GROUP: 'The department head cannot be a beneficiary of this group',
     SPENDING_APPROVER: 'The spending approver cannot be a beneficiary',
     OUTSIDE_DEPARTMENT: 'Outside your department',

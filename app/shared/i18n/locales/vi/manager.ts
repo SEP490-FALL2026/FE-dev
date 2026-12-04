@@ -8,7 +8,9 @@ import { managerRenewals } from './manager-renewals'
 import { managerIntegration } from './manager-integration'
 import { managerRequestForm } from './manager-request-form'
 import { managerBudgetForm } from './manager-budget-form'
+import { managerBudgetReviewV2 } from './manager-budget-review-v2'
 export const manager = {
+  budgetReviewV2: managerBudgetReviewV2,
   analysis: managerAnalysis,
   crossCheck: {
     title: 'Xác nhận vẫn duyệt',
@@ -362,6 +364,7 @@ export const manager = {
     confirmRejectText: 'Bạn có chắc chắn muốn TỪ CHỐI nhu cầu phần mềm này?'
   },
   errors: {
+    ...managerBudgetReviewV2.errors,
     ghostChanged: 'Khuyến nghị đã thay đổi hoặc bị tạm dừng. Xem thông tin mới nhất trước khi quyết định.',
     ghostNotRevocable: 'Suất này hiện chưa thể thu hồi. Tải lại hàng đợi.',
     ghostExemption: 'Chọn ngày miễn trừ hợp lệ sau hôm nay và không quá 12 tháng tới.',

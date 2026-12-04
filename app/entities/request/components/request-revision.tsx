@@ -11,6 +11,7 @@ import { getMeAccessRequestListQueryKey } from '~/shared/api/generated/operation
 import { getDepartmentAccessRequestListQueryKey } from '~/shared/api/generated/operations/access-requests/department-access-request-list'
 import { requestContractErrorKey } from '../request-contract-errors'
 import { RequestSupplementForm } from './request-supplement-form'
+import { PlanSwitchRecovery } from './plan-switch-recovery'
 import type { SupplementBodyDto } from '~/shared/api/generated/model/spend-submission/supplementBodyDto'
 import { ACCESS_REQUEST_ROUTING } from '../enums/access-request-routing'
 
@@ -23,17 +24,21 @@ export function RequestRevision({
   group,
   departmentId,
   termMonths,
-  request
+  request,
+  planSwitchRecovery = false,
+  requestTab = 'request-detail'
 }: {
   id: string
   group: boolean
   departmentId: string
   /** Current "Thời gian dùng" of the request; a supplement may only shorten it. */
   termMonths?: number | null
+  planSwitchRecovery?: boolean
+  requestTab?: 'request-detail' | 'request-approval'
   request?: Pick<AccessRequestResponseDtoDataRequest, 'routing' | 'spend' | 'needDecision' | 'plan'> &
     Partial<Pick<AccessRequestResponseDtoDataRequest, 'latestReply'>>
 }) {
-  const { t } = useTranslation('requestFlow')
+  const { t: translate } = useTranslation('requestFlow')
   const client = useQueryClient()
   const [editing, setEditing] = useState(false)
   const [replyNote, setReplyNote] = useState('')
@@ -65,7 +70,7 @@ export function RequestRevision({
     onSuccess: () => {
       setEditing(false)
       setReplyNote('')
-      toast.success(t('saved'), { id: 'request-revision' })
+      toast.success(translate('saved'), { id: 'request-revision' })
     },
     onError: (error) => {
       if (axios.isAxiosError(error) && error.response?.data?.error?.code === 'ACCESS_REQUEST.REPLY_NOTE_REQUIRED')
@@ -76,7 +81,7 @@ export function RequestRevision({
         const seconds = Number(error.response.headers['retry-after'] ?? 60)
         setRetrySeconds(Number.isFinite(seconds) ? Math.max(1, Math.ceil(seconds)) : 60)
       }
-      toast.error(t(unknown ? 'outcomeUnknown' : (requestContractErrorKey(error) ?? 'error')), {
+      toast.error(translate(unknown ? 'outcomeUnknown' : (requestContractErrorKey(error) ?? 'error')), {
         id: 'request-revision'
       })
     },
@@ -100,28 +105,29 @@ export function RequestRevision({
   const buttonClass = 'min-h-11 rounded-md border border-border px-4 py-2 text-sm disabled:opacity-50'
   return (
     <section className='space-y-4 border-t border-border/60 pt-4'>
-      <h3 className='font-semibold'>{t('returned')}</h3>
+      <h3 className='font-semibold'>{translate('returned')}</h3>
       {uncertain && (
         <div>
           <p role='status' className='text-sm text-warning'>
-            {t('outcomeUnknown')}
+            {translate('outcomeUnknown')}
           </p>
           <button className={buttonClass} onClick={() => window.location.reload()}>
-            {t('reload')}
+            {translate('reload')}
           </button>
         </div>
       )}
       {!!retrySeconds && (
         <p role='status' className='text-sm'>
-          {t('retryAfter', { seconds: retrySeconds })}
+          {translate('retryAfter', { seconds: retrySeconds })}
         </p>
       )}
-      {!canSupplement && <p className='text-sm text-muted-foreground'>{t('resubmitOnlyHint')}</p>}
+      {!canSupplement && <p className='text-sm text-muted-foreground'>{translate('resubmitOnlyHint')}</p>}
+      {planSwitchRecovery && <PlanSwitchRecovery error={mutation.error} context='resubmit' requestTab={requestTab} />}
       {
         <label className='grid gap-2 text-sm font-medium'>
-          {t('ticket.replyLabel')}
+          {translate('ticket.replyLabel')}
           <textarea
-            aria-label={t('ticket.replyLabel')}
+            aria-label={translate('ticket.replyLabel')}
             aria-describedby={replyHintId}
             aria-required={replyRequired}
             required={replyRequired}
@@ -133,7 +139,7 @@ export function RequestRevision({
             className='min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-base md:text-sm'
           />
           <span id={replyHintId} className='text-xs font-normal text-muted-foreground'>
-            {t('ticket.replyHint')}
+            {translate('ticket.replyHint')}
           </span>
         </label>
       }
@@ -154,7 +160,7 @@ export function RequestRevision({
             disabled={mutation.isPending || uncertain || !!retrySeconds}
             onClick={() => setEditing(!editing)}
           >
-            {t(editing ? 'cancel' : 'revise')}
+            {translate(editing ? 'cancel' : 'revise')}
           </button>
         )}
         <button
@@ -165,7 +171,7 @@ export function RequestRevision({
           }
           onClick={() => submit()}
         >
-          {t('resubmit')}
+          {translate('resubmit')}
         </button>
       </div>
     </section>

@@ -76,6 +76,37 @@ function mount(url = '/?tab=my-software') {
 }
 
 describe('Employee software access lists', () => {
+  it('finds a plan from a notification on later pages and lets the employee clear the filter', async () => {
+    const pages: number[] = []
+    server.use(
+      http.get('*/api/v1/me/software-rights', ({ request }) => {
+        const page = Number(new URL(request.url).searchParams.get('page'))
+        pages.push(page)
+        return HttpResponse.json(
+          response(
+            page === 1
+              ? [
+                  {
+                    ...rights,
+                    application: { ...rights.application, name: 'Other Software' },
+                    plan: { id: assignmentId, name: 'Other plan' }
+                  }
+                ]
+              : [rights],
+            page,
+            2
+          )
+        )
+      })
+    )
+    mount(`/?tab=my-software&planId=${planId}`)
+    expect(await screen.findByRole('button', { name: 'Actions for Granted Software' })).toBeVisible()
+    expect(screen.queryByText('Other Software')).not.toBeInTheDocument()
+    expect(pages).toEqual([1, 2])
+    fireEvent.click(screen.getByRole('button', { name: 'Show all software access' }))
+    expect(screen.getByTestId('location')).not.toHaveTextContent('planId=')
+    expect(await screen.findAllByText('Other Software')).not.toHaveLength(0)
+  })
   it('opens a return for the exact right and excludes unsupported K4 renewals', async () => {
     const { onSelectTab } = mount()
     fireEvent.click(await screen.findByRole('button', { name: 'Actions for Granted Software' }, { timeout: 5000 }))

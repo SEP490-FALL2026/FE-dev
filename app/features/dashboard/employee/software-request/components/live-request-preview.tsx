@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import type { PreviewResponseDtoDataPreview } from '~/shared/api/generated/model'
 import { EmployeeStatus } from '../../shared/components/employee-api-ui'
 import { useDashboardFormat } from '../../../dashboard-ui'
-import { EmployeeMoney } from '../../shared/components/employee-money'
+import { RequestCostEstimate } from '~/entities/request/components/request-cost-estimate'
 import { Link } from 'react-router'
 import { REQUEST_LIMIT_EXEMPTION } from '~/entities/request/enums/request-limit-exemption'
 
@@ -22,10 +22,7 @@ export function LiveRequestPreview({
       <p className='truncate' title={preview.plan.applicationName}>
         {preview.plan.applicationName} · {preview.plan.planName}
       </p>
-      <div className='flex flex-wrap justify-between gap-3'>
-        <span className='text-sm text-muted-foreground'>{translate('estimatedCost')}</span>
-        <EmployeeMoney value={preview.costEstimate?.estimatedCost ?? preview.pricing.amount} />
-      </div>
+      <RequestCostEstimate estimate={preview.costEstimate} />
       {termAsked && (
         <p className='text-sm text-muted-foreground'>
           {flow('termMonths')}:{' '}
@@ -57,7 +54,7 @@ export function LiveRequestPreview({
       )}
       {preview.limits.refusal && (
         <p role='status' className='text-sm text-warning'>
-          {flow(preview.limits.refusal)}
+          {flow(preview.limits.refusal, { defaultValue: flow('unknown') })}
         </p>
       )}
       {preview.limits.openRequestId && (

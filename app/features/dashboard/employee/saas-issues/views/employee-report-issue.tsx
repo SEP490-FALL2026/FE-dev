@@ -187,7 +187,7 @@ export function EmployeeReportIssue({ onCreated, onBack }: { onCreated: (id: str
                 {translate('errors.unknownOutcome')}
               </p>
             )}
-            <div className='sticky bottom-0 flex justify-end border-t border-border/60 bg-surface pt-5 pb-[calc(1rem+env(safe-area-inset-bottom))]'>
+            <div className='flex justify-end border-t border-border/60 pt-5'>
               <EmployeeButton
                 primary
                 type='submit'
