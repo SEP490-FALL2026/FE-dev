@@ -1,6 +1,7 @@
 # Kiến trúc frontend SaaS-Sentry
 
 Tài liệu này giúp lập trình viên và AI agent xác định ứng dụng chạy như thế nào, mã nguồn nằm ở đâu và phải tuân thủ ranh giới nào khi sửa hoặc thêm chức năng. Nội dung được đối chiếu với mã nguồn và cấu hình trong repository ngày 31/10/2026.
+Nội dung được đối chiếu với mã nguồn và cấu hình trong repository ngày 31/10/2026.
 
 Phần mô tả hiện trạng phản ánh code đang có; phần quy tắc hướng dẫn code mới. Những chỗ code cũ chưa tuân thủ được ghi riêng ở mục 12, không được xem là mẫu để tiếp tục mở rộng.
 
