@@ -77,6 +77,8 @@ export function notificationTarget(
   const id = uuid(subject?.id) ? subject.id : undefined
   const manager = role === 'manager'
   if (
+    role !== 'employee' &&
+    role !== 'manager' &&
     subject?.type === SUBJECT.POLICY_VERSION &&
     typeof params.policyCode === 'string' &&
     /^POL-[A-Z0-9]+$/.test(params.policyCode)

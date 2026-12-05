@@ -29,6 +29,8 @@ export const managerGhost = {
   reviewThreshold: 'Review threshold (days)',
   actionThreshold: 'Action threshold (days)',
   saving: 'Potential monthly saving',
+  savingFrom: 'Potentially available from {{date}}',
+  savingEstimate: 'Estimate only. Revoking access does not record actual savings.',
   sources: 'Evidence sources',
   decision: 'Decision',
   reason: 'Reason (required for every decision)',
@@ -41,6 +43,7 @@ export const managerGhost = {
   notDecidable: 'This recommendation is no longer awaiting your decision. Return to the queue to review current items.',
   paused:
     'This recommendation is paused while the employee is on extended leave or in a transfer grace period. You cannot decide it now. It will be checked again when the employee returns or the grace period ends.',
+  refresh: 'Refresh recommendation',
   tiers: { MONITOR: 'Monitor', REVIEW: 'Review', ACTION: 'Action required' },
   confidences: { HIGH: 'High', MEDIUM: 'Medium', LOW: 'Low' },
   activityStatuses: { NEVER_ACTIVE: 'Never active', INACTIVE: 'Inactive' },

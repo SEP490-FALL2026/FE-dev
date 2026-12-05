@@ -12,7 +12,7 @@ import {
   requestId,
   requestPreview
 } from '../../../../../test/fixtures/employee-api'
-import { employeeCatalogHandlers } from '../../../../../test/fixtures/employee-catalog'
+import { chooseCatalogPlan, employeeCatalogHandlers } from '../../../../../test/fixtures/employee-catalog'
 import { EmployeeLiveCreateView } from './views/employee-live-create-view'
 import { RequestRevision } from '~/entities/request/components/request-revision'
 import { RequestPlanSwitch } from '~/entities/request/components/request-plan-switch'
@@ -65,6 +65,7 @@ function mount(children?: React.ReactNode) {
 }
 async function review() {
   mount()
+  await chooseCatalogPlan()
   fireEvent.change(await screen.findByLabelText('Term of use (months)'), { target: { value: '6' } })
   fireEvent.change(screen.getByLabelText('Business reason'), { target: { value: 'Project work' } })
   await waitFor(() => expect(screen.getByRole('button', { name: 'Preview request' })).toBeEnabled())

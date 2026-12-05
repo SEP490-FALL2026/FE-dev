@@ -20,6 +20,7 @@ import { EmployeeDraftRequests } from './my-requests/components/employee-draft-r
 import { EmployeeLiveRequestDetail } from './my-requests/views/employee-live-request-detail'
 import { EmployeeStatus } from './shared/components/employee-api-ui'
 import { EmployeeScreen } from './employee-screen'
+import { SoftwareProposalForm } from '~/entities/request/components/software-proposal-form'
 
 const server = setupServer(...employeeCatalogHandlers)
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
@@ -130,7 +131,7 @@ describe('Employee API workflows', () => {
         return HttpResponse.json({ error: { code: 'SERVICE_UNAVAILABLE', requestId: 'trace-test' } }, { status: 503 })
       })
     )
-    mount(<EmployeeLiveCreateView onSelectTab={vi.fn()} />, '/?tab=create-request&mode=proposal')
+    mount(<SoftwareProposalForm onCreated={vi.fn()} onUsePlan={vi.fn()} />)
     for (const [label, value] of [
       ['Software name', 'Test Tool'],
       ['Homepage', 'https://example.test'],
@@ -140,9 +141,10 @@ describe('Employee API workflows', () => {
     ])
       fireEvent.change(screen.getByLabelText(label), { target: { value } })
     fireEvent.click(screen.getByRole('button', { name: 'Submit request' }))
-    expect(await screen.findByText(/The result is uncertain/)).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Reload and check the result' })).toBeEnabled()
     expect(screen.getByLabelText('Software name')).toHaveValue('Test Tool')
     expect(screen.getByRole('button', { name: 'Submit request' })).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Submit request' }))
     expect(calls).toBe(1)
   })
   it('submits a draft with an empty body and reads server pagination', async () => {

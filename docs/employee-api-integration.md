@@ -2,6 +2,50 @@
 
 > Cập nhật theo yêu cầu giao diện 05/12/2026: form tạo yêu cầu cá nhân, nhóm và phần mềm bổ sung không hiển thị checkbox _Dùng lâu dài_; số tháng bắt buộc với gói có hỏi thời hạn. Phần mô tả lần triển khai bên dưới là lịch sử.
 
+## Cập nhật 05/12/2026: docs `ef100e7`, BE `47b999637`
+
+Nguồn: BRD 4.20, `QĐ-129f`, `QĐ-121d`, vai Employee và changelog API
+`2026-12-05-main-47b99963-invoice-tasks-tool-vendor.md`. Phạm vi là Employee web và thành phần
+chính sách dùng chung mà Employee đang sử dụng; không triển khai nghiệp vụ Manager hay native mobile.
+
+- Swagger live khớp manifest docs: **505 operation**, 0 thêm/bỏ/đổi contract, 0 schema đổi,
+  0 thay đổi chỉ mô tả. `api:validate` qua. Đã sao lưu generated có sẵn rồi chạy `api:generate`
+  từ Swagger live: **6.080 file không đổi**, không sửa tay generated.
+- K1 tháng đã dùng giới hạn **1–12 tháng** trong nguồn hiện tại. Kiểm thử lại đủ 12 tháng qua
+  chọn phần mềm/gói, xem trước, gửi, lưu nháp và Request tiếp tục; 13 tháng bị chặn trước khi gọi preview.
+  Giữ lựa chọn số tháng bắt buộc theo yêu cầu giao diện ở đầu trang; không khôi phục checkbox
+  _Dùng lâu dài_ ở form cá nhân/nhóm/phần mềm bổ sung. Quyền K1 năm cũ vẫn theo dữ liệu và từ chối của BE.
+- PDF chính sách tải bằng response nhị phân, MIME `application/pdf`, tên `<code>-v<n>.pdf`;
+  không giải mã PDF thành văn bản hay lưu nhầm `.md`. HTML/Markdown giữ nội dung tiếng Việt.
+  Bổ sung nhãn VI/EN, khóa mọi nút tải trong khi đang tải/đang chờ `Retry-After`, giữ tên phiên bản
+  đang đọc và giải phóng object URL sau tải. Đọc envelope lỗi trả dưới dạng Blob để xử lý
+  phiên bản không còn công bố, lỗi mạng và 429; không tải envelope lỗi thành tệp.
+- K2 tiếp tục dùng số tiền, thời hạn và snapshot BE trả về. Bản BE mới giới hạn `cost.months`
+  không vượt `termMonths`; FE không tự đếm tháng lịch hay tính lại chi phí ở client.
+- Kiểm tra lại đổi gói GH-4 và tệp bằng chứng SaaS. Các test chọn phần mềm qua dropdown hiện tại,
+  không khôi phục cơ chế tự chọn gói từ URL đã được bỏ ở commit `de0f6973`.
+  Giữ giới hạn phiếu SaaS: tạo, gửi, chi tiết và đọc/tải bằng chứng; không thêm chat/mở lại.
+
+**Khoảng trống BE–Docs còn lại:** `QĐ-121d` yêu cầu dùng phiếu SaaS và ghi mã máy khi báo lỗi
+phần mềm gắn máy. Tuy nhiên, `saasIssueFormOptions` chỉ trả quyền cá nhân, `saasIssueSubmit`
+bắt buộc `assignmentId`, còn `meDeviceSoftwareList` chỉ trả activation và mô tả rõ chưa hỗ trợ
+báo lỗi trực tiếp. Chưa có contract để nối activation máy vào phiếu; không gửi `activationId`
+thay `assignmentId` hoặc tạo route/payload giả. Cần BE đồng bộ contract trước khi mở thao tác này.
+Các phần ghi rõ sau demo (`QĐ-121a`, `QĐ-121c`, `QĐ-121f`) chưa được mở rộng trong lần sửa này.
+
+Kiểm chứng tập trung: **67/67 ca, 8 suite qua**, gồm PDF, nhánh lỗi/429, thời hạn K1,
+gửi/lưu nháp/gia hạn, GH-4, bằng chứng SaaS và chi phí/dự phòng. Lint/format file sửa và
+`git diff --check` qua. Chrome headless với API giả ở 1440px/390px, sáng/tối (EN/VI):
+PDF giữ nguyên byte nhị phân và đúng tên phiên bản, nút tải hoạt động bằng bàn phím,
+preview K1 gửi `termMonths: 12`, không lỗi console/runtime hay tràn ngang. Đã xem ảnh render.
+Không gửi mutation tới BE thật; chưa chứng minh luồng ghi/xác thực thật.
+
+Kiểm tra toàn repo chưa qua: `pnpm typecheck` còn **22 lỗi ngoài Employee/policy** ở
+Approver, Finance, IT và Super Admin (đã có trước phần sửa); lỗi thiếu nhãn PDF ở policy đã hết.
+`pnpm check` dừng ở **45 file format ngoài phạm vi**. `pnpm build` bị chặn bởi Super Admin
+vẫn import model đã bỏ `onboardingChecklistResponseDtoDataStepsItemStatus`; bundle gate chưa chạy.
+Không sửa các role đó hoặc ba tài liệu rules được bảo vệ trong task Employee này.
+
 ## Cập nhật 05/12/2026: đồng bộ form web với BRD 4.20 / QĐ-121 → QĐ-135
 
 Đối chiếu docs `8612392`, nhất là `QĐ-129f`, `Requiments/giai-thich-thoi-gian-dung.md`,

@@ -1,7 +1,6 @@
 import { ManagerGhostSeats } from './ghost-seats/views/manager-ghost-seats'
 import { ManagerTicketDetail } from './team-requests/views/manager-ticket-detail'
 import { ManagerGhostSeatDetail } from './ghost-seats/views/manager-ghost-seat-detail'
-import { PolicyLibrary } from '~/entities/policy/components/policy-library'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useLocation, useParams, useSearchParams } from 'react-router'
 import { Boxes, Plus, UsersRound } from 'lucide-react'
@@ -29,6 +28,8 @@ import { PersonnelNotices } from '~/entities/personnel/components/personnel-noti
 import { ManagerDepartmentSoftware } from './department-software/views/manager-department-software'
 import { ManagerPersonalRequest } from './personal-requests/views/manager-personal-request'
 import { ManagerPersonalSoftware } from './team/components/manager-personal-software'
+import { useState } from 'react'
+import { SoftwareProposalForm } from '~/entities/request/components/software-proposal-form'
 
 export function ManagerScreen({
   tab,
@@ -39,6 +40,8 @@ export function ManagerScreen({
 }) {
   const { t: translate } = useTranslation('manager')
   const { t: flow } = useTranslation('requestFlow')
+  const { t: employee } = useTranslation('employee')
+  const [proposalBusy, setProposalBusy] = useState(false)
   const [params] = useSearchParams()
   const location = useLocation()
   const { proposalId } = useParams()
@@ -51,12 +54,13 @@ export function ManagerScreen({
   const form = location.pathname.startsWith('/dashboard/manager/annual-budget/')
   const budgetSection = form || tab === 'annual-budget'
   const personalSoftware = tab === 'team-software' && params.get('toolsView') === 'mine'
+  const softwareProposal = tab === 'team-software' && params.get('toolsView') === 'proposal'
   const personalSection =
     personalSoftware ||
+    softwareProposal ||
     tab === 'personal-request' ||
     tab === 'request-approval' ||
-    tab === 'profile' ||
-    tab === 'policies'
+    tab === 'profile'
   const needsDepartment =
     form || ['overview', 'my-team', 'team-software', 'employee-detail', 'tool-detail'].includes(tab)
   const department = useDepartmentGet(departmentId, {
@@ -68,7 +72,8 @@ export function ManagerScreen({
         !upcoming &&
         validDepartment &&
         needsDepartment &&
-        !personalSoftware
+        !personalSoftware &&
+        !softwareProposal
     }
   })
   if (!user) return <ManagerQueryState query={me} empty={!user} syncPermissions={false} />
@@ -213,34 +218,42 @@ export function ManagerScreen({
         </ManagerButton>
       </div>
     )
-  else if (tab === 'policies') content = <PolicyLibrary eyebrow={translate('workspace')} />
   else if (tab === 'profile') content = <ManagerProfileView />
   else if (tab === 'team-software')
     content = (
       <div className='space-y-5'>
         <ManagerPageHeader title={translate('tools')} icon={Boxes} />
         <nav aria-label={translate('tools')} className='flex gap-2 overflow-x-auto border-b border-border/60 pb-3'>
-          {(['assigned', 'department', 'returns', 'mine'] as const)
-            .filter((view) => user.managerScope || view === 'mine')
+          {(['assigned', 'department', 'returns', 'mine', 'proposal'] as const)
+            .filter((view) => user.managerScope || view === 'mine' || view === 'proposal')
             .map((view) => (
               <button
                 key={view}
                 type='button'
+                disabled={softwareProposal && proposalBusy}
                 className='min-h-11 shrink-0 whitespace-nowrap rounded-md px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-primary aria-pressed:bg-primary-soft aria-pressed:text-primary-ink'
                 aria-pressed={(params.get('toolsView') ?? 'assigned') === view}
                 onClick={() =>
                   onSelectTab('team-software', { toolsView: view, ...(validDepartment ? { departmentId } : {}) })
                 }
               >
-                {view === 'mine'
-                  ? translate('integration.personalSoftware')
-                  : view === 'department'
-                    ? flow('departmentSoftware.department')
-                    : translate(view === 'returns' ? 'integration.returns' : 'integration.assigned')}
+                {view === 'proposal'
+                  ? employee('proposal')
+                  : view === 'mine'
+                    ? translate('integration.personalSoftware')
+                    : view === 'department'
+                      ? flow('departmentSoftware.department')
+                      : translate(view === 'returns' ? 'integration.returns' : 'integration.assigned')}
               </button>
             ))}
         </nav>
-        {personalSoftware ? (
+        {softwareProposal ? (
+          <SoftwareProposalForm
+            onCreated={openRequest}
+            onUsePlan={(planId) => onSelectTab('personal-request', { planId })}
+            onBusyChange={setProposalBusy}
+          />
+        ) : personalSoftware ? (
           <ManagerPersonalSoftware />
         ) : params.get('toolsView') === 'department' && user.managerScope ? (
           <ManagerDepartmentSoftware

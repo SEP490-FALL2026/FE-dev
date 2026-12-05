@@ -93,12 +93,14 @@ export const admin = {
     lockedCurrency: 'Reporting currency is locked because financial records already use it.',
     selfAction: 'You cannot change your own account with this action.',
     ineligible: 'This person is not eligible for the selected responsibility.',
-    substituteAlreadyActive: 'This department already has an active IT Admin substitute. End it before appointing another.',
+    substituteAlreadyActive:
+      'This department already has an active IT Admin substitute. End it before appointing another.',
     substituteIsInCharge: 'The chosen person is already the responsible IT Admin for this department.',
     departmentInactive: 'Cannot appoint a substitute for a retired department.',
     notUsableItAdmin: 'Choose an active IT Admin with an activated, unlocked account.',
     substituteAlreadyEnded: 'This substitute appointment has already ended.',
-    unplacedEmployeePlaced: 'This employee is already placed in a department and does not need an unplaced-work designation.',
+    unplacedEmployeePlaced:
+      'This employee is already placed in a department and does not need an unplaced-work designation.',
     unplacedAlreadyActive: 'One or more selected works already have an active IT Admin designation.',
     unplacedAlreadyEnded: 'This unplaced-work designation has already ended.'
   },
@@ -119,7 +121,8 @@ export const admin = {
       NO_EMPLOYEE: 'Create or import employees.',
       NO_APPLICATION: 'An information technology administrator must configure the application catalog.',
       NO_SUBSCRIPTION: 'An information technology administrator must configure subscriptions.',
-      NOT_BUILT_YET: 'This capability is not available yet.'
+      NOT_BUILT_YET: 'This capability is not available yet.',
+      NO_USAGE_YET: 'No completed vendor report import or collector usage data is available yet.'
     },
     setupWarnings: {
       MISSING_HEAD: 'No department head',
@@ -289,7 +292,8 @@ export const admin = {
       auditFlags: 'Control flags that need review.',
       deadlines: 'Upcoming and overdue deadlines.',
       unplacedWork: 'Designate an IT Admin to handle open works belonging to employees not placed in any department.',
-      responsibilities: 'Change the responsible IT Admin for applications, subscriptions, workspaces, and license lots.',
+      responsibilities:
+        'Change the responsible IT Admin for applications, subscriptions, workspaces, and license lots.',
       workspaces: 'Read-only monitoring of vendor workspaces and administrator risk flags.',
       licenseLots: 'Read-only view of perpetual license lots and subscription line seat ledger changes.',
       deviceReturns: 'Read-only monitoring of offboarding device return tasks, highlighting waiting tasks.',

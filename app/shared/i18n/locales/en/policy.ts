@@ -3,6 +3,7 @@ export const policy = {
     label: 'Download policy',
     markdown: 'Download Markdown',
     html: 'Download HTML',
+    pdf: 'Download PDF',
     saved: 'The policy file is ready.',
     failed: 'The policy could not be downloaded. Try again.',
     unavailable: 'This published policy version is no longer available. Return to the policy library.'

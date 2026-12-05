@@ -46,16 +46,87 @@ afterEach(() => {
 beforeEach(async () => {
   await setAppLanguage('en', false)
 })
-function mount() {
+function mount(toolsView = 'mine', onSelectTab = vi.fn()) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={[`/dashboard/manager?tab=team-software&toolsView=mine&planId=${planId}`]}>
-        <ManagerScreen tab='team-software' onSelectTab={() => {}} />
+      <MemoryRouter initialEntries={[`/dashboard/manager?tab=team-software&toolsView=${toolsView}&planId=${planId}`]}>
+        <ManagerScreen tab='team-software' onSelectTab={onSelectTab} />
       </MemoryRouter>
     </QueryClientProvider>
   )
 }
+it('opens the proposal tab next to personal software without department scope', async () => {
+  const navigate = vi.fn()
+  mount('mine', navigate)
+  const proposal = await screen.findByRole('button', { name: 'Propose new software' })
+  expect(proposal.previousElementSibling).toHaveTextContent('My software')
+  fireEvent.click(proposal)
+  expect(navigate).toHaveBeenCalledWith('team-software', { toolsView: 'proposal' })
+})
+
+function fillProposal() {
+  for (const [name, value] of [
+    ['Software name', 'Reporting tool'],
+    ['Homepage', 'https://example.com'],
+    ['Purpose', 'Prepare reports'],
+    ['Data to be processed', 'Internal reports'],
+    ['Term of use (months)', '3']
+  ])
+    fireEvent.change(screen.getByLabelText(name), { target: { value } })
+}
+
+it('submits the shared proposal form and opens its request in the Manager workspace', async () => {
+  const submit = vi.fn()
+  const navigate = vi.fn()
+  server.use(
+    http.post('*/api/v1/access-requests/proposals', async ({ request }) => {
+      submit(await request.json())
+      return HttpResponse.json({ success: true, data: { request: { id: requestId } } }, { status: 201 })
+    })
+  )
+  mount('proposal', navigate)
+  expect(await screen.findByRole('heading', { name: 'Propose new software' })).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Propose new software' })).toHaveAttribute('aria-pressed', 'true')
+  fillProposal()
+  fireEvent.click(screen.getByRole('button', { name: 'Submit request' }))
+  await waitFor(() => expect(navigate).toHaveBeenCalledWith('request-approval', { id: requestId }))
+  expect(submit).toHaveBeenCalledExactlyOnceWith({
+    softwareName: 'Reporting tool',
+    homepageUrl: 'https://example.com',
+    purpose: 'Prepare reports',
+    dataDescription: 'Internal reports',
+    expectedUsers: 1,
+    termMonths: 3
+  })
+  expect(read).not.toHaveBeenCalled()
+})
+
+it('redirects a matching catalog plan to the Manager personal request form', async () => {
+  const navigate = vi.fn()
+  server.use(
+    http.post('*/api/v1/access-requests/proposals', () =>
+      HttpResponse.json(
+        {
+          error: {
+            code: 'ACCESS_REQUEST.SOFTWARE_IN_CATALOG',
+            details: {
+              existing: { applicationId: employeeId, name: 'Reporting tool', plans: [{ planId, name: 'Standard' }] }
+            }
+          }
+        },
+        { status: 409 }
+      )
+    )
+  )
+  mount('proposal', navigate)
+  await screen.findByRole('heading', { name: 'Propose new software' })
+  fillProposal()
+  fireEvent.click(screen.getByRole('button', { name: 'Submit request' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Standard' }))
+  expect(navigate).toHaveBeenCalledWith('personal-request', { planId })
+})
+
 it('opens personal rights without department scope or calls to department endpoints', async () => {
   mount()
   expect(await screen.findAllByText('Being revoked')).not.toHaveLength(0)

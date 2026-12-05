@@ -181,9 +181,16 @@ export function ManagerGhostSeatDetail({ id, onBack }: { id: string; onBack: () 
               </ManagerFormErrors>
             </ManagerSection>
           ) : (
-            <p role='status' className='text-sm text-muted-foreground'>
-              {translate(item.state === GHOST_STATE.PAUSED ? 'ghost.paused' : 'ghost.notDecidable')}
-            </p>
+            <div className='space-y-3'>
+              <p role='status' className='text-sm text-muted-foreground'>
+                {translate(item.state === GHOST_STATE.PAUSED ? 'ghost.paused' : 'ghost.notDecidable')}
+              </p>
+              {item.state === GHOST_STATE.PAUSED && (
+                <ManagerButton busy={query.isFetching} disabled={busy} onClick={() => void query.refetch()}>
+                  {translate('ghost.refresh')}
+                </ManagerButton>
+              )}
+            </div>
           )}
         </>
       )}

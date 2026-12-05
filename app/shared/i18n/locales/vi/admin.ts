@@ -57,7 +57,8 @@ export const admin = {
     managerStillHeading:
       'Nhân sự này hiện là trưởng phòng, sắp nhận chức hoặc đang được chỉ định kế nhiệm. Vui lòng kết thúc phân công tại phòng ban trước khi thu hồi vai trò Quản lý.',
     openWork: 'Nhân sự vẫn còn công việc chưa hoàn tất. Vui lòng xử lý xong trước khi gán vai trò Người duyệt chi.',
-    managerRoleRequired: 'Vui lòng gán vai trò Quản lý cho tài khoản trước khi chỉ định làm trưởng phòng hoặc người kế nhiệm.',
+    managerRoleRequired:
+      'Vui lòng gán vai trò Quản lý cho tài khoản trước khi chỉ định làm trưởng phòng hoặc người kế nhiệm.',
     parameterLocked: 'Tham số này đã bị khóa do đang được sử dụng trong dữ liệu nghiệp vụ.',
     alreadyActivated: 'Tài khoản đã được kích hoạt nên không cần gửi lại lời mời.',
     accountLocked: 'Tài khoản đang bị khóa. Vui lòng mở khóa trước khi tiếp tục.',
@@ -84,14 +85,16 @@ export const admin = {
     unavailable: 'Không thể tải dữ liệu. Vui lòng thử lại.',
     forbidden: 'Tài khoản hiện tại không có quyền thực hiện thao tác này.',
     missing: 'Không thể truy cập bản ghi. Vui lòng tải lại danh sách.',
-    conflict: 'Dữ liệu vừa thay đổi hoặc còn ràng buộc liên quan. Vui lòng kiểm tra lại dữ liệu mới nhất trước khi thử lại.',
+    conflict:
+      'Dữ liệu vừa thay đổi hoặc còn ràng buộc liên quan. Vui lòng kiểm tra lại dữ liệu mới nhất trước khi thử lại.',
     validation: 'Vui lòng kiểm tra lại các giá trị đã nhập và những trường bắt buộc.',
     rateLimit: 'Bạn thao tác quá nhanh. Vui lòng chờ một lát rồi thử lại.',
     unknownOutcome: 'Chưa xác định được trạng thái lưu. Vui lòng kiểm tra lại dữ liệu mới nhất trước khi thử lại.',
     lockedCurrency: 'Đơn vị tiền tệ báo cáo đã bị khóa vì đang được sử dụng trong dữ liệu tài chính.',
     selfAction: 'Bạn không thể thực hiện thao tác này trên tài khoản của chính mình.',
     ineligible: 'Nhân sự chưa đủ điều kiện để đảm nhiệm trách nhiệm đã chọn.',
-    substituteAlreadyActive: 'Phòng ban này hiện đã có IT Admin làm thay đang hiệu lực. Vui lòng kết thúc phân công hiện tại trước.',
+    substituteAlreadyActive:
+      'Phòng ban này hiện đã có IT Admin làm thay đang hiệu lực. Vui lòng kết thúc phân công hiện tại trước.',
     substituteIsInCharge: 'Người được chọn hiện đã là IT Admin phụ trách của phòng ban này.',
     departmentInactive: 'Không thể chỉ định IT Admin làm thay cho phòng ban đã ngừng hoạt động.',
     notUsableItAdmin: 'Vui lòng chọn IT Admin đang làm việc có tài khoản đã kích hoạt và không bị khóa.',
@@ -122,7 +125,8 @@ export const admin = {
       NO_EMPLOYEE: 'Cần thêm mới hoặc nhập danh sách nhân viên.',
       NO_APPLICATION: 'IT Admin cần thiết lập danh mục ứng dụng.',
       NO_SUBSCRIPTION: 'IT Admin cần thiết lập các gói thuê bao.',
-      NOT_BUILT_YET: 'Tính năng này hiện chưa được hỗ trợ.'
+      NOT_BUILT_YET: 'Tính năng này hiện chưa được hỗ trợ.',
+      NO_USAGE_YET: 'Chưa có báo cáo sử dụng từ nhà cung cấp được nhập hoàn tất hoặc dữ liệu sử dụng từ collector.'
     },
     setupWarnings: {
       MISSING_HEAD: 'Chưa có trưởng phòng',
@@ -192,7 +196,8 @@ export const admin = {
     contract: parameterContract,
     ...parameterPresentation,
     title: 'Tham số vận hành',
-    futureOnly: 'Thay đổi chỉ áp dụng cho các yêu cầu phát sinh từ thời điểm này. Các quy trình đang chạy vẫn giữ nguyên cấu hình cũ.',
+    futureOnly:
+      'Thay đổi chỉ áp dụng cho các yêu cầu phát sinh từ thời điểm này. Các quy trình đang chạy vẫn giữ nguyên cấu hình cũ.',
     key: 'Tham số',
     value: 'Giá trị hiện hành',
     default: 'Mặc định',
@@ -295,7 +300,8 @@ export const admin = {
       responsibilities: 'Chuyển giao IT Admin phụ trách cho ứng dụng, thuê bao, Workspace và lô bản quyền.',
       workspaces: 'Tra cứu danh sách Workspace từ nhà cung cấp và cảnh báo quản trị (chỉ xem).',
       licenseLots: 'Tra cứu các lô bản quyền vĩnh viễn và lịch sử biến động suất bản quyền (chỉ xem).',
-      deviceReturns: 'Tra cứu các tác vụ thu hồi thiết bị khi nhân sự nghỉ việc, nổi bật các tác vụ đang chờ (chỉ xem).',
+      deviceReturns:
+        'Tra cứu các tác vụ thu hồi thiết bị khi nhân sự nghỉ việc, nổi bật các tác vụ đang chờ (chỉ xem).',
       saasIssues: 'Tra cứu các báo lỗi phần mềm, nổi bật các phiếu chưa có IT Admin tiếp nhận (chỉ xem).'
     },
     congestionHint: 'Danh sách người đang giữ nhiều bước chờ phê duyệt nhất.',
@@ -321,7 +327,8 @@ export const admin = {
   kpi2: {
     tab: 'Thời gian xử lý (KPI-2)',
     title: 'Thời gian xử lý yêu cầu (KPI-2)',
-    subtitle: 'Thời gian xử lý trung vị theo ngày làm việc, đã trừ khoảng thời gian chờ phòng ban bổ nhiệm trưởng phòng.',
+    subtitle:
+      'Thời gian xử lý trung vị theo ngày làm việc, đã trừ khoảng thời gian chờ phòng ban bổ nhiệm trưởng phòng.',
     department: 'Phòng ban',
     allDepartments: 'Tất cả phòng ban',
     rangeTooLong: 'Khoảng thời gian tra cứu không được vượt quá 366 ngày.',
@@ -356,7 +363,8 @@ export const admin = {
   },
   audit: {
     title: 'Nhật ký kiểm toán & Bằng chứng',
-    subtitle: 'Tra cứu toàn bộ lịch sử thao tác trên hệ thống theo hành động, tài nguyên và tệp bằng chứng cấp/thu hồi quyền.',
+    subtitle:
+      'Tra cứu toàn bộ lịch sử thao tác trên hệ thống theo hành động, tài nguyên và tệp bằng chứng cấp/thu hồi quyền.',
     filterMode: 'Chế độ lọc hành động',
     modeActions: 'Chọn hành động cụ thể',
     modePrefix: 'Lọc theo nhóm hành động',
@@ -377,7 +385,8 @@ export const admin = {
     beforeState: 'Trạng thái trước',
     afterState: 'Trạng thái sau',
     evidenceTitle: 'Tệp bằng chứng tác vụ cấp/thu hồi',
-    evidenceHint: 'Danh sách tệp đính kèm khi hoàn tất hoặc ghi nhận cắt truy cập (liên kết tải có hiệu lực trong 5 phút).',
+    evidenceHint:
+      'Danh sách tệp đính kèm khi hoàn tất hoặc ghi nhận cắt truy cập (liên kết tải có hiệu lực trong 5 phút).',
     evidenceEmpty: 'Tác vụ này chưa có tệp bằng chứng nào được đính kèm.',
     stageCompletion: 'Hoàn tất cấp/thu hồi',
     stageAccessCut: 'Ghi nhận cắt truy cập',
@@ -422,7 +431,8 @@ export const admin = {
     appointSubmit: 'Lưu chỉ định',
     end: 'Kết thúc chỉ định',
     endTitle: 'Kết thúc chỉ định xử lý',
-    endConfirm: 'Bạn có chắc muốn kết thúc chỉ định này? IT Admin được chỉ định sẽ không còn phụ trách công việc này nữa.',
+    endConfirm:
+      'Bạn có chắc muốn kết thúc chỉ định này? IT Admin được chỉ định sẽ không còn phụ trách công việc này nữa.',
     endSubmit: 'Kết thúc chỉ định',
     stateFilter: 'Trạng thái chỉ định',
     states: {

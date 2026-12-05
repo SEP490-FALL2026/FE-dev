@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import axios from 'axios'
 import { spendReserveConfirm } from '~/shared/api/generated/operations/spend-submission/spend-reserve-confirm'
 import { getSpendQueueListQueryKey } from '~/shared/api/generated/operations/spend-submission/spend-queue-list'
 import { getAccessRequestGetQueryKey } from '~/shared/api/generated/operations/access-requests/access-request-get'
@@ -12,6 +13,7 @@ import { POLICY_STEP } from '~/entities/policy/policy-steps'
 import { usePolicyChecklist } from '~/entities/policy/hooks/use-policy-checklist'
 import { PolicyChecklist } from '~/entities/policy/components/policy-checklist'
 import { isPolicyVersionChanged } from '~/entities/policy/policy-errors'
+import { RESERVE_CONFIRMATION_ERROR } from '../enums/reserve-confirmation-error'
 import { Dialog } from '../../../dashboard-ui'
 import { useManagerAction } from '../../shared/hooks/use-manager-action'
 import {
@@ -44,6 +46,14 @@ export function ManagerReserveConfirmation({
     ],
     onSuccess: onClose,
     onError: (error) => {
+      const code = axios.isAxiosError<{ error?: { code?: string } }>(error)
+        ? error.response?.data.error?.code
+        : undefined
+      if (code === RESERVE_CONFIRMATION_ERROR.REPLY_NOTE_REQUIRED || code === RESERVE_CONFIRMATION_ERROR.NOT_PENDING) {
+        // The shared action has refreshed the queue; this confirmation is no longer valid.
+        onClose()
+        return
+      }
       if (isPolicyVersionChanged(error)) checklist.reload()
     }
   })

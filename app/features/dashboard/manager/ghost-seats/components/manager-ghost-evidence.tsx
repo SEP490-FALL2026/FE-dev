@@ -2,8 +2,7 @@ import { GHOST_CHOICE, GHOST_CONFIDENCE } from '../enums/ghost-seat'
 import { useTranslation } from 'react-i18next'
 import type { RecommendationResponseDtoDataRecommendation } from '~/shared/api/generated/model'
 import { useWorkspaceFormat } from '~/shared/hooks/use-workspace-format'
-import { moneyFromMinor } from '~/shared/lib/money'
-import { ManagerMoney } from '../../shared/components/manager-api-ui'
+import { ManagerGhostSaving } from './manager-ghost-saving'
 
 function record(value: unknown): Record<string, unknown> {
   return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {}
@@ -22,7 +21,6 @@ export function ManagerGhostEvidence({ item }: { item: RecommendationResponseDto
     typeof value === 'number' && Number.isFinite(value) ? formatNumber(value) : t('empty')
   const date = (value: unknown) =>
     typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? formatDate(value) : t('empty')
-  const saving = item.potentialSaving
   return (
     <div className='space-y-6'>
       <section className='space-y-3'>
@@ -69,18 +67,7 @@ export function ManagerGhostEvidence({ item }: { item: RecommendationResponseDto
               </dd>
             </div>
           ))}
-          <div className='flex min-w-0 items-start justify-between gap-4 px-4 py-3 sm:col-span-2'>
-            <dt className='text-sm text-muted-foreground'>{t('ghost.saving')}</dt>
-            <dd className='text-right text-sm font-semibold'>
-              <ManagerMoney
-                money={
-                  saving?.monthlyAmountMinor && saving.currency
-                    ? moneyFromMinor(saving.monthlyAmountMinor, saving.currency)
-                    : null
-                }
-              />
-            </dd>
-          </div>
+          <ManagerGhostSaving saving={item.potentialSaving} />
         </dl>
       </section>
       {previousChoice && (

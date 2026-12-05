@@ -94,7 +94,7 @@ describe('Super Admin overview localization', () => {
     expect(screen.queryByText('Minh Anh')).not.toBeInTheDocument()
   })
 
-  it('groups department issues, excludes unavailable stages from progress and opens the affected department', async () => {
+  it('groups department issues, counts the usage stage in progress and opens the affected department', async () => {
     await setAppLanguage('en', false)
     server.use(
       http.get('*/api/v1/super-admin-watch', () => HttpResponse.json(watchResponse)),
@@ -129,14 +129,14 @@ describe('Super Admin overview localization', () => {
                 reasons: [],
                 facts: { assignments: 10, closed: false, closedAt: null }
               },
-              { step: 5, key: 'USAGE', status: 'NOT_AVAILABLE', reasons: ['NOT_BUILT_YET'] }
+              { step: 5, key: 'USAGE', status: 'INCOMPLETE', reasons: ['NO_USAGE_YET'] }
             ]
           }
         })
       )
     )
     const onSelectTab = mountOverview()
-    expect(await screen.findByRole('progressbar', { name: 'Setup progress' })).toHaveAttribute('aria-valuenow', '75')
+    expect(await screen.findByRole('progressbar', { name: 'Setup progress' })).toHaveAttribute('aria-valuenow', '60')
     expect(screen.getAllByRole('heading', { name: 'Operations' })).toHaveLength(1)
     expect(screen.getByText('Finance is responsible')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Departments' })).not.toBeInTheDocument()
@@ -150,6 +150,31 @@ describe('Super Admin overview localization', () => {
     fireEvent.click(stage)
     expect(stage).toHaveAttribute('aria-expanded', 'false')
     expect(screen.queryByRole('region', { name: 'Plans and subscriptions' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Usage data/ }))
+    const usage = screen.getByRole('region', { name: 'Usage data' })
+    expect(
+      within(usage).getByText('No completed vendor report import or collector usage data is available yet.')
+    ).toBeInTheDocument()
+    expect(within(usage).getByText('Owner: Information technology administrator')).toBeInTheDocument()
+  })
+
+  it('renders a completed usage stage without facts or warnings', async () => {
+    await setAppLanguage('en', false)
+    server.use(
+      http.get('*/api/v1/super-admin-watch', () => HttpResponse.json(watchResponse)),
+      http.get('*/api/v1/onboarding-checklist', () =>
+        HttpResponse.json({
+          success: true,
+          data: { steps: [{ step: 5, key: 'USAGE', status: 'DONE', reasons: [] }] }
+        })
+      )
+    )
+    mountOverview()
+    expect(await screen.findByRole('progressbar', { name: 'Setup progress' })).toHaveAttribute('aria-valuenow', '100')
+    const stage = screen.getByRole('button', { name: /Usage data/ })
+    expect(within(stage).getByText('Complete')).toBeInTheDocument()
+    fireEvent.click(stage)
+    expect(screen.getByRole('region', { name: 'Usage data' })).toBeInTheDocument()
   })
 
   it('refreshes both API sources and never substitutes invented totals when data is absent', async () => {

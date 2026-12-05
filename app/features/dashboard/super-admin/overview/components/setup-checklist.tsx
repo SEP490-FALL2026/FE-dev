@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { ArrowRight, Check, ChevronDown, CircleDashed, LockKeyhole, Minus } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown, CircleDashed, LockKeyhole } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { SuperAdminSelectTab } from '../../super-admin-nav'
 import { adminButtonClass } from '../../shared/components/admin-form'
@@ -15,9 +15,8 @@ function SetupStage({ step, onSelectTab }: { step: SetupStep; onSelectTab: Super
   const sectionId = useId()
   const triggerId = useId()
   const done = step.status === SETUP_STATUS.DONE
-  const unavailable = step.status === SETUP_STATUS.NOT_AVAILABLE
-  const Icon = done ? Check : unavailable ? Minus : step.status === SETUP_STATUS.BLOCKED ? LockKeyhole : CircleDashed
-  const facts = step.facts
+  const Icon = done ? Check : step.status === SETUP_STATUS.BLOCKED ? LockKeyhole : CircleDashed
+  const facts = 'facts' in step ? step.facts : undefined
   const stats: Array<[string, number]> = []
   if (facts && 'applications' in facts) stats.push([translate('overview.redesign.applications'), facts.applications])
   if (facts && 'plans' in facts)
@@ -36,7 +35,7 @@ function SetupStage({ step, onSelectTab }: { step: SetupStep; onSelectTab: Super
     <li className='relative pb-5 pl-12 last:pb-0'>
       <span
         aria-hidden
-        className={`absolute top-1 left-0 z-10 grid size-8 place-items-center rounded-md border ${done ? 'border-success/25 bg-success/10 text-success-ink' : unavailable ? 'border-border bg-surface-subtle text-muted-foreground' : 'border-primary/25 bg-primary-soft text-primary-ink'}`}
+        className={`absolute top-1 left-0 z-10 grid size-8 place-items-center rounded-md border ${done ? 'border-success/25 bg-success/10 text-success-ink' : 'border-primary/25 bg-primary-soft text-primary-ink'}`}
       >
         <Icon strokeWidth={1.5} className='size-4' />
       </span>
@@ -90,13 +89,7 @@ function SetupStage({ step, onSelectTab }: { step: SetupStep; onSelectTab: Super
             </p>
           ))}
           <p className='text-xs font-medium text-muted-foreground'>
-            {translate(
-              unavailable
-                ? 'overview.redesign.unreleasedStage'
-                : step.step === 1
-                  ? 'overview.redesign.ownerSuperAdmin'
-                  : 'overview.redesign.ownerItAdmin'
-            )}
+            {translate(step.step === 1 ? 'overview.redesign.ownerSuperAdmin' : 'overview.redesign.ownerItAdmin')}
           </p>
           {step.step === 1 && step.reasons.includes('NO_DEPARTMENT') && (
             <button

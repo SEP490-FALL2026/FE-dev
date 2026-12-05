@@ -17,7 +17,7 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
   const validYear = /^\d{4}$/.test(year) && Number(year) >= 2000 && Number(year) <= 2200
   if (
     target.operationId === 'policyGet' &&
-    ['employee', 'manager', 'finance', 'spending-approver', 'super-admin', 'it-admin'].includes(role)
+    ['finance', 'spending-approver', 'super-admin', 'it-admin'].includes(role)
   ) {
     const code = params.code
     return typeof code === 'string' && /^POL-[A-Z0-9]+$/.test(code)

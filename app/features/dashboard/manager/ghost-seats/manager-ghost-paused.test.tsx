@@ -7,10 +7,10 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vite
 import { setAppLanguage } from '~/shared/i18n/i18n'
 import { employeeId, requestId } from '../../../../../test/fixtures/employee-api'
 import { managerReadHandlers } from '../../../../../test/fixtures/manager-integration'
-import { answerChecklist } from '../../../../../test/fixtures/policy'
+import { answerChecklist, checklistBody } from '../../../../../test/fixtures/policy'
 import { ManagerGhostSeatDetail } from './views/manager-ghost-seat-detail'
 
-let state: 'AWAITING_DECISION' | 'PAUSED' = 'PAUSED'
+let state: 'AWAITING_DECISION' | 'PAUSED' | 'CLOSED' = 'PAUSED'
 const sent = vi.fn()
 const server = setupServer(
   http.get('*/api/v1/ghost-seat-recommendations/:id', () =>
@@ -72,4 +72,44 @@ it('reloads a recommendation paused during review and stops a second decision', 
   await waitFor(() => expect(sent).toHaveBeenCalledOnce())
   expect(await screen.findByText(/paused while the employee/)).toBeVisible()
   expect(screen.queryByRole('button', { name: 'Confirm decision' })).not.toBeInTheDocument()
+})
+
+it('rechecks a paused recommendation and loads the checklist before allowing a resumed decision', async () => {
+  server.use(
+    http.post('*/api/v1/ghost-seat-decisions', async ({ request }) => {
+      sent(await request.json())
+      return HttpResponse.json({ success: true, data: { items: [{ recommendationId: requestId, outcome: 'KEPT' }] } })
+    })
+  )
+  mount()
+  const refresh = await screen.findByRole('button', { name: 'Refresh recommendation' })
+  expect(screen.queryByRole('button', { name: 'Confirm decision' })).not.toBeInTheDocument()
+  state = 'AWAITING_DECISION'
+  fireEvent.click(refresh)
+  await answerChecklist()
+  const submit = screen.getByRole('button', { name: 'Confirm decision' })
+  expect(submit).toBeDisabled()
+  fireEvent.change(screen.getByRole('textbox', { name: 'Reason (required for every decision)' }), {
+    target: { value: 'Employee returned and still needs this software' }
+  })
+  fireEvent.click(submit)
+  fireEvent.click(submit)
+  await waitFor(() =>
+    expect(sent).toHaveBeenCalledExactlyOnceWith({
+      items: [{ recommendationId: requestId }],
+      choice: 'KEEP',
+      reason: 'Employee returned and still needs this software',
+      checklist: checklistBody('5.4')
+    })
+  )
+})
+
+it('does not reopen a paused recommendation that was closed by the backend', async () => {
+  mount()
+  const refresh = await screen.findByRole('button', { name: 'Refresh recommendation' })
+  state = 'CLOSED'
+  fireEvent.click(refresh)
+  expect(await screen.findByText(/no longer awaiting your decision/)).toBeVisible()
+  expect(screen.queryByRole('button', { name: 'Confirm decision' })).not.toBeInTheDocument()
+  expect(sent).not.toHaveBeenCalled()
 })

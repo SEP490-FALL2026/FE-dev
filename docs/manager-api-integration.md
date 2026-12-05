@@ -1,4 +1,50 @@
-# Manager — tích hợp API ngày 31/10/2026
+# Manager — tích hợp API và giới hạn contract
+
+## Cập nhật 05/12/2026: docs `ef100e7`, BE `47b999637`
+
+Nguồn: BRD 4.20, `QĐ-123b`–`QĐ-123d`, `QĐ-126e`, `QĐ-131d`, vai Manager,
+luồng `ghost-seat-reclaim.md` và `spendReserveConfirm` trong reference API.
+Phạm vi là các màn Manager web hiện có. Các mục ngày trước bên dưới là lịch sử.
+
+- Swagger live khớp manifest docs **505 operation**: không thêm/bỏ/đổi contract, schema hay
+  mô tả. `api:validate` qua. Dùng generated đã sinh và đối chiếu không đổi ở lượt Employee
+  trong cùng phiên; không sửa tay generated hoặc lấy snapshot khác làm nguồn thay Swagger.
+- Khuyến nghị `PAUSED` giải thích cả nghỉ dài và ân hạn điều chuyển, không có form quyết định.
+  Bổ sung **Tải lại khuyến nghị**: đọc lại chính khuyến nghị từ BE; chỉ trạng thái chờ quyết
+  mới mở form và tải checklist. Khuyến nghị đã đóng không được mở lại bằng state cục bộ.
+  Khi BE trả `GHOST_SEAT.PAUSED` trong lúc quyết, giữ nhánh đọc lại dữ liệu và chặn quyết tiếp.
+- Bằng chứng Manager chỉ dùng các field được phép đọc. Tiết kiệm tiềm năng giữ số tiền tháng
+  từ `monthlyAmountMinor` theo đúng tiền tệ, không làm mất độ chính xác; không có số tiền/tiền tệ
+  thì ẩn dòng, số 0 thật vẫn hiển thị. Chỉ hiện ngày BE trả khi có `amountAtPointMinor` và
+  điểm thực hiện xác định (`RENEWAL`, `ADJUSTMENT_POINT`, `NEXT_BILLING`); `UNKNOWN`/`NEVER`
+  không hiện ngày. Ghi rõ đây là ước tính, thu hồi không tự ghi tiết kiệm thực tế.
+- Xác nhận dự phòng riêng gặp `ACCESS_REQUEST.REPLY_NOTE_REQUIRED` hoặc
+  `SPEND.RESERVE_NOT_PENDING`: sau khi cơ chế mutation chung đọc lại hàng đợi, đóng hộp xác nhận
+  đã hết hiệu lực. Request bị trả về đi qua trình lô với `replyNotes` và `reserveConfirmations`
+  khi cần; không tiếp tục thử route xác nhận riêng. Lỗi mạng/kết quả ghi chưa rõ vẫn giữ lý do
+  và khóa gửi lặp. Không đổi payload, tính lại trần 20 % hoặc tự điều chỉnh tiền phía FE.
+- Giữ K1 1–12 tháng, K2 dùng số tháng/chi phí BE trả, trạng thái phiên bản
+  `APPROVED_AWAITING_ISSUE` khác ngân sách đã ban hành, và các form ASK/GIVE hiện có.
+  GIVE ở commit `4165271c` nhận UUID Cost Center chính thức do Finance cung cấp; không khôi phục
+  ghi chú cũ “chưa mở GIVE”, không gọi API danh sách Cost Center đặc quyền của Finance để dựng picker.
+  Không mở rộng native mobile, thao tác IT/Finance hoặc các phần được ghi sau demo.
+
+Kiểm chứng cho thay đổi ngày 05/12/2026:
+
+- Trước sửa: **224/224 test Manager** qua. Sau sửa: **17/17 test** tập trung và lượt cuối toàn bộ
+  Manager **239/239 test trong 46 file** qua với một worker. Lượt chạy rộng trước đó cùng các kiểm tra
+  nặng đạt 236/239; ba ca chờ dữ liệu ở file không sửa đã qua trong lượt cuối, không đổi assertion.
+- `api:validate`, ESLint/Prettier các file thuộc phạm vi và `git diff --check` qua. Source dưới 500 dòng,
+  view dưới 400 dòng; giữ nguyên các tài liệu rules, generated và thay đổi Employee có sẵn.
+- Chrome với shell thật và API mô phỏng: **1440px/390px, sáng/tối, EN/VI**; đã xem ảnh, không tràn ngang
+  hoặc lỗi JavaScript trên các trang kiểm tra. Khuyến nghị chỉ mở quyết định sau khi đọc trạng thái BE;
+  xác nhận dự phòng hết hiệu lực đóng và hiện hướng dẫn trình lại qua lô. Không ghi nghiệp vụ lên BE thật.
+- `typecheck` toàn repo còn **22 lỗi ngoài phạm vi**, không có lỗi Manager vừa sửa. `pnpm check` dừng ở
+  **45 file sai format có sẵn**. Build bị chặn bởi import model
+  `onboardingChecklistResponseDtoDataStepsItemStatus` còn thiếu tại Super Admin
+  `overview/enums/setup-status.ts`; chưa chạy được kiểm tra bundle budget.
+
+Các số liệu ở những mục ngày trước bên dưới là lịch sử, không phải kết quả cho revision này.
 
 ## Cập nhật 04/12/2026: docs mới `3d26bd1` — budget-review-v2 và GH-4
 

@@ -51,7 +51,7 @@ describe('notification target', () => {
       params: { toolsView: 'mine', planId: id }
     })
   })
-  it.each(['employee', 'manager', 'finance', 'spending-approver'] as const)(
+  it.each(['finance', 'spending-approver'] as const)(
     'opens published policies in the %s workspace',
     (role) => {
       expect(
@@ -101,7 +101,18 @@ describe('notification target', () => {
   })
   it('opens a policy where an existing policy screen is available', () => {
     const item = notification({ operationId: 'policyGet', pathParams: { code: 'POL-123' } })
-    expect(notificationTarget(item, 'employee')).toEqual({ tab: 'policies', params: { policyCode: 'POL-123' } })
+    expect(notificationTarget(item, 'employee')).toBeUndefined()
+    expect(notificationTarget(item, 'manager')).toBeUndefined()
+    const legacy = {
+      id,
+      code: 'POLICY_PUBLISHED',
+      subject: { type: 'POLICY_VERSION', id },
+      params: { policyCode: 'POL-123', versionNumber: 3 },
+      createdAt: '',
+      readAt: null
+    } as unknown as NotificationListResponseDtoDataItemsItem
+    expect(notificationTarget(legacy, 'employee')).toBeUndefined()
+    expect(notificationTarget(legacy, 'manager')).toBeUndefined()
     expect(notificationTarget(item, 'finance')).toEqual({ tab: 'policies', params: { policyCode: 'POL-123' } })
     expect(notificationTarget(item, 'super-admin')).toEqual({
       tab: 'policies',
