@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AxiosHeaders } from 'axios'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -99,10 +99,19 @@ describe('Finance spend batches integration', () => {
                   stopReason: null,
                   leftReason: null,
                   leftAt: null,
-                  requestState: 'AWAITING_SPEND_DECISION'
+                  requestState: 'COMPLETED'
+                },
+                {
+                  requestId: 'req-02',
+                  position: 2,
+                  outcome: 'SENT_TO_APPROVER',
+                  stopReason: null,
+                  leftReason: 'REQUEST_WITHDRAWN',
+                  leftAt: '2026-11-06T08:00:00Z',
+                  requestState: 'WITHDRAWN'
                 }
               ],
-              pagination: { page: 1, pageSize: 20, totalItems: 1, totalPages: 1 }
+              pagination: { page: 1, pageSize: 20, totalItems: 2, totalPages: 1 }
             }
           }
         }
@@ -173,7 +182,10 @@ describe('Finance spend batches integration', () => {
     fireEvent.click(screen.getAllByRole('button', { name: finance.open })[0])
 
     await waitFor(() => {
-      expect(screen.getAllByText(finance.requestStates.AWAITING_SPEND_DECISION).length).toBeGreaterThan(0)
+      expect(screen.getAllByText(finance.requestStates.COMPLETED).length).toBeGreaterThan(0)
     })
+    const requestsTable = within(screen.getByRole('region', { name: finance.batchItems })).getByRole('table')
+    expect(within(requestsTable).getByText('Did not leave the batch')).toBeInTheDocument()
+    expect(within(requestsTable).getByText(finance.leftReasons.REQUEST_WITHDRAWN)).toBeInTheDocument()
   })
 })

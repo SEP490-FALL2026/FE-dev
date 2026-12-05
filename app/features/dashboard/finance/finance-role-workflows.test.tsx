@@ -295,6 +295,29 @@ it('shows an adjustment summary and opens its read-only decision details from th
   expect(writes).toHaveLength(0)
 })
 
+it('shows only transfers across all adjustment pages', async () => {
+  server.use(
+    http.get('*/api/v1/budget-adjustments', ({ request }) => {
+      const page = Number(new URL(request.url).searchParams.get('page'))
+      const item = {
+        id: String(page),
+        year: 2026,
+        kind: page === 1 ? 'SUPPLEMENT' : 'TRANSFER',
+        from: { code: 'ENG', name: 'Engineering' },
+        to: { code: 'DES', name: 'Design' },
+        amount: money('5000000'),
+        state: 'APPROVED'
+      }
+      return envelope({ items: [item], pagination: { page, pageSize: 100, totalItems: 2, totalPages: 2 } })
+    })
+  )
+  mount('budget-adjustments')
+  const table = await screen.findByRole('table')
+  expect(within(table).getByText('Transfer')).toBeInTheDocument()
+  expect(within(table).queryByText('Supplement')).not.toBeInTheDocument()
+  expect(screen.getByText('1 results')).toBeInTheDocument()
+})
+
 const sharedPool = {
   subscriptionId: id,
   paid: money('1000000'),

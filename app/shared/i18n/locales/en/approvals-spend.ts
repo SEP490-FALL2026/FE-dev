@@ -108,7 +108,9 @@ export const approvalsSpend = {
   termCurrentYearMonths: 'Billable months in {{year}}',
   termNextYear: 'Next-year part (estimate, saved at the spend decision)',
   termNextYearFrom: 'From {{date}}, {{count}} months',
-  termStartedMonths: 'Total billable months',
+  termStartedMonths: 'Months of use',
+  termNextYearStartDate: 'From {{date}}',
+  termBillingMonthsHint: 'Billable months by year can differ from the months of use.',
   termCutAt: 'Access ends on {{date}} because of the staff contract: every month started counts as one month.',
   snapshotTitle: 'Cost Center budget {{year}}',
   snapshotLive: 'Figures as of now, with the other requests waiting for a spend decision already deducted.',
@@ -221,6 +223,9 @@ export const approvalsSpend = {
   batchReturnAsk:
     'Are you sure you want to return this whole batch to its head? It does not depend on what is selected.',
   declineRejectTitle: 'Reject this request',
+  approveConfirmTitle: 'Confirm spend approval',
+  approveConfirmQuestion: 'Do you want to approve spending for this request?',
+  approveConfirmAction: 'Confirm approval',
   declineReturnTitle: 'Return this request',
   declineRejectAsk: 'Are you sure you want to reject this request? The requester will receive the reason you enter.',
   declineReturnAsk:

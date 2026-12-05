@@ -27,6 +27,7 @@ import { formatMoney } from '../../shared/finance-money'
 import { useFinanceList } from '../../shared/hooks/use-finance-list'
 import type { FinanceTabKey } from '../../enums'
 import { InvoiceModeTabs, type InvoiceMode } from '../components/invoice-mode-tabs'
+import { InvoiceTaskDetail, InvoiceTaskListPanel } from '../components/invoice-tasks'
 import { PurchaseInvoiceDetail } from '../components/purchase-invoice-detail'
 import { formatInvoiceDate, invoiceLabelText } from '../invoice-label'
 
@@ -38,13 +39,20 @@ interface Props {
 export function FinancePurchaseInvoicesView({ itemId, onSelectTab }: Props) {
   const { t: translate } = useTranslation('financePurchases')
   const [mode, setMode] = useState<InvoiceMode>('queue')
+  const taskListRoute = itemId === 'tasks'
+  const taskId = itemId?.startsWith('task:') ? itemId.slice(5) : undefined
+  const showTabs = !itemId || taskListRoute
+  const activeMode = taskListRoute ? 'tasks' : mode
   // Counts on the switch: the signing queue and the periods still missing an invoice (same list operations, one row).
   const awaiting = usePurchaseInvoiceList(
     { page: 1, pageSize: 1, state: PurchaseInvoiceListState.SUBMITTED },
-    { query: { enabled: !itemId } }
+    { query: { enabled: showTabs } }
   )
-  const missing = usePurchaseInvoiceMissingPeriodList({ page: 1, pageSize: 1 }, { query: { enabled: !itemId } })
-  if (itemId)
+  const missing = usePurchaseInvoiceMissingPeriodList({ page: 1, pageSize: 1 }, { query: { enabled: showTabs } })
+  if (taskId) {
+    return <InvoiceTaskDetail id={taskId} onBack={() => onSelectTab?.('purchase-invoices', { id: 'tasks' })} />
+  }
+  if (itemId && !taskListRoute)
     return (
       <PurchaseInvoiceDetail
         id={itemId}
@@ -57,14 +65,23 @@ export function FinancePurchaseInvoicesView({ itemId, onSelectTab }: Props) {
   return (
     <FinancePage title={translate('invoice.title')} description={translate('invoice.description')}>
       <InvoiceModeTabs
-        mode={mode}
-        onChange={setMode}
+        mode={activeMode}
+        onChange={(next) => {
+          setMode(next)
+          if (taskListRoute && next !== 'tasks') onSelectTab?.('purchase-invoices')
+        }}
         counts={{
           queue: !awaiting.isError ? awaiting.data?.data?.pagination.totalItems : undefined,
           missing: !missing.isError ? missing.data?.data?.pagination.totalItems : undefined
         }}
       />
-      {mode === 'queue' ? <InvoiceQueue onSelectTab={onSelectTab} /> : <MissingPeriods />}
+      {activeMode === 'queue' && <InvoiceQueue onSelectTab={onSelectTab} />}
+      {activeMode === 'missing' && <MissingPeriods />}
+      {activeMode === 'tasks' && (
+        <InvoiceTaskListPanel
+          onOpenTask={onSelectTab ? (id) => onSelectTab('purchase-invoices', { id: `task:${id}` }) : undefined}
+        />
+      )}
     </FinancePage>
   )
 }
@@ -227,7 +244,7 @@ function InvoiceQueue({ onSelectTab }: Pick<Props, 'onSelectTab'>) {
                         ))}
                       </span>
                     ) : (
-                      translate('none')
+                      translate('invoice.noWarnings')
                     )
                 },
                 {

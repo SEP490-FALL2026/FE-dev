@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next'
 import type { budgetCheckGet } from '~/shared/api/generated/operations/budget-checks/budget-check-get'
 import type { budgetCheckYearList } from '~/shared/api/generated/operations/budget-checks/budget-check-year-list'
 import { RequestReserveDraw } from '~/entities/request/components/request-reserve-draw'
-import { ApprovalsTable } from '../../shared/components/approvals-table'
 import { ApprovalsSection, ApprovalsStat, ApprovalsStatus } from '../../shared/components/approvals-ui'
 import { useDashboardFormat } from '../../../dashboard-ui'
 import { formatMoney } from '../../shared/approvals-money'
@@ -41,31 +40,25 @@ export function SpendBudgetPanel({ check, years }: { check: BudgetCheck; years: 
           ))}
         </ul>
       )}
-      <ApprovalsTable
-        items={years}
-        rowKey={(year) => String(year.year)}
-        columns={[
-          { key: 'year', label: translate('year'), numeric: true, align: 'center', render: (year) => year.year },
-          { key: 'cost', label: translate('cost'), numeric: true, render: (year) => money(year.cost) },
-          { key: 'base', label: translate('baseAmount'), numeric: true, render: (year) => money(year.base) },
-          { key: 'reserve', label: translate('reserveAmount'), numeric: true, render: (year) => money(year.reserve) },
-          { key: 'held', label: translate('held'), numeric: true, render: (year) => money(year.held) },
-          { key: 'spent', label: translate('spent'), numeric: true, render: (year) => money(year.spent) },
-          {
-            key: 'remainingBase',
-            label: translate('remainingBase'),
-            numeric: true,
-            render: (year) => money(year.remainingBase)
-          },
-          {
-            key: 'remainingWithReserve',
-            label: translate('remainingWithReserve'),
-            numeric: true,
-            render: (year) => money(year.remainingWithReserve)
-          },
-          { key: 'code', label: translate('check'), render: (year) => <ApprovalsStatus value={year.code} /> }
-        ]}
-      />
+      {years.map((year) => (
+        <section key={year.year} className='overflow-hidden rounded-lg border border-border/70 bg-surface'>
+          <div className='flex flex-wrap items-center justify-between gap-2 border-b border-border/70 px-4 py-3'>
+            <h3 className='text-sm font-semibold'>
+              {translate('year')} {year.year}
+            </h3>
+          </div>
+          <dl className='grid gap-px bg-border/70 sm:grid-cols-2 xl:grid-cols-4'>
+            <ApprovalsStat label={translate('cost')} value={money(year.cost)} />
+            <ApprovalsStat label={translate('baseAmount')} value={money(year.base)} />
+            <ApprovalsStat label={translate('reserveAmount')} value={money(year.reserve)} />
+            <ApprovalsStat label={translate('held')} value={money(year.held)} />
+            <ApprovalsStat label={translate('spent')} value={money(year.spent)} />
+            <ApprovalsStat label={translate('remainingBase')} value={money(year.remainingBase)} />
+            <ApprovalsStat label={translate('remainingWithReserve')} value={money(year.remainingWithReserve)} />
+            <ApprovalsStat label={translate('check')} value={<ApprovalsStatus value={year.code} />} />
+          </dl>
+        </section>
+      ))}
     </ApprovalsSection>
   )
 }

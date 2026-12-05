@@ -178,6 +178,7 @@ export interface CompanyBudgetFigures {
   sharedPoolOverReserve: boolean | null
   seatMonthsWithoutCostCenter: Money
   companySpent: Money
+  spendTimingDifference: Money
 }
 
 /** Company-level lines of the year: the two control figures, the shared pool and the seat-months nobody bears yet. */
@@ -210,10 +211,20 @@ export function CompanyBudgetLines({ company }: { company: CompanyBudgetFigures 
       value: money(company.companySpent)
     }
   ]
+  if (company.spendTimingDifference) {
+    rows.push({
+      key: 'spendTimingDifference',
+      label: translate('company.spendTimingDifference'),
+      hint: translate('company.spendTimingDifferenceHint'),
+      value: money(company.spendTimingDifference)
+    })
+  }
   return (
     <section aria-label={translate('company.title')} className='@container space-y-3'>
       <h2 className='section-accent text-base font-semibold'>{translate('company.title')}</h2>
-      <dl className='grid grid-cols-1 gap-3 @min-[26rem]:grid-cols-2 @min-[40rem]:grid-cols-3 @min-[68rem]:grid-cols-5'>
+      <dl
+        className={`grid grid-cols-1 gap-3 @min-[26rem]:grid-cols-2 @min-[40rem]:grid-cols-3 ${company.spendTimingDifference ? '' : '@min-[68rem]:grid-cols-5'}`}
+      >
         {rows.map((row) => (
           <div
             key={row.key}

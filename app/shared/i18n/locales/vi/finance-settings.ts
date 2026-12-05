@@ -50,6 +50,8 @@ export const financeSettings = {
     noCostCenterHint: 'Chi phí theo suất của các phòng chưa có trung tâm chi phí.',
     companySpent: 'Thực chi cả công ty',
     companySpentHint: 'Gồm hóa đơn kho dùng chung.',
+    spendTimingDifference: 'Chênh lệch do thời điểm ghi chi',
+    spendTimingDifferenceHint: 'Thực chi cả công ty trừ chi phí đã ghi cho các phòng và kho dùng chung.',
     overReserve: 'Chi phí chưa phân bổ của kho dùng chung đã vượt mức dự phòng.'
   },
   charts: {

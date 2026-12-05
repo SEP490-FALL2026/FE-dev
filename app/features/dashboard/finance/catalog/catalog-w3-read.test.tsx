@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import axios from 'axios'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { customAxios } from '~/shared/api/mutator/custom-axios'
 import { setAppLanguage } from '~/shared/i18n/i18n'
@@ -199,7 +200,9 @@ it('requests KPI-4 by calendar month and shows the server totals and per-line am
   expect((await screen.findAllByText(/1,234\.50/)).length).toBeGreaterThan(0)
   fireEvent.change(screen.getByLabelText('Month'), { target: { value: '2027-02' } })
   await waitFor(() =>
-    expect(request.mock.calls.some(([config]) => config.params?.months?.[0] === '2027-02-01')).toBe(true)
+    expect(
+      request.mock.calls.map(([config, options]) => axios.getUri(axios.mergeConfig(config, options ?? {})))
+    ).toEqual(expect.arrayContaining([expect.stringMatching(/\?months=2027-02-01$/)]))
   )
   expect((await screen.findAllByText('Design Pro')).length).toBeGreaterThan(0)
 })

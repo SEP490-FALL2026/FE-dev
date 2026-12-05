@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { AdminFormDialog } from '~/shared/ui/form-dialog'
 import { useMeGet } from '~/shared/api/generated/operations/me/me-get'
 import type { SpendDecisionBodyDto } from '~/shared/api/generated/model/spend-approvals/spendDecisionBodyDto'
 import type { SpendDecisionBodyDtoConfirmationsItem } from '~/shared/api/generated/model/spend-approvals/spendDecisionBodyDtoConfirmationsItem'
@@ -70,6 +71,7 @@ export function SpendDecisionForm({
   const retryMessage = retrySeconds > 0 ? translateChecklist('retryAfter', { seconds: retrySeconds }) : undefined
   const checklist = useDecisionChecklist(DECISION_STEP.SPEND)
   const [declining, setDeclining] = useState<'REJECT' | 'RETURN' | null>(null)
+  const [confirmingApproval, setConfirmingApproval] = useState(false)
   const [crossCheck, setCrossCheck] = useState<CrossCheckState | null>(null)
   const [groupAnalysisId, setGroupAnalysisId] = useState<string | null>(null)
   const [confirmed, setConfirmed] = useState(false)
@@ -156,12 +158,14 @@ export function SpendDecisionForm({
         },
         onSuccess: () => {
           setDeclining(null)
+          setConfirmingApproval(false)
           setCrossCheck(null)
         },
         onError: (error) => {
           const mismatches = readSpendCrossCheck(error)
           if (mismatches) {
             setDeclining(null)
+            setConfirmingApproval(false)
             setCrossCheck({ kind: 'single', decision, reason, items: mismatches })
             return
           }
@@ -364,7 +368,7 @@ export function SpendDecisionForm({
                 type='button'
                 disabled={!canApprove || mutations.isPending}
                 pending={pendingDecision === SPEND_DECISION.APPROVE}
-                onClick={() => submitSingle(SPEND_DECISION.APPROVE)}
+                onClick={() => setConfirmingApproval(true)}
               >
                 {translate('approve')}
               </ApprovalsButton>
@@ -377,6 +381,21 @@ export function SpendDecisionForm({
           </p>
         )}
       </form>
+      {confirmingApproval && (
+        <AdminFormDialog
+          title={translate('approveConfirmTitle')}
+          pending={mutations.single.isPending}
+          submitLabel={translate('approveConfirmAction')}
+          submitDisabled={!canApprove || retrySeconds > 0}
+          onClose={() => setConfirmingApproval(false)}
+          onSubmit={(event) => {
+            event.preventDefault()
+            submitSingle(SPEND_DECISION.APPROVE)
+          }}
+        >
+          <p className='text-sm leading-relaxed text-muted-foreground'>{translate('approveConfirmQuestion')}</p>
+        </AdminFormDialog>
+      )}
       {declining && (
         <DecisionDeclineDialog
           title={translate(declining === 'REJECT' ? 'declineRejectTitle' : 'declineReturnTitle')}

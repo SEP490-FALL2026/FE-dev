@@ -84,6 +84,8 @@ export const financeRequests = {
     overBy: 'Phần vượt',
     notOver: 'Không vượt',
     nextYear: 'Năm {{year}}: còn {{remaining}}, sau yêu cầu này còn {{after}}.',
+    nextYearNoBudget: 'Năm {{year}}: chưa có ngân sách được ban hành nên chưa tính được số tiền còn lại.',
+    nextYearUnavailable: 'chưa có số liệu',
     year: 'Năm',
     cost: 'Chi phí',
     effectiveBudget: 'Ngân sách hiệu lực',

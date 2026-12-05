@@ -22,6 +22,12 @@ export function PurchaseInvoiceReconciliation({ id }: { id: string }) {
     if (typeof value === 'number') return new Intl.NumberFormat(i18n.language).format(value)
     return value
   }
+  const approvedText = ({ field, approved }: InvoiceReconciliationResponseDtoDataReconciliationRowsItem) => {
+    if (approved !== null) return valueText(approved)
+    return field === 'quantity' || field === 'unitPriceOriginal' || field === 'net'
+      ? translate('reconciliation.noComparisonValue')
+      : translate('reconciliation.notApplicable')
+  }
 
   return (
     <FinanceSection
@@ -59,7 +65,7 @@ export function PurchaseInvoiceReconciliation({ id }: { id: string }) {
                         <div className='flex items-start justify-between gap-3'>
                           <dt className='text-muted-foreground'>{translate('reconciliation.approved')}</dt>
                           <dd className='min-w-0 text-right tabular-nums [overflow-wrap:anywhere]'>
-                            {valueText(row.approved)}
+                            {approvedText(row)}
                           </dd>
                         </div>
                         {showFile && (
@@ -113,7 +119,7 @@ export function PurchaseInvoiceReconciliation({ id }: { id: string }) {
                               </span>
                             )}
                           </td>
-                          <td className='px-4 py-3 text-right tabular-nums'>{valueText(row.approved)}</td>
+                          <td className='px-4 py-3 text-right tabular-nums'>{approvedText(row)}</td>
                           {showFile && (
                             <td className='px-4 py-3 text-right tabular-nums'>
                               {valueText(row.file)}

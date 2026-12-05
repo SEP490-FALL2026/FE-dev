@@ -57,6 +57,7 @@ export const finance = {
   overBudgetWarning: '{{count}} departments over budget',
   spendBatchAllDepartments: 'All departments',
   leftBatch: 'Left the batch',
+  didNotLeaveBatch: 'Did not leave the batch',
   openRequest: 'Open Request',
   outcomes: {
     SENT_TO_APPROVER: 'Sent to the spending approver',

@@ -182,12 +182,20 @@ export function SpendRequestFacts({ approval, isGroup }: { approval: SpendApprov
           </ApprovalsStatGrid>
           {termCost.nextYear && (
             <p className='text-xs text-muted-foreground'>
-              {translate('termNextYearFrom', {
-                date: formatDate(termCost.nextYear.from),
-                count: termCost.nextYear.months ?? 12
-              })}
+              {termCost.nextYear.months === null
+                ? translate('termNextYearStartDate', { date: formatDate(termCost.nextYear.from) })
+                : translate('termNextYearFrom', {
+                    date: formatDate(termCost.nextYear.from),
+                    count: termCost.nextYear.months
+                  })}
             </p>
           )}
+          {termCost.months !== null &&
+            termCost.currentYear.months !== null &&
+            termCost.nextYear?.months != null &&
+            termCost.currentYear.months + termCost.nextYear.months !== termCost.months && (
+              <p className='text-xs text-muted-foreground'>{translate('termBillingMonthsHint')}</p>
+            )}
           {termCost.termCutAt && (
             <p role='status' className={`${noticeClass} border-warning/30 bg-warning/10 text-warning-ink`}>
               {translate('termCutAt', { date: formatDate(termCost.termCutAt) })}

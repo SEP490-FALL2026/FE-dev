@@ -29,7 +29,7 @@ export function CatalogMissedAdjustment({
   const query = useSubscriptionRenewalMissedAdjustmentKpiGet(
     subscriptionId,
     { months: validMonth ? [`${month}-01`] : [] },
-    { query: { enabled: validMonth } }
+    { query: { enabled: validMonth }, request: { paramsSerializer: { indexes: null } } }
   )
   const kpi = query.data?.data?.kpi
   return (

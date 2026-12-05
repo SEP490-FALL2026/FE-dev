@@ -72,11 +72,17 @@ export function RequestBudgetCheck({ requestId }: { requestId: string }) {
             )}
             {check.nextYearBudget && (
               <p role='status' className={check.nextYearBudget.warning ? 'text-sm text-warning-ink' : 'text-sm'}>
-                {translate('check.nextYear', {
-                  year: check.nextYearBudget.year,
-                  remaining: money(check.nextYearBudget.remaining),
-                  after: money(check.nextYearBudget.remainingAfter)
-                })}
+                {check.nextYearBudget.approved === null
+                  ? translate('check.nextYearNoBudget', { year: check.nextYearBudget.year })
+                  : translate('check.nextYear', {
+                      year: check.nextYearBudget.year,
+                      remaining: check.nextYearBudget.remaining
+                        ? money(check.nextYearBudget.remaining)
+                        : translate('check.nextYearUnavailable'),
+                      after: check.nextYearBudget.remainingAfter
+                        ? money(check.nextYearBudget.remainingAfter)
+                        : translate('check.nextYearUnavailable')
+                    })}
               </p>
             )}
           </div>

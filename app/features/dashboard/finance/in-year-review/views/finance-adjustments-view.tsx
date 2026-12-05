@@ -1,11 +1,15 @@
 import { CalendarClock } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   BudgetAdjustmentListState,
   type AdjustmentListResponseDtoDataItemsItem
 } from '~/shared/api/generated/model/budget-adjustments'
-import { useBudgetAdjustmentList } from '~/shared/api/generated/operations/budget-adjustments'
+import {
+  budgetAdjustmentList,
+  getBudgetAdjustmentListQueryKey
+} from '~/shared/api/generated/operations/budget-adjustments'
 import { useBudgetCycleGet } from '~/shared/api/generated/operations/budget-cycles'
 import {
   FinanceButton,
@@ -47,17 +51,38 @@ export function FinanceAdjustmentsView({
   const [creating, setCreating] = useState(false)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const viewingRequests = itemId === 'requests'
-  const query = useBudgetAdjustmentList(
-    {
+  const filters = {
+    ...(validYear(year) ? { year: Number(year) } : {}),
+    ...(state ? { state } : {}),
+    ...(costCenterId ? { costCenterId } : {})
+  }
+  const query = useQuery({
+    queryKey: [...getBudgetAdjustmentListQueryKey(), 'transfers', filters],
+    enabled: !viewingRequests,
+    queryFn: async ({ signal }) => {
+      const transfers: AdjustmentListResponseDtoDataItemsItem[] = []
+      let nextPage = 1
+      let totalPages = 1
+      while (nextPage <= totalPages) {
+        const response = await budgetAdjustmentList({ ...filters, page: nextPage, pageSize: 100 }, undefined, signal)
+        if (!response.data) throw new Error('Missing adjustment list')
+        transfers.push(...response.data.items.filter((item) => item.kind === 'TRANSFER'))
+        totalPages = response.data.pagination.totalPages
+        nextPage += 1
+      }
+      return transfers
+    }
+  })
+  const allTransfers = query.data ?? []
+  const result = query.data && {
+    items: allTransfers.slice((page - 1) * pageSize, page * pageSize),
+    pagination: {
       page,
       pageSize,
-      ...(validYear(year) ? { year: Number(year) } : {}),
-      ...(state ? { state } : {}),
-      ...(costCenterId ? { costCenterId } : {})
-    },
-    { query: { enabled: !viewingRequests } }
-  )
-  const result = query.data?.data
+      totalItems: allTransfers.length,
+      totalPages: Math.ceil(allTransfers.length / pageSize)
+    }
+  }
   const selected = result?.items.find((adjustment) => adjustment.id === selectedId)
   // An adjustment is only taken once the cycle of the year is locked (after the submission deadline).
   const cycleYear = validYear(year) ? Number(year) : new Date().getFullYear()
@@ -130,7 +155,7 @@ export function FinanceAdjustmentsView({
                 />
               </FinanceField>
             </div>
-            <div className='sm:w-48'>
+            <div className='sm:w-64'>
               <FinanceField label={translate('state')}>
                 <FinanceSelect
                   value={state}

@@ -57,6 +57,7 @@ export const finance = {
   overBudgetWarning: '{{count}} phòng ban vượt ngân sách',
   spendBatchAllDepartments: 'Tất cả phòng',
   leftBatch: 'Đã rời đợt',
+  didNotLeaveBatch: 'Không rời đợt',
   openRequest: 'Mở yêu cầu',
   outcomes: {
     SENT_TO_APPROVER: 'Đã gửi Người duyệt chi',

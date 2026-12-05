@@ -9,6 +9,8 @@ export const financePurchases = {
     approved: 'Approved / committed',
     file: 'From PDF',
     unavailable: 'Not available',
+    noComparisonValue: 'No comparison value',
+    notApplicable: 'Not applicable',
     mismatch: 'Differs from approved',
     fileMismatch: 'Differs from IT entry',
     empty: 'No comparison is available.',
@@ -84,15 +86,38 @@ export const financePurchases = {
     oopRevokeEvidenceMissing: 'Revoking needs confirmation that the renewal or payment was cancelled, plus a document.',
     oopSpendRecorded: 'The case already has spend recorded, so it cannot be closed as a false alarm.',
     oopAmountInvalid: 'Enter an amount from 1 to 1,000,000,000,000 VND.',
+    oopOwnDiscrepancy: 'You cannot resolve your own discrepancy case.',
     generic: 'The action failed. The data has been reloaded.'
   },
+  tasks: {
+    detail: 'Invoice task details',
+    back: 'Back to invoice tasks',
+    empty: 'No invoice tasks match these filters.',
+    subject: 'Software',
+    plan: 'Plan',
+    source: 'Invoice type',
+    sources: { SUBSCRIPTION: 'Subscription period', REQUEST: 'Request period', LICENSE_LOT: 'License lot' },
+    states: { OPEN: 'Awaiting submission', DONE: 'Closed' },
+    deadline: 'Deadline',
+    overdue: 'Overdue',
+    notOverdue: 'Not overdue or closed',
+    paymentDate: 'Payment or purchase date',
+    assignee: 'Responsible IT admin',
+    unassigned: 'Unassigned',
+    createdAt: 'Opened at',
+    closedAt: 'Closed at',
+    closedReason: 'Closing reason',
+    closedReasons: { INVOICED: 'Invoice submitted', ENDED: 'Period no longer payable' }
+  },
   invoice: {
+    noWarnings: 'No warnings',
     poolExpected: 'Expected shared-pool amount',
     poolVariance: 'Shared-pool invoice variance',
     title: 'Purchase invoices',
     description: 'Sign the invoices IT Admin submitted to release the money, or return them with a reason.',
     queue: 'Invoices',
     missing: 'Periods without an invoice',
+    tasks: 'Invoice tasks',
     state: 'State',
     label: 'Kind',
     vendorInvoiceNumber: 'Invoice number',
@@ -128,7 +153,7 @@ export const financePurchases = {
     flagNames: {
       NO_EXPECTED_AMOUNT: 'No expected amount',
       OVER_APPROVED: 'Over what was approved',
-      OUTSIDE_TERM: 'Outside the approved term'
+      OUTSIDE_TERM: 'Outside the applicable term'
     },
     sources: { COMPANY_CARD: 'Company card', IT_ADVANCE: 'IT advance' },
     missingTitle: 'Periods without an invoice',
@@ -187,12 +212,13 @@ export const financePurchases = {
       NO_EXPECTED_AMOUNT: 'No price basis is available. Check the documents before signing.',
       OVER_APPROVED:
         'The amount is above what is left of the commitment or of the seats bought. The flag is for checking only; it does not block signing.',
-      OUTSIDE_TERM: 'The month of the period is outside the approved term. Finance usually returns this invoice.'
+      OUTSIDE_TERM: 'The service month falls outside the request or subscription term. Check the period before signing.'
     },
     sharedPool: 'Shared pool',
     linkKinds: { LICENSE_LOT: 'License lot', REQUEST: 'Request', SUBSCRIPTION: 'Subscription' }
   },
   discrepancy: {
+    noOutcome: 'No outcome yet',
     title: 'Invoice discrepancies',
     description: 'Cases opened when a signed invoice differs from the approved count or price. Close each case once.',
     state: 'State',

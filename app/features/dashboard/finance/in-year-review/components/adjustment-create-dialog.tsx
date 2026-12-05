@@ -157,7 +157,7 @@ export function AdjustmentCreateDialog({
           onChange={(event) => setYear(event.target.value)}
         />
       </FinanceField>
-      <div className='grid gap-3 sm:grid-cols-2'>
+      <div className='grid min-w-0 gap-4'>
         <FinanceField label={translate('adjustments.from')} required>
           {request?.direction === 'GIVE' ? (
             <p className='rounded-md bg-surface-subtle p-2.5'>{from.name}</p>

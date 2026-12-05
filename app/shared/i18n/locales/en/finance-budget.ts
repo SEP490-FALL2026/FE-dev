@@ -136,6 +136,13 @@ export const financeBudget = {
     draftHint: 'Draft: heads are not notified yet. Open the cycle so departments can submit proposals.',
     lockedHint: 'The cycle locked after the submission deadline: it can no longer be edited.',
     unallocated: 'Unallocated',
+    unallocatedForEntry: 'Unallocated budget',
+    proposalsEntryHint: 'Total of departments’ proposals under review, not the remaining budget.',
+    unallocatedEntryHint:
+      'For reference after deducting the shared pool reserve and department budgets sent for approval or approved. Drafts, including the amount being entered, are not deducted.',
+    unallocatedUnavailable: 'Unable to load the amount',
+    unallocatedLoading: 'Loading...',
+    unallocatedRetry: 'Try again',
     overByWarning:
       'The versions exceed the amount available to departments by {{amount}}. Lower this department or another.',
     versionsAdjustmentNote: 'The versions total includes {{amount}} from approved budget adjustments.',

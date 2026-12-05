@@ -4,9 +4,11 @@ import { useTranslation } from 'react-i18next'
 import {
   getPurchaseInvoiceGetQueryKey,
   getPurchaseInvoiceListQueryKey,
+  getPurchaseInvoiceMissingPeriodListQueryKey,
   usePurchaseInvoiceGet,
   usePurchaseInvoiceReturn
 } from '~/shared/api/generated/operations/purchase-invoices'
+import { getInvoiceTaskListQueryKey } from '~/shared/api/generated/operations/invoice-tasks'
 import { useCostCenterList } from '~/shared/api/generated/operations/cost-centers'
 import { AdminFormDialog } from '~/shared/ui/form-dialog'
 import {
@@ -340,7 +342,15 @@ function Row({ label, value }: { label: string; value: ReactNode }) {
 function ReturnDialog({ id, number, onClose }: { id: string; number: string; onClose: () => void }) {
   const { t: translate } = useTranslation('financePurchases')
   const [reason, setReason] = useState('')
-  const feedback = usePurchasesFeedback([getPurchaseInvoiceGetQueryKey(id), getPurchaseInvoiceListQueryKey()], onClose)
+  const feedback = usePurchasesFeedback(
+    [
+      getPurchaseInvoiceGetQueryKey(id),
+      getPurchaseInvoiceListQueryKey(),
+      getPurchaseInvoiceMissingPeriodListQueryKey(),
+      getInvoiceTaskListQueryKey()
+    ],
+    onClose
+  )
   const returned = usePurchaseInvoiceReturn({ mutation: feedback })
   const valid = Boolean(reason.trim())
   const submit = (event: FormEvent<HTMLFormElement>) => {

@@ -64,7 +64,7 @@ export function CycleCreateDialog({ onClose, onCreated }: { onClose: () => void;
       onClose={onClose}
       onSubmit={submit}
     >
-      <div className='sm:w-[calc(50%-0.375rem)]'>
+      <div>
         <FinanceField
           label={translate('fields.year')}
           required
@@ -86,6 +86,7 @@ export function CycleCreateDialog({ onClose, onCreated }: { onClose: () => void;
       <div className='grid gap-3 sm:grid-cols-2'>
         <FinanceField
           label={translate('budgetCycle.annualCeiling')}
+          hint={translate('budgetCycle.ceilingHint')}
           required
           error={ceiling && !ceilingValid ? translate('fieldInvalid') : null}
         >
@@ -100,6 +101,7 @@ export function CycleCreateDialog({ onClose, onCreated }: { onClose: () => void;
         </FinanceField>
         <FinanceField
           label={translate('budgetCycle.sharedPoolReserve')}
+          hint={translate('budgetCycle.sharedPoolHint')}
           required
           error={
             reserve && !reserveValid
@@ -118,9 +120,8 @@ export function CycleCreateDialog({ onClose, onCreated }: { onClose: () => void;
             onValueChange={setReserve}
           />
         </FinanceField>
-        <p className='text-xs text-muted-foreground [text-wrap:pretty] sm:col-span-2'>
-          {translate('budgetCycle.ceilingHint')} {translate('budgetCycle.sharedPoolHint')}
-        </p>
+      </div>
+      <div className='grid gap-3 sm:grid-cols-2'>
         <FinanceField label={translate('budgetCycle.submissionDeadline')} required>
           <input
             type='date'

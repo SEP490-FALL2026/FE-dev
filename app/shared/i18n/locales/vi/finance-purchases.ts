@@ -13,6 +13,8 @@ export const financePurchases: Translation<typeof english> = {
     approved: 'Được duyệt / cam kết',
     file: 'Trên tệp PDF',
     unavailable: 'Chưa có dữ liệu',
+    noComparisonValue: 'Không có số đối chiếu',
+    notApplicable: 'Không áp dụng',
     mismatch: 'Lệch so với số được duyệt',
     fileMismatch: 'Lệch so với IT nhập',
     empty: 'Chưa có phiếu đối chiếu.',
@@ -86,15 +88,38 @@ export const financePurchases: Translation<typeof english> = {
     oopRevokeEvidenceMissing: 'Thu hồi cần xác nhận đã hủy gia hạn/thanh toán và đính kèm chứng từ.',
     oopSpendRecorded: 'Ca đã có khoản chi được ghi nhận nên không thể đóng là báo động giả.',
     oopAmountInvalid: 'Nhập số tiền từ 1 đến 1.000.000.000.000 VND.',
+    oopOwnDiscrepancy: 'Bạn không thể tự xử lý hồ sơ sai lệch của mình.',
     generic: 'Thao tác không thành công. Dữ liệu đã được tải lại.'
   },
+  tasks: {
+    detail: 'Chi tiết việc nộp hóa đơn',
+    back: 'Về danh sách việc nộp hóa đơn',
+    empty: 'Không có việc nộp hóa đơn theo bộ lọc này.',
+    subject: 'Phần mềm',
+    plan: 'Gói dịch vụ',
+    source: 'Loại hóa đơn',
+    sources: { SUBSCRIPTION: 'Kỳ thuê bao', REQUEST: 'Kỳ của yêu cầu', LICENSE_LOT: 'Lô bản quyền' },
+    states: { OPEN: 'Chờ nộp', DONE: 'Đã đóng' },
+    deadline: 'Hạn nộp',
+    overdue: 'Quá hạn',
+    notOverdue: 'Chưa quá hạn hoặc đã đóng',
+    paymentDate: 'Ngày thanh toán hoặc mua',
+    assignee: 'IT phụ trách',
+    unassigned: 'Chưa có người phụ trách',
+    createdAt: 'Thời điểm mở việc',
+    closedAt: 'Thời điểm đóng',
+    closedReason: 'Lý do đóng',
+    closedReasons: { INVOICED: 'Kỳ đã có hóa đơn', ENDED: 'Kỳ không còn phải thanh toán' }
+  },
   invoice: {
+    noWarnings: 'Không có cảnh báo',
     poolExpected: 'Số tiền dự kiến của kho dùng chung',
     poolVariance: 'Chênh lệch hóa đơn kho',
     title: 'Hóa đơn mua phần mềm',
     description: 'Xem hóa đơn do quản trị viên IT nộp để ký xác nhận hoặc trả lại kèm lý do.',
     queue: 'Hóa đơn',
     missing: 'Kỳ chưa có hóa đơn',
+    tasks: 'Việc nộp hóa đơn',
     state: 'Trạng thái',
     label: 'Loại',
     vendorInvoiceNumber: 'Số hóa đơn',
@@ -130,7 +155,7 @@ export const financePurchases: Translation<typeof english> = {
     flagNames: {
       NO_EXPECTED_AMOUNT: 'Chưa có số tiền dự kiến để đối chiếu',
       OVER_APPROVED: 'Vượt số đã duyệt',
-      OUTSIDE_TERM: 'Ngoài thời hạn đã duyệt'
+      OUTSIDE_TERM: 'Ngoài thời hạn áp dụng'
     },
     sources: { COMPANY_CARD: 'Thẻ công ty', IT_ADVANCE: 'IT ứng trước' },
     missingTitle: 'Kỳ chưa có hóa đơn',
@@ -188,12 +213,13 @@ export const financePurchases: Translation<typeof english> = {
       NO_EXPECTED_AMOUNT: 'Chưa có số tiền dự kiến để đối chiếu',
       OVER_APPROVED:
         'Số tiền lớn hơn phần còn lại của khoản cam kết hoặc số suất đã mua. Cờ chỉ để đối chiếu, không chặn ký.',
-      OUTSIDE_TERM: 'Tháng của kỳ nằm ngoài thời hạn đã duyệt. Thường nên trả lại hóa đơn này.'
+      OUTSIDE_TERM: 'Tháng dịch vụ nằm ngoài thời hạn của yêu cầu hoặc thuê bao. Hãy kiểm tra lại kỳ trước khi ký.'
     },
     sharedPool: 'Kho dùng chung',
     linkKinds: { LICENSE_LOT: 'Lô bản quyền', REQUEST: 'Yêu cầu', SUBSCRIPTION: 'Thuê bao' }
   },
   discrepancy: {
+    noOutcome: 'Chưa có kết quả',
     title: 'Sai lệch hóa đơn',
     description: 'Hồ sơ mở khi hóa đơn đã ký lệch số lượng hoặc đơn giá đã duyệt. Mỗi hồ sơ đóng một lần.',
     state: 'Trạng thái',

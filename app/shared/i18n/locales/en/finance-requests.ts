@@ -84,6 +84,8 @@ export const financeRequests = {
     overBy: 'Over by',
     notOver: 'Not over',
     nextYear: 'Next year {{year}}: {{remaining}} left, {{after}} after this Request.',
+    nextYearNoBudget: 'The {{year}} budget has not been issued, so the remaining amount cannot be calculated yet.',
+    nextYearUnavailable: 'figures unavailable',
     year: 'Year',
     cost: 'Cost',
     effectiveBudget: 'Effective budget',

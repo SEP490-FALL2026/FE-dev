@@ -50,6 +50,8 @@ export const financeSettings = {
     noCostCenterHint: 'Seat-months of departments with no Cost Center.',
     companySpent: 'Company spend',
     companySpentHint: 'Includes shared-pool invoices.',
+    spendTimingDifference: 'Spend timing difference',
+    spendTimingDifferenceHint: 'Company spend less costs recorded for departments and the shared pool.',
     overReserve: 'The shared-pool line is over the shared-pool reserve. This only warns.'
   },
   charts: {

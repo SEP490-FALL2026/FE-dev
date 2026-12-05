@@ -35,6 +35,25 @@ describe('BudgetVersionForm validation', () => {
     expect(onSubmit).toHaveBeenCalledWith({ base: { amount: '1000' } })
   })
 
+  it('groups the reserve amount while submitting its unformatted value', async () => {
+    await setAppLanguage('vi', false)
+    const onSubmit = vi.fn()
+    renderBudget(
+      <BudgetVersionForm
+        initial={initial}
+        currency='VND'
+        pending={false}
+        onClose={() => undefined}
+        onSubmit={onSubmit}
+      />
+    )
+    const input = screen.getByLabelText(/^Ngân sách dự phòng/)
+    fireEvent.change(input, { target: { value: '10000000' } })
+    expect(input).toHaveValue('10.000.000')
+    fireEvent.click(screen.getAllByRole('button', { name: /Lưu/ }).at(-1) as HTMLElement)
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ reserve: { amount: '10000000' } }))
+  })
+
   it('lets Finance clear an existing reserve and note without sending a percentage', () => {
     const onSubmit = vi.fn()
     renderBudget(

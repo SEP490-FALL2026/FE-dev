@@ -136,6 +136,13 @@ export const financeBudget = {
     draftHint: 'Bản nháp: trưởng phòng chưa nhận thông báo. Mở kỳ để các phòng nộp đề xuất.',
     lockedHint: 'Kỳ tự khóa khi hết hạn nộp đề xuất. Bạn không thể sửa thông tin kỳ đã khóa.',
     unallocated: 'Chưa phân bổ',
+    unallocatedForEntry: 'Ngân sách chưa phân bổ',
+    proposalsEntryHint: 'Tổng đề xuất đang được xem xét của các phòng, không phải số tiền còn lại.',
+    unallocatedEntryHint:
+      'Số tham khảo sau khi trừ dự phòng kho và ngân sách các phòng đã gửi duyệt hoặc phê duyệt. Chưa trừ các bản nháp, kể cả số tiền đang nhập.',
+    unallocatedUnavailable: 'Không tải được số tiền',
+    unallocatedLoading: 'Đang tải...',
+    unallocatedRetry: 'Thử lại',
     overByWarning:
       'Tổng ngân sách các phiên bản vượt phần dành cho các phòng {{amount}}. Hãy giảm ngân sách của một hoặc nhiều phòng.',
     versionsAdjustmentNote: 'Tổng phiên bản đã gồm {{amount}} do điều chỉnh ngân sách đã duyệt.',
@@ -151,7 +158,7 @@ export const financeBudget = {
     detailTitle: 'Kỳ lập ngân sách {{year}}',
     annualCeiling: 'Trần ngân sách phần mềm năm',
     ceilingHint: 'Số do ban lãnh đạo giao, nhập bằng VND.',
-    sharedPoolReserve: 'Dự phòng kho dùng chung',
+    sharedPoolReserve: 'Dự phòng kho chung',
     sharedPoolHint: 'Mức dùng để theo dõi chi phí phần mềm dùng chung của công ty, tách khỏi ngân sách từng phòng.',
     submissionDeadline: 'Hạn nộp đề xuất',
     decisionDeadline: 'Hạn duyệt',
@@ -160,7 +167,7 @@ export const financeBudget = {
     editSubmit: 'Lưu thay đổi',
     ceilingReason: 'Lý do đổi số tiền',
     ceilingReasonHint: 'Kỳ đang mở: dời hạn nộp, đổi Trần năm hoặc Dự phòng kho đều bắt buộc có lý do.',
-    reserveOverCeiling: 'Dự phòng kho dùng chung không được vượt trần ngân sách năm.',
+    reserveOverCeiling: 'Dự phòng kho chung không được vượt trần ngân sách năm.',
     deadlinePast: 'Kỳ đang mở. Hãy chọn hạn nộp từ hôm nay trở đi.',
     openedAt: 'Mở lúc {{time}}',
     openConfirm: 'Mở kỳ cho năm {{year}}? Trưởng phòng của mọi phòng sẽ nhận thông báo và bắt đầu nộp đề xuất.',
@@ -272,7 +279,7 @@ export const financeBudget = {
   returnHint: 'Trưởng phòng sẽ thấy lý do này khi chỉnh sửa đề xuất.',
   screen: {
     cyclesDescription:
-      'Mỗi năm tài chính có một kỳ: đặt Trần năm, Dự phòng kho dùng chung và hai hạn, rồi mở cho trưởng phòng nộp đề xuất.',
+      'Mỗi năm tài chính có một kỳ: đặt Trần năm, Dự phòng kho chung và hai hạn, rồi mở cho trưởng phòng nộp đề xuất.',
     proposalsDescription:
       'Đề xuất BM-10 trưởng phòng gửi cho từng trung tâm chi phí. Mở một đề xuất để lập phiên bản hoặc trả về khi kỳ còn mở.',
     versionsDescription:

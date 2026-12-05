@@ -66,6 +66,7 @@ export function BudgetVersionDetail({ itemId, onSelectTab }: BudgetViewProps & {
           reserveReason: version.reserveReason ?? undefined
         }}
         currency={version.total.currency}
+        budgetYear={version.year}
         disabled={query.isError || query.isFetching}
         askBaseReason={dialog === 'edit'}
         pending={updateMutation.isPending || rebuildMutation.isPending}

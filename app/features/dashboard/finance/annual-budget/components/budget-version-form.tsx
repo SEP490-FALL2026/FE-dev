@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import { MoneyInput } from '~/shared/ui/money-input'
+import { MoneyInput, formatMoneyInput, parseMoneyInput } from '~/shared/ui/money-input'
 import { useTranslation } from 'react-i18next'
+import { useBudgetCyclePackage } from '~/shared/api/generated/operations/budget-cycles/budget-cycle-package'
 import type { VersionBodyDto } from '~/shared/api/generated/model/budget-versions/versionBodyDto'
 import { isValidMoneyAmount } from '~/shared/lib/money'
 import { AdminFormDialog as FinanceFormDialog } from '~/shared/ui/form-dialog'
 import { FinanceField, financeInputClass } from '../../shared/components/finance-ui'
 import { amountsEqual } from '../../shared/finance-validation'
+import { formatMoney } from '../../shared/finance-money'
 
 const amountClass = `${financeInputClass} text-right font-mono tabular-nums`
 type ProposalVersionBody = Extract<VersionBodyDto, { proposalId: string }>
@@ -25,6 +27,7 @@ export function BudgetVersionForm({
   onClose,
   pending,
   currency,
+  budgetYear,
   disabled = false,
   askBaseReason = false
 }: {
@@ -33,10 +36,11 @@ export function BudgetVersionForm({
   onClose: () => void
   pending: boolean
   currency: string
+  budgetYear?: number
   disabled?: boolean
   askBaseReason?: boolean
 }) {
-  const { t: translate } = useTranslation('financeBudget')
+  const { t: translate, i18n } = useTranslation('financeBudget')
   const [base, setBase] = useState(initial.base?.amount ?? '')
   const initialReserve = initial.reserve?.amount ?? '0'
   const [reserve, setReserve] = useState(initial.reserve?.amount ?? '')
@@ -81,6 +85,7 @@ export function BudgetVersionForm({
         {translate('fields.currency')}
         <span className='font-mono font-semibold text-foreground'>{currency}</span>
       </p>
+      {budgetYear != null && <UnallocatedBudget year={budgetYear} />}
       <h3 className='section-accent text-sm font-semibold tracking-tight text-foreground'>
         {translate('sections.figures')}
       </h3>
@@ -112,8 +117,18 @@ export function BudgetVersionForm({
             aria-invalid={invalid && !reserveOk}
             className={amountClass}
             placeholder={translate('placeholders.reserve')}
-            value={reserve}
-            onChange={(event) => setReserve(event.target.value.trim())}
+            value={formatMoneyInput(reserve, i18n.language)}
+            onChange={(event) => {
+              const inputType = (event.nativeEvent as InputEvent).inputType
+              const group = new Intl.NumberFormat(i18n.language)
+                .formatToParts(1000)
+                .find((part) => part.type === 'group')?.value
+              const value =
+                inputType && inputType !== 'insertFromPaste' && group
+                  ? event.target.value.split(group).join('')
+                  : event.target.value
+              setReserve(parseMoneyInput(value, i18n.language))
+            }}
           />
         </FinanceField>
       </div>
@@ -150,5 +165,44 @@ export function BudgetVersionForm({
         </p>
       )}
     </FinanceFormDialog>
+  )
+}
+
+function UnallocatedBudget({ year }: { year: number }) {
+  const { t: translate, i18n } = useTranslation('financeBudget')
+  const query = useBudgetCyclePackage(year)
+  const amount = query.data?.data?.unallocated
+  const proposals = query.data?.data?.proposalsTotal
+  const displayAmount = (value: typeof amount) =>
+    query.isError
+      ? translate('budgetCycle.unallocatedUnavailable')
+      : value
+        ? formatMoney(value, i18n.language)
+        : translate('budgetCycle.unallocatedLoading')
+
+  return (
+    <div className='space-y-3 rounded-lg border border-border/70 bg-surface-subtle/50 p-4' role='status'>
+      <div className='grid gap-4 sm:grid-cols-2'>
+        <div className='space-y-1'>
+          <p className='text-sm font-medium'>{translate('budgetCycle.proposalsTotal')}</p>
+          <p className='text-lg font-semibold tabular-nums'>{displayAmount(proposals)}</p>
+          <p className='text-xs text-muted-foreground'>{translate('budgetCycle.proposalsEntryHint')}</p>
+        </div>
+        <div className='space-y-1'>
+          <p className='text-sm font-medium'>{translate('budgetCycle.unallocatedForEntry')}</p>
+          <p className='text-lg font-semibold tabular-nums'>{displayAmount(amount)}</p>
+          <p className='text-xs text-muted-foreground'>{translate('budgetCycle.unallocatedEntryHint')}</p>
+        </div>
+      </div>
+      {query.isError && (
+        <button
+          type='button'
+          className='text-sm font-medium text-primary underline'
+          onClick={() => void query.refetch()}
+        >
+          {translate('budgetCycle.unallocatedRetry')}
+        </button>
+      )}
+    </div>
   )
 }

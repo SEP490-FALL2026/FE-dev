@@ -282,19 +282,20 @@ it('labels the billed year and distinguishes counted months from the requested t
     {
       currentYear: { year: 2026, amount: thisYear, months: 1 },
       nextYear: { from: '2027-01-01', amount: nextYear, months: 12, estimate: true },
-      months: 13,
+      months: 12,
       termCutAt: null
     }
   )
   mount()
   const currentMonths = await screen.findByText('Số tháng tính phí năm 2026', { selector: 'dt' })
-  const totalMonths = screen.getByText('Tổng số tháng tính phí', { selector: 'dt' })
+  const totalMonths = screen.getByText('Số tháng sử dụng', { selector: 'dt' })
   const payable = screen.getAllByText('Phải trả năm 2026 (gồm thuế ước tính)', { selector: 'dt' })
   expect(currentMonths.nextElementSibling).toHaveTextContent('1')
-  expect(totalMonths.nextElementSibling).toHaveTextContent('13')
+  expect(totalMonths.nextElementSibling).toHaveTextContent('12')
   expect(payable).toHaveLength(2)
   expect(payable[0].nextElementSibling).toHaveTextContent('625.000 VND')
   expect(screen.getByText('7.500.000 VND')).toBeVisible()
+  expect(screen.getByText('Số tháng tính phí theo năm có thể khác số tháng sử dụng.')).toBeVisible()
 })
 
 it('shows backend reserve amounts and the previous and requested plans on the spend detail', async () => {
@@ -470,7 +471,10 @@ it('blocks repeated decisions while the server has not confirmed the write', asy
   await agreeAllAndReady()
   const submit = screen.getByRole('button', { name: 'Approve' })
   fireEvent.click(submit)
-  fireEvent.click(submit)
+  expect(posted).toHaveLength(0)
+  const confirm = within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirm approval' })
+  fireEvent.click(confirm)
+  fireEvent.click(confirm)
   await waitFor(() => expect(posted).toHaveLength(1))
   expect(submit).toBeDisabled()
   finish()
@@ -568,6 +572,7 @@ it('lets the approver decide a request that uses the department reserve', async 
   mount()
   await agreeAllAndReady()
   fireEvent.click(screen.getByRole('button', { name: 'Approve' }))
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirm approval' }))
   await waitFor(() => expect(posted).toHaveLength(1))
   expect(posted[0].body).toEqual({ decision: 'APPROVE', checklist: checklistBody })
 })
@@ -585,6 +590,7 @@ it('treats a request without beneficiary and without group lines as one decision
   mount()
   await agreeAllAndReady()
   fireEvent.click(screen.getByRole('button', { name: 'Approve' }))
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirm approval' }))
   await waitFor(() => expect(posted).toHaveLength(1))
   expect(posted[0].url).toMatch(/spend-approval$/)
 })
@@ -594,6 +600,7 @@ it('refreshes the active request once after a confirmed decision', async () => {
   await agreeAllAndReady()
   const submit = screen.getByRole('button', { name: 'Approve' })
   fireEvent.click(submit)
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirm approval' }))
   await waitFor(() => expect(readCount).toBeGreaterThan(1))
   await waitFor(() => expect(submit).not.toHaveAttribute('aria-busy', 'true'))
   expect(readCount).toBe(2)
@@ -616,6 +623,7 @@ it('decides a named-beneficiary request at once even when accessRequestGet is un
   mount()
   await agreeAllAndReady()
   fireEvent.click(screen.getByRole('button', { name: 'Approve' }))
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirm approval' }))
   await waitFor(() => expect(posted).toHaveLength(1))
   expect(posted[0].url).toMatch(/spend-approval$/)
   expect(screen.queryByText(/outside your access/i)).not.toBeInTheDocument()
@@ -637,7 +645,9 @@ it('opens the 1.7-08 cross-check dialog on 422 POLICY.CROSS_CHECK_UNCONFIRMED an
   await screen.findByText('Consider')
   await agreeAllAndReady()
   fireEvent.click(screen.getByRole('button', { name: 'Approve' }))
-  const dialog = await screen.findByRole('dialog')
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirm approval' }))
+  await screen.findByText(/1\.7-08/)
+  const dialog = screen.getByRole('dialog')
   expect(within(dialog).getByText(/1\.7-08/)).toBeInTheDocument()
   expect(within(dialog).getByText(/Figma Pro/)).toBeInTheDocument()
   const confirmBtn = within(dialog).getByRole('button', { name: 'Confirm and submit' })

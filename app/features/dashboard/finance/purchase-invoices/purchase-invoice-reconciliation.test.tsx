@@ -81,7 +81,8 @@ it('loads only when opened and shows backend mismatches, exact money and unavail
   expect(within(table).queryByRole('columnheader', { name: 'From PDF' })).not.toBeInTheDocument()
   expect(within(table).getByText('Differs from approved')).toBeInTheDocument()
   expect(within(table).getByText(/9,007,199,254,740,993\.12/)).toBeInTheDocument()
-  expect(within(table).getAllByText('Not available').length).toBeGreaterThan(0)
+  expect(within(table).getAllByText('No comparison value')).toHaveLength(2)
+  expect(within(table).getAllByText('Not applicable')).toHaveLength(4)
   fireEvent.keyDown(dialog, { key: 'Escape' })
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'View comparison' })).toHaveFocus()
@@ -113,7 +114,8 @@ it('displays the comparison and missing values in Vietnamese', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Xem đối chiếu' }))
   expect(await screen.findByRole('columnheader', { name: 'Được duyệt / cam kết' })).toBeInTheDocument()
   expect(within(screen.getByRole('table')).getByText('Lệch so với số được duyệt')).toBeInTheDocument()
-  expect(screen.getAllByText('Chưa có dữ liệu').length).toBeGreaterThan(0)
+  expect(within(screen.getByRole('table')).getAllByText('Không có số đối chiếu')).toHaveLength(2)
+  expect(within(screen.getByRole('table')).getAllByText('Không áp dụng')).toHaveLength(4)
 })
 
 it('allows retry when the comparison cannot be loaded', async () => {
