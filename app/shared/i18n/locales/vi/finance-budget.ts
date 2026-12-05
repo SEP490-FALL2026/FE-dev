@@ -167,7 +167,7 @@ export const financeBudget = {
     editSubmit: 'Lưu thay đổi',
     ceilingReason: 'Lý do đổi số tiền',
     ceilingReasonHint: 'Kỳ đang mở: dời hạn nộp, đổi Trần năm hoặc Dự phòng kho đều bắt buộc có lý do.',
-    reserveOverCeiling: 'Dự phòng kho chung không được vượt trần ngân sách năm.',
+    reserveOverCeiling: 'Dự phòng kho chung không được vượt quá 30% trần ngân sách năm.',
     deadlinePast: 'Kỳ đang mở. Hãy chọn hạn nộp từ hôm nay trở đi.',
     openedAt: 'Mở lúc {{time}}',
     openConfirm: 'Mở kỳ cho năm {{year}}? Trưởng phòng của mọi phòng sẽ nhận thông báo và bắt đầu nộp đề xuất.',

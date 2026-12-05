@@ -1,4 +1,4 @@
-import { CalendarClock, Clock, Eye, Grid2X2, Landmark, ScrollText } from 'lucide-react'
+import { CalendarClock, Clock, Eye, Grid2X2, Landmark } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 /** Detail tabs open by API identifier; an unknown tab falls back to the overview. */
@@ -21,8 +21,7 @@ export const approvalNavItems: ApprovalNavItem[] = [
   { icon: Clock, key: 'queue', screenCode: 'APV-01', translationKey: 'queue' },
   { icon: Landmark, key: 'annual-budget', screenCode: 'APV-05', translationKey: 'annualBudget' },
   { icon: CalendarClock, key: 'in-year', translationKey: 'inYear' },
-  { icon: Eye, key: 'monitor', translationKey: 'monitor' },
-  { icon: ScrollText, key: 'policies', translationKey: 'policies' }
+  { icon: Eye, key: 'monitor', translationKey: 'monitor' }
 ]
 
 export function isValidApprovalTab(value: string | null): value is ApprovalTabKey {

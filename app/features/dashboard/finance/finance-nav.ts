@@ -9,7 +9,6 @@ import {
   Layers,
   LineChart,
   ReceiptText,
-  ScrollText,
   Store
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -90,11 +89,6 @@ export const financeAreas: readonly FinanceArea[] = [
     key: 'close',
     icon: FileText,
     tabs: [{ key: 'period-close', icon: CalendarRange, translationKey: 'periodClose' }]
-  },
-  {
-    key: 'policies',
-    icon: ScrollText,
-    tabs: [{ key: 'policies', icon: ScrollText, translationKey: 'policies' }]
   }
 ]
 

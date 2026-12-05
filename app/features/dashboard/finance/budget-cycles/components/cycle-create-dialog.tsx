@@ -28,8 +28,7 @@ export function CycleCreateDialog({ onClose, onCreated }: { onClose: () => void;
     Number.isInteger(yearNumber) && yearNumber >= Math.max(MIN_YEAR, new Date().getFullYear()) && yearNumber <= MAX_YEAR
   const ceilingValid = isValidMoneyAmount(ceiling)
   const reserveValid = isValidMoneyAmount(reserve)
-  // The API does not stop it, so the form does: the shared-pool reserve is a slice of the annual ceiling.
-  const reserveOverCeiling = ceilingValid && reserveValid && Number(reserve) > Number(ceiling)
+  const reserveOverCeiling = ceilingValid && reserveValid && Number(reserve) * 10 > Number(ceiling) * 3
   const deadlinesOrdered = !submissionDeadline || !decisionDeadline || submissionDeadline <= decisionDeadline
   const valid =
     yearValid &&

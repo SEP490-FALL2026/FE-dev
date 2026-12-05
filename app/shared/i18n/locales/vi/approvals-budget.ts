@@ -33,7 +33,7 @@ export const approvalsBudget = {
   decision: 'Quyết định',
   decisionAt: 'Ngày quyết định',
   decisionBy: 'Người quyết định',
-  reviewDecision: 'Xem để duyệt',
+  reviewDecision: 'Duyệt đề xuất',
   confirmDecision: 'Xác nhận quyết định',
   approve: 'Duyệt',
   reject: 'Từ chối',

@@ -38,7 +38,7 @@ export function CycleEditDialog({ cycle, onClose }: { cycle: Cycle; onClose: () 
   const reasonNeeded = isOpen && (ceilingChanged || reserveChanged || deadlineMoved)
   const today = new Date().toLocaleDateString('en-CA')
   const deadlineInPast = isOpen && deadlineMoved && Boolean(submissionDeadline) && submissionDeadline < today
-  const reserveOverCeiling = ceilingValid && reserveValid && Number(reserve) > Number(ceiling)
+  const reserveOverCeiling = ceilingValid && reserveValid && Number(reserve) * 10 > Number(ceiling) * 3
   const prioritiesChanged = priorities.trim() !== (cycle.priorities ?? '')
   const changed =
     ceilingChanged ||

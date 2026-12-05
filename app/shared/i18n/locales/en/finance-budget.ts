@@ -171,7 +171,7 @@ export const financeBudget = {
     ceilingReason: 'Reason for the new amount',
     ceilingReasonHint:
       'While the cycle is open, moving the submission deadline or changing the annual ceiling or the shared-pool reserve needs a reason.',
-    reserveOverCeiling: 'The shared-pool reserve should not be larger than the annual ceiling.',
+    reserveOverCeiling: 'The shared-pool reserve must not exceed 30% of the annual ceiling.',
     deadlinePast: 'While the cycle is open, the submission deadline cannot be earlier than today.',
     openedAt: 'Opened {{time}}',
     openConfirm: 'Open the cycle for {{year}}? Every department head is notified and can start submitting proposals.',
