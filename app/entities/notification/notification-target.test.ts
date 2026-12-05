@@ -46,7 +46,10 @@ describe('notification target', () => {
       tab: 'my-software',
       params: { accessList: 'software', planId: id }
     })
-    expect(notificationTarget(item, 'manager')).toBeUndefined()
+    expect(notificationTarget(item, 'manager')).toEqual({
+      tab: 'team-software',
+      params: { toolsView: 'mine', planId: id }
+    })
   })
   it.each(['employee', 'manager', 'finance', 'spending-approver'] as const)(
     'opens published policies in the %s workspace',

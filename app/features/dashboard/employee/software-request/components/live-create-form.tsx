@@ -111,7 +111,7 @@ export function LiveCreateForm({
   const partiallySent = workflow.sentCount > 0
   const softwareBlocked = busy || workflow.feedback.blocked || partiallySent
   const selectionIncomplete =
-    Object.values(unconfirmedSources).some(Boolean) ||
+    planIds.some((planId) => !!planId && unconfirmedSources[planId]) ||
     duplicatePlan ||
     softwareRows.some(({ value }) => !value?.ready) ||
     (needsPreview &&

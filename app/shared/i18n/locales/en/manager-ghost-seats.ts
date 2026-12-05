@@ -39,6 +39,8 @@ export const managerGhost = {
   reclaimHint:
     'IT may revoke after 7 calendar days. Access expiring within one month is left to expire without a revocation task.',
   notDecidable: 'This recommendation is no longer awaiting your decision. Return to the queue to review current items.',
+  paused:
+    'This recommendation is paused while the employee is on extended leave or in a transfer grace period. You cannot decide it now. It will be checked again when the employee returns or the grace period ends.',
   tiers: { MONITOR: 'Monitor', REVIEW: 'Review', ACTION: 'Action required' },
   confidences: { HIGH: 'High', MEDIUM: 'Medium', LOW: 'Low' },
   activityStatuses: { NEVER_ACTIVE: 'Never active', INACTIVE: 'Inactive' },

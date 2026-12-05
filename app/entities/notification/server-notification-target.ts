@@ -42,6 +42,8 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
       break
     case 'manager':
       switch (target.operationId) {
+        case 'meSoftwareRightList':
+          return { tab: 'team-software', params: { toolsView: 'mine' } }
         case 'accessRequestGet':
           return detail('request-approval')
         case 'returnRequestGet':

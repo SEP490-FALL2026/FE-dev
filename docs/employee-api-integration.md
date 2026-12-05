@@ -1,5 +1,39 @@
 # Employee — tích hợp API và giới hạn contract
 
+> Cập nhật theo yêu cầu giao diện 05/12/2026: form tạo yêu cầu cá nhân, nhóm và phần mềm bổ sung không hiển thị checkbox _Dùng lâu dài_; số tháng bắt buộc với gói có hỏi thời hạn. Phần mô tả lần triển khai bên dưới là lịch sử.
+
+## Cập nhật 05/12/2026: đồng bộ form web với BRD 4.20 / QĐ-121 → QĐ-135
+
+Đối chiếu docs `8612392`, nhất là `QĐ-129f`, `Requiments/giai-thich-thoi-gian-dung.md`,
+`roles/employee.md` và các luồng xin quyền/đổi gói. Swagger live khớp manifest của API-Integration:
+503 operation; 0 operation thêm/bỏ/đổi, 0 schema đổi, 0 thay đổi chỉ mô tả. `api:validate` qua.
+Contract không đổi so với generated hiện có; lượt này không sinh lại client và không sửa tay generated.
+
+- Form cá nhân, nhóm và từng mục phần mềm bổ sung cho chọn _Dùng lâu dài_ đối với `K2`/`K5`.
+  Khi chọn, ô số tháng bị vô hiệu hóa; preview, lưu nháp và gửi không kèm `termMonths`.
+  Chuyển lại thời hạn cố định phải xem trước lại. `K1`/`K4` không có lựa chọn này.
+  API vẫn quyết điều kiện nhân sự; preview từ chối `TERM_LONG_TERM_NOT_ALLOWED` thì không cho gửi,
+  giữ nguyên lý do đã nhập. Không suy ra loại hợp đồng từ `/me` vì response không cung cấp trường đó.
+- Chỉ các phần mềm còn trong form mới tham gia kiểm tra xác nhận nguồn đổi gói.
+  Xóa hoặc đổi một mục có lựa chọn thay thế chưa xác nhận không còn khóa vĩnh viễn nút xem trước;
+  giữ nguyên nội dung của các mục còn lại và vẫn xem trước lại trước khi gửi.
+- Chuỗi duyệt có `waitingReason = NO_DEPARTMENT_HEAD` hiện rõ đang chờ bổ nhiệm trưởng phòng,
+  thay vì thông báo chờ phân công chung; người phụ trách và trạng thái cuối vẫn theo backend.
+- Giữ điều kiện Request tiếp tục theo ngày kết thúc dự kiến của quyền (`expectedEndDate`),
+  phân biệt với mốc kết thúc hiệu lực (`validUntil`). Không tự đổi điều kiện hoặc cửa sổ gia hạn.
+- Giữ giới hạn Employee báo lỗi SaaS: tạo/gửi/xem chi tiết và đọc bằng chứng; không thêm chat/mở lại.
+  Phần K1 trong contract live vẫn mô tả gói tháng 1–9 tháng và gói năm cũ; chưa áp luật 1–12 tháng
+  chỉ bằng validation frontend. Preview/submit backend tiếp tục quyết định điều kiện cụ thể.
+
+Kiểm chứng: **102/102 ca tập trung, 14 suite qua**, gồm 10 regression mới cho thời hạn, phiếu và trạng thái chờ.
+Lint/format các file sửa và build production/bundle budget qua (chunk lớn nhất 484,13 kB).
+Chrome với API giả lập: form K2 dùng lâu dài gửi preview không có `termMonths`, ô tháng bị khóa,
+trạng thái chờ trưởng phòng và nút gửi hiển thị được ở 1440px/390px, sáng/tối; không lỗi console hay tràn ngang.
+Không gửi mutation tới backend thật. Lượt mở rộng có 16 ca UI cũ thất bại ở 4 suite; cả 16 tên lỗi đều
+tái hiện trên checkout HEAD `5d0bebb6` trước task (baseline có thêm 1 ca thất bại). Typecheck toàn repo
+vẫn có 13 lỗi ngoài Employee ở Approver, Finance và IT; `pnpm check` dừng ở 45 file chưa đúng format
+ngoài phần sửa. Không coi các kiểm tra ngoài phạm vi này là đã qua.
+
 ## Cập nhật 04/12/2026: đổi gói và tệp bằng chứng theo docs `3d26bd1`
 
 Đối chiếu đợt pull `123349d..3d26bd1`: `roles/employee.md`, `flows/paid-access-request.md#doi-goi`,

@@ -12,8 +12,10 @@ export function notificationTarget(
   role: UserRole
 ): NotificationTarget | undefined {
   // This notification deliberately has no request target; the holder inspects their rights.
-  if (role === 'employee' && notification.code === 'PLAN_SWITCH_OLD_PLAN_REVOKING') {
+  if ((role === 'employee' || role === 'manager') && notification.code === 'PLAN_SWITCH_OLD_PLAN_REVOKING') {
     const planId = uuid(notification.params.planId) ? notification.params.planId : notification.params.newPlanId
+    if (role === 'manager')
+      return { tab: 'team-software', params: { toolsView: 'mine', ...(uuid(planId) ? { planId } : {}) } }
     return { tab: 'my-software', params: { accessList: 'software', ...(uuid(planId) ? { planId } : {}) } }
   }
   // Newer contracts provide an authorization-aware target. Explicit null means no destination.

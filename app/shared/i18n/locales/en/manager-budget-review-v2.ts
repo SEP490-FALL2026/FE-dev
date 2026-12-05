@@ -19,15 +19,22 @@ export const managerBudgetReviewV2 = {
   awaitingIssueHint:
     'The spending approver has approved this version. Finance must issue it before it becomes the department budget; until then requests may remain blocked for lack of an effective budget.',
   requestsTitle: 'Budget transfer requests',
-  requestHint: 'Request additional funds and follow Finance’s answer. A request does not change your effective budget.',
+  requestHint:
+    'Ask for funds or offer unused funds and follow Finance’s answer. A request does not change your effective budget.',
   askTitle: 'Request additional budget',
   askHint: 'Finance chooses the source cost center and the amount to transfer.',
-  givePending: 'Offering unused budget to another department will be available when the recipient picker is supported.',
+  giveTitle: 'Offer unused budget',
+  giveHint:
+    'Propose a transfer to another cost center. Finance decides the recipient and the amount actually transferred.',
+  recipient: 'Recipient cost center ID',
+  recipientPlaceholder: 'Enter the official cost center ID',
+  recipientHint: 'Use the recipient’s UUID supplied by Finance. Department codes and names cannot be used here.',
+  recipientInvalid: 'Enter a valid recipient cost center ID different from your own.',
   cycleNotLocked: 'Transfer requests are available after the budget cycle has been locked.',
   openExists: 'This cost center already has a request awaiting Finance. Wait for its answer before sending another.',
   reasonPlaceholder: 'Explain the additional need and the amount requested.',
   notEffective:
-    'Sending this request does not increase the budget. Finance must perform a transfer or decline the request.',
+    'Sending this request does not change the budget. Finance must perform a transfer or decline the request.',
   send: 'Send budget request',
   amountPositive: 'Enter a valid amount greater than zero.',
   answer: 'Finance’s answer',

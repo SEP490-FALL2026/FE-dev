@@ -15,9 +15,9 @@ import { ManagerDataTable } from '../../shared/components/manager-data-table'
 import { ManagerSelect } from '../../shared/components/manager-select'
 import { useManagerPage } from '../../shared/hooks/use-manager-page'
 import { useBudgetContext } from '../hooks/use-budget-context'
-import { ADJUSTMENT_REQUEST_STATE } from '../enums/adjustment-request'
+import { ADJUSTMENT_DIRECTION, ADJUSTMENT_REQUEST_STATE } from '../enums/adjustment-request'
 import { CYCLE_STATUS } from '../enums/cycle-status'
-import { ManagerAskBudgetForm } from './manager-ask-budget-form'
+import { ManagerBudgetRequestForm } from './manager-budget-request-form'
 
 export function ManagerBudgetRequests({ year, costCenterId }: { year: number; costCenterId: string }) {
   const { t: translate } = useTranslation('manager')
@@ -47,7 +47,9 @@ export function ManagerBudgetRequests({ year, costCenterId }: { year: number; co
     },
     { query: { enabled: inScope } }
   )
-  const [creating, setCreating] = useState(false)
+  const [creating, setCreating] = useState<(typeof ADJUSTMENT_DIRECTION)[keyof typeof ADJUSTMENT_DIRECTION] | null>(
+    null
+  )
   const items = !query.isError
     ? (query.data?.data?.items ?? []).filter((item) => item.year === year && item.costCenter.id === costCenterId)
     : []
@@ -67,17 +69,22 @@ export function ManagerBudgetRequests({ year, costCenterId }: { year: number; co
     open.isSuccess &&
     !open.isFetching &&
     !pending
+  const canGive = canCreate && !!context.budget?.effectiveBudget
   return (
     <ManagerSection
       title={translate('budgetReviewV2.requestsTitle')}
       description={translate('budgetReviewV2.requestHint')}
       action={
-        <ManagerButton primary disabled={!canCreate} onClick={() => setCreating(true)}>
-          {translate('budgetReviewV2.askTitle')}
-        </ManagerButton>
+        <div className='flex flex-wrap gap-2'>
+          <ManagerButton disabled={!canGive} onClick={() => setCreating(ADJUSTMENT_DIRECTION.GIVE)}>
+            {translate('budgetReviewV2.giveTitle')}
+          </ManagerButton>
+          <ManagerButton primary disabled={!canCreate} onClick={() => setCreating(ADJUSTMENT_DIRECTION.ASK)}>
+            {translate('budgetReviewV2.askTitle')}
+          </ManagerButton>
+        </div>
       }
     >
-      <p className='text-sm text-muted-foreground'>{translate('budgetReviewV2.givePending')}</p>
       <ManagerQueryState query={context.query} />
       {open.isError && <ManagerQueryState query={open} />}
       {!context.query.isPending && !locked && (
@@ -178,12 +185,13 @@ export function ManagerBudgetRequests({ year, costCenterId }: { year: number; co
       )}
       <ManagerPagination pagination={query.data?.data?.pagination} busy={query.isFetching} onPage={paging.onPage} />
       {creating && (
-        <ManagerAskBudgetForm
-          key={`${year}:${costCenterId}`}
+        <ManagerBudgetRequestForm
+          key={`${year}:${costCenterId}:${creating}`}
           year={year}
           costCenterId={costCenterId}
-          disabled={!canCreate}
-          onClose={() => setCreating(false)}
+          direction={creating}
+          disabled={creating === ADJUSTMENT_DIRECTION.GIVE ? !canGive : !canCreate}
+          onClose={() => setCreating(null)}
         />
       )}
     </ManagerSection>

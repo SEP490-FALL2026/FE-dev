@@ -39,6 +39,8 @@ export const managerGhost = {
   reclaimHint:
     'IT có thể thu hồi sau 7 ngày lịch. Quyền hết hạn trong vòng một tháng sẽ được để hết hạn, không tạo tác vụ thu hồi.',
   notDecidable: 'Khuyến nghị này không còn chờ bạn quyết định. Quay lại hàng đợi để xem các mục hiện tại.',
+  paused:
+    'Khuyến nghị tạm dừng khi nhân viên nghỉ dài hoặc đang trong ân hạn điều chuyển. Bạn chưa thể quyết định lúc này. Hệ thống sẽ kiểm tra lại khi nhân viên quay lại hoặc hết ân hạn.',
   tiers: { MONITOR: 'Theo dõi', REVIEW: 'Cần xem xét', ACTION: 'Cần xử lý' },
   confidences: { HIGH: 'Cao', MEDIUM: 'Trung bình', LOW: 'Thấp' },
   activityStatuses: { NEVER_ACTIVE: 'Chưa từng hoạt động', INACTIVE: 'Không hoạt động' },

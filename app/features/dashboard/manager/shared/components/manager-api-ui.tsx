@@ -44,7 +44,11 @@ export function ManagerField({
     <label className='grid min-w-0 content-start self-start gap-2 text-sm font-medium'>
       {label}
       {input
-        ? cloneElement(input, { 'aria-invalid': invalid || undefined, 'aria-describedby': invalid ? id : undefined })
+        ? cloneElement(input, {
+            'aria-invalid': invalid || input.props['aria-invalid'] || undefined,
+            'aria-describedby':
+              [input.props['aria-describedby'], invalid ? id : undefined].filter(Boolean).join(' ') || undefined
+          })
         : children}
       {(reserveError || invalid) && (
         <span id={id} className='min-h-5 text-xs text-danger'>
@@ -159,26 +163,26 @@ export function ManagerQueryState({
 export function ManagerPagination({
   pagination,
   onPage,
-  busy
+  busy,
+  showSinglePage = false
 }: {
   pagination?: { page: number; totalPages: number }
   onPage: (page: number) => void
   busy?: boolean
+  showSinglePage?: boolean
 }) {
   const { t: translate } = useTranslation('manager')
-  if (!pagination || pagination.totalPages < 2) return null
+  if (!pagination || (!showSinglePage && pagination.totalPages < 2)) return null
+  const totalPages = Math.max(1, pagination.totalPages)
   return (
     <nav aria-label={translate('pagination')} className='flex flex-wrap items-center justify-end gap-3 pt-4'>
       <ManagerButton disabled={busy || pagination.page <= 1} onClick={() => onPage(pagination.page - 1)}>
         {translate('previous')}
       </ManagerButton>
       <span className='text-right font-mono text-sm tabular-nums'>
-        {translate('page', { page: pagination.page, total: pagination.totalPages })}
+        {translate('page', { page: pagination.page, total: totalPages })}
       </span>
-      <ManagerButton
-        disabled={busy || pagination.page >= pagination.totalPages}
-        onClick={() => onPage(pagination.page + 1)}
-      >
+      <ManagerButton disabled={busy || pagination.page >= totalPages} onClick={() => onPage(pagination.page + 1)}>
         {translate('next')}
       </ManagerButton>
     </nav>

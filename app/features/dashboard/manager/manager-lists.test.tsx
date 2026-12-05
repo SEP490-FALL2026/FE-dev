@@ -11,8 +11,9 @@ import type {
 } from '~/shared/api/generated/model'
 import { setAppLanguage } from '~/shared/i18n/i18n'
 import { employeeId, planId } from '../../../../test/fixtures/employee-api'
-import { managerRequest } from '../../../../test/fixtures/manager-api'
+import { managerProfile, managerRequest } from '../../../../test/fixtures/manager-api'
 import { ManagerRequestLookup } from './team-requests/views/manager-live-request-lookup'
+import { ManagerDepartmentRequests } from './team-requests/components/manager-department-requests'
 import { ManagerLiveTeam } from './team/views/manager-live-team'
 
 const server = setupServer(
@@ -151,13 +152,49 @@ describe('Manager searchable lists', () => {
     expect(await screen.findByText('Employee 0')).toBeInTheDocument()
     search('Search assigned tools', 'figma')
     expect(await screen.findByText('Employee 100')).toBeInTheDocument()
-    expect(screen.getAllByText('Figma')).toHaveLength(20)
+    expect(screen.getAllByText('Figma')).toHaveLength(10)
     fireEvent.click(screen.getByRole('button', { name: 'Next' }))
-    expect(await screen.findByText('Employee 120')).toBeInTheDocument()
-    expect(screen.getAllByText('Figma')).toHaveLength(1)
+    expect(await screen.findByText('Employee 110')).toBeInTheDocument()
+    expect(screen.getAllByText('Figma')).toHaveLength(10)
     search('Search assigned tools', 'assignment-120')
     expect(await screen.findByText('Employee 120')).toBeInTheDocument()
     expect(screen.queryByText('Employee 100')).not.toBeInTheDocument()
+  })
+
+  it('shows paging for assigned tools even when there is only one page', async () => {
+    server.use(http.get('*/api/v1/departments/:id/tools-in-use', () => page([tool(0)], 1, 1, 10)))
+    mount(<ManagerLiveTeam departmentId={employeeId} tools />)
+    await screen.findByText('Employee 0')
+    expect(screen.getByText('Page 1 of 1')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled()
+  })
+
+  it('requests department request pages independently of other list pages', async () => {
+    const reads: string[] = []
+    server.use(
+      http.get('*/api/v1/me', () => HttpResponse.json({ success: true, data: managerProfile })),
+      http.get('*/api/v1/departments/:id/access-requests', ({ request }) => {
+        const params = new URL(request.url).searchParams
+        const current = Number(params.get('page'))
+        const size = Number(params.get('pageSize'))
+        reads.push(`${current}/${size}`)
+        return page([{ ...managerRequest, softwareName: `Request page ${current}`, plan: null }], current, 11, size)
+      }),
+      http.get('*/api/v1/access-requests/:id', () =>
+        HttpResponse.json({ success: true, data: { request: managerRequest } })
+      )
+    )
+    mount(<ManagerDepartmentRequests onOpen={() => {}} />, '/dashboard/manager?page=3')
+    await screen.findByText('Page 1 of 2')
+    expect(await screen.findByText('Request page 1')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    await screen.findByText('Page 2 of 2')
+    expect(await screen.findByText('Request page 2')).toBeInTheDocument()
+    expect(reads).toEqual(['1/10', '2/10'])
+    expect(screen.getByTestId('route').textContent).toContain('page=3')
+    expect(screen.getByTestId('route').textContent).toContain('departmentRequestPage=2')
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled()
   })
 
   it('does not expose partial matches when a later search page fails and retries the complete list', async () => {

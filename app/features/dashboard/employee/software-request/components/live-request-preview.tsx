@@ -5,6 +5,7 @@ import { useDashboardFormat } from '../../../dashboard-ui'
 import { RequestCostEstimate } from '~/entities/request/components/request-cost-estimate'
 import { Link } from 'react-router'
 import { REQUEST_LIMIT_EXEMPTION } from '~/entities/request/enums/request-limit-exemption'
+import { REQUEST_WAITING_REASON } from '~/entities/request/enums/request-waiting-reason'
 
 export function LiveRequestPreview({
   preview,
@@ -74,7 +75,12 @@ export function LiveRequestPreview({
         {preview.chain.map((step) => (
           <li key={step.sequence} className='flex flex-wrap items-center justify-between gap-2'>
             <EmployeeStatus value={step.kind} />
-            <span className='text-sm'>{step.assignee?.fullName ?? translate('awaitingAssignment')}</span>
+            <span className='text-sm'>
+              {step.assignee?.fullName ??
+                (step.waitingReason === REQUEST_WAITING_REASON.NO_DEPARTMENT_HEAD
+                  ? flow('personnel.waitingHead')
+                  : translate('awaitingAssignment'))}
+            </span>
           </li>
         ))}
       </ol>

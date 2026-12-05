@@ -113,43 +113,45 @@ export function ManagerBudgetAdjustments({ year, costCenterId }: { year: number;
             <ManagerBudgetLabel group='adjustmentKinds' value={selected.kind} />
             <ManagerBudgetLabel group='adjustmentStates' value={selected.state} />
           </div>
-          <dl className='mt-5 space-y-6 text-sm'>
-            <div className='border-y border-border/60 bg-surface-subtle/50 px-4 py-4'>
-              <dt className='text-right text-muted-foreground'>{t('amount')}</dt>
-              <dd className='mt-1 text-right font-mono text-xl font-semibold tabular-nums'>
+          <dl className='mt-5 text-sm'>
+            <div className='flex min-w-0 items-baseline justify-between gap-5 border-y border-border/60 py-5'>
+              <dt className='shrink-0 text-muted-foreground'>{t('amount')}</dt>
+              <dd className='min-w-0 text-right font-mono text-xl font-semibold tabular-nums [overflow-wrap:anywhere]'>
                 <ManagerMoney money={selected.amount} />
               </dd>
             </div>
-            <div className='grid gap-4 sm:grid-cols-2'>
-              <div className='min-w-0'>
-                <dt className='text-muted-foreground'>{t('budgetWorkspace.from')}</dt>
-                <dd className='mt-1 font-medium [overflow-wrap:anywhere]'>{selected.from?.name ?? t('notReported')}</dd>
-              </div>
-              <div className='min-w-0'>
-                <dt className='text-muted-foreground'>{t('budgetWorkspace.to')}</dt>
-                <dd className='mt-1 font-medium [overflow-wrap:anywhere]'>{selected.to?.name ?? t('notReported')}</dd>
-              </div>
+            <div className='flex min-w-0 items-start justify-between gap-5 border-b border-border/40 py-4'>
+              <dt className='shrink-0 text-muted-foreground'>{t('budgetWorkspace.from')}</dt>
+              <dd className='min-w-0 text-right font-medium [overflow-wrap:anywhere]'>
+                {selected.from?.name ?? t('notReported')}
+              </dd>
             </div>
-            <div className='grid gap-4 border-t border-border/60 pt-4 sm:grid-cols-2'>
-              <div>
-                <dt className='text-right text-muted-foreground'>{t('budgetWorkspace.createdAt')}</dt>
-                <dd className='mt-1 text-right font-mono tabular-nums'>{formatDateTime(selected.createdAt)}</dd>
-              </div>
-              {selected.decidedAt && (
-                <div>
-                  <dt className='text-right text-muted-foreground'>{t('budgetWorkspace.decidedAt')}</dt>
-                  <dd className='mt-1 text-right font-mono tabular-nums'>{formatDateTime(selected.decidedAt)}</dd>
-                </div>
-              )}
+            <div className='flex min-w-0 items-start justify-between gap-5 border-b border-border/40 py-4'>
+              <dt className='shrink-0 text-muted-foreground'>{t('budgetWorkspace.to')}</dt>
+              <dd className='min-w-0 text-right font-medium [overflow-wrap:anywhere]'>
+                {selected.to?.name ?? t('notReported')}
+              </dd>
             </div>
-            <div className='sm:col-span-2'>
+            <div className='flex min-w-0 items-start justify-between gap-5 border-b border-border/40 py-4'>
+              <dt className='shrink-0 text-muted-foreground'>{t('budgetWorkspace.createdAt')}</dt>
+              <dd className='min-w-0 text-right font-mono tabular-nums'>{formatDateTime(selected.createdAt)}</dd>
+            </div>
+            {selected.decidedAt && (
+              <div className='flex min-w-0 items-start justify-between gap-5 border-b border-border/40 py-4'>
+                <dt className='shrink-0 text-muted-foreground'>{t('budgetWorkspace.decidedAt')}</dt>
+                <dd className='min-w-0 text-right font-mono tabular-nums'>{formatDateTime(selected.decidedAt)}</dd>
+              </div>
+            )}
+            <div className='space-y-2 border-b border-border/40 py-4'>
               <dt className='text-muted-foreground'>{t('reason')}</dt>
-              <dd className='mt-1 whitespace-pre-wrap [overflow-wrap:anywhere]'>{selected.reason}</dd>
+              <dd className='whitespace-pre-wrap leading-relaxed [overflow-wrap:anywhere]'>{selected.reason}</dd>
             </div>
             {selected.decisionReason && (
-              <div className='sm:col-span-2'>
+              <div className='space-y-2 py-4'>
                 <dt className='text-muted-foreground'>{t('budgetWorkspace.decisionReason')}</dt>
-                <dd className='mt-1 whitespace-pre-wrap [overflow-wrap:anywhere]'>{selected.decisionReason}</dd>
+                <dd className='whitespace-pre-wrap leading-relaxed [overflow-wrap:anywhere]'>
+                  {selected.decisionReason}
+                </dd>
               </div>
             )}
           </dl>

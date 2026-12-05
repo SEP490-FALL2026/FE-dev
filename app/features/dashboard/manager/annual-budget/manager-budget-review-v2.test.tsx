@@ -31,11 +31,21 @@ const requestRecord: AdjustmentRequestListResponseDtoDataItemsItem = {
 }
 let records: AdjustmentRequestListResponseDtoDataItemsItem[] = []
 let cycle = 'LOCKED'
+let hasEffectiveBudget = false
 const server = setupServer(
   http.get('*/api/v1/budgets/mine', () =>
     HttpResponse.json({
       success: true,
-      data: { budget: { ...openCycleBudget, year: 2026, cycle: { ...openCycleBudget.cycle, status: cycle } } }
+      data: {
+        budget: {
+          ...openCycleBudget,
+          year: 2026,
+          effectiveBudget: hasEffectiveBudget
+            ? { base: budgetMoney('100000'), reserve: budgetMoney('20000'), total: budgetMoney('120000') }
+            : null,
+          cycle: { ...openCycleBudget.cycle, status: cycle }
+        }
+      }
     })
   ),
   http.get('*/api/v1/budget-adjustment-requests', ({ request }) => {
@@ -53,6 +63,7 @@ afterEach(() => {
 beforeEach(async () => {
   records = []
   cycle = 'LOCKED'
+  hasEffectiveBudget = false
   await setAppLanguage('en', false)
 })
 function mount(children?: React.ReactNode) {
@@ -67,7 +78,9 @@ function mount(children?: React.ReactNode) {
   return client
 }
 async function openForm() {
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Request additional budget' })).toBeEnabled())
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Request additional budget' })).toBeEnabled(), {
+    timeout: 5000
+  })
   fireEvent.click(screen.getByRole('button', { name: 'Request additional budget' }))
   fireEvent.change(screen.getByRole('textbox', { name: 'Amount' }), { target: { value: '20000' } })
   fireEvent.change(screen.getByRole('textbox', { name: 'Reason' }), {
@@ -99,6 +112,65 @@ it('submits ASK without a source or recipient and does not require an existing e
   )
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   expect(await screen.findByText(/already has a request awaiting Finance/)).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Request additional budget' })).toBeDisabled()
+})
+it('offers unused funds to an official recipient without reading restricted catalogues', async () => {
+  hasEffectiveBudget = true
+  const sent = vi.fn()
+  server.use(
+    http.post('*/api/v1/budget-adjustment-requests', async ({ request }) => {
+      sent(await request.json())
+      const record = {
+        ...requestRecord,
+        direction: 'GIVE' as const,
+        counterpartCostCenter: { id: planId, code: 'OPS', name: 'Operations' }
+      }
+      records = [record]
+      return HttpResponse.json({ success: true, data: record })
+    })
+  )
+  mount()
+  const button = screen.getByRole('button', { name: 'Offer unused budget' })
+  await waitFor(() => expect(button).toBeEnabled())
+  fireEvent.click(button)
+  fireEvent.change(screen.getByRole('textbox', { name: 'Recipient cost center ID' }), { target: { value: planId } })
+  fireEvent.change(screen.getByRole('textbox', { name: 'Amount' }), { target: { value: '20000' } })
+  fireEvent.change(screen.getByRole('textbox', { name: 'Reason' }), { target: { value: '  Unused project funds  ' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Send budget request' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Send budget request' }))
+  await waitFor(() =>
+    expect(sent).toHaveBeenCalledExactlyOnceWith({
+      year: 2026,
+      costCenterId: employeeId,
+      direction: 'GIVE',
+      counterpartCostCenterId: planId,
+      amount: { amount: '20000' },
+      reason: 'Unused project funds'
+    })
+  )
+  expect(await screen.findByText('Operations')).toBeVisible()
+})
+it.each(['not-a-uuid', employeeId])('keeps a GIVE draft and blocks an invalid recipient %s', async (recipient) => {
+  hasEffectiveBudget = true
+  const sent = vi.fn()
+  server.use(http.post('*/api/v1/budget-adjustment-requests', sent))
+  mount()
+  const button = screen.getByRole('button', { name: 'Offer unused budget' })
+  await waitFor(() => expect(button).toBeEnabled())
+  fireEvent.click(button)
+  fireEvent.change(screen.getByRole('textbox', { name: 'Recipient cost center ID' }), { target: { value: recipient } })
+  fireEvent.change(screen.getByRole('textbox', { name: 'Amount' }), { target: { value: '20000' } })
+  fireEvent.change(screen.getByRole('textbox', { name: 'Reason' }), { target: { value: 'Unused funds' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Send budget request' }))
+  expect(sent).not.toHaveBeenCalled()
+  expect(screen.getByRole('textbox', { name: 'Recipient cost center ID' })).toBeInvalid()
+  expect(screen.getByRole('textbox', { name: 'Reason' })).toHaveValue('Unused funds')
+})
+it('does not offer funds without an effective budget and disables both directions for an open request', async () => {
+  records = [requestRecord]
+  mount()
+  await screen.findByText(/already has a request awaiting Finance/)
+  expect(screen.getByRole('button', { name: 'Offer unused budget' })).toBeDisabled()
   expect(screen.getByRole('button', { name: 'Request additional budget' })).toBeDisabled()
 })
 it('blocks a request before the budget cycle is locked', async () => {

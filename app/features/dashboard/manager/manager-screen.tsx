@@ -28,6 +28,7 @@ import { ManagerProfileView } from './team/views/manager-profile-view'
 import { PersonnelNotices } from '~/entities/personnel/components/personnel-notices'
 import { ManagerDepartmentSoftware } from './department-software/views/manager-department-software'
 import { ManagerPersonalRequest } from './personal-requests/views/manager-personal-request'
+import { ManagerPersonalSoftware } from './team/components/manager-personal-software'
 
 export function ManagerScreen({
   tab,
@@ -49,8 +50,13 @@ export function ManagerScreen({
   const validDepartment = isResourceId(departmentId)
   const form = location.pathname.startsWith('/dashboard/manager/annual-budget/')
   const budgetSection = form || tab === 'annual-budget'
+  const personalSoftware = tab === 'team-software' && params.get('toolsView') === 'mine'
   const personalSection =
-    tab === 'personal-request' || tab === 'request-approval' || tab === 'profile' || tab === 'policies'
+    personalSoftware ||
+    tab === 'personal-request' ||
+    tab === 'request-approval' ||
+    tab === 'profile' ||
+    tab === 'policies'
   const needsDepartment =
     form || ['overview', 'my-team', 'team-software', 'employee-detail', 'tool-detail'].includes(tab)
   const department = useDepartmentGet(departmentId, {
@@ -61,7 +67,8 @@ export function ManagerScreen({
         !!user.managerScope &&
         !upcoming &&
         validDepartment &&
-        needsDepartment
+        needsDepartment &&
+        !personalSoftware
     }
   })
   if (!user) return <ManagerQueryState query={me} empty={!user} syncPermissions={false} />
@@ -213,23 +220,29 @@ export function ManagerScreen({
       <div className='space-y-5'>
         <ManagerPageHeader title={translate('tools')} icon={Boxes} />
         <nav aria-label={translate('tools')} className='flex gap-2 overflow-x-auto border-b border-border/60 pb-3'>
-          {(['assigned', 'department', 'returns'] as const).map((view) => (
-            <button
-              key={view}
-              type='button'
-              className='min-h-11 shrink-0 whitespace-nowrap rounded-md px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-primary aria-pressed:bg-primary-soft aria-pressed:text-primary-ink'
-              aria-pressed={(params.get('toolsView') ?? 'assigned') === view}
-              onClick={() =>
-                onSelectTab('team-software', { toolsView: view, ...(validDepartment ? { departmentId } : {}) })
-              }
-            >
-              {view === 'department'
-                ? flow('departmentSoftware.department')
-                : translate(view === 'returns' ? 'integration.returns' : 'integration.assigned')}
-            </button>
-          ))}
+          {(['assigned', 'department', 'returns', 'mine'] as const)
+            .filter((view) => user.managerScope || view === 'mine')
+            .map((view) => (
+              <button
+                key={view}
+                type='button'
+                className='min-h-11 shrink-0 whitespace-nowrap rounded-md px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-primary aria-pressed:bg-primary-soft aria-pressed:text-primary-ink'
+                aria-pressed={(params.get('toolsView') ?? 'assigned') === view}
+                onClick={() =>
+                  onSelectTab('team-software', { toolsView: view, ...(validDepartment ? { departmentId } : {}) })
+                }
+              >
+                {view === 'mine'
+                  ? translate('integration.personalSoftware')
+                  : view === 'department'
+                    ? flow('departmentSoftware.department')
+                    : translate(view === 'returns' ? 'integration.returns' : 'integration.assigned')}
+              </button>
+            ))}
         </nav>
-        {params.get('toolsView') === 'department' && user.managerScope ? (
+        {personalSoftware ? (
+          <ManagerPersonalSoftware />
+        ) : params.get('toolsView') === 'department' && user.managerScope ? (
           <ManagerDepartmentSoftware
             key={user.managerScope.departmentId}
             departmentId={user.managerScope.departmentId}
