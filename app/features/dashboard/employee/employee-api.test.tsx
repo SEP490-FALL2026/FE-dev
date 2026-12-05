@@ -134,6 +134,7 @@ describe('Employee API workflows', () => {
     for (const [label, value] of [
       ['Software name', 'Test Tool'],
       ['Homepage', 'https://example.test'],
+      ['Term of use (months)', '6'],
       ['Purpose', 'Collaboration'],
       ['Data to be processed', 'Public documentation']
     ])

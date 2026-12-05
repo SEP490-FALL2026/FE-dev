@@ -17,6 +17,7 @@ import { ACCESS_REQUEST_ROUTING } from '../enums/access-request-routing'
 
 import type { AccessRequestResponseDtoDataRequest } from '~/shared/api/generated/model/access-requests/accessRequestResponseDtoDataRequest'
 import { SPEND_STAGE } from '../enums/spend-stage'
+import { validationIssues } from '~/shared/api/validation-issues'
 import { invalidateRequestMutation } from '../request-query-invalidation'
 
 export function RequestRevision({
@@ -151,6 +152,7 @@ export function RequestRevision({
           group={group}
           disabled={mutation.isPending || uncertain || !!retrySeconds}
           onSubmit={submit}
+          issues={validationIssues(mutation.error)}
         />
       )}
       <div className='flex flex-wrap justify-end gap-3'>

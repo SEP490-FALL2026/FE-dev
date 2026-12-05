@@ -9,7 +9,6 @@ import { EmployeeButton } from '../../shared/components/employee-api-ui'
 import type { RequestMode } from '../hooks/use-live-request-form'
 import { LiveCreateForm } from '../components/live-create-form'
 import type { EmployeeTabKey } from '../../enums'
-import { isEmployeeResourceId } from '../../shared/employee-identifiers'
 import { SoftwareProposalForm } from '~/entities/request/components/software-proposal-form'
 import { Dialog } from '../../../dashboard-ui'
 
@@ -76,9 +75,6 @@ export function EmployeeLiveCreateView({
               key={`${mode}:${searchParams.get('assignmentId') ?? ''}:${searchParams.get('planId') ?? ''}`}
               mode={mode}
               assignmentId={searchParams.get('assignmentId') ?? ''}
-              initialPlanId={
-                isEmployeeResourceId(searchParams.get('planId') ?? '') ? (searchParams.get('planId') ?? '') : ''
-              }
               onSelectTab={onSelectTab}
               onDirty={() => setDirty(true)}
               onBusyChange={setBusy}

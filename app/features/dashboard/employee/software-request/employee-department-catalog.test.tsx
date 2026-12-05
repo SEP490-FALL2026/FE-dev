@@ -46,34 +46,38 @@ it('defaults to department software and selects the listed plan from authorized 
     })
   )
   mount()
-  expect(screen.getByRole('button', { name: 'Department software' })).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.queryByRole('button', { name: 'Entire catalog' })).not.toBeInTheDocument()
   fireEvent.click(screen.getByRole('combobox', { name: 'Software' }))
   fireEvent.click(await screen.findByRole('option', { name: /Test Software/ }))
-  await waitFor(() => expect(screen.getByRole('combobox', { name: 'Software plan' })).toHaveTextContent('Standard'))
+  await waitFor(() => expect(screen.getByRole('combobox', { name: 'Software plan' })).toBeEnabled())
+  fireEvent.click(screen.getByRole('combobox', { name: 'Software plan' }))
+  fireEvent.click(await screen.findByRole('option', { name: /Standard/ }))
   expect(catalog).not.toHaveBeenCalled()
   fireEvent.click(screen.getByRole('combobox', { name: 'Software' }))
   expect(await screen.findByRole('option', { name: /Test Software/ })).toHaveAttribute('aria-selected', 'true')
-  fireEvent.click(screen.getByRole('button', { name: 'Entire catalog' }))
-  fireEvent.click(screen.getByRole('button', { name: 'Department software' }))
-  fireEvent.click(screen.getByRole('combobox', { name: 'Software' }))
-  expect(await screen.findByRole('option', { name: /Test Software/ })).toHaveAttribute('aria-selected', 'true')
 })
-it('keeps the entire catalog available when the department list is empty', async () => {
+it('does not allow catalog selection when the department list is empty, even with a plan URL', async () => {
   server.use(
     http.get('*/api/v1/me/department-software-list', () =>
       HttpResponse.json({ ...pageResponse(), data: { ...pageResponse().data, departmentId: planId } })
     )
   )
-  mount()
+  mount(`/?tab=create-request&planId=${planId}`)
   fireEvent.click(screen.getByRole('combobox', { name: 'Software' }))
   expect(await screen.findByText('Your department has no software listed yet.')).toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', { name: 'Entire catalog' }))
-  fireEvent.click(screen.getByRole('combobox', { name: 'Software' }))
-  expect(await screen.findByRole('option', { name: /Test Software/ })).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Entire catalog' })).not.toBeInTheDocument()
+  expect(screen.getByRole('combobox', { name: 'Software plan' })).toBeDisabled()
+  expect(screen.getByRole('button', { name: 'Preview request' })).toBeDisabled()
 })
 it.each([true, false])('uses server canSubmit for an existing right during grace (allowed=%s)', async (allowed) => {
   const submit = vi.fn()
   server.use(
+    http.get('*/api/v1/me/department-software-list', () =>
+      HttpResponse.json({
+        ...pageResponse([departmentSoftwareEntry]),
+        data: { ...pageResponse([departmentSoftwareEntry]).data, departmentId: planId }
+      })
+    ),
     http.post('*/api/v1/access-requests/preview', () =>
       HttpResponse.json({
         success: true,
@@ -97,8 +101,13 @@ it.each([true, false])('uses server canSubmit for an existing right during grace
       return HttpResponse.json({ success: true, data: { request: accessRequest } })
     })
   )
-  mount(`/?tab=create-request&planId=${planId}`)
-  await waitFor(() => expect(screen.getByRole('combobox', { name: 'Software plan' })).toHaveTextContent('Standard'))
+  mount()
+  fireEvent.click(screen.getByRole('combobox', { name: 'Software' }))
+  fireEvent.click(await screen.findByRole('option', { name: /Test Software/ }))
+  await waitFor(() => expect(screen.getByRole('combobox', { name: 'Software plan' })).toBeEnabled())
+  fireEvent.click(screen.getByRole('combobox', { name: 'Software plan' }))
+  fireEvent.click(await screen.findByRole('option', { name: /Standard/ }))
+  fireEvent.change(screen.getByLabelText('Term of use (months)'), { target: { value: '6' } })
   fireEvent.change(screen.getByLabelText('Business reason'), { target: { value: 'Continue in Operations' } })
   fireEvent.click(screen.getByRole('button', { name: 'Preview request' }))
   expect(await screen.findByText('Requesting again during your transfer grace period')).toBeInTheDocument()
@@ -106,7 +115,9 @@ it.each([true, false])('uses server canSubmit for an existing right during grace
   const send = screen.getByRole('button', { name: 'Submit request' })
   if (allowed) {
     fireEvent.click(send)
-    await waitFor(() => expect(submit).toHaveBeenCalledWith({ planId, businessReason: 'Continue in Operations' }))
+    await waitFor(() =>
+      expect(submit).toHaveBeenCalledWith({ planId, termMonths: 6, businessReason: 'Continue in Operations' })
+    )
   } else {
     expect(send).toBeDisabled()
     expect(submit).not.toHaveBeenCalled()

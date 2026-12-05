@@ -29,18 +29,18 @@ import { TermMonthsField } from '~/entities/request/components/term-months-field
 import { useWorkspaceFormat } from '~/shared/hooks/use-workspace-format'
 import { termRule } from '~/entities/request/term-months'
 import { EmployeeAdditionalSoftware, type AdditionalSoftware } from './employee-additional-software'
+import { useFormValidation } from '~/shared/hooks/use-form-validation'
 
 export function LiveCreateForm({
   mode,
   assignmentId,
-  initialPlanId,
+
   onSelectTab,
   onDirty,
   onBusyChange
 }: {
   mode: Exclude<RequestMode, 'proposal'>
   assignmentId: string
-  initialPlanId: string
   onSelectTab: (tab: EmployeeTabKey, params?: Record<string, string>) => void
   onDirty: () => void
   onBusyChange: (busy: boolean) => void
@@ -57,7 +57,7 @@ export function LiveCreateForm({
   const [unconfirmedSources, setUnconfirmedSources] = useState<Record<string, boolean>>({})
   const assignments = useRequestAssignments(mode)
   const selectedAssignment = assignments.items.find((item) => item.assignmentId === selectedAssignmentId)
-  const selection = useEmployeeCatalogSelection(initialPlanId)
+  const selection = useEmployeeCatalogSelection()
   const { plan, setPlan } = selection
   const workflow = useLiveRequestForm(
     mode,
@@ -70,6 +70,7 @@ export function LiveCreateForm({
     () => onSelectTab('my-requests')
   )
   const resetPreview = workflow.preview.reset
+  const validation = useFormValidation(workflow.feedback.issues)
   const updateSoftware = useCallback(
     (key: number, value: AdditionalSoftware) => {
       setSoftwareRows((rows) => rows.map((row) => (row.key === key ? { ...row, value } : row)))
@@ -122,7 +123,8 @@ export function LiveCreateForm({
         assignments.query.isError ||
         (mode === 'renewal' && workflow.renewalWindow?.assignmentId === selectedAssignmentId)))
   const onReview = () => {
-    if (!selectionIncomplete && formRef.current?.reportValidity()) workflow.preview.mutate(readFields(formRef.current))
+    if (!selectionIncomplete && formRef.current && validation.validate(formRef.current))
+      workflow.preview.mutate(readFields(formRef.current))
   }
   return (
     <EmployeeSection>
@@ -138,6 +140,8 @@ export function LiveCreateForm({
         <p className='text-sm text-muted-foreground'>{flow('renewalBoundaryHint')}</p>
       )}
       <form
+        noValidate
+        onChangeCapture={validation.onChangeCapture}
         ref={formRef}
         className='space-y-5'
         onChange={(event) => {
@@ -159,12 +163,13 @@ export function LiveCreateForm({
             !busy &&
             !workflow.feedback.blocked &&
             !selectionIncomplete &&
-            (!needsPreview || (selection.canSubmit && softwareRows.every(({ value }) => value?.canSubmit)))
+            (!needsPreview || (selection.canSubmit && softwareRows.every(({ value }) => value?.canSubmit))) &&
+            validation.validate(event.currentTarget)
           )
             workflow.submit.mutate({ fields: readFields(event.currentTarget), draft: false })
         }}
       >
-        <EmployeeFormErrors fields={workflow.feedback.invalidFields}>
+        <EmployeeFormErrors fields={workflow.feedback.invalidFields} validation={validation}>
           <fieldset disabled={softwareBlocked} className='min-w-0 space-y-5'>
             {needsPreview && (
               <EmployeeFormStep
@@ -174,8 +179,9 @@ export function LiveCreateForm({
               >
                 <EmployeeCatalogPicker
                   value={plan}
-                  initialPlanId={initialPlanId}
+
                   onSelectPlanId={(id) => {
+                    validation.clear('planId')
                     onDirty()
                     setSwitchSources({})
                     setUnconfirmedSources({})
@@ -183,6 +189,7 @@ export function LiveCreateForm({
                     workflow.clearPreview()
                   }}
                   onChange={(choice) => {
+                    validation.clear('planId')
                     onDirty()
                     setSwitchSources({})
                     setUnconfirmedSources({})
@@ -190,7 +197,7 @@ export function LiveCreateForm({
                     workflow.clearPreview()
                   }}
                   disabled={softwareBlocked}
-                  invalid={workflow.feedback.invalidFields.includes('planId')}
+                  invalid={!!validation.messages.planId}
                 />
                 <EmployeeCatalogPlanDetails selection={selection} />
                 <div className='grid items-start gap-5 sm:grid-cols-2'>
@@ -199,7 +206,7 @@ export function LiveCreateForm({
                     key={plan?.id ?? 'none'}
                     subject={plan?.provisioningType}
                     refusal={preview?.preview?.termRefusal ?? preview?.groupCheck?.termRefusal}
-                    invalid={workflow.feedback.invalidFields.includes('termMonths')}
+                    invalid={!!validation.messages.termMonths}
                     inputClassName={employeeInputClass}
                     placeholder={translate('ui.placeholders.termMonths')}
                     onChange={workflow.clearPreview}
@@ -246,7 +253,7 @@ export function LiveCreateForm({
                 <LiveGroupMembers
                   members={workflow.members}
                   disabled={softwareBlocked}
-                  invalid={workflow.feedback.invalidFields.some(
+                  invalid={Object.keys(validation.messages).some(
                     (field) => field === 'lines' || field.startsWith('lines.')
                   )}
                   onChange={(members) => {
@@ -264,8 +271,9 @@ export function LiveCreateForm({
               selectedAssignment={selectedAssignment}
               disabled={busy || workflow.feedback.blocked}
               partiallySent={partiallySent}
-              invalidAssignment={workflow.feedback.invalidFields.includes('assignmentId')}
+              invalidAssignment={!!validation.messages.assignmentId}
               onAssignment={(id) => {
+                validation.clear('assignmentId')
                 onDirty()
                 setAssignmentId(id)
               }}
@@ -306,7 +314,7 @@ export function LiveCreateForm({
                 type='button'
                 disabled={busy || workflow.feedback.blocked || selectionIncomplete}
                 onClick={() => {
-                  if (!selectionIncomplete && formRef.current?.reportValidity())
+                  if (!selectionIncomplete && formRef.current && validation.validate(formRef.current))
                     workflow.submit.mutate({ fields: readFields(formRef.current), draft: true })
                 }}
               >

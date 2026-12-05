@@ -36,7 +36,7 @@ export const employeeUi = {
   },
   create: {
     softwareStep: 'Software and plan',
-    softwareStepHint: 'Choose software from your department or the full catalog, then pick a plan.',
+    softwareStepHint: 'Choose software from your department, then pick a plan.',
     detailsStep: 'Request details',
     detailsStepHint: 'Give the period of use and a reason so approvers can decide faster.',
     removeMember: 'Remove {{name}} from the list',

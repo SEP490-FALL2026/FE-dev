@@ -1,6 +1,8 @@
 import { notificationMessages } from './notification-messages'
 import { budgetCostLabels } from './role-contract-updates'
+import { formValidation } from './form-validation'
 export const common = {
+  formValidation,
   moneyInput: {
     range: 'Enter an amount from 1 to 1,000,000,000,000 VND.'
   },

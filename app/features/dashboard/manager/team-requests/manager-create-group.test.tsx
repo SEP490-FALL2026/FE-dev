@@ -97,11 +97,9 @@ async function confirm() {
 it('checks and submits the same strict group body without removed fields', async () => {
   await mount()
   expect(screen.queryByLabelText('Expected spend date')).not.toBeInTheDocument()
-  expect(screen.getByRole('checkbox', { name: 'Long-term use' })).not.toBeChecked()
+  expect(screen.queryByRole('checkbox', { name: 'Long-term use' })).not.toBeInTheDocument()
   expect(screen.getByLabelText('Term of use (months)')).toBeRequired()
-  expect(
-    screen.getByText('Enter 1 to 12 months, or select long-term use (permanent employees only).')
-  ).toBeInTheDocument()
+  expect(screen.getByText('Required, from 1 to 12 months.')).toBeInTheDocument()
   expect(screen.queryByLabelText('Access end date (if applicable)')).not.toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
   await confirm()
@@ -120,20 +118,17 @@ it('requires at least two people', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Remove Robin' }))
   expect(screen.getByRole('button', { name: 'Submit' })).toBeDisabled()
 })
-it('checks and submits long-term use without sending a month count', async () => {
+it('requires a month count before checking or submitting the request', async () => {
   await mount()
-  fireEvent.click(screen.getByRole('checkbox', { name: 'Long-term use' }))
-  expect(screen.getByLabelText('Term of use (months)')).toBeDisabled()
+  fireEvent.change(screen.getByLabelText('Term of use (months)'), { target: { value: '' } })
   fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
-  await confirm()
-  const body = { planId, businessReason: 'Design work', lines: [{ employeeId }, { employeeId: planId }] }
-  expect(checked).toHaveBeenCalledExactlyOnceWith(body)
-  expect(submitted).toHaveBeenCalledExactlyOnceWith(body)
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(checked).not.toHaveBeenCalled()
+  expect(submitted).not.toHaveBeenCalled()
 })
-it('keeps long-term use selected and prevents submission when a member is ineligible', async () => {
+it('preserves the month count and prevents submission when a member is ineligible', async () => {
   lineRefused = true
   await mount()
-  fireEvent.click(screen.getByRole('checkbox', { name: 'Long-term use' }))
   fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
   const dialog = await screen.findByRole('dialog')
   await within(dialog).findByText(
@@ -142,7 +137,7 @@ it('keeps long-term use selected and prevents submission when a member is inelig
   expect(within(dialog).getByRole('button', { name: 'Confirm' })).toBeDisabled()
   expect(submitted).not.toHaveBeenCalled()
   fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
-  expect(screen.getByRole('checkbox', { name: 'Long-term use' })).toBeChecked()
+  expect(screen.getByLabelText('Term of use (months)')).toHaveValue(6)
   expect(screen.getByLabelText('Reason')).toHaveValue('Design work')
 })
 it('blocks confirmation when the server refuses the term', async () => {
@@ -150,9 +145,7 @@ it('blocks confirmation when the server refuses the term', async () => {
   await mount()
   fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
   const dialog = await screen.findByRole('dialog')
-  await within(dialog).findByText(
-    'The term must be a whole number of months: monthly K1 plans use 1 to 9, annual K1 plans exactly 12; other plans use 1 to 12.'
-  )
+  await within(dialog).findByText('The term must be a whole number from 1 to 12 months.')
   expect(within(dialog).getByRole('button', { name: 'Confirm' })).toBeDisabled()
   expect(submitted).not.toHaveBeenCalled()
 })

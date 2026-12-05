@@ -6,7 +6,13 @@ import { getAccessRequestTimingsGetQueryKey } from '~/shared/api/generated/opera
 import { getAccessRequestLineListQueryKey } from '~/shared/api/generated/operations/group-requests/access-request-line-list'
 import { getMeAccessRequestListQueryKey } from '~/shared/api/generated/operations/me/me-access-request-list'
 import { Dialog } from '../../../dashboard-ui'
-import { EmployeeButton, EmployeeField, EmployeeInput } from '../../shared/components/employee-api-ui'
+import {
+  EmployeeButton,
+  EmployeeField,
+  EmployeeInput,
+  EmployeeFormErrors
+} from '../../shared/components/employee-api-ui'
+import { useFormValidation } from '~/shared/hooks/use-form-validation'
 import { useEmployeeFeedback } from '../../shared/hooks/use-employee-feedback'
 
 export function EmployeeRequestWithdrawal({ id }: { id: string }) {
@@ -34,6 +40,7 @@ export function EmployeeRequestWithdrawal({ id }: { id: string }) {
       }
     }
   })
+  const validation = useFormValidation(feedback.issues)
   return (
     <>
       <div className='flex justify-end'>
@@ -51,21 +58,28 @@ export function EmployeeRequestWithdrawal({ id }: { id: string }) {
           }}
         >
           <form
+            noValidate
+            onChangeCapture={validation.onChangeCapture}
             onSubmit={(event) => {
               event.preventDefault()
-              if (locked.current || mutation.isPending || feedback.blocked) return
+              if (locked.current || mutation.isPending || feedback.blocked || !validation.validate(event.currentTarget))
+                return
               locked.current = true
               mutation.mutate({ id, data: reason.trim() ? { reason: reason.trim() } : {} })
             }}
           >
-            <EmployeeField label={t('reason')}>
-              <EmployeeInput
-                value={reason}
-                onChange={(event) => setReason(event.target.value)}
-                maxLength={1000}
-                disabled={mutation.isPending}
-              />
-            </EmployeeField>
+            <EmployeeFormErrors fields={feedback.invalidFields} validation={validation}>
+              <EmployeeField label={t('withdrawReason')}>
+                <EmployeeInput
+                  name='reason'
+                  required={feedback.issues.some((issue) => issue.path === 'reason' && issue.code === 'required')}
+                  value={reason}
+                  onChange={(event) => setReason(event.target.value)}
+                  maxLength={1000}
+                  disabled={mutation.isPending}
+                />
+              </EmployeeField>
+            </EmployeeFormErrors>
             <div className='mt-5 flex justify-end gap-3'>
               <EmployeeButton type='button' disabled={mutation.isPending} onClick={() => setConfirming(false)}>
                 {t('cancel')}

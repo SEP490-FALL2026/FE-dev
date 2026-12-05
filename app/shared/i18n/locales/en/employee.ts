@@ -5,6 +5,26 @@ import { employeeUi } from './employee-ui'
 import { deviceSoftware } from './role-contract-updates'
 import { employeeRequestBundle } from './employee-request-bundle'
 export const employee = {
+  returnFailed: 'Access return could not be completed',
+  withdrawReason: 'Reason for withdrawal',
+  previewSummary: {
+    appliesTo: 'Applies to: {{software}}',
+    softwareCount_one: '{{count}} software plan in this request',
+    softwareCount_other: '{{count}} software plans in this request',
+    softwareCount: '{{count}} software plans in this request',
+    softwareList: 'Software preview list',
+    duration: 'Duration',
+    oneTime: 'One-time purchase',
+    status: 'Status',
+    ready: 'Ready to submit',
+    needsReview: 'Needs review',
+    readyCount: '{{ready}}/{{total}} ready to submit',
+    sharedInfo: 'Shared information',
+    weeklyLimit: 'Weekly new-access limit',
+    approvalFlow: 'Expected workflow',
+    flowUnavailable: 'Workflow information is not available yet.',
+    reviewBeforeSubmit: 'Review the flagged items before submitting this request.'
+  },
   evidenceFiles: {
     title: 'IT evidence files',
     empty: 'No evidence files have been attached to this report.',
@@ -411,6 +431,13 @@ export const employee = {
   noValue: 'Not available',
   selfService: 'Your account is in the handover phase. Only notifications, handovers and your profile are available.',
   errors: {
+    issueFuture: 'The incident time cannot be in the future. Correct the incident time.',
+    issueNoIt:
+      'No IT administrator is available to receive this report. Keep your description and try again later or contact your administrator.',
+    issueAssignmentClosed:
+      'This software access has ended or has not been granted. Reload the list and choose access currently assigned to you.',
+    issueAssignmentOwner: 'You can only report issues for software access assigned to you. Choose another assignment.',
+    withdrawReason: 'Enter a reason for withdrawing this request.',
     groupMinimum: 'A group request requires 2 to 10 different people.',
     renewalHolder: 'Only the current holder can request an extension of this access.',
     requestParty: 'The requester or beneficiary is not eligible. Check their role and department.',

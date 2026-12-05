@@ -42,6 +42,7 @@ export function EmployeeCatalogPlans({
     <div className='min-w-0 space-y-2'>
       <EmployeeField label={translate('plan')}>
         <EmployeeSelect
+          name='planId'
           required
           value={value?.id ?? ''}
           selectedLabel={value?.name}
@@ -64,7 +65,6 @@ export function EmployeeCatalogPlans({
           {translate(allowDraft ? 'catalog.draftOnly' : 'requestExtras.serviceAccount.blocked')}
         </p>
       )}
-      <input type='hidden' name='planId' value={value?.id ?? ''} />
     </div>
   )
 }

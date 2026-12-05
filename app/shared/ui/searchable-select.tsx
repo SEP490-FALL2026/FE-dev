@@ -47,6 +47,7 @@ export interface SearchableSelectProps {
   className?: string
   'aria-label'?: string
   'aria-describedby'?: string
+  'aria-invalid'?: boolean | 'true' | 'false' | 'grammar' | 'spelling'
   /** Passed by field wrappers (AdminField and similar) that describe the control. */
   descriptionId?: string
 }
@@ -79,14 +80,16 @@ export function SearchableSelect({
   onLoadMore,
   disabled = false,
   required,
-  invalid = false,
+  invalid: invalidProp = false,
   id,
   name,
   className = '',
   'aria-label': ariaLabel,
   'aria-describedby': ariaDescribedBy,
+  'aria-invalid': ariaInvalid,
   descriptionId
 }: SearchableSelectProps) {
+  const invalid = invalidProp || ariaInvalid === true || ariaInvalid === 'true'
   const { t: translate } = useTranslation('common')
   const generatedId = useId()
   const inputId = id ?? `${generatedId}-input`
@@ -213,6 +216,7 @@ export function SearchableSelect({
       <input
         ref={input}
         id={inputId}
+        data-field-name={name}
         type='text'
         role='combobox'
         autoComplete='off'
@@ -223,7 +227,7 @@ export function SearchableSelect({
         aria-activedescendant={activeOption ? `${listId}-${safeActive}` : undefined}
         aria-label={ariaLabel}
         aria-describedby={describedBy}
-        aria-invalid={invalid || undefined}
+        aria-invalid={invalid || ariaInvalid || undefined}
         aria-required={required || undefined}
         disabled={disabled}
         className={`${inputClass} ${

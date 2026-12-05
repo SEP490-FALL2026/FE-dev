@@ -3,10 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { useRequestableApplicationGet } from '~/shared/api/generated/operations/requestable-software/requestable-application-get'
 import type { WorkspaceChoice } from '~/shared/ui/workspace-choice-select'
 import { EmployeeQueryState } from '../../shared/components/employee-api-ui'
-import { EmployeeCatalogApplication, type CatalogKindFilter } from './employee-catalog-application'
-import { EmployeeSegmented } from '../../shared/components/employee-layout'
-import { EmployeeSelect } from '../../shared/components/employee-select'
-import { CATALOG_KIND } from '../enums/catalog-kind'
 import { EmployeeCatalogPlans, type CatalogPlan } from './employee-catalog-plans'
 import { isCatalogSensitivity } from '../enums/catalog-sensitivity'
 import { EmployeeDepartmentApplication } from './employee-department-application'
@@ -18,8 +14,7 @@ export function EmployeeCatalogPicker({
   disabled,
   invalid,
   allowDraft = true,
-  onSelectPlanId,
-  initialPlanId = ''
+  onSelectPlanId
 }: {
   value: CatalogPlan | null
   onChange: (plan: CatalogPlan | null) => void
@@ -27,12 +22,8 @@ export function EmployeeCatalogPicker({
   invalid?: boolean
   allowDraft?: boolean
   onSelectPlanId?: (id: string) => void
-  initialPlanId?: string
 }) {
   const { t: translate } = useTranslation('employee')
-  const { t: flow } = useTranslation('requestFlow')
-  const [scope, setScope] = useState<'department' | 'all'>(initialPlanId ? 'all' : 'department')
-  const [kind, setKind] = useState<CatalogKindFilter>('')
   const [chosenApplication, setApplication] = useState<WorkspaceChoice | null>(null)
   const [departmentEntry, setDepartmentEntry] = useState<MyDepartmentSoftwareListResponseDtoDataItemsItem | null>(null)
   const application =
@@ -41,65 +32,18 @@ export function EmployeeCatalogPicker({
   const details = !query.isError ? query.data?.data : null
   return (
     <section aria-label={translate('catalog.selection')} className='space-y-4'>
-      <div className='flex flex-wrap items-center justify-between gap-3'>
-        <EmployeeSegmented
-          label={flow('departmentSoftware.scope')}
-          value={scope}
-          disabled={disabled}
-          options={(['department', 'all'] as const).map((option) => ({
-            value: option,
-            label: flow(`departmentSoftware.${option}`)
-          }))}
-          onChange={setScope}
-        />
-        {scope === 'all' && (
-          <div className='w-full sm:w-72'>
-            <EmployeeSelect
-              aria-label={translate('catalog.kind')}
-              value={kind}
-              placeholder={translate('ui.placeholders.kind')}
-              disabled={disabled}
-              options={[
-                { value: '', label: translate('catalog.allKinds') },
-                ...Object.values(CATALOG_KIND).map((option) => ({
-                  value: option,
-                  label: translate(`catalog.kinds.${option}`)
-                }))
-              ]}
-              onChange={(value) => setKind(Object.values(CATALOG_KIND).find((option) => option === value) ?? '')}
-            />
-          </div>
-        )}
-      </div>
-      {scope === 'department' && (
-        <p className='max-w-prose text-sm text-muted-foreground'>{flow('departmentSoftware.hint')}</p>
-      )}
       <div className='grid items-start gap-5 sm:grid-cols-2'>
-        {scope === 'department' ? (
-          <EmployeeDepartmentApplication
-            value={application}
-            selectedEntry={departmentEntry}
-            disabled={disabled}
-            onSelect={(entry) => {
-              setDepartmentEntry(entry)
-              setApplication({ value: entry.applicationId, label: entry.applicationName })
-              onChange(null)
-              if (entry.planId) onSelectPlanId?.(entry.planId)
-            }}
-          />
-        ) : (
-          <EmployeeCatalogApplication
-            value={application}
-            disabled={disabled}
-            kind={kind}
-            onChange={(choice) => {
-              if (choice.value === application?.value) return
-              setDepartmentEntry(null)
-              setApplication(choice)
-              onChange(null)
-            }}
-          />
-        )}
+        <EmployeeDepartmentApplication
+          value={application}
+          selectedEntry={departmentEntry}
+          disabled={disabled}
+          onSelect={(entry) => {
+            setDepartmentEntry(entry)
+            setApplication({ value: entry.applicationId, label: entry.applicationName })
+            onChange(null)
+            if (entry.planId) onSelectPlanId?.(entry.planId)
+          }}
+        />
         <EmployeeCatalogPlans
           key={application?.value ?? 'none'}
           applicationId={application?.value ?? ''}

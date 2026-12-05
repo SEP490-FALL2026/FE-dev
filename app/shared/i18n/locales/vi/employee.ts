@@ -5,6 +5,24 @@ import { employeeUi } from './employee-ui'
 import { deviceSoftware } from './role-contract-updates'
 import { employeeRequestBundle } from './employee-request-bundle'
 export const employee = {
+  returnFailed: 'Chưa hoàn tất hoàn trả quyền',
+  withdrawReason: 'Lý do rút yêu cầu',
+  previewSummary: {
+    appliesTo: 'Áp dụng cho: {{software}}',
+    softwareCount: '{{count}} phần mềm trong yêu cầu',
+    softwareList: 'Danh sách phần mềm xem trước',
+    duration: 'Thời hạn',
+    oneTime: 'Mua một lần',
+    status: 'Trạng thái',
+    ready: 'Sẵn sàng gửi',
+    needsReview: 'Cần kiểm tra',
+    readyCount: '{{ready}}/{{total}} sẵn sàng gửi',
+    sharedInfo: 'Thông tin chung',
+    weeklyLimit: 'Hạn mức cấp mới trong tuần',
+    approvalFlow: 'Luồng xử lý dự kiến',
+    flowUnavailable: 'Chưa có thông tin luồng xử lý.',
+    reviewBeforeSubmit: 'Kiểm tra các mục được đánh dấu trước khi gửi yêu cầu.'
+  },
   evidenceFiles: {
     title: 'Tệp bằng chứng của IT',
     empty: 'Chưa có tệp bằng chứng được gắn vào phiếu này.',
@@ -405,6 +423,12 @@ export const employee = {
   noValue: 'Chưa có thông tin',
   selfService: 'Tài khoản đang trong giai đoạn bàn giao. Chỉ mở thông báo, bàn giao và hồ sơ cá nhân.',
   errors: {
+    issueFuture: 'Thời điểm xảy ra sự cố không được ở tương lai. Vui lòng sửa thời điểm xảy ra.',
+    issueNoIt: 'Chưa có IT Admin tiếp nhận báo cáo. Giữ nội dung và thử lại sau hoặc liên hệ quản trị viên.',
+    issueAssignmentClosed:
+      'Quyền phần mềm này đã kết thúc hoặc chưa được cấp. Tải lại danh sách rồi chọn quyền đang được cấp cho bạn.',
+    issueAssignmentOwner: 'Bạn chỉ có thể báo sự cố cho quyền phần mềm được cấp cho chính mình. Vui lòng chọn lại.',
+    withdrawReason: 'Vui lòng nhập lý do rút yêu cầu.',
     groupMinimum: 'Yêu cầu nhóm cần từ 2 đến 10 người khác nhau.',
     renewalHolder: 'Chỉ người đang giữ quyền sử dụng được gửi yêu cầu gia hạn.',
     requestParty: 'Người gửi hoặc người thụ hưởng chưa đủ điều kiện gửi yêu cầu. Kiểm tra vai trò và phòng ban.',

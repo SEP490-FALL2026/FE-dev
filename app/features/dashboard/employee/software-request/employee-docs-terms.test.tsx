@@ -8,7 +8,7 @@ import { setAppLanguage } from '~/shared/i18n/i18n'
 import { accessRequest, planId, requestPreview } from '../../../../../test/fixtures/employee-api'
 import { catalogPlanDetails, employeeCatalogHandlers } from '../../../../../test/fixtures/employee-catalog'
 import { EmployeeLiveCreateView } from './views/employee-live-create-view'
-import { LiveRequestPreview } from './components/live-request-preview'
+import { EmployeePreviewContext } from './components/employee-preview-context'
 
 const previewed = vi.fn()
 const submitted = vi.fn()
@@ -71,22 +71,23 @@ it('does not offer a term field for K4', async () => {
 it('explains a request waiting for a department head rather than implying an IT assignment', () => {
   render(
     <MemoryRouter>
-      <LiveRequestPreview
-        termAsked
-        preview={{
-          ...requestPreview,
-          chain: [
-            {
-              sequence: 1,
-              kind: 'NEED',
-              role: 'MANAGER',
-              assignee: null,
-              expectedWorkingDays: 3,
-              explanation: null,
-              waitingReason: 'NO_DEPARTMENT_HEAD'
-            }
-          ]
-        }}
+      <EmployeePreviewContext
+        previews={[
+          {
+            ...requestPreview,
+            chain: [
+              {
+                sequence: 1,
+                kind: 'NEED',
+                role: 'MANAGER',
+                assignee: null,
+                expectedWorkingDays: 3,
+                explanation: null,
+                waitingReason: 'NO_DEPARTMENT_HEAD'
+              }
+            ]
+          }
+        ]}
       />
     </MemoryRouter>
   )
