@@ -54,6 +54,7 @@ export const approvals = {
     APPROVE: 'Approve',
     REJECT: 'Reject',
     APPROVED: 'Approved',
+    APPROVED_AWAITING_ISSUE: 'Approved, awaiting issuance',
     REJECTED: 'Rejected',
     DRAFT: 'Draft',
     SENT: 'Sent for approval',

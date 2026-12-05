@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PurchaseInvoiceListLabel, PurchaseInvoiceListState } from '~/shared/api/generated/model/purchase-invoices'
+import {
+  PurchaseInvoiceListConfirmOverdue,
+  PurchaseInvoiceListLabel,
+  PurchaseInvoiceListState
+} from '~/shared/api/generated/model/purchase-invoices'
 import {
   usePurchaseInvoiceList,
   usePurchaseInvoiceMissingPeriodList
@@ -24,7 +28,7 @@ import { useFinanceList } from '../../shared/hooks/use-finance-list'
 import type { FinanceTabKey } from '../../enums'
 import { InvoiceModeTabs, type InvoiceMode } from '../components/invoice-mode-tabs'
 import { PurchaseInvoiceDetail } from '../components/purchase-invoice-detail'
-import { invoiceLabelText } from '../invoice-label'
+import { formatInvoiceDate, invoiceLabelText } from '../invoice-label'
 
 interface Props {
   itemId?: string
@@ -71,10 +75,12 @@ function InvoiceQueue({ onSelectTab }: Pick<Props, 'onSelectTab'>) {
   const [month, setMonth] = useState('')
   const [state, setState] = useState<PurchaseInvoiceListState | ''>(PurchaseInvoiceListState.SUBMITTED)
   const [label, setLabel] = useState<PurchaseInvoiceListLabel | ''>('')
+  const [overdue, setOverdue] = useState<PurchaseInvoiceListConfirmOverdue | ''>('')
   const query = usePurchaseInvoiceList({
     page,
     pageSize,
     ...(state ? { state } : {}),
+    ...(state === PurchaseInvoiceListState.SUBMITTED && overdue ? { confirmOverdue: overdue } : {}),
     ...(label ? { label } : {}),
     ...(month ? { servicePeriodMonth: month } : {})
   })
@@ -89,6 +95,7 @@ function InvoiceQueue({ onSelectTab }: Pick<Props, 'onSelectTab'>) {
               value={state}
               onChange={(event) => {
                 setState(Object.values(PurchaseInvoiceListState).find((value) => value === event.target.value) ?? '')
+                setOverdue('')
                 setPage(1)
               }}
             >
@@ -120,6 +127,26 @@ function InvoiceQueue({ onSelectTab }: Pick<Props, 'onSelectTab'>) {
             </FinanceSelect>
           </FinanceField>
         </div>
+        {state === PurchaseInvoiceListState.SUBMITTED && (
+          <div className='sm:w-48'>
+            <FinanceField label={translate('invoice.confirmDueOn')}>
+              <FinanceSelect
+                value={overdue}
+                placeholder={translate('all')}
+                onChange={(event) => {
+                  setOverdue(
+                    Object.values(PurchaseInvoiceListConfirmOverdue).find((value) => value === event.target.value) ?? ''
+                  )
+                  setPage(1)
+                }}
+              >
+                <option value=''>{translate('all')}</option>
+                <option value={PurchaseInvoiceListConfirmOverdue.true}>{translate('invoice.confirmOverdue')}</option>
+                <option value={PurchaseInvoiceListConfirmOverdue.false}>{translate('invoice.confirmWithinDue')}</option>
+              </FinanceSelect>
+            </FinanceField>
+          </div>
+        )}
         <div className='sm:w-48'>
           <FinanceField label={translate('invoice.servicePeriodMonth')}>
             <input
@@ -207,7 +234,19 @@ function InvoiceQueue({ onSelectTab }: Pick<Props, 'onSelectTab'>) {
                   key: 'state',
                   label: translate('invoice.state'),
                   render: (invoice) => (
-                    <FinanceStatus value={invoice.state} label={translate(`invoice.states.${invoice.state}`)} />
+                    <div className='flex flex-col items-start gap-1'>
+                      <FinanceStatus value={invoice.state} label={translate(`invoice.states.${invoice.state}`)} />
+                      {invoice.confirmDueOn && (
+                        <time
+                          dateTime={invoice.confirmDueOn}
+                          className={invoice.confirmOverdue ? 'text-xs text-danger' : 'text-xs text-muted-foreground'}
+                        >
+                          {translate(invoice.confirmOverdue ? 'invoice.signingOverdueDate' : 'invoice.signingDueDate', {
+                            date: formatInvoiceDate(invoice.confirmDueOn, i18n.language)
+                          })}
+                        </time>
+                      )}
+                    </div>
                   )
                 }
               ]}

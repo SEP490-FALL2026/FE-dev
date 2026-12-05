@@ -2,6 +2,7 @@ import { isAxiosError } from 'axios'
 import { useTranslation } from 'react-i18next'
 import { useBudgetCheckGet } from '~/shared/api/generated/operations/budget-checks/budget-check-get'
 import { useBudgetCheckYearList } from '~/shared/api/generated/operations/budget-checks/budget-check-year-list'
+import { RequestReserveDraw } from '~/entities/request/components/request-reserve-draw'
 import {
   FinanceEmpty,
   FinanceQueryState,
@@ -83,6 +84,7 @@ export function RequestBudgetCheck({ requestId }: { requestId: string }) {
           <FinanceEmpty message={translate('check.none')} />
         )}
       </FinanceQueryState>
+      <RequestReserveDraw draw={check?.reserveDraw} cap={check?.reserveDrawCap} />
       {checkQuery.isSuccess && (
         <FinanceQueryState query={yearsQuery}>
           <FinanceTable

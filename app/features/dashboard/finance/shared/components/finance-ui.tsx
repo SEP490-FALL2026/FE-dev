@@ -194,7 +194,8 @@ const statusTones: Record<StatusTone, readonly string[]> = {
     'STALE_COST_EVIDENCE',
     'OVER_CEILING',
     'MISSING',
-    'AWAITING_EXPLANATIONS'
+    'AWAITING_EXPLANATIONS',
+    'APPROVED_AWAITING_ISSUE'
   ],
   danger: [
     'REJECTED',
@@ -203,6 +204,7 @@ const statusTones: Record<StatusTone, readonly string[]> = {
     'OVER_LIMIT',
     'NO_BUDGET',
     'BLOCKED',
+    'OVERDUE',
     'GRANT_FAILED',
     'RECOMMEND_REJECT',
     'CLOSED_OR_EXPIRED_BUDGET_PERIOD',

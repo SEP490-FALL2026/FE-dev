@@ -21,7 +21,7 @@ export function AdjustmentList({ onOpen }: { onOpen: (id: string) => void }) {
   const years = useBudgetYearOptions()
   const [page, setPage] = useState(1)
   const [year, setYear] = useState('')
-  const [state, setState] = useState<BudgetAdjustmentListState | ''>(BudgetAdjustmentListState.PENDING)
+  const [state, setState] = useState<BudgetAdjustmentListState | ''>('')
   const query = useBudgetAdjustmentList({
     ...(year ? { year: Number(year) } : {}),
     ...(state ? { state } : {}),

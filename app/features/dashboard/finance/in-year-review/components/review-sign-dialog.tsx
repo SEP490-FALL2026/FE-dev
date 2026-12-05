@@ -1,8 +1,14 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AdminFormDialog } from '~/shared/ui/form-dialog'
+import {
+  budgetReviewPeriodSign,
+  budgetReviewPeriodSignChallengeCreate,
+  getBudgetReviewPeriodGetQueryKey,
+  getBudgetReviewPeriodListQueryKey
+} from '~/shared/api/generated/operations/budget-review-periods'
+import { FinanceEmailConfirmationDialog } from '../../shared/components/finance-email-confirmation-dialog'
 import { FinanceField, financeInputClass } from '../../shared/components/finance-ui'
-import { useReviewPeriodActions } from '../hooks/use-in-year-actions'
+import { useFinanceFeedback } from '../../shared/hooks/use-finance-feedback'
 
 /** Signing is allowed with unexplained lines: BE records them as not explained, so the dialog only warns. */
 export function ReviewSignDialog({
@@ -21,21 +27,19 @@ export function ReviewSignDialog({
 }) {
   const { t: translate } = useTranslation('financeReview')
   const [note, setNote] = useState('')
-  const { sign } = useReviewPeriodActions(periodId)
-
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    if (sign.isPending) return
-    sign.mutate({ id: periodId, data: note.trim() ? { note: note.trim() } : {} }, { onSuccess: onClose })
-  }
-
+  const feedback = useFinanceFeedback(
+    [getBudgetReviewPeriodListQueryKey(), getBudgetReviewPeriodGetQueryKey(periodId)],
+    onClose
+  )
   return (
-    <AdminFormDialog
+    <FinanceEmailConfirmationDialog
       title={translate('periods.signTitle')}
-      pending={sign.isPending}
       submitLabel={translate('periods.signSubmit')}
+      requestCode={() => budgetReviewPeriodSignChallengeCreate(periodId)}
+      confirm={(data) => budgetReviewPeriodSign(periodId, { ...data, ...(note.trim() ? { note: note.trim() } : {}) })}
+      onSuccess={feedback.onSuccess}
+      onError={feedback.onError}
       onClose={onClose}
-      onSubmit={submit}
     >
       <p className='text-sm text-muted-foreground'>
         {translate(kind === 'QUARTER' ? 'periods.signHintQuarter' : 'periods.signHintMonth')}
@@ -60,6 +64,6 @@ export function ReviewSignDialog({
           onChange={(event) => setNote(event.target.value)}
         />
       </FinanceField>
-    </AdminFormDialog>
+    </FinanceEmailConfirmationDialog>
   )
 }

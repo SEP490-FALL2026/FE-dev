@@ -54,6 +54,7 @@ export const approvals = {
     APPROVE: 'Duyệt',
     REJECT: 'Từ chối',
     APPROVED: 'Đã duyệt',
+    APPROVED_AWAITING_ISSUE: 'Đã duyệt, chờ ban hành',
     REJECTED: 'Đã từ chối',
     DRAFT: 'Bản nháp',
     SENT: 'Chờ duyệt',

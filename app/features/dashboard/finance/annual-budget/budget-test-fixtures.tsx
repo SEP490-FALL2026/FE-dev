@@ -22,7 +22,6 @@ export const apiVersion: VersionResponseDtoDataVersion = {
   reserve: { amount: '0', currency: 'USD' },
   reservePercent: 0,
   reserveReason: null,
-  defaultReserve: { amount: '900719925474099.325', currency: 'USD' },
   total: exactMoney,
   carriedOverNextYear: { amount: '0', currency: 'USD' },
   belowCarriedOver: false,

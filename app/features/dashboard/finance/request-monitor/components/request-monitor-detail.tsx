@@ -4,6 +4,7 @@ import { RequestReply } from '~/entities/request/tickets/request-reply'
 import { useTranslation } from 'react-i18next'
 import { requestTerm } from '~/entities/request/request-term'
 import { RequestProgressPanel } from '~/entities/request/components/request-progress-panel'
+import { RequestPlanSwitch } from '~/entities/request/components/request-plan-switch'
 import { RequestHistoryDisclosure } from '~/entities/request/components/request-history-disclosure'
 import { useBudgetCostCenterLabel } from '~/entities/budget/hooks/use-budget-cost-center-label'
 import { useAccessRequestGet } from '~/shared/api/generated/operations/access-requests/access-request-get'
@@ -60,6 +61,7 @@ export function RequestMonitorDetail({ id, onBack }: { id: string; onBack: () =>
       <FinanceQueryState query={query} skeleton='detail'>
         {request ? (
           <>
+            <RequestPlanSwitch request={request} />
             <TicketReference reference={request.ticketRef} />
             <RequestReply reply={request.latestReply} />
             <RequestProgressPanel id={id} state={request.state} />

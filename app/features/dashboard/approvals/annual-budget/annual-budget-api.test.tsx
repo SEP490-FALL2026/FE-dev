@@ -128,8 +128,7 @@ describe('Spending Approver annual budget API', () => {
           ],
           config.params?.page
         )
-      if (path === '/budget-versions/version-1')
-        data = { version: { ...version, state: decided ? 'APPROVED' : versionStatus } }
+      if (path === '/budget-versions/version-1') data = { version: { ...version, state: versionStatus } }
       if (path === '/budget-versions/version-1/history')
         data = page([
           {
@@ -166,7 +165,8 @@ describe('Spending Approver annual budget API', () => {
             data: { success: false, error: { code: 'BUDGET.VERSION_NOT_SENT', message: 'technical message' } }
           })
         decided = true
-        data = { version: { ...version, state: 'APPROVED' } }
+        versionStatus = JSON.parse(config.data).decision === 'APPROVE' ? 'APPROVED_AWAITING_ISSUE' : 'CHANGES_REQUESTED'
+        data = { version: { ...version, state: versionStatus } }
       }
       if (path === '/budget-versions/version-1/attachments' || path === '/budget-proposals/proposal-1/attachments')
         data = {
@@ -257,6 +257,8 @@ describe('Spending Approver annual budget API', () => {
     await waitFor(() => expect(decided).toBe(true))
     const write = requests.find((request) => request.url?.endsWith('/decision'))
     expect(JSON.parse(write?.data)).toEqual({ decision: 'APPROVE', checklist: checklistYesBody })
+    expect(await screen.findByText('Approved, awaiting issuance')).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument()
     expect(requests.filter((request) => request.url?.endsWith('/budget-versions/version-1')).length).toBeGreaterThan(1)
   })
 

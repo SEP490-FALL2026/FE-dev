@@ -4,11 +4,9 @@ import { useTranslation } from 'react-i18next'
 import {
   getPurchaseInvoiceGetQueryKey,
   getPurchaseInvoiceListQueryKey,
-  usePurchaseInvoiceConfirm,
   usePurchaseInvoiceGet,
   usePurchaseInvoiceReturn
 } from '~/shared/api/generated/operations/purchase-invoices'
-import { getPurchaseInvoiceReconciliationGetQueryKey } from '~/shared/api/generated/operations/purchase-invoices/purchase-invoice-reconciliation-get'
 import { useCostCenterList } from '~/shared/api/generated/operations/cost-centers'
 import { AdminFormDialog } from '~/shared/ui/form-dialog'
 import {
@@ -24,10 +22,11 @@ import {
   financeInputClass
 } from '../../shared/components/finance-ui'
 import { formatMoney } from '../../shared/finance-money'
-import { invoiceLabelText, invoiceSpend } from '../invoice-label'
+import { formatInvoiceDate, invoiceLabelText, invoiceSpend } from '../invoice-label'
 import { useDocumentLink } from '../hooks/use-document-link'
 import { usePurchasesFeedback } from '../hooks/use-purchases-feedback'
 import { PurchaseInvoiceReconciliation } from './purchase-invoice-reconciliation'
+import { PurchaseInvoiceSignDialog } from './purchase-invoice-sign-dialog'
 
 interface Props {
   id: string
@@ -147,6 +146,47 @@ export function PurchaseInvoiceDetail({ id, onBack, onOpenInvoice, onOpenRequest
                   />
                   <Row label={translate('invoice.servicePeriodMonth')} value={invoice.servicePeriodMonth} />
                   <Row label={translate('invoice.issuedOn')} value={invoice.issuedOn} />
+                  {invoice.confirmDueOn && (
+                    <Row
+                      label={translate('invoice.confirmDueOn')}
+                      value={
+                        <span className={invoice.confirmOverdue ? 'text-danger' : undefined}>
+                          {formatInvoiceDate(invoice.confirmDueOn, i18n.language)}
+                          {invoice.confirmOverdue && ` · ${translate('invoice.confirmOverdue')}`}
+                        </span>
+                      }
+                    />
+                  )}
+                  {invoice.exchange && (
+                    <>
+                      <Row
+                        label={translate('invoice.exchangeRate')}
+                        value={`${invoice.exchange.rate} VND / ${invoice.exchange.currency}`}
+                      />
+                      <Row
+                        label={translate('invoice.exchangeRateDate')}
+                        value={formatInvoiceDate(invoice.exchange.rateDate, i18n.language)}
+                      />
+                      <Row
+                        label={translate('invoice.exchangeSource')}
+                        value={translate(`invoice.exchangeSources.${invoice.exchange.source}`)}
+                      />
+                      <Row
+                        label={translate('invoice.exchangeOriginal')}
+                        value={money({
+                          amount: invoice.exchange.netOriginal.amount,
+                          currency: invoice.exchange.currency
+                        })}
+                      />
+                      <Row
+                        label={translate('invoice.exchangeCardFee')}
+                        value={new Intl.NumberFormat(i18n.language, {
+                          style: 'percent',
+                          maximumFractionDigits: 2
+                        }).format(invoice.exchange.cardFeeBp / 10_000)}
+                      />
+                    </>
+                  )}
                   <Row
                     label={translate('invoice.quantity')}
                     value={`${invoice.quantity} × ${money(invoice.unitPriceOriginal)}`}
@@ -270,7 +310,8 @@ export function PurchaseInvoiceDetail({ id, onBack, onOpenInvoice, onOpenRequest
           )}
         </FinanceQueryState>
         {signing && invoice && (
-          <SignDialog
+          <PurchaseInvoiceSignDialog
+            key={id}
             id={id}
             number={invoice.vendorInvoiceNumber}
             spend={money(invoiceSpend(invoice.netAmount, invoice.nonDeductibleTax))}
@@ -293,55 +334,6 @@ function Row({ label, value }: { label: string; value: ReactNode }) {
       <dt className='shrink-0 text-muted-foreground'>{label}</dt>
       <dd className='min-w-0 text-right font-medium break-words'>{value}</dd>
     </div>
-  )
-}
-
-/** Signing books the spend and cannot be undone, so it asks first and says what will be written. */
-function SignDialog({
-  id,
-  number,
-  spend,
-  month,
-  exception,
-  onClose
-}: {
-  id: string
-  number: string
-  spend: string
-  month: string
-  exception: boolean
-  onClose: () => void
-}) {
-  const { t: translate } = useTranslation('financePurchases')
-  const feedback = usePurchasesFeedback(
-    [
-      getPurchaseInvoiceGetQueryKey(id),
-      getPurchaseInvoiceListQueryKey(),
-      getPurchaseInvoiceReconciliationGetQueryKey(id)
-    ],
-    onClose
-  )
-  const confirm = usePurchaseInvoiceConfirm({ mutation: feedback })
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    if (confirm.isPending) return
-    confirm.mutate({ id })
-  }
-  return (
-    <AdminFormDialog
-      title={translate('invoice.signTitle', { number })}
-      pending={confirm.isPending}
-      submitLabel={translate('invoice.signSubmit')}
-      onClose={onClose}
-      onSubmit={submit}
-    >
-      <p className='text-sm'>{translate('invoice.signBody', { spend, month })}</p>
-      {exception && (
-        <p role='status' className='text-sm text-warning-ink'>
-          {translate('invoice.exceptionWarning')}
-        </p>
-      )}
-    </AdminFormDialog>
   )
 }
 

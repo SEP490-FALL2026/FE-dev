@@ -96,6 +96,7 @@ export const financeRequests = {
       BLOCKED: 'Bị chặn'
     },
     reasons: {
+      RESERVE_DRAW_OVER_CAP: 'Phần lấy từ dự phòng vượt trần 20%.',
       PRICE_EXPIRED: 'Báo giá đã hết hiệu lực.',
       NO_APPROVED_BUDGET: 'Chưa có ngân sách được duyệt.',
       OVER_RESERVE: 'Chi phí vượt cả ngân sách cơ sở và dự phòng.'

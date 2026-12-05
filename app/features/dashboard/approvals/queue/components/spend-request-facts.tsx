@@ -57,6 +57,8 @@ export function SpendRequestFacts({ approval, isGroup }: { approval: SpendApprov
   const costBasis: string = cost?.basis ?? ''
   const showEstimateAmounts = costBasis !== 'NO_PRICE' && costBasis !== 'NOT_APPLICABLE'
   const headlineCost = showEstimateAmounts ? (cost?.totalPayable ?? cost?.estimatedCost) : null
+  const payableYear = termCost?.currentYear.year ?? request.budgetYear
+  const payableLabel = payableYear ? translate('totalPayableForYear', { year: payableYear }) : translate('totalPayable')
   let costHint = translate('costNoProfile', { group: cost?.taxGroup })
   switch (costBasis) {
     case 'PROFILE':
@@ -107,7 +109,7 @@ export function SpendRequestFacts({ approval, isGroup }: { approval: SpendApprov
       )}
       <ApprovalsStatGrid>
         <ApprovalsStat
-          label={translate('totalPayable')}
+          label={payableLabel}
           value={headlineCost ? formatMoney(headlineCost, i18n.language) : translate('unavailable')}
           emphasis
         />
@@ -156,7 +158,7 @@ export function SpendRequestFacts({ approval, isGroup }: { approval: SpendApprov
       )}
       {termCost && (
         <ApprovalsSection title={translate('termCostTitle')}>
-          <dl className='grid gap-px overflow-hidden rounded-lg border border-border/70 bg-border/70 sm:grid-cols-2 sm:max-lg:[&>*:last-child:nth-child(odd)]:col-span-2 lg:grid-cols-3 lg:[&>*:last-child:nth-child(3n+1)]:col-span-3 lg:[&>*:last-child:nth-child(3n+2)]:col-span-2'>
+          <ApprovalsStatGrid>
             <ApprovalsStat
               label={translate('termCurrentYear', { year: termCost.currentYear.year })}
               value={formatMoney(termCost.currentYear.amount, i18n.language)}
@@ -164,7 +166,7 @@ export function SpendRequestFacts({ approval, isGroup }: { approval: SpendApprov
             />
             {termCost.currentYear.months !== null && (
               <ApprovalsStat
-                label={translate('termCurrentYearMonths', { count: termCost.currentYear.months })}
+                label={translate('termCurrentYearMonths', { year: termCost.currentYear.year })}
                 value={formatNumber(termCost.currentYear.months)}
               />
             )}
@@ -177,7 +179,7 @@ export function SpendRequestFacts({ approval, isGroup }: { approval: SpendApprov
             {termCost.months !== null && (
               <ApprovalsStat label={translate('termStartedMonths')} value={formatNumber(termCost.months)} />
             )}
-          </dl>
+          </ApprovalsStatGrid>
           {termCost.nextYear && (
             <p className='text-xs text-muted-foreground'>
               {translate('termNextYearFrom', {
@@ -213,14 +215,18 @@ export function SpendRequestFacts({ approval, isGroup }: { approval: SpendApprov
                   ['snapshotPending', budgetSnapshot.pending],
                   ['remainingBase', budgetSnapshot.remainingBase],
                   ['remainingWithReserve', budgetSnapshot.remainingWithReserve],
-                  ['overBaseBy', budgetSnapshot.overBaseBy],
-                  ['overBy', budgetSnapshot.overBy]
+                  ['overBaseBy', budgetSnapshot.overBaseBy, budgetSnapshot.remainingBase],
+                  ['overBy', budgetSnapshot.overBy, budgetSnapshot.remainingWithReserve]
                 ] as const
-              ).map(([key, value]) => (
+              ).map(([key, value, comparisonAmount]) => (
                 <ApprovalsStat
                   key={key}
                   label={translate(key)}
-                  value={value ? formatMoney(value, i18n.language) : translate('unavailable')}
+                  value={
+                    value
+                      ? formatMoney(value, i18n.language)
+                      : translate(comparisonAmount ? 'budgetNotExceeded' : 'unavailable')
+                  }
                 />
               ))}
             </dl>
@@ -303,7 +309,11 @@ export function SpendRequestFacts({ approval, isGroup }: { approval: SpendApprov
             <dl className='grid gap-px overflow-hidden rounded-lg border border-border/70 bg-border/70 sm:grid-cols-2 lg:grid-cols-3'>
               {(['preTax', 'tax', 'deductibleTax', 'nonDeductibleTax', 'estimatedCost', 'totalPayable'] as const).map(
                 (key) => (
-                  <ApprovalsStat key={key} label={translate(key)} value={formatMoney(cost[key], i18n.language)} />
+                  <ApprovalsStat
+                    key={key}
+                    label={key === 'totalPayable' ? payableLabel : translate(key)}
+                    value={formatMoney(cost[key], i18n.language)}
+                  />
                 )
               )}
             </dl>

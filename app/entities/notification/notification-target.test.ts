@@ -94,6 +94,15 @@ describe('notification target', () => {
       notificationTarget(notification({ operationId: 'budgetAdjustmentList', pathParams: {} }), 'finance')
     ).toEqual({ tab: 'budget-adjustments', params: {} })
     expect(
+      notificationTarget(notification({ operationId: 'budgetAdjustmentRequestList', pathParams: {} }), 'finance')
+    ).toEqual({ tab: 'budget-adjustments', params: { id: 'requests' } })
+    expect(
+      notificationTarget(
+        notification({ operationId: 'budgetAdjustmentRequestList', pathParams: {} }),
+        'spending-approver'
+      )
+    ).toBeUndefined()
+    expect(
       notificationTarget(notification({ operationId: 'subscriptionRenewalGet', pathParams: { id } }), 'finance')
     ).toBeUndefined()
     expect(
@@ -179,8 +188,12 @@ describe('notification target', () => {
       params: {}
     })
     expect(notificationTarget(notification({ operationId: 'licenseLotGet', pathParams: { id } }), 'finance')).toEqual({
-      tab: 'saas-cost',
-      params: {}
+      tab: 'stock-review',
+      params: { id: `lot:${id}` }
+    })
+    expect(notificationTarget(notification({ operationId: 'stockIdleTaskList', pathParams: {} }), 'finance')).toEqual({
+      tab: 'stock-review',
+      params: { id: 'tasks' }
     })
     expect(
       notificationTarget(notification({ operationId: 'deviceReturnTaskList', pathParams: {} }), 'it-admin')

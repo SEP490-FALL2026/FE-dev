@@ -38,11 +38,9 @@ export const financeBudget = {
     total: 'Total',
     base: 'Base amount',
     reserve: 'Reserve amount',
-    reserveMode: 'Reserve entered as',
-    reservePercent: 'Reserve (% of base)',
     carriedOver: 'Carried into next year',
     shortfall: 'Shortfall',
-    reserveReason: 'Reason for the reserve amount',
+    reserveReason: 'Reserve note (optional)',
     baseReason: 'Reason for changing the base',
     lineType: 'Line type',
     priorityRank: 'Priority rank',
@@ -79,6 +77,21 @@ export const financeBudget = {
     proposal: 'Source proposal',
     decision: 'Decision reason'
   },
+  reserveAmountHint: 'Leave blank for no reserve.',
+  reserveAmountInvalid: 'Enter a non-negative whole amount in VND, up to 16 digits.',
+  issue: {
+    queue: 'Awaiting issuance',
+    title: 'Issue budget versions',
+    open: 'Issue ({{count}})',
+    clear: 'Clear selection',
+    confirm: 'Issue budget',
+    selectColumn: 'Select',
+    selectVersion: 'Select {{name}}, version {{number}}',
+    version: '{{name}} · {{year}} · Version {{number}}',
+    pending: 'The budget takes effect after Finance issues this version.',
+    effect: 'All the listed versions take effect together after issuance.',
+    uncertain: 'The outcome is unclear. Check the version list before trying again.'
+  },
   states: {
     SUBMITTED: 'Submitted',
     WITHDRAWN: 'Withdrawn',
@@ -88,6 +101,7 @@ export const financeBudget = {
     DRAFT: 'Draft',
     SENT: 'Sent',
     APPROVED: 'Approved',
+    APPROVED_AWAITING_ISSUE: 'Approved, awaiting issuance',
     REJECTED: 'Rejected',
     CHANGES_REQUESTED: 'Changes requested',
     SUPERSEDED: 'Superseded',
@@ -219,12 +233,6 @@ export const financeBudget = {
     download: 'Download BM-10 template',
     failed: 'Could not download the template.'
   },
-  reserveMode: {
-    percent: 'Percent of base',
-    amount: 'Amount'
-  },
-  reservePercentHint:
-    'Whole number 0–100. Leave empty for the organisation default ({{percent}} %); any other share needs a reason.',
   detail: {
     submittedBy: 'Submitted by',
     submittedAt: 'Submitted at',
@@ -243,8 +251,7 @@ export const financeBudget = {
     sentAt: 'Sent at',
     expiredAt: 'Expired at',
     baseReason: 'Reason the base changed',
-    reserveReason: 'Reason for a non-default reserve',
-    defaultReserve: 'Reserve at the current default',
+    reserveReason: 'Reserve note',
     decisionBy: 'Decided by',
     decisionAt: 'Decided at',
     decisionResult: 'Latest decision',
@@ -266,7 +273,6 @@ export const financeBudget = {
     noProposalSubmitted:
       'Built from the baseline: the department sent no proposal. The Spending Approver sees this flag.'
   },
-  reserveReasonHint: 'A reserve other than the default needs a reason when the version is sent.',
   yearRange: 'Enter a four-digit year from 2000 to 2200.',
   fieldInvalid: 'Enter a valid value.',
   optionalHint: 'Optional.',
@@ -283,12 +289,10 @@ export const financeBudget = {
     proposalList: 'Proposals',
     versionList: 'Versions',
     statePlaceholder: 'Choose a state (type to search)',
-    reserveModePlaceholder: 'Choose how to enter the reserve',
     yearPlaceholder: 'For example: 2027',
     prioritiesPlaceholder: 'For example: Renew security tools first, cut rarely used subscriptions',
     ceilingReasonPlaceholder: 'For example: The board raised the ceiling after the Q1 plan review',
     baseReasonPlaceholder: 'For example: Lowered to the seats actually used after the Q3 review',
-    percentPlaceholder: 'For example: {{percent}} (the default)',
     cycleInfo: 'Cycle details',
     cycleNotes: 'Deadlines and priorities',
     submissionShort: 'Submission deadline',

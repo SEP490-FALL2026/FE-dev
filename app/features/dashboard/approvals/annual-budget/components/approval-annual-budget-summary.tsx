@@ -105,12 +105,6 @@ export function ApprovalAnnualBudgetSummary({ version }: { version: VersionRespo
         <ApprovalsStat label={translate('base')} value={money(version.base)} />
         <ApprovalsStat label={translate('reserve')} value={money(version.reserve)} />
         <ApprovalsStat label={translate('carriedOverNextYear')} value={money(version.carriedOverNextYear)} />
-        {version.reservePercent !== null && (
-          <ApprovalsStat label={translate('reservePercent')} value={`${version.reservePercent} %`} />
-        )}
-        {version.defaultReserve && (
-          <ApprovalsStat label={translate('defaultReserve')} value={money(version.defaultReserve)} />
-        )}
       </ApprovalsStatGrid>
       {version.proposalId && <ProposalComparison proposalId={version.proposalId} base={version.base} />}
       <ApprovalsSection title={translate('versionInfo')}>

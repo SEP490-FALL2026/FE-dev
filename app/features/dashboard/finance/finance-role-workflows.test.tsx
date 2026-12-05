@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import type { ReactNode } from 'react'
 import { MemoryRouter } from 'react-router'
 import { http, HttpResponse, delay } from 'msw'
 import { setupServer } from 'msw/node'
@@ -8,12 +9,15 @@ import type { ParameterListResponseDtoDataItemsItem } from '~/shared/api/generat
 import type { CostCenterPageResponseDtoDataItemsItem } from '~/shared/api/generated/model/cost-centers'
 import { setAppLanguage } from '~/shared/i18n/i18n'
 import { FinanceScreen } from './finance-screen'
+import { FinanceBudgetParametersView } from './budget-parameters/views/finance-budget-parameters-view'
 import type { FinanceTabKey } from './enums'
 import { CostCenterDetail } from './cost-centers/components/cost-center-detail'
 import { CostCenterCommitments } from './cost-centers/components/cost-center-commitments'
 import { formatMoney } from './shared/finance-money'
 
 const id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+const destinationId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
+const challengeId = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc'
 const center: CostCenterPageResponseDtoDataItemsItem = {
   id,
   code: 'ENG',
@@ -65,7 +69,9 @@ const server = setupServer(
       return envelope(pageData())
     })
   ),
-  http.get('*/api/v1/cost-centers', () => envelope(pageData([center]))),
+  http.get('*/api/v1/cost-centers', () =>
+    envelope(pageData([center, { ...center, id: destinationId, code: 'DES', name: 'Design' }]))
+  ),
   http.get('*/api/v1/cost-centers/:id/employees', () => envelope(pageData())),
   http.get('*/api/v1/budget-cycles/:year', () =>
     envelope({ year: 2026, status: 'LOCKED', submissionDeadline: '2026-01-01' })
@@ -96,7 +102,17 @@ const server = setupServer(
     const body = await request.json()
     writes.push(body)
     await delay(40)
-    return envelope({ id, state: 'PENDING' })
+    return envelope({ id, state: 'APPROVED' })
+  }),
+  http.post('*/api/v1/budget-adjustments/confirmation-challenges', async ({ request }) => {
+    writes.push(await request.json())
+    return envelope({
+      challengeId,
+      expiresAt: new Date(Date.now() + 600_000).toISOString(),
+      resendAvailableAt: new Date(Date.now() + 60_000).toISOString(),
+      sentTo: 'f***@example.com',
+      statement: { version: 'BT-EXEC-1', text: 'Transfer statement from server' }
+    })
   }),
   http.get('*/api/v1/budgets', () =>
     envelope(
@@ -136,22 +152,22 @@ afterEach(() => {
   server.resetHandlers()
   clients.splice(0).forEach((client) => client.clear())
 })
-function mount(tab: FinanceTabKey) {
+function mountView(view: ReactNode) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
   clients.push(client)
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter>
-        <FinanceScreen tab={tab} onSelectTab={vi.fn()} />
-      </MemoryRouter>
+      <MemoryRouter>{view}</MemoryRouter>
     </QueryClientProvider>
   )
+}
+function mount(tab: FinanceTabKey, itemId?: string) {
+  return mountView(<FinanceScreen tab={tab} itemId={itemId} onSelectTab={vi.fn()} />)
 }
 it.each([
   ['budget-adjustments', '/budget-adjustments'],
   ['seat-charges', '/seat-month-charges'],
   ['out-of-process', '/out-of-process-cases'],
-  ['budget-parameters', '/operating-parameters'],
   ['policies', '/policies']
 ] as const)('makes the %s workflow reachable through the real Finance screen', async (tab, endpoint) => {
   mount(tab)
@@ -260,7 +276,7 @@ it('shows an adjustment summary and opens its read-only decision details from th
   )
   mount('budget-adjustments')
   const table = await screen.findByRole('table')
-  const row = within(table).getByRole('row', { name: /Transfer.*Engineering.*Design.*Approved/i })
+  const row = within(table).getByRole('row', { name: /Transfer.*Engineering.*Design.*Applied/i })
   expect(within(row).getByText(/5,000,000/)).toBeInTheDocument()
   expect(within(table).queryByText('Move unused funds to Design.')).not.toBeInTheDocument()
   const open = within(row).getByRole('button', { name: 'View details' })
@@ -352,7 +368,7 @@ it('saves the parameter with a required trimmed reason only once and retains the
       )
     })
   )
-  mount('budget-parameters')
+  mountView(<FinanceBudgetParametersView />)
   fireEvent.click(await screen.findByRole('button', { name: /Change Default reserve/ }))
   const valueInput = await screen.findByRole('textbox', { name: /Value/ })
   fireEvent.change(valueInput, { target: { value: '12' } })
@@ -392,7 +408,7 @@ it('shows the account and reason in parameter history and explicitly marks legac
       })
     )
   )
-  mount('budget-parameters')
+  mountView(<FinanceBudgetParametersView />)
   fireEvent.click(await screen.findByRole('button', { name: /Change Default reserve/ }))
   expect(await screen.findByText('Approved reserve adjustment')).toBeVisible()
   expect(screen.getByText(id)).toBeVisible()
@@ -404,28 +420,44 @@ it('shows the account and reason in parameter history and explicitly marks legac
   expect(reason).toHaveAttribute('aria-invalid', 'true')
   expect(reason).toHaveAccessibleDescription(/1.*500/)
 })
-it('creates a supplement using decimal money and only the destination required by its kind', async () => {
-  mount('budget-adjustments')
-  fireEvent.click(await screen.findByRole('button', { name: 'New adjustment' }))
-  fireEvent.click(await screen.findByRole('combobox', { name: /To Cost Center/ }))
+async function prepareTransfer(reason: string) {
+  fireEvent.click(await screen.findByRole('button', { name: 'New transfer' }))
+  fireEvent.click(await screen.findByRole('combobox', { name: /From Cost Center/ }))
   fireEvent.click(await screen.findByRole('option', { name: /ENG/ }))
-  fireEvent.change(screen.getByRole('textbox', { name: /Amount/ }), { target: { value: '1234.25' } })
-  fireEvent.change(screen.getByRole('textbox', { name: /Reason/ }), {
-    target: { value: '  Approved additional capacity  ' }
-  })
-  const send = screen.getByRole('button', { name: 'Send for decision' })
-  await waitFor(() => expect(send).not.toBeDisabled())
-  fireEvent.click(send)
-  fireEvent.click(send)
+  fireEvent.click(await screen.findByRole('combobox', { name: /To Cost Center/ }))
+  fireEvent.click(await screen.findByRole('option', { name: /DES/ }))
+  fireEvent.change(screen.getByRole('textbox', { name: 'Amount' }), { target: { value: '1234' } })
+  fireEvent.change(screen.getByRole('textbox', { name: 'Reason' }), { target: { value: reason } })
+  fireEvent.click(screen.getByRole('button', { name: 'Review transfer' }))
+}
+
+async function confirmTransfer() {
+  expect(screen.getByRole('button', { name: 'Confirm transfer' })).toBeDisabled()
+  fireEvent.click(screen.getByRole('button', { name: 'Send code' }))
+  fireEvent.click(await screen.findByRole('checkbox', { name: 'Transfer statement from server' }))
+  fireEvent.change(screen.getByRole('textbox', { name: /Email code/ }), { target: { value: '012345' } })
+  const confirm = screen.getByRole('button', { name: 'Confirm transfer' })
+  fireEvent.click(confirm)
+  fireEvent.click(confirm)
+}
+
+it('uses the same transfer details for the email challenge and confirmation', async () => {
+  mount('budget-adjustments')
+  await prepareTransfer('  Move unused budget  ')
+  expect(writes).toHaveLength(0)
+  await confirmTransfer()
+  const transfer = {
+    year: new Date().getFullYear(),
+    kind: 'TRANSFER',
+    fromCostCenterId: id,
+    toCostCenterId: destinationId,
+    amount: { amount: '1234' },
+    reason: 'Move unused budget'
+  }
   await waitFor(() =>
     expect(writes).toEqual([
-      {
-        year: new Date().getFullYear(),
-        kind: 'SUPPLEMENT',
-        toCostCenterId: id,
-        amount: { amount: '1234.25' },
-        reason: 'Approved additional capacity'
-      }
+      transfer,
+      { ...transfer, challengeId, code: '012345', statementVersion: 'BT-EXEC-1', statementAccepted: true }
     ])
   )
 })
@@ -437,19 +469,74 @@ it('blocks a second adjustment when the first response leaves its outcome uncert
     })
   )
   mount('budget-adjustments')
-  fireEvent.click(await screen.findByRole('button', { name: 'New adjustment' }))
-  fireEvent.click(await screen.findByRole('combobox', { name: /To Cost Center/ }))
-  fireEvent.click(await screen.findByRole('option', { name: /ENG/ }))
-  fireEvent.change(screen.getByRole('textbox', { name: /Amount/ }), { target: { value: '1234.25' } })
-  const reason = screen.getByRole('textbox', { name: /Reason/ })
-  fireEvent.change(reason, { target: { value: 'Check approval outcome before retry' } })
-  fireEvent.click(screen.getByRole('button', { name: 'Send for decision' }))
-  const blocked = await screen.findByRole('button', { name: 'Check the adjustment list first' })
+  await prepareTransfer('Check transfer outcome before retry')
+  await confirmTransfer()
+  const blocked = await screen.findByRole('button', { name: 'Check the transfer history first' })
   expect(blocked).toBeDisabled()
   fireEvent.click(blocked)
-  expect(writes).toHaveLength(1)
-  expect(reason).toHaveValue('Check approval outcome before retry')
+  expect(writes).toHaveLength(2)
+  expect(screen.queryByRole('button', { name: 'Edit transfer details' })).not.toBeInTheDocument()
 })
+
+it.each(['transfer', 'decline'] as const)(
+  'lets Finance %s a submitted request from a department head',
+  async (action) => {
+    server.use(
+      http.get('*/api/v1/budget-adjustment-requests', ({ request }) => {
+        calls.push(new URL(request.url))
+        return envelope(
+          pageData([
+            {
+              id,
+              year: 2027,
+              direction: 'ASK',
+              amount: money('50000'),
+              costCenter: center,
+              reason: 'Needs funding for renewals',
+              state: 'SUBMITTED',
+              requestedAt: '2026-12-04T00:00:00Z'
+            }
+          ])
+        )
+      }),
+      http.post('*/api/v1/budget-adjustment-requests/:id/decline', async ({ params, request }) => {
+        writes.push({ id: params.id, data: await request.json() })
+        return envelope({ id, state: 'DECLINED' })
+      })
+    )
+    mount('budget-adjustments', 'requests')
+    fireEvent.click(within(await screen.findByRole('table')).getByRole('button', { name: 'View details' }))
+    expect(calls[0].searchParams.get('state')).toBe('SUBMITTED')
+    expect(screen.getByText('Needs funding for renewals')).toBeVisible()
+    if (action === 'decline') {
+      fireEvent.click(screen.getByRole('button', { name: 'Decline request' }))
+      const confirm = screen.getByRole('button', { name: 'Confirm decline' })
+      expect(confirm).toBeDisabled()
+      fireEvent.change(screen.getByRole('textbox', { name: 'Reason for declining' }), {
+        target: { value: '  No funds to transfer  ' }
+      })
+      fireEvent.click(confirm)
+      await waitFor(() => expect(writes).toEqual([{ id, data: { reason: 'No funds to transfer' } }]))
+    } else {
+      fireEvent.click(screen.getByRole('button', { name: 'New transfer' }))
+      expect(screen.queryByRole('combobox', { name: /To Cost Center/ })).not.toBeInTheDocument()
+      fireEvent.click(await screen.findByRole('combobox', { name: /From Cost Center/ }))
+      fireEvent.click(await screen.findByRole('option', { name: /DES/ }))
+      fireEvent.change(screen.getByRole('textbox', { name: 'Reason' }), { target: { value: 'Fund renewals' } })
+      fireEvent.click(screen.getByRole('button', { name: 'Review transfer' }))
+      await confirmTransfer()
+      await waitFor(() =>
+        expect(writes[1]).toMatchObject({
+          year: 2027,
+          adjustmentRequestId: id,
+          fromCostCenterId: destinationId,
+          toCostCenterId: id,
+          amount: { amount: '50000' }
+        })
+      )
+    }
+  }
+)
 it('uses effective figures in Cost Center details and explains pending and uncommitted costs', async () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   clients.push(client)

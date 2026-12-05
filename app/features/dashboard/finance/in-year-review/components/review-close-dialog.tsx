@@ -2,21 +2,23 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AdminFormDialog } from '~/shared/ui/form-dialog'
 import { FinanceField, FinanceSelect, financeInputClass } from '../../shared/components/finance-ui'
-import { useReviewPeriodActions } from '../hooks/use-in-year-actions'
+import { useCloseReviewPeriod } from '../hooks/use-in-year-actions'
 
 const MIN_YEAR = 2000
 const MAX_YEAR = 2100
-const months = Array.from({ length: 12 }, (_, index) => index + 1)
+const closingMonths = [3, 6, 9]
+const reviewCalendar = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Ho_Chi_Minh',
+  year: 'numeric',
+  month: 'numeric'
+})
 
-/** A month can be closed from the first day of the next one. */
-export function monthHasEnded(year: number, month: number, now: Date) {
-  return year < now.getFullYear() || (year === now.getFullYear() && month <= now.getMonth())
-}
-
-/** The last finished month: the month that can be closed today. */
-function lastFinishedMonth(now: Date) {
-  const month = now.getMonth()
-  return month === 0 ? { year: now.getFullYear() - 1, month: 12 } : { year: now.getFullYear(), month }
+function currentReviewMonth() {
+  const parts = reviewCalendar.formatToParts(new Date())
+  return {
+    year: Number(parts.find((part) => part.type === 'year')?.value),
+    month: Number(parts.find((part) => part.type === 'month')?.value)
+  }
 }
 
 export function ReviewCloseDialog({
@@ -27,21 +29,24 @@ export function ReviewCloseDialog({
   onClosed: (periodId: string) => void
 }) {
   const { t: translate } = useTranslation('financeReview')
-  const initial = lastFinishedMonth(new Date())
-  const [year, setYear] = useState(String(initial.year))
-  const [month, setMonth] = useState(String(initial.month))
-  const { close } = useReviewPeriodActions(undefined, (periodId) => {
+  const today = currentReviewMonth()
+  const lastQuarter = closingMonths.filter((month) => month < today.month).at(-1)
+  const [year, setYear] = useState(() => String(lastQuarter ? today.year : today.year - 1))
+  const [month, setMonth] = useState(() => String(lastQuarter ?? 9))
+  const close = useCloseReviewPeriod((periodId) => {
     onClosed(periodId)
     onClose()
   })
 
   const yearNumber = Number(year)
   const yearValid = Number.isInteger(yearNumber) && yearNumber >= MIN_YEAR && yearNumber <= MAX_YEAR
-  const ended = yearValid && monthHasEnded(yearNumber, Number(month), new Date())
+  const canClose = (value: number, current: typeof today) =>
+    yearNumber < current.year || (yearNumber === current.year && value < current.month)
+  const ended = yearValid && closingMonths.includes(Number(month)) && canClose(Number(month), today)
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (!ended || close.isPending) return
+    if (!ended || close.isPending || !canClose(Number(month), currentReviewMonth())) return
     close.mutate({ data: { year: yearNumber, month: Number(month) } })
   }
 
@@ -65,14 +70,14 @@ export function ReviewCloseDialog({
             min={MIN_YEAR}
             max={MAX_YEAR}
             aria-invalid={!yearValid}
-            placeholder={translate('ui.yearPlaceholder', { year: new Date().getFullYear() })}
+            placeholder={translate('ui.yearPlaceholder', { year: today.year })}
             className={`${financeInputClass} font-mono tabular-nums`}
             value={year}
             onChange={(event) => setYear(event.target.value)}
           />
         </FinanceField>
         <FinanceField
-          label={translate('month')}
+          label={translate('periods.quarter')}
           required
           error={yearValid && !ended ? translate('periods.monthNotEnded') : null}
         >
@@ -80,12 +85,12 @@ export function ReviewCloseDialog({
             value={month}
             required
             invalid={yearValid && !ended}
-            placeholder={translate('ui.monthPlaceholder')}
+            placeholder={translate('periods.quarterPlaceholder')}
             onChange={(event) => setMonth(event.target.value)}
           >
-            {months.map((value) => (
-              <option key={value} value={value} disabled={yearValid && !monthHasEnded(yearNumber, value, new Date())}>
-                {translate('monthName', { month: value })}
+            {closingMonths.map((value) => (
+              <option key={value} value={value} disabled={yearValid && !canClose(value, today)}>
+                {translate('periods.quarterName', { quarter: value / 3 })}
               </option>
             ))}
           </FinanceSelect>

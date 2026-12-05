@@ -37,6 +37,8 @@ const server = setupServer(
     'budget-adjustments',
     'budget-review-periods',
     'finance-reviews',
+    'stock-reviews',
+    'stock-idle-tasks',
     'budgets',
     'budget-commitments',
     'cost-centers',
@@ -114,7 +116,7 @@ describe('DashboardPage', () => {
     expect(screen.queryByText('Minh Anh')).not.toBeInTheDocument()
   })
 
-  it('opens Finance cost center management and budget review from navigation', async () => {
+  it('opens Finance cost center management, budget review and stock review from navigation', async () => {
     await renderDashboard('finance')
     expect(screen.getByRole('heading', { level: 1, name: 'Tổng quan tài chính' })).toBeInTheDocument()
     const nav = screen.getByRole('navigation', { name: 'Điều hướng dashboard' })
@@ -125,7 +127,24 @@ describe('DashboardPage', () => {
     expect(screen.getByRole('button', { name: 'Thêm trung tâm chi phí' })).toBeInTheDocument()
     fireEvent.click(within(nav).getByRole('button', { name: 'Rà soát ngân sách' }))
     expect(screen.getByRole('heading', { level: 1, name: 'Rà soát ngân sách' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Chốt tháng' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Chốt quý' })).toBeInTheDocument()
+
+    const budgetGroup = within(nav).getByRole('button', { name: 'Trung tâm chi phí và ngân sách' })
+    if (budgetGroup.getAttribute('aria-expanded') === 'false') fireEvent.click(budgetGroup)
+    fireEvent.click(within(nav).getByRole('button', { name: 'Rà soát kho' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Rà soát kho' })).toBeInTheDocument()
+    expect(await screen.findByText('Không có dữ liệu kho trong tháng này.')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Việc kho' }))
+    expect(await screen.findByText('Không có việc kho theo bộ lọc này.')).toBeInTheDocument()
+  })
+
+  it('opens the Finance overview from an old budget parameters link', async () => {
+    await renderDashboard('finance', '/dashboard/finance?tab=budget-parameters')
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Tổng quan tài chính' })).toBeInTheDocument()
+    const nav = screen.getByRole('navigation', { name: 'Điều hướng dashboard' })
+    fireEvent.click(within(nav).getByRole('button', { name: 'Trung tâm chi phí và ngân sách' }))
+    expect(within(nav).queryByRole('button', { name: 'Tham số ngân sách' })).not.toBeInTheDocument()
   })
 
   it('navigates the Spending Approver API workspaces without demo badges or profile', async () => {

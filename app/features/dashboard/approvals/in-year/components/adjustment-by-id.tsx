@@ -8,9 +8,8 @@ import {
 } from '~/shared/api/generated/operations/budget-adjustments/budget-adjustment-list'
 import { ApprovalsButton, ApprovalsPage } from '../../shared/components/approvals-ui'
 import { ApprovalsQueryState } from '../../shared/components/approvals-query-state'
-import { AdjustmentDecisionDialog } from './adjustment-decision'
-import { adjustmentState } from '../enums/in-year'
 import { formatMoney } from '../../shared/approvals-money'
+import { useDashboardFormat } from '../../../dashboard-ui'
 
 const PAGE_SIZE = 100
 
@@ -34,10 +33,11 @@ async function findAdjustment(
   return null
 }
 
-/** Opens one adjustment by id: a pending one goes straight to the decision, any other is shown as read-only facts. */
+/** Opens current or historical adjustment details by id. */
 export function AdjustmentById({ id, onBack }: { id: string; onBack: () => void }) {
   const { t: translate, i18n } = useTranslation('approvalsBudget')
   const { t: translateApprovals } = useTranslation('approvals')
+  const { formatDateTime } = useDashboardFormat()
   const query = useQuery({
     queryKey: [...getBudgetAdjustmentListQueryKey(), 'by-id', id],
     queryFn: ({ signal }) => findAdjustment(id, signal)
@@ -47,50 +47,60 @@ export function AdjustmentById({ id, onBack }: { id: string; onBack: () => void 
     <ApprovalsPage icon={Scale} title={translate('inYear.adjustmentTitle')}>
       <ApprovalsQueryState query={query}>
         {adjustment ? (
-          adjustment.state === adjustmentState.PENDING ? (
-            <AdjustmentDecisionDialog adjustment={adjustment} onClose={onBack} />
-          ) : (
-            <div role='status' className='space-y-3 rounded-xl border border-border/70 bg-surface p-5 text-sm'>
-              <p>
-                {translate('inYear.adjustmentAlreadyDecided', {
-                  state: translate(`inYear.states.${adjustment.state}`, { defaultValue: translateApprovals('unknown') })
-                })}
-              </p>
-              <dl className='grid gap-3 sm:grid-cols-2'>
+          <div role='status' className='space-y-3 rounded-xl border border-border/70 bg-surface p-5 text-sm'>
+            <p>
+              {translate('inYear.adjustmentStatus', {
+                state: translate(`inYear.states.${adjustment.state}`, { defaultValue: translateApprovals('unknown') })
+              })}
+            </p>
+            <dl className='grid gap-3 sm:grid-cols-2'>
+              <div>
+                <dt className='text-muted-foreground'>{translate('inYear.amount')}</dt>
+                <dd className='text-right font-mono tabular-nums'>{formatMoney(adjustment.amount, i18n.language)}</dd>
+              </div>
+              <div>
+                <dt className='text-muted-foreground'>{translate('inYear.kind')}</dt>
+                <dd>{translate(`inYear.kinds.${adjustment.kind}`, { defaultValue: translateApprovals('unknown') })}</dd>
+              </div>
+              <div>
+                <dt className='text-muted-foreground'>{translate('inYear.from')}</dt>
+                <dd>{adjustment.from?.name ?? translate('inYear.none')}</dd>
+              </div>
+              <div>
+                <dt className='text-muted-foreground'>{translate('inYear.to')}</dt>
+                <dd>{adjustment.to?.name ?? translate('inYear.none')}</dd>
+              </div>
+              <div>
+                <dt className='text-muted-foreground'>{translate('year')}</dt>
+                <dd>{adjustment.year}</dd>
+              </div>
+              <div>
+                <dt className='text-muted-foreground'>{translate('inYear.createdBy')}</dt>
+                <dd>
+                  {adjustment.createdBy?.fullName ?? translate('inYear.none')} · {formatDateTime(adjustment.createdAt)}
+                </dd>
+              </div>
+              {adjustment.transferReason && (
                 <div>
-                  <dt className='text-muted-foreground'>{translate('inYear.amount')}</dt>
-                  <dd className='text-right font-mono tabular-nums'>{formatMoney(adjustment.amount, i18n.language)}</dd>
+                  <dt className='text-muted-foreground'>{translate('inYear.transferReason')}</dt>
+                  <dd>{translate(`inYear.transferReasons.${adjustment.transferReason}`)}</dd>
                 </div>
-                <div>
-                  <dt className='text-muted-foreground'>{translate('inYear.kind')}</dt>
-                  <dd>
-                    {translate(`inYear.kinds.${adjustment.kind}`, { defaultValue: translateApprovals('unknown') })}
-                  </dd>
-                </div>
-                <div>
-                  <dt className='text-muted-foreground'>{translate('inYear.from')}</dt>
-                  <dd>{adjustment.from?.name ?? translate('inYear.none')}</dd>
-                </div>
-                <div>
-                  <dt className='text-muted-foreground'>{translate('inYear.to')}</dt>
-                  <dd>{adjustment.to?.name ?? translate('inYear.none')}</dd>
-                </div>
+              )}
+              <div className='sm:col-span-2'>
+                <dt className='text-muted-foreground'>{translate('inYear.createdReason')}</dt>
+                <dd className='whitespace-pre-wrap [overflow-wrap:anywhere]'>{adjustment.reason}</dd>
+              </div>
+              {adjustment.decisionReason && (
                 <div className='sm:col-span-2'>
-                  <dt className='text-muted-foreground'>{translate('inYear.createdReason')}</dt>
-                  <dd className='whitespace-pre-wrap [overflow-wrap:anywhere]'>{adjustment.reason}</dd>
+                  <dt className='text-muted-foreground'>{translate('inYear.decisionReason')}</dt>
+                  <dd className='whitespace-pre-wrap [overflow-wrap:anywhere]'>{adjustment.decisionReason}</dd>
                 </div>
-                {adjustment.decisionReason && (
-                  <div className='sm:col-span-2'>
-                    <dt className='text-muted-foreground'>{translate('inYear.decisionReason')}</dt>
-                    <dd className='whitespace-pre-wrap [overflow-wrap:anywhere]'>{adjustment.decisionReason}</dd>
-                  </div>
-                )}
-              </dl>
-              <ApprovalsButton variant='ghost' onClick={onBack}>
-                {translate('inYear.backToAdjustments')}
-              </ApprovalsButton>
-            </div>
-          )
+              )}
+            </dl>
+            <ApprovalsButton variant='ghost' onClick={onBack}>
+              {translate('inYear.backToAdjustments')}
+            </ApprovalsButton>
+          </div>
         ) : (
           <div role='status' className='space-y-3 rounded-xl border border-border/70 bg-surface p-5 text-sm'>
             <p>{translate('inYear.adjustmentNotFound')}</p>

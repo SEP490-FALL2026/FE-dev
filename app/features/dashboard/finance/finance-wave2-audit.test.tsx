@@ -304,7 +304,20 @@ describe('Finance Wave 2 audit fixes', () => {
           }
         })
       }
-      if (config.url?.includes('/budget-checks/')) {
+      if (config.url?.endsWith('/budget-check')) {
+        return reply(config, {
+          budgetCheck: {
+            outcome: 'BLOCKED',
+            bindingTotal: vnd('15000000'),
+            overBy: null,
+            reserveDraw: vnd('13000000'),
+            reserveDrawCap: vnd('10000000'),
+            blockedReasons: ['RESERVE_DRAW_OVER_CAP'],
+            nextYearBudget: null
+          }
+        })
+      }
+      if (config.url?.endsWith('/budget-check/years')) {
         return reply(config, { items: [], pagination: { page: 1, pageSize: 20, totalItems: 0, totalPages: 0 } })
       }
       if (config.url?.includes('/access-requests/req-1')) {
@@ -316,6 +329,12 @@ describe('Finance Wave 2 audit fixes', () => {
             state: 'COMPLETED',
             routing: 'DIRECT',
             plan: { applicationName: 'Notion', planName: 'Plus' },
+            planSwitch: {
+              fromPlan: { name: 'Notion Basic' },
+              fromMonthlyPrice: null,
+              fromPaidThroughOn: null,
+              outcome: 'REVOKE_AFTER_GRANT'
+            },
             proposal: null,
             department: { id: 'd-1', name: 'Engineering' },
             costCenter: { id: 'cc-1', code: 'CC-ENG', name: 'Engineering' },
@@ -360,5 +379,9 @@ describe('Finance Wave 2 audit fixes', () => {
     expect(await screen.findByText('Vendor charge until renewal')).toBeInTheDocument()
     expect(screen.getByText(/2026-12-31/)).toBeInTheDocument()
     expect(screen.getByText(/5 seats per step/)).toBeInTheDocument()
+    expect(screen.getByText('Notion Basic')).toBeInTheDocument()
+    expect(screen.getByText('Old plan revocation opened')).toBeInTheDocument()
+    expect(await screen.findByText(/13,000,000.*10,000,000/)).toBeInTheDocument()
+    expect(screen.getByText('Reserve draw exceeds the 20% cap.')).toBeInTheDocument()
   })
 })

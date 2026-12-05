@@ -172,3 +172,77 @@ it('opens the comparison saved at confirmation from a confirmed invoice', async 
   expect(await within(dialog).findByText('Saved at confirmation')).toBeInTheDocument()
   expect(within(dialog).getByRole('table')).toBeInTheDocument()
 })
+
+it('requests an email code and sends the signed statement with the six-digit code', async () => {
+  const amount = { amount: '100', currency: 'VND' }
+  const submit = vi.fn()
+  const requestCode = vi.fn()
+  const challengeId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
+  server.use(
+    http.get('*/api/v1/purchase-invoices/:id', () =>
+      HttpResponse.json({
+        success: true,
+        data: {
+          id: invoiceId,
+          state: submit.mock.calls.length ? 'CONFIRMED' : 'SUBMITTED',
+          vendorInvoiceNumber: 'INV-OTP',
+          matchResult: 'MATCHED',
+          paymentSource: 'COMPANY_CARD',
+          linkKind: 'SUBSCRIPTION',
+          flags: [],
+          documents: [],
+          netAmount: amount,
+          unitPriceOriginal: amount,
+          nonDeductibleTax: { amount: '0', currency: 'VND' },
+          servicePeriodMonth: '2026-11',
+          issuedOn: '2026-11-30',
+          submittedAt: '2026-11-30T09:00:00Z'
+        }
+      })
+    ),
+    http.post('*/api/v1/purchase-invoices/:id/confirmation-challenges', ({ params }) => {
+      requestCode(params.id)
+      return HttpResponse.json(
+        {
+          success: true,
+          data: {
+            challengeId,
+            expiresAt: new Date(Date.now() + 600_000).toISOString(),
+            resendAvailableAt: new Date(Date.now() + 60_000).toISOString(),
+            sentTo: 'f***@example.com',
+            statement: { version: 'PI-SIGN-1', text: 'Statement supplied by the server' }
+          }
+        },
+        { status: 201 }
+      )
+    }),
+    http.post('*/api/v1/purchase-invoices/:id/confirmation', async ({ request }) => {
+      submit(await request.json())
+      return HttpResponse.json({ success: true, data: null }, { status: 201 })
+    })
+  )
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <PurchaseInvoiceDetail id={invoiceId} onBack={() => {}} />
+    </QueryClientProvider>
+  )
+  fireEvent.click(await screen.findByRole('button', { name: 'Sign and release' }))
+  const dialog = within(screen.getByRole('dialog'))
+  expect(dialog.getByRole('button', { name: 'Sign' })).toBeDisabled()
+  fireEvent.click(dialog.getByRole('button', { name: 'Send code' }))
+  await dialog.findByText('Statement supplied by the server')
+  expect(requestCode).toHaveBeenCalledExactlyOnceWith(invoiceId)
+  expect(dialog.getByRole('button', { name: /Resend code/ })).toBeDisabled()
+  fireEvent.change(dialog.getByRole('textbox', { name: /Email code/ }), { target: { value: '012345' } })
+  expect(dialog.getByRole('button', { name: 'Sign' })).toBeDisabled()
+  fireEvent.click(dialog.getByRole('checkbox', { name: 'Statement supplied by the server' }))
+  fireEvent.click(dialog.getByRole('button', { name: 'Sign' }))
+  await waitFor(() =>
+    expect(submit).toHaveBeenCalledExactlyOnceWith({
+      challengeId,
+      code: '012345',
+      statementVersion: 'PI-SIGN-1',
+      statementAccepted: true
+    })
+  )
+})

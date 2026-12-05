@@ -96,6 +96,7 @@ export const financeRequests = {
       BLOCKED: 'Blocked'
     },
     reasons: {
+      RESERVE_DRAW_OVER_CAP: 'Reserve draw exceeds the 20% cap.',
       PRICE_EXPIRED: 'The price evidence is out of date.',
       NO_APPROVED_BUDGET: 'There is no approved budget.',
       OVER_RESERVE: 'The cost is over the base budget and the reserve.'

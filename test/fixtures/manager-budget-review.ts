@@ -78,5 +78,6 @@ export const budgetAdjustment: AdjustmentListResponseDtoDataItemsItem = {
   decidedBy: null,
   decidedAt: '2026-10-02T01:00:00Z',
   decisionReason: null,
-  createdVersionId: null
+  createdVersionId: null,
+  adjustmentRequestId: null
 }

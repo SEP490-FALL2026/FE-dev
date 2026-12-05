@@ -38,11 +38,9 @@ export const financeBudget = {
     total: 'Tổng ngân sách',
     base: 'Ngân sách cơ sở',
     reserve: 'Ngân sách dự phòng',
-    reserveMode: 'Nhập dự phòng theo',
-    reservePercent: 'Dự phòng (% số cơ sở)',
     carriedOver: 'Cam kết chuyển sang năm sau',
     shortfall: 'Phần thiếu',
-    reserveReason: 'Lý do điều chỉnh dự phòng',
+    reserveReason: 'Ghi chú về dự phòng (không bắt buộc)',
     baseReason: 'Lý do đổi ngân sách cơ sở',
     lineType: 'Loại dòng',
     priorityRank: 'Thứ hạng ưu tiên',
@@ -79,6 +77,21 @@ export const financeBudget = {
     proposal: 'Đề xuất gốc',
     decision: 'Lý do quyết định'
   },
+  reserveAmountHint: 'Để trống nếu không có dự phòng.',
+  reserveAmountInvalid: 'Nhập số tiền nguyên không âm bằng VND, tối đa 16 chữ số.',
+  issue: {
+    queue: 'Chờ ban hành',
+    title: 'Ban hành phiên bản ngân sách',
+    open: 'Ban hành ({{count}})',
+    clear: 'Bỏ chọn tất cả',
+    confirm: 'Ban hành',
+    selectColumn: 'Chọn',
+    selectVersion: 'Chọn {{name}}, phiên bản {{number}}',
+    version: '{{name}} · Năm {{year}} · Phiên bản {{number}}',
+    pending: 'Ngân sách có hiệu lực sau khi Finance ban hành.',
+    effect: 'Các phiên bản trong danh sách có hiệu lực cùng lúc khi ban hành thành công.',
+    uncertain: 'Chưa xác định được kết quả ban hành. Hãy kiểm tra danh sách phiên bản trước khi thử lại.'
+  },
   states: {
     SUBMITTED: 'Đã gửi',
     WITHDRAWN: 'Đã rút',
@@ -88,6 +101,7 @@ export const financeBudget = {
     DRAFT: 'Nháp',
     SENT: 'Chờ duyệt',
     APPROVED: 'Đã duyệt',
+    APPROVED_AWAITING_ISSUE: 'Đã duyệt, chờ ban hành',
     REJECTED: 'Đã từ chối',
     CHANGES_REQUESTED: 'Đã trả về để sửa',
     SUPERSEDED: 'Đã thay thế',
@@ -215,12 +229,6 @@ export const financeBudget = {
     download: 'Tải mẫu đề xuất ngân sách',
     failed: 'Không tải được tệp mẫu.'
   },
-  reserveMode: {
-    percent: 'Tỷ lệ % số cơ sở',
-    amount: 'Số tiền'
-  },
-  reservePercentHint:
-    'Số nguyên 0–100. Để trống thì dùng mức mặc định của tổ chức ({{percent}} %); tỷ lệ khác cần có lý do.',
   detail: {
     submittedBy: 'Người nộp',
     submittedAt: 'Nộp lúc',
@@ -239,8 +247,7 @@ export const financeBudget = {
     sentAt: 'Gửi lúc',
     expiredAt: 'Hết hạn lúc',
     baseReason: 'Lý do đổi số cơ sở',
-    reserveReason: 'Lý do dự phòng khác mặc định',
-    defaultReserve: 'Dự phòng theo mặc định hiện hành',
+    reserveReason: 'Ghi chú về dự phòng',
     decisionBy: 'Người quyết định',
     decisionAt: 'Ngày quyết định',
     decisionResult: 'Quyết định gần nhất',
@@ -252,14 +259,13 @@ export const financeBudget = {
     waitingNoApprover: 'Phiên bản đang chờ phân công Người duyệt chi. Quản trị hệ thống đã được thông báo.',
     detached:
       'Đề xuất gốc đã bị rút hoặc trả về nên bản nháp này đã tách khỏi đề xuất: không sửa hay gửi được nữa. Chờ đề xuất mới rồi lập lại.',
-    neverCurrent: 'Năm tài chính đã kết thúc trước khi phiên bản được duyệt. Phiên bản này chưa từng có hiệu lực.',
+    neverCurrent: 'Năm tài chính kết thúc khi phiên bản chưa được ban hành.',
     expired: 'Phiên bản đã hết hạn khi đóng năm; chỉ còn để đối chiếu.'
   },
   versionFlags: {
     belowCarriedOver: 'Tổng ngân sách thấp hơn số tiền đã cam kết chuyển sang năm này. Bạn vẫn có thể gửi duyệt.',
     noProposalSubmitted: 'Phòng chưa nộp đề xuất. Phiên bản được lập từ số liệu nền.'
   },
-  reserveReasonHint: 'Dự phòng khác mức mặc định nên cần lý do khi gửi duyệt.',
   yearRange: 'Năm gồm 4 chữ số, từ 2000 đến 2200.',
   fieldInvalid: 'Giá trị chưa hợp lệ.',
   optionalHint: 'Không bắt buộc.',
@@ -276,12 +282,10 @@ export const financeBudget = {
     proposalList: 'Danh sách đề xuất',
     versionList: 'Danh sách phiên bản',
     statePlaceholder: 'Chọn trạng thái (gõ để tìm)',
-    reserveModePlaceholder: 'Chọn cách nhập dự phòng',
     yearPlaceholder: 'Ví dụ: 2027',
     prioritiesPlaceholder: 'Ví dụ: Ưu tiên gia hạn công cụ bảo mật, cắt thuê bao ít dùng',
     ceilingReasonPlaceholder: 'Ví dụ: Ban giám đốc nâng Trần năm sau khi điều chỉnh kế hoạch quý 1',
     baseReasonPlaceholder: 'Ví dụ: Giảm theo số suất thực dùng sau rà soát quý 3',
-    percentPlaceholder: 'Ví dụ: {{percent}} (mức mặc định)',
     cycleInfo: 'Thông tin kỳ',
     cycleNotes: 'Mốc và định hướng',
     submissionShort: 'Hạn nộp',

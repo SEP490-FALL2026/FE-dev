@@ -2,6 +2,20 @@ import { requestPersonnel } from './request-personnel'
 import { requestTickets } from './request-tickets'
 import { requestProgress } from './request-progress'
 export const requestFlow = {
+  reserveDraw: 'Draw from reserve: {{amount}} · 20% cap: {{ceiling}}',
+  planSwitch: {
+    title: 'Plan change',
+    previous: 'Current plan being replaced',
+    requested: 'Requested plan',
+    monthlyPrice: '{{amount}} per month before tax',
+    paidThrough: 'Paid through {{date}}',
+    budget: 'The budget check uses the full cost of the requested plan.',
+    outcomes: {
+      REVOKE_AFTER_GRANT: 'Old plan revocation opened',
+      NOTHING_TO_REVOKE: 'No revocation needed',
+      NOT_REVOKED: 'IT needs to revoke the old plan manually'
+    }
+  },
   ticket: requestTickets,
   baselinePurchased: 'Purchased seats',
   baselineAssigned: 'Assigned seats',

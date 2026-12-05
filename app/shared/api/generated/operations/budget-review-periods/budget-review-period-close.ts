@@ -17,7 +17,7 @@ import { customAxios } from '../../../mutator/custom-axios'
 import type { ErrorType, BodyType } from '../../../mutator/custom-axios'
 
 /**
- * @summary Close a month that has ended
+ * @summary Close a quarter that has ended
  */
 export const budgetReviewPeriodClose = (
   createReviewPeriodBodyDto: BodyType<CreateReviewPeriodBodyDto>,
@@ -77,7 +77,7 @@ export type BudgetReviewPeriodCloseMutationBody = BodyType<CreateReviewPeriodBod
 export type BudgetReviewPeriodCloseMutationError = ErrorType<ErrorEnvelopeDto>
 
 /**
- * @summary Close a month that has ended
+ * @summary Close a quarter that has ended
  */
 export const useBudgetReviewPeriodClose = <TError = ErrorType<ErrorEnvelopeDto>, TContext = unknown>(
   options?: {

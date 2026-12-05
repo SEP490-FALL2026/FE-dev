@@ -1,9 +1,6 @@
 const MIN_YEAR = 2000
 const MAX_YEAR = 2200
 
-/** The default reserve is this share of the base (MF-4 B4); a different one needs a reason. */
-export const DEFAULT_RESERVE_PERCENT = 10
-
 /** A year typed into a filter: four digits within the years the API accepts. */
 export function isValidYear(value: string): boolean {
   return /^\d{4}$/.test(value) && Number(value) >= MIN_YEAR && Number(value) <= MAX_YEAR
@@ -33,13 +30,6 @@ export function amountsEqual(left: string, right: string): boolean {
   if (!decimal.test(left) || !decimal.test(right)) return left === right
   const scale = scaleOf([left, right])
   return scaled(left, scale) === scaled(right, scale)
-}
-
-/** Whether the reserve is the default share of the base. */
-export function isDefaultReserve(base: string, reserve: string, percent: number = DEFAULT_RESERVE_PERCENT): boolean {
-  if (!decimal.test(base) || !decimal.test(reserve)) return false
-  const scale = scaleOf([base, reserve])
-  return scaled(reserve, scale) * 100n === scaled(base, scale) * BigInt(Math.round(percent))
 }
 
 /** Exact sum of decimal strings, written without trailing zeros after the point. */

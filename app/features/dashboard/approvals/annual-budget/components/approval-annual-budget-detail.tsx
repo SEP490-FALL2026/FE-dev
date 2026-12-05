@@ -82,6 +82,11 @@ export function ApprovalAnnualBudgetDetail({ itemId, onSelectTab }: ApprovalBudg
               </div>
             </div>
             <ApprovalBudgetWaitingNotice reason={version.waitingReason} />
+            {version.state === versionState.APPROVED_AWAITING_ISSUE && (
+              <p role='status' className='text-sm text-warning-ink'>
+                {translate('awaitingIssueNotice')}
+              </p>
+            )}
             {(decisionDenial || ownVersion) && (
               <p role='status' className='rounded-xl border border-border/70 bg-surface-subtle p-4 text-sm'>
                 {decisionDenial ? translateApprovals(`errors.${decisionDenial}`) : translate('ownVersion')}

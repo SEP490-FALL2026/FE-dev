@@ -21,7 +21,7 @@ import { FinanceUnavailable } from './shared/components/finance-unavailable'
 import { FinanceAdjustmentsView } from './in-year-review/views/finance-adjustments-view'
 import { FinanceSeatChargesView } from './in-year-review/views/finance-seat-charges-view'
 import { FinanceOutOfProcessView } from './reconciliation/views/finance-out-of-process-view'
-import { FinanceBudgetParametersView } from './budget-parameters/views/finance-budget-parameters-view'
+import { FinanceStockView } from './stock/finance-stock-view'
 
 interface FinanceScreenProps {
   formatCurrency?: (value: number) => string
@@ -73,13 +73,13 @@ export function FinanceScreen({ itemId, onSelectTab, tab }: FinanceScreenProps) 
     case 'period-close':
       return <FinanceReviewPeriodsView {...details} />
     case 'budget-adjustments':
-      return <FinanceAdjustmentsView />
+      return <FinanceAdjustmentsView {...details} />
     case 'seat-charges':
       return <FinanceSeatChargesView />
+    case 'stock-review':
+      return <FinanceStockView {...details} />
     case 'out-of-process':
       return <FinanceOutOfProcessView />
-    case 'budget-parameters':
-      return <FinanceBudgetParametersView />
     case 'policies':
       return <PolicyLibrary />
     case 'saas-cost':

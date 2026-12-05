@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0
  */
 import type { PurchaseInvoicePreviewBodyDtoDeductibleTax } from './purchaseInvoicePreviewBodyDtoDeductibleTax'
+import type { PurchaseInvoicePreviewBodyDtoExchange } from './purchaseInvoicePreviewBodyDtoExchange'
 import type { PurchaseInvoicePreviewBodyDtoLink } from './purchaseInvoicePreviewBodyDtoLink'
 import type { PurchaseInvoicePreviewBodyDtoNetAmount } from './purchaseInvoicePreviewBodyDtoNetAmount'
 import type { PurchaseInvoicePreviewBodyDtoNonDeductibleTax } from './purchaseInvoicePreviewBodyDtoNonDeductibleTax'
@@ -39,4 +40,5 @@ export interface PurchaseInvoicePreviewBodyDto {
   /** Tax that cannot be deducted: an expense. Nothing when left out. */
   nonDeductibleTax?: PurchaseInvoicePreviewBodyDtoNonDeductibleTax
   paymentSource: PurchaseInvoicePreviewBodyDtoPaymentSource
+  exchange?: PurchaseInvoicePreviewBodyDtoExchange
 }

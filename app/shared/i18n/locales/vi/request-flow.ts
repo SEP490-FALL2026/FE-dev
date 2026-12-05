@@ -2,6 +2,20 @@ import { requestPersonnel } from './request-personnel'
 import { requestTickets } from './request-tickets'
 import { requestProgress } from './request-progress'
 export const requestFlow = {
+  reserveDraw: 'Phần lấy từ dự phòng: {{amount}} · Trần 20%: {{ceiling}}',
+  planSwitch: {
+    title: 'Đổi gói phần mềm',
+    previous: 'Gói cũ',
+    requested: 'Gói muốn chuyển sang',
+    monthlyPrice: '{{amount}} mỗi tháng, chưa thuế',
+    paidThrough: 'Đã trả trước đến {{date}}',
+    budget: 'Hệ thống kiểm tra ngân sách theo toàn bộ chi phí gói mới.',
+    outcomes: {
+      REVOKE_AFTER_GRANT: 'Đã mở thu hồi gói cũ',
+      NOTHING_TO_REVOKE: 'Không cần thu hồi',
+      NOT_REVOKED: 'Cần IT thu hồi tay'
+    }
+  },
   ticket: requestTickets,
   baselinePurchased: 'Seat đã mua',
   baselineAssigned: 'Seat đã gán',

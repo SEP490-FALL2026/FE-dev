@@ -17,7 +17,8 @@ import { customAxios } from '../../../mutator/custom-axios'
 import type { ErrorType, BodyType } from '../../../mutator/custom-axios'
 
 /**
- * @summary Approve or refuse an adjustment of the budget
+ * @deprecated
+ * @summary Retired: adjustments are no longer decided
  */
 export const budgetAdjustmentDecide = (
   id: string,
@@ -78,7 +79,8 @@ export type BudgetAdjustmentDecideMutationBody = BodyType<DecideAdjustmentBodyDt
 export type BudgetAdjustmentDecideMutationError = ErrorType<ErrorEnvelopeDto>
 
 /**
- * @summary Approve or refuse an adjustment of the budget
+ * @deprecated
+ * @summary Retired: adjustments are no longer decided
  */
 export const useBudgetAdjustmentDecide = <TError = ErrorType<ErrorEnvelopeDto>, TContext = unknown>(
   options?: {

@@ -3,6 +3,10 @@ import type { PurchaseInvoiceResponseDtoData } from '~/shared/api/generated/mode
 
 type InvoiceLabel = NonNullable<PurchaseInvoiceResponseDtoData>['label']
 
+export function formatInvoiceDate(value: string, language: string): string {
+  return new Intl.DateTimeFormat(language, { dateStyle: 'short', timeZone: 'UTC' }).format(new Date(value))
+}
+
 /**
  * Text of the label BE derives for an invoice: "Mua mới — tháng 1/6", "Kỳ 2/6", "Kỳ 2" for a long-term Request
  * (`periodCount = null`), "Gia hạn" for a subscription or a continued Request (no period at all).

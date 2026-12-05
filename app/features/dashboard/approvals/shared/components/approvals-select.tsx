@@ -13,6 +13,7 @@ interface ApprovalsSelectControlProps {
   'aria-label'?: string
   /** The figure the caller is filtering by, used in the default placeholder. */
   subject?: string
+  inlineOptions?: boolean
 }
 
 /**
@@ -27,6 +28,7 @@ export function ApprovalsNativeSelect({
   disabled = false,
   id,
   subject,
+  inlineOptions,
   'aria-label': ariaLabel
 }: ApprovalsSelectControlProps) {
   const { t: translate, i18n } = useTranslation('approvals')
@@ -40,6 +42,7 @@ export function ApprovalsNativeSelect({
       aria-label={ariaLabel}
       placeholder={placeholder ?? translate('select.placeholder', { subject: fallbackSubject })}
       emptyText={translate('select.empty')}
+      inlineOptions={inlineOptions}
       onChange={(next) => onChange(next)}
     />
   )
@@ -52,7 +55,8 @@ export function ApprovalsSelect({
   options,
   onChange,
   placeholder,
-  disabled = false
+  disabled = false,
+  inlineOptions
 }: {
   label: string
   value: string
@@ -60,6 +64,7 @@ export function ApprovalsSelect({
   onChange: (value: string) => void
   placeholder?: string
   disabled?: boolean
+  inlineOptions?: boolean
 }) {
   const id = useId()
   return (
@@ -74,6 +79,7 @@ export function ApprovalsSelect({
         onChange={onChange}
         placeholder={placeholder}
         disabled={disabled}
+        inlineOptions={inlineOptions}
         subject={label}
       />
     </div>
