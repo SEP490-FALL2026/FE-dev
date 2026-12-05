@@ -449,7 +449,9 @@ async function prepareTransfer(reason: string) {
   fireEvent.click(await screen.findByRole('option', { name: /ENG/ }))
   fireEvent.click(await screen.findByRole('combobox', { name: /To Cost Center/ }))
   fireEvent.click(await screen.findByRole('option', { name: /DES/ }))
-  fireEvent.change(screen.getByRole('textbox', { name: 'Amount' }), { target: { value: '1234' } })
+  const amount = screen.getByRole('textbox', { name: 'Amount' })
+  fireEvent.change(amount, { target: { value: '1234' } })
+  expect(amount).toHaveValue('1,234')
   fireEvent.change(screen.getByRole('textbox', { name: 'Reason' }), { target: { value: reason } })
   fireEvent.click(screen.getByRole('button', { name: 'Review transfer' }))
 }

@@ -2,7 +2,6 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   TransferChallengeBodyDtoKind,
-  TransferChallengeBodyDtoTransferReason,
   type TransferChallengeBodyDto
 } from '~/shared/api/generated/model/budget-adjustments'
 import type { AdjustmentRequestListResponseDtoDataItemsItem } from '~/shared/api/generated/model/budget-adjustment-requests'
@@ -12,6 +11,7 @@ import {
 } from '~/shared/api/generated/operations/budget-adjustments'
 import { useBudgetCycleGet } from '~/shared/api/generated/operations/budget-cycles'
 import { AdminFormDialog } from '~/shared/ui/form-dialog'
+import { MoneyInput } from '~/shared/ui/money-input'
 import { FinanceEmailConfirmationDialog } from '../../shared/components/finance-email-confirmation-dialog'
 import { FinanceButton, FinanceField, financeInputClass } from '../../shared/components/finance-ui'
 import { formatMoney } from '../../shared/finance-money'
@@ -41,12 +41,12 @@ export function AdjustmentCreateDialog({
   )
   const [amount, setAmount] = useState(request?.amount.amount ?? '')
   const [reason, setReason] = useState('')
-  const [costChange, setCostChange] = useState(false)
   const [transfer, setTransfer] = useState<TransferChallengeBodyDto | null>(null)
   const [uncertain, setUncertain] = useState(false)
   const yearNumber = Number(year)
   const yearValid = /^\d{4}$/.test(year) && yearNumber >= MIN_YEAR && yearNumber <= MAX_YEAR
   const amountValid = /^\d{1,16}$/.test(amount) && /[1-9]/.test(amount)
+  const amountError = amount && !amountValid ? translate('adjustments.transferAmountInvalid') : null
   const cycleQuery = useBudgetCycleGet(yearNumber, { query: { enabled: yearValid, retry: false } })
   const cycle = cycleQuery.data?.data
   const cycleOpen = cycle?.status === 'OPEN' || cycle?.status === 'DRAFT'
@@ -64,7 +64,6 @@ export function AdjustmentCreateDialog({
       toCostCenterId: to.id,
       amount: { amount },
       reason: reason.trim(),
-      ...(costChange ? { transferReason: TransferChallengeBodyDtoTransferReason.COST_CENTER_CHANGE } : {}),
       ...(request ? { adjustmentRequestId: request.id } : {})
     })
   }
@@ -106,7 +105,6 @@ export function AdjustmentCreateDialog({
             <dd className='whitespace-pre-wrap break-words'>{transfer.reason}</dd>
           </div>
         </dl>
-        {costChange && <p className='text-sm text-muted-foreground'>{translate('adjustments.costCenterChange')}</p>}
         {uncertain ? (
           <p role='status' className='text-sm text-warning-ink'>
             {translate('adjustments.uncertainHint')}
@@ -191,28 +189,15 @@ export function AdjustmentCreateDialog({
           )}
         </FinanceField>
       </div>
-      <FinanceField
-        label={translate('amount')}
-        required
-        error={amount && !amountValid ? translate('adjustments.transferAmountInvalid') : null}
-      >
-        <input
+      <FinanceField label={translate('amount')} required error={amountError}>
+        <MoneyInput
           inputMode='numeric'
-          maxLength={16}
           value={amount}
+          validationError={amountError}
           className={financeInputClass}
-          onChange={(event) => setAmount(event.target.value)}
+          onValueChange={setAmount}
         />
       </FinanceField>
-      <label className='flex items-start gap-2 text-sm'>
-        <input
-          className='mt-0.5 size-4 shrink-0 accent-primary'
-          type='checkbox'
-          checked={costChange}
-          onChange={(event) => setCostChange(event.target.checked)}
-        />
-        {translate('adjustments.costCenterChange')}
-      </label>
       <FinanceField label={translate('reason')} required>
         <textarea
           rows={3}

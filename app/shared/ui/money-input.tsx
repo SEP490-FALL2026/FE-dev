@@ -49,24 +49,39 @@ type Props = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 
   /** The plain decimal string, for example "1000.5"; the field shows it grouped by thousands. */
   value: string
   onValueChange: (value: string) => void
+  /** Pass null for a valid value when the form uses its own amount rules. */
+  validationError?: string | null
 }
 
 const isDigit = (char: string) => char >= '0' && char <= '9'
 const currencyCode = 'VND'
 
 /** Amount field that shows 1000 as 1.000 (vi) or 1,000 (en) while the form keeps the plain number. */
-export function MoneyInput({ value, onValueChange, inputMode = 'decimal', maxLength, onKeyDown, ...props }: Props) {
+export function MoneyInput({
+  value,
+  onValueChange,
+  inputMode = 'decimal',
+  maxLength,
+  onKeyDown,
+  validationError,
+  ...props
+}: Props) {
   const { t, i18n } = useTranslation('common')
   const locale = i18n.language
   const { decimal, group } = separatorsOf(locale)
   const ref = useRef<HTMLInputElement>(null)
   const caret = useRef<number | null>(null)
   const display = formatMoneyInput(value, locale)
-  const invalid = !isOptionalMoneyAmount(value) || (maxLength !== undefined && value.length > maxLength)
+  const error =
+    validationError === undefined
+      ? !isOptionalMoneyAmount(value) || (maxLength !== undefined && value.length > maxLength)
+        ? t('moneyInput.range')
+        : ''
+      : (validationError ?? '')
 
   useLayoutEffect(() => {
-    ref.current?.setCustomValidity(invalid ? t('moneyInput.range') : '')
-  }, [invalid, t])
+    ref.current?.setCustomValidity(error)
+  }, [error])
 
   useLayoutEffect(() => {
     const input = ref.current
@@ -103,7 +118,7 @@ export function MoneyInput({ value, onValueChange, inputMode = 'decimal', maxLen
         min={MIN_MONEY_AMOUNT}
         max={MAX_MONEY_AMOUNT}
         className={`${props.className ?? ''} w-full pr-14 text-right font-mono tabular-nums`}
-        aria-invalid={invalid || props['aria-invalid'] || undefined}
+        aria-invalid={Boolean(error) || props['aria-invalid'] || undefined}
         ref={ref}
         inputMode={inputMode}
         autoComplete='off'
