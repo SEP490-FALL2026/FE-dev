@@ -29,6 +29,6 @@ export type CreateApplicationBodyDtoPlan = {
   hasAdminConsole?: boolean
   /** The price before tax in dong, a decimal string in major units, currency VND: K1/K2, one seat for one month (a yearly price over 12); K4, price of one license. Used by a request when no subscription of the plan has a price. K5 has none. */
   referencePrice?: CreateApplicationBodyDtoPlanReferencePrice
-  /** Default commitment term in months (1 or 12) for K1/K2 plans when creating a term subscription without specifying commitmentTermMonths. */
+  /** Default commitment term in months: K1 permits only 1; K2 permits 1 or 12. Used when creating a term subscription without specifying commitmentTermMonths. */
   referenceCommitmentMonths?: (typeof CreateApplicationBodyDtoPlanReferenceCommitmentMonths)[keyof typeof CreateApplicationBodyDtoPlanReferenceCommitmentMonths]
 }

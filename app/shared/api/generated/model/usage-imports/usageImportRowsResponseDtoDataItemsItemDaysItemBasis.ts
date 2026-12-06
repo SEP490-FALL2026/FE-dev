@@ -11,5 +11,6 @@ export type UsageImportRowsResponseDtoDataItemsItemDaysItemBasis =
 
 export const UsageImportRowsResponseDtoDataItemsItemDaysItemBasis = {
   ACTIVE_DATE: 'ACTIVE_DATE',
-  LAST_ACTIVITY: 'LAST_ACTIVITY'
+  LAST_ACTIVITY: 'LAST_ACTIVITY',
+  ACTIVE_IN_WINDOW: 'ACTIVE_IN_WINDOW'
 } as const

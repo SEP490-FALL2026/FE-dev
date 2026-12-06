@@ -5,9 +5,11 @@
  * Internal software license and technology cost API. A text field whose description says it is trimmed has its leading and trailing whitespace removed before it is checked; for the other text fields the description makes no such promise. Localized user-facing text follows the Accept-Language header (vi or en; defaults to vi) and sets Content-Language; success envelopes preserve the machine key in message and include the localized text (or null when untranslated) in messageText.
  * OpenAPI spec version: 1.0
  */
+import type { UsageSoftwareDetailResponseDtoDataActiveWindowsItem } from './usageSoftwareDetailResponseDtoDataActiveWindowsItem'
 import type { UsageSoftwareDetailResponseDtoDataApplication } from './usageSoftwareDetailResponseDtoDataApplication'
 import type { UsageSoftwareDetailResponseDtoDataCollector } from './usageSoftwareDetailResponseDtoDataCollector'
 import type { UsageSoftwareDetailResponseDtoDataEmployee } from './usageSoftwareDetailResponseDtoDataEmployee'
+import type { UsageSoftwareDetailResponseDtoDataLastActiveWindow } from './usageSoftwareDetailResponseDtoDataLastActiveWindow'
 import type { UsageSoftwareDetailResponseDtoDataRange } from './usageSoftwareDetailResponseDtoDataRange'
 import type { UsageSoftwareDetailResponseDtoDataStatus } from './usageSoftwareDetailResponseDtoDataStatus'
 import type { UsageSoftwareDetailResponseDtoDataVendorSourcesItem } from './usageSoftwareDetailResponseDtoDataVendorSourcesItem'
@@ -35,6 +37,10 @@ export type UsageSoftwareDetailResponseDtoData = {
   updatedAt: string | null
   /** @maxItems 50 */
   vendorSources: UsageSoftwareDetailResponseDtoDataVendorSourcesItem[]
+  /** @nullable */
+  lastActiveWindow: UsageSoftwareDetailResponseDtoDataLastActiveWindow
+  /** @maxItems 20 */
+  activeWindows: UsageSoftwareDetailResponseDtoDataActiveWindowsItem[]
   sourcesTruncated: boolean
   /** @nullable */
   collector: UsageSoftwareDetailResponseDtoDataCollector

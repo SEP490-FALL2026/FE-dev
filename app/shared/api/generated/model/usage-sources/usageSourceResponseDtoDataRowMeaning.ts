@@ -6,11 +6,13 @@
  * OpenAPI spec version: 1.0
  */
 
-export type OnboardingChecklistResponseDtoDataStepsItemWarningsItemCode =
-  (typeof OnboardingChecklistResponseDtoDataStepsItemWarningsItemCode)[keyof typeof OnboardingChecklistResponseDtoDataStepsItemWarningsItemCode]
+export type UsageSourceResponseDtoDataRowMeaning =
+  (typeof UsageSourceResponseDtoDataRowMeaning)[keyof typeof UsageSourceResponseDtoDataRowMeaning]
 
-export const OnboardingChecklistResponseDtoDataStepsItemWarningsItemCode = {
-  MISSING_HEAD: 'MISSING_HEAD',
-  MISSING_IT_ADMIN: 'MISSING_IT_ADMIN',
-  MISSING_COST_CENTER: 'MISSING_COST_CENTER'
+export const UsageSourceResponseDtoDataRowMeaning = {
+  EVENT_LOG: 'EVENT_LOG',
+  LAST_ACTIVITY: 'LAST_ACTIVITY',
+  ACTIVE_DATES: 'ACTIVE_DATES',
+  ACTIVE_IN_WINDOW: 'ACTIVE_IN_WINDOW',
+  MEMBER_LIST: 'MEMBER_LIST'
 } as const

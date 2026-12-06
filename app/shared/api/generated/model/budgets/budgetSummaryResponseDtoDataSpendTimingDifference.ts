@@ -6,12 +6,11 @@
  * OpenAPI spec version: 1.0
  */
 
-export type OnboardingChecklistResponseDtoDataStepsItemStatus =
-  (typeof OnboardingChecklistResponseDtoDataStepsItemStatus)[keyof typeof OnboardingChecklistResponseDtoDataStepsItemStatus]
-
-export const OnboardingChecklistResponseDtoDataStepsItemStatus = {
-  DONE: 'DONE',
-  INCOMPLETE: 'INCOMPLETE',
-  BLOCKED: 'BLOCKED',
-  NOT_AVAILABLE: 'NOT_AVAILABLE'
-} as const
+/**
+ * Company spend less Cost Center spend, seat-months without a Cost Center and shared-pool lines. Positive for prepaid annual subscriptions spanning years; negative when Finance confirms a December invoice in the following year. Null when figures are unavailable or the summary has multiple currencies.
+ * @nullable
+ */
+export type BudgetSummaryResponseDtoDataSpendTimingDifference = {
+  amount: string
+  currency: string
+} | null

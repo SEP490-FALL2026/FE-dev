@@ -12,6 +12,7 @@ import type { UsageSourceResponseDtoDataDetectableGroupsItem } from './usageSour
 import type { UsageSourceResponseDtoDataEvidenceDirection } from './usageSourceResponseDtoDataEvidenceDirection'
 import type { UsageSourceResponseDtoDataIdentifierType } from './usageSourceResponseDtoDataIdentifierType'
 import type { UsageSourceResponseDtoDataReportShape } from './usageSourceResponseDtoDataReportShape'
+import type { UsageSourceResponseDtoDataRowMeaning } from './usageSourceResponseDtoDataRowMeaning'
 import type { UsageSourceResponseDtoDataTemplate } from './usageSourceResponseDtoDataTemplate'
 
 /**
@@ -31,6 +32,7 @@ export type UsageSourceResponseDtoData = {
   capabilities: UsageSourceResponseDtoDataCapabilities
   /** @maxItems 4 */
   detectableGroups: UsageSourceResponseDtoDataDetectableGroupsItem[]
+  rowMeaning: UsageSourceResponseDtoDataRowMeaning
   /** @nullable */
   limitation: string | null
   canConcludeAbsence: boolean

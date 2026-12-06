@@ -5,10 +5,14 @@
  * Internal software license and technology cost API. A text field whose description says it is trimmed has its leading and trailing whitespace removed before it is checked; for the other text fields the description makes no such promise. Localized user-facing text follows the Accept-Language header (vi or en; defaults to vi) and sets Content-Language; success envelopes preserve the machine key in message and include the localized text (or null when untranslated) in messageText.
  * OpenAPI spec version: 1.0
  */
-import type { OnboardingChecklistResponseDtoDataStepsItemWarningsItemCode } from './onboardingChecklistResponseDtoDataStepsItemWarningsItemCode'
 
-export type OnboardingChecklistResponseDtoDataStepsItemWarningsItem = {
-  code: OnboardingChecklistResponseDtoDataStepsItemWarningsItemCode
-  departmentCode: string
-  departmentName: string
-}
+export type UsageSourceContractPageResponseDtoDataItemsItemRowMeaning =
+  (typeof UsageSourceContractPageResponseDtoDataItemsItemRowMeaning)[keyof typeof UsageSourceContractPageResponseDtoDataItemsItemRowMeaning]
+
+export const UsageSourceContractPageResponseDtoDataItemsItemRowMeaning = {
+  EVENT_LOG: 'EVENT_LOG',
+  LAST_ACTIVITY: 'LAST_ACTIVITY',
+  ACTIVE_DATES: 'ACTIVE_DATES',
+  ACTIVE_IN_WINDOW: 'ACTIVE_IN_WINDOW',
+  MEMBER_LIST: 'MEMBER_LIST'
+} as const

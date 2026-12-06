@@ -23,7 +23,18 @@ export type CycleListResponseDtoDataItemsItem = {
   annualCeiling: CycleListResponseDtoDataItemsItemAnnualCeiling
   /** @nullable */
   sharedPoolReserve: CycleListResponseDtoDataItemsItemSharedPoolReserve
-  /** The annual ceiling less the shared-pool reserve: what the budgets of the departments may add up to (checked when a version is sent); below nothing is shown as zero. */
+  /**
+   * The entered reserve plus approved transfers into the pool minus approved transfers out, in the cycle currency; null when no reserve or net transfer exists.
+   * @nullable
+   */
+  sharedPoolReserveEffective: string | null
+  /** Net approved pool transfers in the cycle currency. A positive amount has a leading + (into the pool); negative is out; zero is 0. The entered sharedPoolReserve is unchanged. */
+  sharedPoolTransferred: string
+  /** Finance may edit the reserve today: the year has not ended, and while locked at least one active department still has no undetached approved version. */
+  reserveEditable: boolean
+  /** The entered reserve is strictly above the configured warning percentage of the annual ceiling. This flag alone does not reject saving; the separate cap can reject it. */
+  reserveShareWarning: boolean
+  /** The annual ceiling less sharedPoolReserveEffective: what the budgets of the departments may add up to (checked when a version is sent); below nothing is shown as zero. */
   available: CycleListResponseDtoDataItemsItemAvailable
   status: CycleListResponseDtoDataItemsItemStatus
   /**

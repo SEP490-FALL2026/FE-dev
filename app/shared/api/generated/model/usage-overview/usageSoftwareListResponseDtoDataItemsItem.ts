@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0
  */
 import type { UsageSoftwareListResponseDtoDataItemsItemApplication } from './usageSoftwareListResponseDtoDataItemsItemApplication'
+import type { UsageSoftwareListResponseDtoDataItemsItemLastActiveWindow } from './usageSoftwareListResponseDtoDataItemsItemLastActiveWindow'
 import type { UsageSoftwareListResponseDtoDataItemsItemStatus } from './usageSoftwareListResponseDtoDataItemsItemStatus'
 
 export type UsageSoftwareListResponseDtoDataItemsItem = {
@@ -24,4 +25,6 @@ export type UsageSoftwareListResponseDtoDataItemsItem = {
   coveredDays: number
   /** @nullable */
   updatedAt: string | null
+  /** @nullable */
+  lastActiveWindow: UsageSoftwareListResponseDtoDataItemsItemLastActiveWindow
 }

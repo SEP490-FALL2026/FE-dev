@@ -9,6 +9,7 @@
 export type UsageImportUploadBody = {
   file: Blob
   sourceId: string
+  rosterImportId?: string
   /** @pattern ^\d{4}-\d{2}-\d{2}$ */
   coverageFrom?: string
   /** @pattern ^\d{4}-\d{2}-\d{2}$ */

@@ -32,4 +32,9 @@ export type UsageSourceResponseDtoDataTemplateColumns = {
    * @maxLength 120
    */
   eventType?: string
+  /**
+   * @minLength 1
+   * @maxLength 120
+   */
+  activityAmount?: string
 }

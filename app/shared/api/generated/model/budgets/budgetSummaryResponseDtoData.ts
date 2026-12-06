@@ -11,6 +11,7 @@ import type { BudgetSummaryResponseDtoDataSeatMonthsWithoutCostCenter } from './
 import type { BudgetSummaryResponseDtoDataSharedPoolLines } from './budgetSummaryResponseDtoDataSharedPoolLines'
 import type { BudgetSummaryResponseDtoDataSharedPoolReserve } from './budgetSummaryResponseDtoDataSharedPoolReserve'
 import type { BudgetSummaryResponseDtoDataSharedPoolUnallocated } from './budgetSummaryResponseDtoDataSharedPoolUnallocated'
+import type { BudgetSummaryResponseDtoDataSpendTimingDifference } from './budgetSummaryResponseDtoDataSpendTimingDifference'
 import type { BudgetSummaryResponseDtoDataTotals } from './budgetSummaryResponseDtoDataTotals'
 
 /**
@@ -31,6 +32,11 @@ export type BudgetSummaryResponseDtoData = {
   lastInvoiceRecordedAt: string | null
   /** @nullable */
   companySpent: BudgetSummaryResponseDtoDataCompanySpent
+  /**
+   * Company spend less Cost Center spend, seat-months without a Cost Center and shared-pool lines. Positive for prepaid annual subscriptions spanning years; negative when Finance confirms a December invoice in the following year. Null when figures are unavailable or the summary has multiple currencies.
+   * @nullable
+   */
+  spendTimingDifference: BudgetSummaryResponseDtoDataSpendTimingDifference
   /** @nullable */
   sharedPoolUnallocated: BudgetSummaryResponseDtoDataSharedPoolUnallocated
   /** @nullable */

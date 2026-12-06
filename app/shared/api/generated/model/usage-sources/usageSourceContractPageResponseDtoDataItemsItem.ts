@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0
  */
 import type { UsageSourceContractPageResponseDtoDataItemsItemApplication } from './usageSourceContractPageResponseDtoDataItemsItemApplication'
+import type { UsageSourceContractPageResponseDtoDataItemsItemRowMeaning } from './usageSourceContractPageResponseDtoDataItemsItemRowMeaning'
 import type { UsageSourceContractPageResponseDtoDataItemsItemStatus } from './usageSourceContractPageResponseDtoDataItemsItemStatus'
 
 export type UsageSourceContractPageResponseDtoDataItemsItem = {
@@ -13,4 +14,5 @@ export type UsageSourceContractPageResponseDtoDataItemsItem = {
   name: string
   application: UsageSourceContractPageResponseDtoDataItemsItemApplication
   status: UsageSourceContractPageResponseDtoDataItemsItemStatus
+  rowMeaning: UsageSourceContractPageResponseDtoDataItemsItemRowMeaning
 }
