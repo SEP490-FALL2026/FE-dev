@@ -3,7 +3,6 @@ import {
   Boxes,
   CalendarRange,
   FileInput,
-  FileText,
   Grid2X2,
   Landmark,
   Layers,
@@ -33,7 +32,6 @@ export type FinanceTranslationKey =
   | 'budgetAdjustments'
   | 'seatCharges'
   | 'stockReview'
-  | 'outOfProcess'
   | 'policies'
 
 export interface FinanceTab {
@@ -56,7 +54,8 @@ export const financeAreas: readonly FinanceArea[] = [
       { key: 'cost-centers', icon: Building2, translationKey: 'costCenters' },
       { key: 'budget-adjustments', icon: Landmark, translationKey: 'budgetAdjustments' },
       { key: 'seat-charges', icon: Layers, translationKey: 'seatCharges' },
-      { key: 'stock-review', icon: Boxes, translationKey: 'stockReview' }
+      { key: 'stock-review', icon: Boxes, translationKey: 'stockReview' },
+      { key: 'period-close', icon: CalendarRange, translationKey: 'periodClose' }
     ]
   },
   {
@@ -76,19 +75,13 @@ export const financeAreas: readonly FinanceArea[] = [
       { key: 'commitments', icon: ReceiptText, translationKey: 'commitments' },
       { key: 'request-monitor', icon: Layers, translationKey: 'requestMonitor' },
       { key: 'purchase-invoices', icon: FileInput, translationKey: 'purchaseInvoices' },
-      { key: 'invoice-discrepancies', icon: Layers, translationKey: 'invoiceDiscrepancies' },
-      { key: 'out-of-process', icon: ReceiptText, translationKey: 'outOfProcess' }
+      { key: 'invoice-discrepancies', icon: Layers, translationKey: 'invoiceDiscrepancies' }
     ]
   },
   {
     key: 'catalog',
     icon: Store,
     tabs: [{ key: 'saas-cost', icon: Store, translationKey: 'catalog' }]
-  },
-  {
-    key: 'close',
-    icon: FileText,
-    tabs: [{ key: 'period-close', icon: CalendarRange, translationKey: 'periodClose' }]
   }
 ]
 

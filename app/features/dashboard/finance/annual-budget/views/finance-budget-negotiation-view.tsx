@@ -77,7 +77,7 @@ function VersionList({ onSelectTab }: BudgetViewProps) {
                 changeState(versionState.APPROVED_AWAITING_ISSUE)
               }}
             >
-              {translate('issue.queue')}
+              {translate('issue.confirm')}
             </FinanceButton>
           )}
           <FinanceButton onClick={() => onSelectTab?.('annual-proposals')}>

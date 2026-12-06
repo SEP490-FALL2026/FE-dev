@@ -120,7 +120,7 @@ describe('budget version API operations', () => {
   it('issues two selected versions with the same list used to request the email code', async () => {
     currentVersion = { ...apiVersion, state: 'APPROVED_AWAITING_ISSUE' }
     renderBudget(<FinanceBudgetNegotiationView onSelectTab={selectTab} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Awaiting issuance' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Issue budget' }))
     const table = within(await screen.findByRole('table'))
     fireEvent.click(await table.findByRole('checkbox', { name: /select engineering api/i }))
     fireEvent.click(table.getByRole('checkbox', { name: /select design/i }))

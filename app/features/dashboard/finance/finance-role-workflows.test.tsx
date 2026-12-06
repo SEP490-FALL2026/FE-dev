@@ -55,19 +55,12 @@ const calls: URL[] = []
 const writes: unknown[] = []
 const clients: QueryClient[] = []
 const server = setupServer(
-  ...[
-    'budget-adjustments',
-    'out-of-process-cases',
-    'vendors',
-    'policies',
-    'subscriptions',
-    'budget-commitments',
-    'budget-versions'
-  ].map((endpoint) =>
-    http.get(`*/api/v1/${endpoint}`, ({ request }) => {
-      calls.push(new URL(request.url))
-      return envelope(pageData())
-    })
+  ...['budget-adjustments', 'vendors', 'policies', 'subscriptions', 'budget-commitments', 'budget-versions'].map(
+    (endpoint) =>
+      http.get(`*/api/v1/${endpoint}`, ({ request }) => {
+        calls.push(new URL(request.url))
+        return envelope(pageData())
+      })
   ),
   http.get('*/api/v1/cost-centers', () =>
     envelope(pageData([center, { ...center, id: destinationId, code: 'DES', name: 'Design' }]))
@@ -167,7 +160,6 @@ function mount(tab: FinanceTabKey, itemId?: string) {
 it.each([
   ['budget-adjustments', '/budget-adjustments'],
   ['seat-charges', '/seat-month-charges'],
-  ['out-of-process', '/out-of-process-cases'],
   ['policies', '/policies']
 ] as const)('makes the %s workflow reachable through the real Finance screen', async (tab, endpoint) => {
   mount(tab)
@@ -216,36 +208,6 @@ it('opens the next page of commitments for the same cost center and year', async
         url.searchParams.get('year') === '2026'
     )
   ).toBe(true)
-})
-
-it('resolves the cost center of an out-of-process expense beyond the first page', async () => {
-  const laterCenter = { ...center, id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', code: 'LATE', name: 'Later center' }
-  server.use(
-    http.get('*/api/v1/cost-centers', ({ request }) => {
-      const page = Number(new URL(request.url).searchParams.get('page') ?? 1)
-      return envelope({
-        items: page === 1 ? [center] : [laterCenter],
-        pagination: { page, pageSize: 100, totalItems: 101, totalPages: 2 }
-      })
-    }),
-    http.get('*/api/v1/out-of-process-cases', () =>
-      envelope(
-        pageData([
-          {
-            id,
-            application: { name: 'Outside purchase' },
-            state: 'OPEN',
-            amount: money('1000'),
-            costCenterId: laterCenter.id,
-            revocation: { required: false },
-            openedAt: '2026-01-01T00:00:00Z'
-          }
-        ])
-      )
-    )
-  )
-  mount('out-of-process')
-  expect((await screen.findAllByText('LATE · Later center'))[0]).toBeVisible()
 })
 
 it('shows an adjustment summary and opens its read-only decision details from the list', async () => {

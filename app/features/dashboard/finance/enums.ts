@@ -26,7 +26,6 @@ export const FINANCE_TAB_KEYS = [
   'budget-adjustments',
   'seat-charges',
   'stock-review',
-  'out-of-process',
   'policies',
   'request-monitor',
   'purchase-invoices',
