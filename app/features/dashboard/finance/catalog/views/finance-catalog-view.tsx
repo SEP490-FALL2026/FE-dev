@@ -29,12 +29,14 @@ type CatalogPart = 'applications' | 'contracts' | 'workspaces' | 'renewals'
 
 export function FinanceCatalogView({
   itemId,
+  fromInvoice = false,
   onClose,
   onOpenSubscription,
   view,
   onViewChange
 }: {
   itemId?: string
+  fromInvoice?: boolean
   onClose?: () => void
   onOpenSubscription?: (id: string) => void
   view?: CatalogPart
@@ -57,6 +59,7 @@ export function FinanceCatalogView({
     /^subscription:([\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})$/i
   )?.[1]
   const subscriptionId = linkedSubscriptionId ?? localSubscriptionId
+  const startAtSeats = Boolean(linkedSubscriptionId && fromInvoice)
   const applications = useApplicationList(
     {
       search: debouncedSearch || undefined,
@@ -70,9 +73,16 @@ export function FinanceCatalogView({
   if (subscriptionId || selected) {
     const subscriptionPage = subscriptionId && (
       <CatalogSubscriptionDetail
-        key={subscriptionId}
+        key={`${subscriptionId}:${startAtSeats}`}
         subscriptionId={subscriptionId}
-        backLabel={selected ? translate('catalogDetail.backToApplication') : undefined}
+        startAtSeats={startAtSeats}
+        backLabel={
+          startAtSeats
+            ? translate('catalogDetail.backToInvoice')
+            : selected
+              ? translate('catalogDetail.backToApplication')
+              : undefined
+        }
         onClose={linkedSubscriptionId && onClose ? onClose : () => setLocalSubscriptionId(undefined)}
       />
     )

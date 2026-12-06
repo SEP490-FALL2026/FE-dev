@@ -4,7 +4,6 @@ import type { PurchaseInvoiceSigningChallengeResponseDtoData } from '~/shared/ap
 import {
   getPurchaseInvoiceGetQueryKey,
   getPurchaseInvoiceListQueryKey,
-  getPurchaseInvoiceReconciliationGetQueryKey,
   usePurchaseInvoiceConfirm,
   usePurchaseInvoiceConfirmationChallengeCreate
 } from '~/shared/api/generated/operations/purchase-invoices'
@@ -52,14 +51,7 @@ export function PurchaseInvoiceSignDialog({
     return () => window.clearInterval(timer)
   }, [challenge])
 
-  const feedback = usePurchasesFeedback(
-    [
-      getPurchaseInvoiceGetQueryKey(id),
-      getPurchaseInvoiceListQueryKey(),
-      getPurchaseInvoiceReconciliationGetQueryKey(id)
-    ],
-    onClose
-  )
+  const feedback = usePurchasesFeedback([getPurchaseInvoiceGetQueryKey(id), getPurchaseInvoiceListQueryKey()], onClose)
   const send = usePurchaseInvoiceConfirmationChallengeCreate({
     mutation: {
       retry: false,

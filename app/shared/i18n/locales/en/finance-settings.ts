@@ -312,6 +312,7 @@ export const financeSettings = {
   },
   catalogDetail: {
     backToApplication: 'Back to application',
+    backToInvoice: 'Back to invoice',
     subscriptionSections: 'Subscription sections',
     renewalsAndAdjustments: 'Renewals and adjustments',
     parts: 'Catalog part',
@@ -337,6 +338,8 @@ export const financeSettings = {
     termsUrl: 'Terms document',
     openTerms: 'Open document',
     subscriptionTitle: '{{plan}} subscription',
+    currentPurchasedSeats: 'Current purchased seats',
+    originalUnitPrice: 'Original subscription unit price',
     missing: 'Missing: {{fields}}.',
     periodTitle: 'Period and price',
     noticeDeadline: 'Notice deadline',

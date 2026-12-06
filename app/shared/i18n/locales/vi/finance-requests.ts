@@ -64,6 +64,16 @@ export const financeRequests = {
     title: 'Yêu cầu',
     summary: 'Tóm tắt',
     info: 'Thông tin yêu cầu',
+    pricing: 'Số lượng và chi phí',
+    requestQuantity: 'Số lượng người dùng',
+    unitPrice: 'Đơn giá trong yêu cầu',
+    noUnitPrice: 'Chưa có đơn giá',
+    pricePerCycle: {
+      MONTHLY: '{{price}} / tháng',
+      QUARTERLY: '{{price}} / quý',
+      ANNUAL: '{{price}} / năm'
+    },
+    annualPreTaxCost: 'Chi phí trước thuế năm {{year}}',
     reason: 'Lý do của người gửi',
     term: 'Thời gian dùng',
     months: '{{count}} tháng',

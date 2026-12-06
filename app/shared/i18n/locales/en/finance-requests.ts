@@ -64,6 +64,16 @@ export const financeRequests = {
     title: 'Request',
     summary: 'Summary',
     info: 'Request details',
+    pricing: 'Request pricing',
+    requestQuantity: 'Number of users requested',
+    unitPrice: 'Unit price on request',
+    noUnitPrice: 'No unit price recorded',
+    pricePerCycle: {
+      MONTHLY: '{{price}} / month',
+      QUARTERLY: '{{price}} / quarter',
+      ANNUAL: '{{price}} / year'
+    },
+    annualPreTaxCost: 'Pre-tax cost for {{year}}',
     reason: 'Reason of the requester',
     term: 'Time of use',
     months: '{{count}} months',

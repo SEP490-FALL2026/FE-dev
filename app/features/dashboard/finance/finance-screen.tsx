@@ -82,17 +82,25 @@ export function FinanceScreen({ itemId, onSelectTab, tab }: FinanceScreenProps) 
       return <FinanceOutOfProcessView />
     case 'policies':
       return <PolicyLibrary />
-    case 'saas-cost':
+    case 'saas-cost': {
+      const sourceInvoiceId = params
+        .get('sourceInvoiceId')
+        ?.match(/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i)?.[0]
       return (
         <FinanceCatalogView
           itemId={itemId}
-          onClose={() =>
+          fromInvoice={Boolean(sourceInvoiceId)}
+          onClose={() => {
+            if (sourceInvoiceId) {
+              onSelectTab('purchase-invoices', { id: sourceInvoiceId })
+              return
+            }
             setParams((previous) => {
               const next = new URLSearchParams(previous)
               next.delete('id')
               return next
             })
-          }
+          }}
           onOpenSubscription={(id) =>
             setParams((previous) => {
               const next = new URLSearchParams(previous)
@@ -113,6 +121,7 @@ export function FinanceScreen({ itemId, onSelectTab, tab }: FinanceScreenProps) 
           }
         />
       )
+    }
     default:
       return <FinanceUnavailable onSelectTab={onSelectTab} />
   }

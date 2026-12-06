@@ -306,6 +306,7 @@ export const financeSettings = {
   },
   catalogDetail: {
     backToApplication: 'Quay lại ứng dụng',
+    backToInvoice: 'Quay lại hóa đơn',
     subscriptionSections: 'Nội dung thuê bao',
     renewalsAndAdjustments: 'Gia hạn và điều chỉnh',
     parts: 'Phần của danh mục',
@@ -331,6 +332,8 @@ export const financeSettings = {
     termsUrl: 'Văn bản điều khoản',
     openTerms: 'Mở văn bản',
     subscriptionTitle: 'Thuê bao {{plan}}',
+    currentPurchasedSeats: 'Số suất đã mua hiện tại',
+    originalUnitPrice: 'Đơn giá gốc của thuê bao',
     missing: 'Còn thiếu: {{fields}}.',
     periodTitle: 'Kỳ và giá',
     noticeDeadline: 'Hạn báo hủy',

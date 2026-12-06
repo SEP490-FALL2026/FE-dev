@@ -33,14 +33,16 @@ const sectionLabels = {
 export function CatalogSubscriptionDetail({
   subscriptionId,
   backLabel,
+  startAtSeats = false,
   onClose
 }: {
   subscriptionId: string
   backLabel?: string
+  startAtSeats?: boolean
   onClose: () => void
 }) {
   const { t: translate, i18n } = useTranslation('financeSettings')
-  const [section, setSection] = useState<keyof typeof sectionLabels>('overview')
+  const [section, setSection] = useState<keyof typeof sectionLabels>(startAtSeats ? 'seats' : 'overview')
   const query = useSubscriptionGet(subscriptionId)
   const subscription = query.data?.data
   const estimate = subscription?.taxEstimate
@@ -66,8 +68,20 @@ export function CatalogSubscriptionDetail({
         <FinanceQueryState query={query}>
           {subscription && (
             <>
-              <FinanceStatGrid>
+              <FinanceStatGrid columns={4}>
                 <FinanceStat label={translate('status')} value={<FinanceStatus value={subscription.status} />} />
+                <FinanceStat
+                  label={translate('catalogDetail.currentPurchasedSeats')}
+                  value={
+                    subscription.purchasedQuantity == null
+                      ? none
+                      : new Intl.NumberFormat(i18n.language).format(subscription.purchasedQuantity)
+                  }
+                />
+                <FinanceStat
+                  label={translate('catalogDetail.originalUnitPrice')}
+                  value={money(subscription.originalPrice)}
+                />
                 <FinanceStat
                   label={translate('catalogW3.monthlyPrice')}
                   value={
@@ -76,7 +90,6 @@ export function CatalogSubscriptionDetail({
                       : money(subscription.monthlyUnitPrice)
                   }
                 />
-                <FinanceStat label={translate('purchasedQuantity')} value={subscription.purchasedQuantity ?? none} />
               </FinanceStatGrid>
               <div
                 className='flex flex-wrap gap-2'
@@ -135,10 +148,6 @@ export function CatalogSubscriptionDetail({
                         [translate('catalogDetail.noticeDeadline'), day(subscription.noticeDeadline?.value)],
                         [translate('renewals.midTermReduction'), yesNo(subscription.allowsMidTermReduction)],
                         [translate('catalogDetail.vendorMinimumSeats'), subscription.vendorMinimumSeats ?? none],
-                        [
-                          translate('originalPrice'),
-                          subscription.originalPrice ? money(subscription.originalPrice) : none
-                        ],
                         [
                           translate('catalogDetail.responsibleItAdmin'),
                           subscription.responsibleItAdmin?.fullName ?? none
@@ -209,7 +218,7 @@ export function CatalogSubscriptionDetail({
                       </FinanceStatGrid>
                     </FinanceSection>
                   )}
-                  <CatalogSubscriptionLines lines={subscription.lines} />
+                  <CatalogSubscriptionLines lines={subscription.lines} openSingleLine={startAtSeats} />
                 </>
               )}
               {section === 'renewals' && (

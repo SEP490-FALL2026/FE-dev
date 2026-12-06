@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import axios from 'axios'
+import { MemoryRouter } from 'react-router'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { customAxios } from '~/shared/api/mutator/custom-axios'
 import { setAppLanguage } from '~/shared/i18n/i18n'
@@ -9,6 +10,7 @@ import { CatalogWorkspaces } from './components/catalog-workspaces'
 import { CatalogSubscriptionLines } from './components/catalog-subscription-lines'
 import { CatalogMissedAdjustment } from './components/catalog-missed-adjustment'
 import { FinanceCatalogView } from './views/finance-catalog-view'
+import { FinanceScreen } from '../finance-screen'
 
 vi.mock('~/shared/api/mutator/custom-axios', () => ({ customAxios: vi.fn() }))
 const request = vi.mocked(customAxios)
@@ -52,13 +54,18 @@ it('opens a subscription directly from a Finance notification and keeps the deta
             status: 'DRAFT',
             missing: [],
             lines: [line],
-            seats: null
+            seats: null,
+            purchasedQuantity: 8,
+            originalPrice: { amount: '375000', currency: 'VND' },
+            monthlyUnitPrice: { amount: '350000', currency: 'VND' }
           }
         }
       : { data: { kpi: null } }
   )
   mount(<FinanceCatalogView itemId={`subscription:${id}`} onClose={onClose} />)
   expect(await screen.findByRole('heading', { level: 1, name: /Notified subscription/ })).toBeInTheDocument()
+  expect(screen.getByText('Current purchased seats').parentElement).toHaveTextContent('8')
+  expect(screen.getByText('Original subscription unit price').parentElement).toHaveTextContent('375,000 VND')
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   expect(screen.queryByPlaceholderText('Search applications')).not.toBeInTheDocument()
   expect(request.mock.calls.some(([config]) => config.url?.endsWith(`/subscriptions/${id}`))).toBe(true)
@@ -69,6 +76,46 @@ it('opens a subscription directly from a Finance notification and keeps the deta
   expect((await screen.findAllByText('Design Pro')).length).toBeGreaterThan(0)
   fireEvent.click(screen.getByRole('button', { name: 'Back to list' }))
   expect(onClose).toHaveBeenCalledOnce()
+})
+
+it.each([1, 2])('opens the invoice-linked Seats tab for %i subscription lines', async (lineCount) => {
+  const subscriptionId = '3f6c2a1e-7b4d-4c8e-9a21-000000000101'
+  const invoiceId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+  const onSelectTab = vi.fn()
+  request.mockImplementation(async (config) =>
+    config.url?.endsWith(`/subscriptions/${subscriptionId}`)
+      ? {
+          data: {
+            id: subscriptionId,
+            planName: 'Professional',
+            status: 'DRAFT',
+            missing: [],
+            lines: lineCount === 1 ? [line] : [line, { ...line, id: 'line-2' }]
+          }
+        }
+      : { data: { items: [], pagination } }
+  )
+  mount(
+    <MemoryRouter initialEntries={[`/dashboard/finance?sourceInvoiceId=${invoiceId}`]}>
+      <FinanceScreen tab='saas-cost' itemId={`subscription:${subscriptionId}`} onSelectTab={onSelectTab} />
+    </MemoryRouter>
+  )
+  expect(await screen.findByRole('button', { name: 'Seats', pressed: true })).toBeVisible()
+  if (lineCount === 1) {
+    expect(await screen.findByRole('region', { name: /^Seat ledger/ })).toBeVisible()
+    expect(request.mock.calls.some(([config]) => config.url?.endsWith('/subscription-lines/line-1/seat-changes'))).toBe(
+      true
+    )
+  } else {
+    expect((await screen.findAllByText('Design Pro')).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('region', { name: /^Seat ledger/ })).not.toBeInTheDocument()
+    expect(request.mock.calls.some(([config]) => config.url?.endsWith('/seat-changes'))).toBe(false)
+  }
+  fireEvent.click(screen.getAllByRole('button', { name: 'View details' })[0])
+  const ledger = await screen.findByRole('region', { name: /^Seat ledger/ })
+  expect(ledger.parentElement).toHaveFocus()
+  fireEvent.click(screen.getByRole('button', { name: 'Back to invoice' }))
+  expect(onSelectTab).toHaveBeenCalledExactlyOnceWith('purchase-invoices', { id: invoiceId })
 })
 
 it.each([

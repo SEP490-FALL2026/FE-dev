@@ -1,4 +1,4 @@
-import { AlertTriangle, FileText } from 'lucide-react'
+import { AlertTriangle, ArrowRight, FileText } from 'lucide-react'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -27,7 +27,6 @@ import { formatMoney } from '../../shared/finance-money'
 import { formatInvoiceDate, invoiceLabelText, invoiceSpend } from '../invoice-label'
 import { useDocumentLink } from '../hooks/use-document-link'
 import { usePurchasesFeedback } from '../hooks/use-purchases-feedback'
-import { PurchaseInvoiceReconciliation } from './purchase-invoice-reconciliation'
 import { PurchaseInvoiceSignDialog } from './purchase-invoice-sign-dialog'
 
 interface Props {
@@ -42,6 +41,11 @@ export function PurchaseInvoiceDetail({ id, onBack, onOpenInvoice, onOpenRequest
   const { t: translate, i18n } = useTranslation('financePurchases')
   const query = usePurchaseInvoiceGet(id)
   const invoice = query.data?.data
+  const requestId = invoice?.requestId
+  const subscriptionId = invoice?.subscriptionId
+  const openRequest = requestId && onOpenRequest ? () => onOpenRequest(requestId) : undefined
+  const openSubscription = subscriptionId && onOpenSubscription ? () => onOpenSubscription(subscriptionId) : undefined
+  const openLinkedRecord = openRequest ?? openSubscription
   const [returning, setReturning] = useState(false)
   const [signing, setSigning] = useState(false)
   const link = useDocumentLink()
@@ -119,9 +123,6 @@ export function PurchaseInvoiceDetail({ id, onBack, onOpenInvoice, onOpenRequest
                   {invoice.resubmittedAsId ? translate('invoice.resubmitted') : translate('invoice.notResubmitted')}
                 </p>
               )}
-              {(invoice.state === 'SUBMITTED' || invoice.state === 'CONFIRMED') && (
-                <PurchaseInvoiceReconciliation key={id} id={id} />
-              )}
               <FinanceSection title={translate('ui.amounts')}>
                 <FinanceStatGrid columns={4}>
                   <FinanceStat
@@ -191,8 +192,9 @@ export function PurchaseInvoiceDetail({ id, onBack, onOpenInvoice, onOpenRequest
                   )}
                   <Row
                     label={translate('invoice.quantity')}
-                    value={`${invoice.quantity} × ${money(invoice.unitPriceOriginal)}`}
+                    value={new Intl.NumberFormat(i18n.language).format(invoice.quantity)}
                   />
+                  <Row label={translate('invoice.unitPriceOriginal')} value={money(invoice.unitPriceOriginal)} />
                   <Row
                     label={translate('invoice.paymentSource')}
                     value={translate(`invoice.sources.${invoice.paymentSource}`)}
@@ -200,39 +202,18 @@ export function PurchaseInvoiceDetail({ id, onBack, onOpenInvoice, onOpenRequest
                   <Row
                     label={translate('invoice.linkedTo')}
                     value={
-                      invoice.requestId && onOpenRequest ? (
-                        <FinanceButton variant='ghost' onClick={() => onOpenRequest(invoice.requestId as string)}>
-                          {translate('invoice.openRequest')}
-                        </FinanceButton>
-                      ) : invoice.subscriptionId && onOpenSubscription ? (
-                        <FinanceButton
-                          variant='ghost'
-                          onClick={() => onOpenSubscription(invoice.subscriptionId as string)}
-                        >
-                          {translate('invoice.openSubscription')}
+                      openLinkedRecord ? (
+                        <FinanceButton variant='secondary' onClick={openLinkedRecord}>
+                          <span className='font-semibold text-primary-ink'>
+                            {translate(openRequest ? 'invoice.openRequest' : 'invoice.openSubscription')}
+                          </span>
+                          <ArrowRight aria-hidden className='size-4 shrink-0 text-primary-ink' strokeWidth={1.5} />
                         </FinanceButton>
                       ) : (
                         translate(`invoice.linkKinds.${invoice.linkKind}`)
                       )
                     }
                   />
-                  {invoice.subscriptionId && (
-                    <Row
-                      label={translate('invoice.subscriptionId')}
-                      value={
-                        onOpenSubscription ? (
-                          <FinanceButton
-                            variant='ghost'
-                            onClick={() => onOpenSubscription(invoice.subscriptionId as string)}
-                          >
-                            <span className='font-mono text-xs'>{invoice.subscriptionId}</span>
-                          </FinanceButton>
-                        ) : (
-                          <span className='font-mono text-xs'>{invoice.subscriptionId}</span>
-                        )
-                      }
-                    />
-                  )}
                   {invoice.seatPurchaseId && (
                     <Row
                       label={translate('invoice.seatPurchaseId')}

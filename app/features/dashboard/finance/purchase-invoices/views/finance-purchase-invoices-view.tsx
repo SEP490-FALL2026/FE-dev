@@ -59,7 +59,9 @@ export function FinancePurchaseInvoicesView({ itemId, onSelectTab }: Props) {
         onBack={() => onSelectTab?.('purchase-invoices')}
         onOpenInvoice={(invoiceId) => onSelectTab?.('purchase-invoices', { id: invoiceId })}
         onOpenRequest={(requestId) => onSelectTab?.('request-monitor', { id: requestId })}
-        onOpenSubscription={(subscriptionId) => onSelectTab?.('saas-cost', { id: `subscription:${subscriptionId}` })}
+        onOpenSubscription={(subscriptionId) =>
+          onSelectTab?.('saas-cost', { id: `subscription:${subscriptionId}`, sourceInvoiceId: itemId })
+        }
       />
     )
   return (
