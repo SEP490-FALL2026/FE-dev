@@ -229,7 +229,7 @@ export function AdjustmentCreateDialog({
           )}
         </FinanceField>
       </div>
-      <FinanceField label={translate('amount')} required error={amountError}>
+      <FinanceField label={translate('amount')} required>
         <MoneyInput
           inputMode='numeric'
           value={amount}

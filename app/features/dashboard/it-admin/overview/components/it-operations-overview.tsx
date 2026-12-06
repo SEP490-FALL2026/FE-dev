@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CalendarDays, RefreshCw } from 'lucide-react'
+import { RefreshCw } from 'lucide-react'
 import { WorkspaceListFlag } from '~/shared/api/generated/model/workspaces'
 import { useItAdminDashboardGet } from '~/shared/api/generated/operations/dashboards/it-admin-dashboard-get'
 import { useItFormat as useDashboardFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
@@ -8,7 +8,6 @@ import type { ItAdminTabKey } from '../../enums'
 import { ItQueryState } from '../../shared/components/it-query-state'
 import { itButtonClass } from '../../shared/components/it-form'
 import { ItUsageChart } from './it-usage-chart'
-import { ItSubstituteAssignments } from './it-substitute-assignments'
 import '~/shared/ui/workspace.css'
 
 type DashboardSection = {
@@ -154,38 +153,7 @@ export function ItOperationsOverview({
         </button>
       </header>
 
-      {data?.calendar && (
-        <section className='flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-surface p-5'>
-          <div className='flex items-start gap-3'>
-            <CalendarDays aria-hidden className='mt-0.5 size-5 shrink-0 text-primary' strokeWidth={1.5} />
-            <div>
-              <h2 className='font-semibold tracking-tight'>{translate('overview.calendarTitle')}</h2>
-              <p className='mt-1 font-mono text-sm tabular-nums text-muted-foreground'>
-                {translate('overview.calendarRange', {
-                  from: formatDate(data.calendar.from),
-                  to: formatDate(data.calendar.to)
-                })}
-              </p>
-            </div>
-          </div>
-          <div className='flex flex-wrap gap-2'>
-            <button
-              type='button'
-              className={itButtonClass}
-              onClick={() => onSelectTab?.('offboarding', { state: 'HANDING_OVER' })}
-            >
-              {translate('overview.calendarOffboarding')}
-            </button>
-            <button type='button' className={itButtonClass} onClick={() => onSelectTab?.('transfers')}>
-              {translate('overview.calendarTransfers')}
-            </button>
-          </div>
-        </section>
-      )}
-
       <ItUsageChart />
-
-      <ItSubstituteAssignments />
 
       <ItQueryState query={dashboard}>
         {data && (

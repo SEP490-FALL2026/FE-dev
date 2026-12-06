@@ -29,7 +29,7 @@ export function IssueTransitionDialog({
   const upload = useItEvidenceUpload('SAAS_ISSUE_EVIDENCE')
   const { t: evidenceText } = useTranslation('itEvidence')
   const { t: translate } = useTranslation('itIssues')
-  const states = nextIssueStates(issue.state)
+  const states = nextIssueStates(issue.state).filter((state) => state !== ISSUE_STATE.WAITING_REPORTER)
   const [to, setTo] = useState(states[0] ?? ISSUE_STATE.IN_PROGRESS)
   const [text, setText] = useState('')
   const [vendorTicketRef, setVendorTicketRef] = useState('')
@@ -63,17 +63,13 @@ export function IssueTransitionDialog({
             })
           return
         }
-        if (!states.includes(to) || (to === ISSUE_STATE.WAITING_REPORTER && !text.trim())) return
+        if (!states.includes(to)) return
         transition.mutate({
           id: issue.id,
           data: {
             to,
             ...(to === ISSUE_STATE.RESOLVED ? { evidenceDocumentIds: upload.ids } : {}),
-            ...(text.trim()
-              ? to === ISSUE_STATE.RESOLVED
-                ? { resolution: text.trim() }
-                : { message: text.trim() }
-              : {}),
+            ...(to === ISSUE_STATE.RESOLVED && text.trim() ? { resolution: text.trim() } : {}),
             ...(vendorTicketRef.trim() ? { vendorTicketRef: vendorTicketRef.trim() } : {})
           }
         })
@@ -98,22 +94,17 @@ export function IssueTransitionDialog({
           }}
         />
       )}
-      <ItField label={requiresFiles ? evidenceText('note') : translate('message')}>
-        <textarea
-          required={mode === 'transition' && to === ISSUE_STATE.WAITING_REPORTER}
-          maxLength={mode === 'duplicate' ? 1000 : 2000}
-          className={itInputClass}
-          placeholder={translate(
-            mode === 'duplicate'
-              ? 'reasonPlaceholder'
-              : to === ISSUE_STATE.RESOLVED
-                ? 'resolutionPlaceholder'
-                : 'messagePlaceholder'
-          )}
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-        />
-      </ItField>
+      {requiresFiles && (
+        <ItField label={evidenceText('note')}>
+          <textarea
+            maxLength={mode === 'duplicate' ? 1000 : 2000}
+            className={itInputClass}
+            placeholder={translate(mode === 'duplicate' ? 'reasonPlaceholder' : 'resolutionPlaceholder')}
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+          />
+        </ItField>
+      )}
       {mode === 'transition' && to === ISSUE_STATE.WAITING_PROVIDER && (
         <ItField label={translate('vendorTicket')} hint={translate('fieldHints.vendorTicket')}>
           <input
@@ -125,7 +116,9 @@ export function IssueTransitionDialog({
           />
         </ItField>
       )}
-      {requiresFiles && <ItEvidenceUpload upload={upload} disabled={transition.isPending || duplicate.isPending} />}
+      {requiresFiles && (
+        <ItEvidenceUpload upload={upload} required disabled={transition.isPending || duplicate.isPending} />
+      )}
       <p className='text-xs text-muted-foreground'>{translate('secretHint')}</p>
     </ItFormDialog>
   )

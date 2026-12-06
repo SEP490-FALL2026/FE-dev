@@ -236,57 +236,5 @@ export const financePurchases = {
     closedAt: 'Closed at',
     suspectedNote: 'The IT Admin received an account discrepancy to review.',
     mismatchNames: { EXPECTED_AMOUNT: 'Expected amount', QUANTITY: 'Count', UNIT_PRICE: 'Unit price' }
-  },
-  outOfProcess: {
-    title: 'Out-of-process spend',
-    description:
-      'Cases where software was paid for or used outside the process. Finance records the spend; IT Admin revokes access.',
-    state: 'State',
-    outcome: 'Outcome',
-    application: 'Software',
-    openedAt: 'Opened',
-    amount: 'Recorded spend',
-    costCenter: 'Cost Center',
-    companyAsset: 'Company asset',
-    yes: 'Yes',
-    no: 'No',
-    revocation: 'Revocation',
-    revocationDue: 'Due now',
-    revocationWaiting: 'Waiting until {{date}}',
-    revocationNone: 'Not required',
-    noteLabel: 'Case note',
-    close: 'Close case',
-    closeTitle: 'Close out-of-process case',
-    closeSubmit: 'Close case',
-    closeOutcome: 'Outcome',
-    noteField: 'Note',
-    noteHint: 'Required. Say what you found.',
-    amountField: 'Amount spent (VND)',
-    costCenterField: 'Cost Center that used it',
-    unallocated: 'Not allocated to a Cost Center',
-    documents: 'Payment documents',
-    documentsHint: 'PDF, PNG or JPEG proof of payment. Required to record spend, up to 20 files.',
-    addFile: 'Add file',
-    uploading: 'Uploading…',
-    removeFile: 'Remove',
-    empty: 'No out-of-process cases.',
-    states: { OPEN: 'Open', CLOSED: 'Closed' },
-    outcomes: {
-      FALSE_ALARM: 'False alarm',
-      RECORD_SPENT: 'Record the spend',
-      REPORT_ONLY: 'Report only',
-      REVOKED: 'Revoked'
-    },
-    outcomeHints: {
-      FALSE_ALARM: 'Nothing was wrong. Not allowed once spend is recorded.',
-      RECORD_SPENT:
-        'Records the amount against a Cost Center without a commitment. A company asset stays open until IT Admin revokes it.',
-      REPORT_ONLY: 'Closes the case as a report, with no spend recorded.'
-    },
-    concludedOn: 'Concluded on',
-    noVendorNote:
-      'The case has no known vendor, so the spend cannot be recorded; it can only be closed as report-only.',
-    companyAssetNote: 'Company asset: after the spend is recorded the case stays open for the IT Admin to revoke.',
-    revokedByIt: 'Revocation is done by IT Admin.'
   }
 } as const

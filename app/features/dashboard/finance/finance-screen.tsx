@@ -20,7 +20,6 @@ import { FinanceReviewPeriodsView } from './in-year-review/views/finance-review-
 import { FinanceUnavailable } from './shared/components/finance-unavailable'
 import { FinanceAdjustmentsView } from './in-year-review/views/finance-adjustments-view'
 import { FinanceSeatChargesView } from './in-year-review/views/finance-seat-charges-view'
-import { FinanceOutOfProcessView } from './reconciliation/views/finance-out-of-process-view'
 import { FinanceStockView } from './stock/finance-stock-view'
 
 interface FinanceScreenProps {
@@ -78,8 +77,6 @@ export function FinanceScreen({ itemId, onSelectTab, tab }: FinanceScreenProps) 
       return <FinanceSeatChargesView />
     case 'stock-review':
       return <FinanceStockView {...details} />
-    case 'out-of-process':
-      return <FinanceOutOfProcessView />
     case 'policies':
       return <PolicyLibrary />
     case 'saas-cost': {

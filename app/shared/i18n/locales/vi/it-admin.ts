@@ -45,26 +45,6 @@ export const itAdmin = {
       transferRevocationFailed: 'Thu hồi điều chuyển thất bại',
       workspacesBelowVendorAdminMinimum: 'Workspace thiếu quản trị viên tối thiểu',
       plansBelowVendorAdminMinimum: 'Gói thiếu quản trị viên tối thiểu'
-    },
-    calendarTitle: 'Lịch 10 ngày làm việc tới',
-    calendarRange: 'Từ {{from}} đến {{to}}',
-    calendarOffboarding: 'Xem hồ sơ nghỉ việc sắp tới',
-    calendarTransfers: 'Xem điều chuyển sắp hết ân hạn',
-    substitutes: {
-      title: 'Phân công IT làm thay',
-      hint: 'Các phân công làm thay đang hiệu lực và đã kết thúc trong phạm vi của bạn.',
-      empty: 'Chưa có phân công làm thay nào.',
-      active: 'Đang hiệu lực',
-      ended: 'Đã kết thúc',
-      department: 'Phòng ban',
-      substitute: 'Quản trị viên IT làm thay',
-      replaced: 'Làm thay cho',
-      reason: 'Lý do',
-      appointedAt: 'Ngày phân công',
-      endedAt: 'Ngày kết thúc',
-      all: 'Tất cả',
-      activeOnly: 'Đang hiệu lực',
-      endedOnly: 'Đã kết thúc'
     }
   },
   retryIn: 'Thử lại sau {{count}} giây',

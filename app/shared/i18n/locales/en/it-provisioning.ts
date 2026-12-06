@@ -47,7 +47,6 @@
     accessEvidence: 'Describe how access at the provider was checked.',
     accessCutOn: 'Enter the date access was actually disabled at the provider.'
   },
-  submitInvoice: 'Submit purchase invoice',
   executionFilter: 'Grant progress',
   viewExecution: 'View execution',
   overlapRevocationHint: 'An existing overlapping assignment is being revoked before this grant can proceed.',
@@ -143,7 +142,6 @@
   serviceAccountRequired: 'Enter the service account identifier.',
   accountHint: 'Enter the account identifier if known.',
   accountEmail: 'Account email',
-  viewInvoice: 'View purchase invoice',
   accountEmailHint: 'Use a company email. Leave blank to use the beneficiary’s work email.',
   missingWorkEmail: 'No work email on the employee profile. Ask a Super Admin to add it before granting access.',
   workEmail: 'Beneficiary work email',
