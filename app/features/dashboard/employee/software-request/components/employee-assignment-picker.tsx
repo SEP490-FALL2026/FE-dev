@@ -4,6 +4,7 @@ import { useDashboardFormat } from '../../../dashboard-ui'
 import { EmployeeQueryState } from '../../shared/components/employee-api-ui'
 import { EmployeeSelect } from '../../shared/components/employee-select'
 import type { useRequestAssignments } from '../hooks/use-request-assignments'
+import { useFieldValidation } from '~/shared/ui/form-validation'
 
 export function EmployeeAssignmentPicker({
   assignments,
@@ -19,6 +20,7 @@ export function EmployeeAssignmentPicker({
   invalid: boolean
 }) {
   const { t: translate } = useTranslation('employee')
+  const field = useFieldValidation('assignmentId')
   const { formatDate } = useDashboardFormat()
   const fieldId = useId()
   const hintId = `${fieldId}-hint`
@@ -33,7 +35,6 @@ export function EmployeeAssignmentPicker({
   const missing = assignments.query.isSuccess && !assignments.query.isFetching && !!value && !selected
   return (
     <div className='grid min-w-0 content-start gap-2'>
-      <input type='hidden' name='assignmentId' value={selected?.value ?? ''} />
       <label htmlFor={fieldId} className='text-sm font-medium'>
         {translate('requestAssignment.label')}
         <span aria-hidden='true' className='ml-1 text-danger'>
@@ -41,6 +42,7 @@ export function EmployeeAssignmentPicker({
         </span>
       </label>
       <EmployeeSelect
+        name='assignmentId'
         id={fieldId}
         required
         value={selected?.value ?? ''}
@@ -48,8 +50,8 @@ export function EmployeeAssignmentPicker({
         options={choices}
         loading={assignments.query.isPending || assignments.query.isFetching}
         disabled={disabled || assignments.query.isPending || assignments.query.isError || assignments.query.isFetching}
-        invalid={invalid || missing}
-        aria-describedby={invalid || missing ? `${hintId} ${errorId}` : hintId}
+        invalid={invalid || missing || !!field.message}
+        aria-describedby={invalid || missing || field.message ? `${hintId} ${errorId}` : hintId}
         emptyText={translate(
           choices.length
             ? 'requestAssignment.noMatches'
@@ -57,14 +59,18 @@ export function EmployeeAssignmentPicker({
               ? 'requestAssignment.emptyRenewal'
               : 'requestAssignment.emptyReturn'
         )}
-        onChange={onChange}
+        onChange={(id) => {
+          field.clear()
+          onChange(id)
+        }}
       />
       <p id={hintId} className='text-xs leading-relaxed text-muted-foreground'>
         {translate(renewal ? 'requestAssignment.renewalHint' : 'requestAssignment.returnHint')}
       </p>
       {assignments.query.isError && <EmployeeQueryState query={assignments.query} />}
       <p id={errorId} className='min-h-5 text-xs text-danger' aria-live='polite'>
-        {missing ? translate('requestAssignment.unavailable') : invalid ? translate('errors.validation') : null}
+        {field.message ??
+          (missing ? translate('requestAssignment.unavailable') : invalid ? translate('errors.validation') : null)}
       </p>
     </div>
   )

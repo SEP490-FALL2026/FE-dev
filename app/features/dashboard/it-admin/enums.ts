@@ -2,6 +2,7 @@ export const IT_ADMIN_TAB_KEYS = [
   'overview',
   'provisioning',
   'shared-stock',
+  'stock-review',
   'purchase-documents',
   'purchase-invoices',
   'personal-requests',
@@ -10,7 +11,6 @@ export const IT_ADMIN_TAB_KEYS = [
   'device-collectors',
   'license-optimization',
   'shadow-it',
-  'reconciliation',
   'dept-catalog',
   'workspaces',
   'department-software',
@@ -18,7 +18,6 @@ export const IT_ADMIN_TAB_KEYS = [
   'transfers',
   'saas-issues',
   'identities',
-  'renewals',
-  'policies'
+  'renewals'
 ] as const
 export type ItAdminTabKey = (typeof IT_ADMIN_TAB_KEYS)[number]

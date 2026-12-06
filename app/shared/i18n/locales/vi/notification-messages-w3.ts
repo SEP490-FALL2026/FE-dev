@@ -1,4 +1,24 @@
 export const notificationMessagesW3 = {
+  BUDGET_VERSION_ISSUED: {
+    title: 'Ngân sách phòng đã ban hành',
+    body: 'Ngân sách phòng năm {{year}} đã được ban hành và có hiệu lực.'
+  },
+  BUDGET_QUARTER_REVIEW_HEAD: {
+    title: 'Rà soát ngân sách quý',
+    body: 'Xem ngân sách phòng và các dòng Finance yêu cầu giải trình.'
+  },
+  BUDGET_ADJUSTMENT_TRANSFERRED: {
+    title: 'Đã chuyển ngân sách',
+    body: 'Finance đã thực hiện chuyển ngân sách liên quan tới phòng. Xem ngân sách hiệu lực.'
+  },
+  BUDGET_ADJUSTMENT_REQUEST_ANSWERED: {
+    title: 'Đề nghị ngân sách đã có kết quả',
+    body: 'Finance đã trả lời đề nghị chuyển ngân sách. Mở danh sách đề nghị để xem kết quả.'
+  },
+  PLAN_SWITCH_OLD_PLAN_REVOKING: {
+    title: 'Đang thu hồi gói cũ',
+    body: 'Gói mới đã được cấp. IT sẽ thu hồi gói cũ trong 2 ngày làm việc.'
+  },
   SUBSCRIPTION_SEATS_BOUGHT: {
     title: 'Đã ghi nhận mua thêm chỗ',
     body: 'Đã ghi nhận mua thêm {{quantity}} chỗ cho thuê bao.'

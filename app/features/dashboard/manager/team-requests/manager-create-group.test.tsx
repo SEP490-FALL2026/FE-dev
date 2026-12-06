@@ -16,6 +16,7 @@ import { useManagerGroupCreate } from './hooks/use-manager-group-create'
 const checked = vi.fn()
 const submitted = vi.fn()
 let termRefused = false
+let lineRefused = false
 const server = setupServer(
   http.get('*/api/v1/requestable-plans/:id', () =>
     HttpResponse.json({
@@ -42,10 +43,10 @@ const server = setupServer(
         ...groupCheck,
         termRefusal: termRefused ? 'TERM_MONTHS_OUT_OF_RANGE' : null,
         tooFewLines: body.lines.length < 2 ? { min: 2 } : null,
-        lines: body.lines.map((line) => ({
+        lines: body.lines.map((line, index) => ({
           employeeId: line.employeeId,
-          ok: true,
-          reason: null
+          ok: !lineRefused || index !== 0,
+          reason: lineRefused && index === 0 ? 'TERM_LONG_TERM_NOT_ALLOWED' : null
         }))
       }
     })
@@ -64,6 +65,7 @@ afterAll(() => server.close())
 afterEach(() => server.resetHandlers())
 beforeEach(async () => {
   termRefused = false
+  lineRefused = false
   checked.mockClear()
   submitted.mockClear()
   await setAppLanguage('en', false)
@@ -116,14 +118,34 @@ it('requires at least two people', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Remove Robin' }))
   expect(screen.getByRole('button', { name: 'Submit' })).toBeDisabled()
 })
+it('requires a month count before checking or submitting the request', async () => {
+  await mount()
+  fireEvent.change(screen.getByLabelText('Term of use (months)'), { target: { value: '' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(checked).not.toHaveBeenCalled()
+  expect(submitted).not.toHaveBeenCalled()
+})
+it('preserves the month count and prevents submission when a member is ineligible', async () => {
+  lineRefused = true
+  await mount()
+  fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
+  const dialog = await screen.findByRole('dialog')
+  await within(dialog).findByText(
+    'Contractors, collaborators and interns can only be granted access for a number of months'
+  )
+  expect(within(dialog).getByRole('button', { name: 'Confirm' })).toBeDisabled()
+  expect(submitted).not.toHaveBeenCalled()
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+  expect(screen.getByLabelText('Term of use (months)')).toHaveValue(6)
+  expect(screen.getByLabelText('Reason')).toHaveValue('Design work')
+})
 it('blocks confirmation when the server refuses the term', async () => {
   termRefused = true
   await mount()
   fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
   const dialog = await screen.findByRole('dialog')
-  await within(dialog).findByText(
-    'The term must be a whole number of months: monthly K1 plans use 1 to 9, annual K1 plans exactly 12; other plans use 1 to 12.'
-  )
+  await within(dialog).findByText('The term must be a whole number from 1 to 12 months.')
   expect(within(dialog).getByRole('button', { name: 'Confirm' })).toBeDisabled()
   expect(submitted).not.toHaveBeenCalled()
 })

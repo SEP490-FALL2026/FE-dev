@@ -1,3 +1,4 @@
+import { managerNeedSelection, managerGroupSoftware } from './manager-request-selection'
 import { managerAnalysis } from './manager-analysis'
 import { managerUi } from './manager-ui'
 import { managerGhost } from './manager-ghost-seats'
@@ -7,7 +8,9 @@ import { managerRenewals } from './manager-renewals'
 import { managerIntegration } from './manager-integration'
 import { managerRequestForm } from './manager-request-form'
 import { managerBudgetForm } from './manager-budget-form'
+import { managerBudgetReviewV2 } from './manager-budget-review-v2'
 export const manager = {
+  budgetReviewV2: managerBudgetReviewV2,
   analysis: managerAnalysis,
   crossCheck: {
     title: 'Confirm approval',
@@ -17,28 +20,8 @@ export const manager = {
     note: 'Note (optional)',
     submit: 'Confirm and approve'
   },
-  needSelection: {
-    selectPage: 'Select requests on this page',
-    selected: '{{count}} selected',
-    clear: 'Clear selection',
-    open: 'Review selected requests',
-    select: 'Select {{name}} requested by {{person}}',
-    title: 'Review {{count}} requests',
-    hint: 'The checklist and decision apply to every selected request. Group requests apply the decision to all pending beneficiaries assigned to you.',
-    commonDecision: 'Decision for the selected requests',
-    saved: 'Finished processing selected requests'
-  },
-  groupSoftware: {
-    add: 'Add software',
-    item: 'Software {{position}}',
-    remove: 'Remove software {{position}}',
-    removeButton: 'Remove',
-    duplicate: 'This plan is already selected. Choose another plan or remove the duplicate.',
-    sharedReason: 'One business reason applies to every software request for this group.',
-    partial: '{{count}} requests have been sent. Continuing only sends the remaining software requests.',
-    continue: 'Continue with remaining software',
-    another: 'Create another group request'
-  },
+  needSelection: managerNeedSelection,
+  groupSoftware: managerGroupSoftware,
   overdue: 'Overdue',
   ui: managerUi,
   policies: 'Policies',
@@ -65,11 +48,15 @@ export const manager = {
   budget: 'Annual budget',
   choosePeople: 'Select employees',
   selectedPeople: '{{count}} employees selected',
+  selectedPeople_one: '{{count}} employee selected',
+  selectedPeople_other: '{{count}} employees selected',
   selectedParticipants: 'Selected employees',
   removeParticipant: 'Remove {{name}}',
   searchPeople: 'Search employees',
   searchPeoplePlaceholder: 'Search by name or work email',
   peoplePickerHint: 'Select up to {{count}} people in your department who have a work email.',
+  peoplePickerHint_one: 'Select up to {{count}} person in your department who has a work email.',
+  peoplePickerHint_other: 'Select up to {{count}} people in your department who have a work email.',
   choosePlan: 'Select a software plan',
   searchPlans: 'Search plans',
   searchPlansPlaceholder: 'Search by software or plan name',
@@ -155,6 +142,8 @@ export const manager = {
   selected: '{{count}} selected',
   batchQueue: 'Requests awaiting submission',
   tableTotal: '{{count}} records',
+  tableTotal_one: '{{count}} record',
+  tableTotal_other: '{{count}} records',
   handovers: 'Data handovers',
   notifications: 'Notifications',
   openNotifications: 'Open notifications',
@@ -284,7 +273,7 @@ export const manager = {
     code: 'Employee code',
     email: 'Login email',
     workEmail: 'Work email',
-    hasWorkEmail: 'Work email active',
+    hasWorkEmail: 'Work email available',
     noWorkEmail: 'No work email',
     jobTitle: 'Job title',
     employmentType: 'Employment type',
@@ -306,11 +295,13 @@ export const manager = {
     subtitle: 'Personnel profile, placement history and assigned tools',
     official: 'Official personnel information',
     workEmail: 'Work email',
-    hasWorkEmail: 'Work email active',
+    hasWorkEmail: 'Work email available',
     noWorkEmail: 'No work email',
     jobTitle: 'Job title',
     employmentType: 'Employment type',
     hireDate: 'Hire date',
+    memberSince: 'Department member since',
+    currentDepartment: 'Current department assignment',
     department: 'Department',
     workState: 'Work state',
     account: 'System account',
@@ -357,6 +348,8 @@ export const manager = {
     termMonthsValue: '{{months}} months',
     lineCount: 'Seats',
     lineCountValue: '{{count}} seats',
+    lineCountValue_one: '{{count}} seat',
+    lineCountValue_other: '{{count}} seats',
     submittedAt: 'Submitted At',
     requestIdLabel: 'Request ID',
     decisionTitle: 'Approval Decision',
@@ -374,6 +367,7 @@ export const manager = {
     confirmRejectText: 'Are you sure you want to REJECT this software need?'
   },
   errors: {
+    ...managerBudgetReviewV2.errors,
     ghostChanged: 'This recommendation changed or was paused. Review the latest information before deciding.',
     ghostNotRevocable: 'This seat cannot be revoked now. Reload the queue.',
     ghostExemption: 'Choose a valid exemption date after today, no more than 12 months ahead.',
@@ -405,7 +399,7 @@ export const manager = {
     AWAITING_REQUESTER_REVISION: 'Awaiting requester revision',
     RESERVE_CONFIRMATION: 'Awaiting reserve confirmation',
     AWAITING_RESERVE_CONFIRMATION: 'Awaiting reserve confirmation',
-    STAFF: 'Staff',
+    STAFF: 'Permanent employee',
     CONTRACTOR: 'Contractor',
     FREELANCER: 'Freelancer',
     INTERN: 'Intern',
@@ -469,7 +463,7 @@ export const manager = {
     EXECUTING: 'Provisioning',
     FAILED: 'Failed',
     CANCELLED: 'Cancelled',
-    WAITING_CONTROLLED: 'Waiting for configuration',
+    WAITING_CONTROLLED: 'Awaiting assignment',
     AWAITING_IT_ASSESSMENT: 'Awaiting IT assessment',
     AWAITING_BUDGET: 'Awaiting budget',
     IT_REJECTED: 'Rejected by IT',

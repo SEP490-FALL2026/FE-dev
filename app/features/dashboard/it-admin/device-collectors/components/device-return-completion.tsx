@@ -15,6 +15,8 @@ import { ItQueryState } from '../../shared/components/it-query-state'
 import { useDeviceAccess } from '../hooks/use-device-access'
 import { useDeviceFeedback } from '../hooks/use-device-feedback'
 import { RETIREMENT_ACTIVATION_DECISION_LIMIT, useRetirementActivations } from '../hooks/use-retirement-activations'
+import { useItEvidenceUpload } from '../../shared/hooks/use-it-evidence-upload'
+import { ItEvidenceUpload } from '../../shared/components/it-evidence-upload'
 
 export function DeviceReturnCompletion({
   task,
@@ -24,6 +26,7 @@ export function DeviceReturnCompletion({
   onClose: () => void
 }) {
   const { t: translate } = useTranslation('itDevices')
+  const upload = useItEvidenceUpload('DEVICE_EVIDENCE')
   const access = useDeviceAccess()
   const [outcome, setOutcome] = useState<DeviceReturnTaskCompleteBodyDtoOutcome>(
     DeviceReturnTaskCompleteBodyDtoOutcome.RECEIVED
@@ -53,10 +56,9 @@ export function DeviceReturnCompletion({
     keyedActivations.length <= RETIREMENT_ACTIVATION_DECISION_LIMIT &&
     keyedActivations.every((item) => !!decisions[item.id])
   const valid =
+    upload.ready &&
     canComplete &&
-    (isReceived
-      ? !!removal && (removal !== 'NOT_REMOVABLE' || !!removalNote.trim())
-      : !!reason.trim() && activations.isSuccess && !activations.isFetching && allDecisionsChosen)
+    (isReceived ? !!removal : activations.isSuccess && !activations.isFetching && allDecisionsChosen)
 
   const mutation = useMutation({
     mutationFn: () =>
@@ -64,6 +66,7 @@ export function DeviceReturnCompletion({
         task.id,
         isReceived
           ? {
+              evidenceDocumentIds: upload.ids,
               outcome,
               condition,
               ...(conditionNote.trim() ? { conditionNote: conditionNote.trim() } : {}),
@@ -73,8 +76,9 @@ export function DeviceReturnCompletion({
               }
             }
           : {
+              evidenceDocumentIds: upload.ids,
               outcome,
-              reason: reason.trim(),
+              ...(reason.trim() ? { reason: reason.trim() } : {}),
               ...(keyedActivations.length
                 ? {
                     activationDecisions: keyedActivations.map((item) => ({
@@ -86,7 +90,11 @@ export function DeviceReturnCompletion({
             }
       ),
     retry: false,
-    ...feedback
+    ...feedback,
+    onError: (error) => {
+      upload.reject(error)
+      return feedback.onError(error)
+    }
   })
 
   return (
@@ -94,7 +102,7 @@ export function DeviceReturnCompletion({
       wide
       title={translate('completeReturnTask')}
       onClose={onClose}
-      pending={mutation.isPending}
+      pending={mutation.isPending || upload.pending}
       danger={!isReceived}
       submitLabel={translate('completeReturnTask')}
       submitDisabled={!valid}
@@ -161,7 +169,7 @@ export function DeviceReturnCompletion({
               ))}
             </select>
           </ItField>
-          <ItField label={translate('conditionNote')}>
+          <ItField label={translate('conditionNoteOptional')}>
             <textarea
               className={itInputClass}
               maxLength={1000}
@@ -186,11 +194,10 @@ export function DeviceReturnCompletion({
               ))}
             </select>
           </ItField>
-          <ItField label={translate('reason')}>
+          <ItField label={translate('noteOptional')}>
             <textarea
               className={itInputClass}
               maxLength={1000}
-              required={removal === 'NOT_REMOVABLE'}
               value={removalNote}
               onChange={(event) => setRemovalNote(event.target.value)}
             />
@@ -198,10 +205,9 @@ export function DeviceReturnCompletion({
         </>
       ) : (
         <>
-          <ItField label={translate('reason')} hint={translate('hints.reason')}>
+          <ItField label={translate('noteOptional')} hint={translate('hints.reason')}>
             <textarea
               className={itInputClass}
-              required
               maxLength={1000}
               value={reason}
               onChange={(event) => setReason(event.target.value)}
@@ -246,6 +252,7 @@ export function DeviceReturnCompletion({
           </ItQueryState>
         </>
       )}
+      <ItEvidenceUpload upload={upload} disabled={mutation.isPending} />
     </ItFormDialog>
   )
 }

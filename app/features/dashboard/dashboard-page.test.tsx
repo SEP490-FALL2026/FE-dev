@@ -37,6 +37,8 @@ const server = setupServer(
     'budget-adjustments',
     'budget-review-periods',
     'finance-reviews',
+    'stock-reviews',
+    'stock-idle-tasks',
     'budgets',
     'budget-commitments',
     'cost-centers',
@@ -114,25 +116,42 @@ describe('DashboardPage', () => {
     expect(screen.queryByText('Minh Anh')).not.toBeInTheDocument()
   })
 
-  it('opens Finance cost center management and budget review from navigation', async () => {
+  it('opens Finance cost center management, budget review and stock review from navigation', async () => {
     await renderDashboard('finance')
     expect(screen.getByRole('heading', { level: 1, name: 'Tổng quan tài chính' })).toBeInTheDocument()
     const nav = screen.getByRole('navigation', { name: 'Điều hướng dashboard' })
-    fireEvent.click(within(nav).getByRole('button', { name: 'Trung tâm chi phí & Ngân sách' }))
+    fireEvent.click(within(nav).getByRole('button', { name: 'Trung tâm chi phí và ngân sách' }))
     expect(within(nav).queryByRole('button', { name: 'Ngân sách hiện hành' })).not.toBeInTheDocument()
     fireEvent.click(within(nav).getByRole('button', { name: 'Trung tâm chi phí' }))
     expect(screen.getByRole('heading', { level: 1, name: 'Trung tâm chi phí' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Thêm trung tâm chi phí' })).toBeInTheDocument()
     fireEvent.click(within(nav).getByRole('button', { name: 'Rà soát ngân sách' }))
     expect(screen.getByRole('heading', { level: 1, name: 'Rà soát ngân sách' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Chốt tháng' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Chốt quý' })).toBeInTheDocument()
+
+    const budgetGroup = within(nav).getByRole('button', { name: 'Trung tâm chi phí và ngân sách' })
+    if (budgetGroup.getAttribute('aria-expanded') === 'false') fireEvent.click(budgetGroup)
+    fireEvent.click(within(nav).getByRole('button', { name: 'Rà soát kho' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Rà soát kho' })).toBeInTheDocument()
+    expect(await screen.findByText('Không có dữ liệu kho trong tháng này.')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Việc kho' }))
+    expect(await screen.findByText('Không có việc kho theo bộ lọc này.')).toBeInTheDocument()
+  })
+
+  it('opens the Finance overview from an old budget parameters link', async () => {
+    await renderDashboard('finance', '/dashboard/finance?tab=budget-parameters')
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Tổng quan tài chính' })).toBeInTheDocument()
+    const nav = screen.getByRole('navigation', { name: 'Điều hướng dashboard' })
+    fireEvent.click(within(nav).getByRole('button', { name: 'Trung tâm chi phí và ngân sách' }))
+    expect(within(nav).queryByRole('button', { name: 'Tham số ngân sách' })).not.toBeInTheDocument()
   })
 
   it('navigates the Spending Approver API workspaces without demo badges or profile', async () => {
     const view = await renderDashboard('spending-approver')
     const nav = screen.getByRole('navigation', { name: 'Điều hướng dashboard' })
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Tổng quan phê duyệt' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Tổng quan duyệt chi' })).toBeInTheDocument()
     expect(screen.getByTestId('dashboard-role')).toHaveTextContent(roleLabels['spending-approver'])
     expect(screen.queryByText('Hoàng Nam')).not.toBeInTheDocument()
 
@@ -140,13 +159,13 @@ describe('DashboardPage', () => {
     expect(queueBtn).not.toHaveAttribute('aria-current')
     fireEvent.click(queueBtn)
     expect(queueBtn).toHaveAttribute('aria-current', 'page')
-    expect(screen.getByRole('heading', { level: 1, name: 'Hàng đợi duyệt chi' })).toBeInTheDocument()
-    expect(await screen.findByText('Chưa có yêu cầu nào chờ bạn quyết định chi')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Hàng chờ duyệt chi' })).toBeInTheDocument()
+    expect(await screen.findByText('Chưa có yêu cầu nào chờ bạn duyệt chi')).toBeInTheDocument()
     expect(screen.getByPlaceholderText('Ví dụ: Figma, Nguyễn Văn A hoặc CC-ENG')).toBeInTheDocument()
 
     expect(within(nav).queryByRole('button', { name: /Báo cáo/i })).not.toBeInTheDocument()
     fireEvent.click(within(nav).getByRole('button', { name: /Ngân sách năm/i }))
-    expect(screen.getByRole('heading', { level: 1, name: 'Phê duyệt ngân sách năm' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Duyệt ngân sách năm' })).toBeInTheDocument()
     fireEvent.click(within(nav).getByRole('button', { name: 'Ngân sách trong năm' }))
     expect(screen.getByRole('heading', { level: 1, name: 'Ngân sách trong năm' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Điều chỉnh', pressed: true })).toBeInTheDocument()
@@ -158,14 +177,14 @@ describe('DashboardPage', () => {
 
   it('sends removed tabs back to the overview without a renewals menu item', async () => {
     await renderDashboard('spending-approver', '/?tab=reports')
-    expect(screen.getByRole('heading', { level: 1, name: 'Tổng quan phê duyệt' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Tổng quan duyệt chi' })).toBeInTheDocument()
     const nav = screen.getByRole('navigation', { name: 'Điều hướng dashboard' })
     expect(within(nav).queryByRole('button', { name: 'Gia hạn thuê bao' })).not.toBeInTheDocument()
   })
 
   it('does not restore a demo Request for a legacy fixture ID', async () => {
     await renderDashboard('spending-approver', '/?tab=request&id=req-101')
-    expect(screen.getByRole('heading', { level: 1, name: 'Duyệt chi yêu cầu' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Duyệt yêu cầu chi' })).toBeInTheDocument()
     expect(screen.getByText('Không có bản ghi phù hợp.')).toBeInTheDocument()
   })
 })

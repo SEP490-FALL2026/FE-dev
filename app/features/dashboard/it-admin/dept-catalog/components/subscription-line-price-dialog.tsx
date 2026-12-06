@@ -36,7 +36,7 @@ export function SubscriptionLinePriceDialog({
     canEdit &&
     !changed &&
     !line.closedOn &&
-    subscription.status === 'ACTIVE' &&
+    (subscription.status === 'ACTIVE' || subscription.status === 'DRAFT') &&
     Boolean(version) &&
     amountValid &&
     minValid

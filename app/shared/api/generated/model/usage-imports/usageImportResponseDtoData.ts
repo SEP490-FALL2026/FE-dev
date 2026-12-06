@@ -17,6 +17,8 @@ import type { UsageImportResponseDtoDataSummary } from './usageImportResponseDto
 export type UsageImportResponseDtoData = {
   id: string
   sourceId: string
+  /** @nullable */
+  rosterImportId: string | null
   format: UsageImportResponseDtoDataFormat
   status: UsageImportResponseDtoDataStatus
   /**

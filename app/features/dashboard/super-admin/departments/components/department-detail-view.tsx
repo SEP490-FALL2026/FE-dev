@@ -21,18 +21,12 @@ import { DepartmentHeadHistory } from './department-head-history'
 import { DepartmentActionForm, type DepartmentAction } from './department-action-form'
 import { DepartmentAddEmployee } from './department-add-employee'
 import { DepartmentHistoryPage } from './department-history-page'
-import {
-  DepartmentItSubstitutePanel,
-  type EndingSubstituteTarget
-} from './department-it-substitute-panel'
 
 export function DepartmentDetailView({ id, onBack }: { id: string; onBack: () => void }) {
   const { t: translate } = useTranslation('adminOrganization')
   const { formatNumber } = useDashboardFormat()
   const [action, setAction] = useState<DepartmentAction | 'edit' | null>(null)
   const [addingEmployee, setAddingEmployee] = useState(false)
-  const [appointSubstituteOpen, setAppointSubstituteOpen] = useState(false)
-  const [endingSubstitute, setEndingSubstitute] = useState<EndingSubstituteTarget | null>(null)
   const [historyOpen, setHistoryOpen] = useState(false)
   const [historyOpening, setHistoryOpening] = useState(false)
   const historyOpenLock = useRef(false)
@@ -212,18 +206,6 @@ export function DepartmentDetailView({ id, onBack }: { id: string; onBack: () =>
               onViewHistory={openHistory}
               historyOpening={historyOpening}
               historyOpen={historyOpen}
-              onAppointSubstitute={active && !department.itSubstitute ? () => setAppointSubstituteOpen(true) : undefined}
-              onEndSubstitute={department.itSubstitute ? (target) => setEndingSubstitute(target) : undefined}
-            />
-            <DepartmentItSubstitutePanel
-              department={department}
-              active={active}
-              appointOpen={appointSubstituteOpen}
-              onOpenAppoint={() => setAppointSubstituteOpen(true)}
-              onCloseAppoint={() => setAppointSubstituteOpen(false)}
-              endingSubstitute={endingSubstitute}
-              onRequestEnd={(target) => setEndingSubstitute(target)}
-              onCloseEnd={() => setEndingSubstitute(null)}
             />
             <DepartmentMembersPanel
               key={id}

@@ -98,14 +98,19 @@ export const approvalsSpend = {
   termMonthsCount: '{{count}} months',
   estimatedCost: 'Estimated cost (price + non-deductible tax)',
   costNoProfile: 'The vendor has no tax profile, so the default tax of group {{group}} is used.',
+  costZeroTax: 'The vendor has no tax profile. Estimated tax is zero.',
+  costNoPrice: 'A price is required to estimate costs.',
+  costNotApplicable: 'Tax estimates do not apply to this request.',
   costProfile: 'Estimated from the vendor tax profile, group {{group}}.',
   legacyEndDate: 'End date (older request)',
   termCostTitle: 'Cost by year (before tax)',
   termCurrentYear: 'Year {{year}} (checked against the budget)',
-  termCurrentYearMonths: '{{count}} months start in the year',
+  termCurrentYearMonths: 'Billable months in {{year}}',
   termNextYear: 'Next-year part (estimate, saved at the spend decision)',
   termNextYearFrom: 'From {{date}}, {{count}} months',
-  termStartedMonths: 'Months started',
+  termStartedMonths: 'Months of use',
+  termNextYearStartDate: 'From {{date}}',
+  termBillingMonthsHint: 'Billable months by year can differ from the months of use.',
   termCutAt: 'Access ends on {{date}} because of the staff contract: every month started counts as one month.',
   snapshotTitle: 'Cost Center budget {{year}}',
   snapshotLive: 'Figures as of now, with the other requests waiting for a spend decision already deducted.',
@@ -132,6 +137,7 @@ export const approvalsSpend = {
   deductibleTax: 'Deductible tax',
   nonDeductibleTax: 'Non-deductible tax',
   totalPayable: 'Total payable',
+  totalPayableForYear: 'Payable in {{year}} (including estimated tax)',
   assessment: 'IT assessment',
   classification: 'Classification',
   controlLevel: 'Control level',
@@ -217,6 +223,9 @@ export const approvalsSpend = {
   batchReturnAsk:
     'Are you sure you want to return this whole batch to its head? It does not depend on what is selected.',
   declineRejectTitle: 'Reject this request',
+  approveConfirmTitle: 'Confirm spend approval',
+  approveConfirmQuestion: 'Do you want to approve spending for this request?',
+  approveConfirmAction: 'Confirm approval',
   declineReturnTitle: 'Return this request',
   declineRejectAsk: 'Are you sure you want to reject this request? The requester will receive the reason you enter.',
   declineReturnAsk:
@@ -240,6 +249,7 @@ export const approvalsSpend = {
   noBudget: 'No active budget',
   overBaseBy: 'Over the base amount',
   overBy: 'Over base and reserve',
+  budgetNotExceeded: 'Not exceeded',
   usesReserveNotice: 'This request uses the department reserve. Read the reason the head confirmed before deciding.',
   baseAmount: 'Base',
   reserveAmount: 'Reserve',
@@ -248,6 +258,7 @@ export const approvalsSpend = {
   annualVendorAmount: 'Full-year vendor payment',
   reserveConfirmedBy: 'Department head {{name}} confirmed using the reserve',
   blockedReason: {
+    RESERVE_DRAW_OVER_CAP: 'Reserve draw exceeds the 20% cap.',
     PRICE_EXPIRED: 'The quote has expired',
     NO_APPROVED_BUDGET: 'The department has no approved budget for this year',
     OVER_RESERVE: 'The cost exceeds the remaining base and reserve'
@@ -325,7 +336,6 @@ export const approvalsSpend = {
     CROSS_CHECK_PENDING: 'Waiting for confirmation of other items in this selection'
   },
   layout: {
-    queueDescription: 'Review and decide each request waiting for spend approval.',
     requestsTitle: 'Requests waiting for a spend decision',
     queueEmpty: 'No request is waiting for your spend decision',
     queueEmptyHint:

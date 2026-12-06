@@ -194,7 +194,8 @@ const statusTones: Record<StatusTone, readonly string[]> = {
     'STALE_COST_EVIDENCE',
     'OVER_CEILING',
     'MISSING',
-    'AWAITING_EXPLANATIONS'
+    'AWAITING_EXPLANATIONS',
+    'APPROVED_AWAITING_ISSUE'
   ],
   danger: [
     'REJECTED',
@@ -203,6 +204,7 @@ const statusTones: Record<StatusTone, readonly string[]> = {
     'OVER_LIMIT',
     'NO_BUDGET',
     'BLOCKED',
+    'OVERDUE',
     'GRANT_FAILED',
     'RECOMMEND_REJECT',
     'CLOSED_OR_EXPIRED_BUDGET_PERIOD',
@@ -262,10 +264,11 @@ export function FinanceStat({
   )
 }
 
-export function FinanceStatGrid({ children, columns = 3 }: { children: ReactNode; columns?: 3 | 4 }) {
+export function FinanceStatGrid({ children, columns = 3 }: { children: ReactNode; columns?: 2 | 3 | 4 }) {
+  const wideColumns = { 2: '', 3: 'xl:grid-cols-3', 4: 'xl:grid-cols-4' }
   return (
     <dl
-      className={`grid gap-px overflow-hidden rounded-lg border border-border/70 bg-border/70 shadow-sm sm:grid-cols-2 ${columns === 4 ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}
+      className={`grid gap-px overflow-hidden rounded-lg border border-border/70 bg-border/70 shadow-sm sm:grid-cols-2 ${wideColumns[columns]}`}
     >
       {children}
     </dl>

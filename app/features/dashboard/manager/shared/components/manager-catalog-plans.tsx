@@ -19,7 +19,8 @@ export function ManagerCatalogPlans({
   onChange,
   disabled,
   invalid,
-  guidanceOnly = false
+  guidanceOnly = false,
+  allowedPlanIds
 }: {
   applicationId: string
   value: CatalogPlan | null
@@ -27,6 +28,7 @@ export function ManagerCatalogPlans({
   disabled: boolean
   invalid?: boolean
   guidanceOnly?: boolean
+  allowedPlanIds?: string[]
 }) {
   const { t: translate } = useTranslation('employee')
   const { t: manager } = useTranslation('manager')
@@ -37,7 +39,9 @@ export function ManagerCatalogPlans({
     { applicationId, page: 1, pageSize, ...(debounced ? { search: debounced } : {}) },
     { query: { enabled: !disabled && !!applicationId } }
   )
-  const items = !query.isError ? (query.data?.data?.items ?? []) : []
+  const items = (!query.isError ? (query.data?.data?.items ?? []) : []).filter(
+    (plan) => !allowedPlanIds || allowedPlanIds.includes(plan.id)
+  )
   const pagination = !query.isError ? query.data?.data?.pagination : undefined
   const priceLabel = (plan: CatalogPlan) =>
     Object.values(CATALOG_PRICE_STATUS).includes(plan.price.status)

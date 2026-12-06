@@ -56,9 +56,11 @@ describe('budget recovery workflows', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save version' }))
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('budget-negotiation', { id: 'replacement-version' }))
     const request = requests.find((item) => item.method === 'post' && item.url?.endsWith('/budget-versions'))
-    expect(JSON.parse(request?.data)).toMatchObject({
+    expect(JSON.parse(request?.data)).toEqual({
+      source: 'PROPOSAL',
       proposalId: 'proposal-1',
-      base: { amount: '900000000000.25' }
+      base: { amount: '900000000000.25' },
+      reserve: { amount: '90000000000.025' }
     })
   })
 

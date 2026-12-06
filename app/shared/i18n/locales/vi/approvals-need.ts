@@ -1,6 +1,6 @@
 export const approvalsNeed = {
-  title: 'Tổng quan phê duyệt',
-  spendQueue: 'Yêu cầu chi chờ bạn quyết định',
+  title: 'Tổng quan duyệt chi',
+  spendQueue: 'Yêu cầu chờ bạn duyệt chi',
   annualBudget: 'Phiên bản ngân sách năm chờ duyệt',
   head: 'Trưởng phòng',
   insights: {
@@ -16,7 +16,7 @@ export const approvalsNeed = {
     byCostCenterScope: 'Đơn vị {{currency}}, tất cả yêu cầu đang chờ bạn',
     checks: 'Kết quả kiểm tra ngân sách',
     checksScope: 'Số yêu cầu đang chờ theo kết quả kiểm tra',
-    noOutcome: 'Chưa có kết quả kiểm',
+    noOutcome: 'Chưa có kết quả kiểm tra',
     usesReserve: 'Dùng dự phòng',
     dueSoonTitle: 'Sắp đến hạn',
     dueSoonScope: '5 yêu cầu có hạn xử lý gần nhất',
@@ -30,12 +30,12 @@ export const approvalsNeed = {
     partial: 'Đã tổng hợp {{loaded}}/{{total}} mục; số liệu chưa đầy đủ.',
     otherCurrencies: 'Có khoản bằng loại tiền khác; xem tổng theo từng loại tiền ở thẻ phía trên.',
     nothingWaiting: 'Không có yêu cầu chi nào đang chờ bạn.',
-    columns: { costCenter: 'Trung tâm chi phí', count: 'Số mục', amount: 'Số tiền' }
+    columns: { costCenter: 'Trung tâm chi phí', count: 'Số yêu cầu', amount: 'Số tiền' }
   },
   overview: {
     description: 'Các khoản chi và ngân sách đang chờ bạn quyết định.',
     countUnavailable: 'Chưa tải được số liệu',
-    openSpend: 'Mở hàng đợi duyệt chi',
+    openSpend: 'Mở hàng chờ duyệt chi',
     openBudgets: 'Mở ngân sách năm'
   },
   software: 'Phần mềm',
@@ -50,7 +50,7 @@ export const approvalsNeed = {
   requester: 'Người yêu cầu',
   beneficiary: 'Người thụ hưởng',
   department: 'Phòng ban',
-  businessReason: 'Lý do nghiệp vụ',
+  businessReason: 'Lý do sử dụng',
   term: 'Thời hạn đề nghị (tháng)',
   cost: 'Chi phí ước tính',
   assignedAt: 'Ngày được giao',
@@ -61,7 +61,7 @@ export const approvalsNeed = {
   reject: 'Từ chối nhu cầu',
   reason: 'Lý do từ chối',
   reasonPlaceholder: 'Ví dụ: Nhóm đã có công cụ tương đương được cấp phép trong năm nay',
-  stillNeeded: 'Xác nhận dòng kế hoạch vẫn cần mua nếu đã quá cửa sổ mua',
+  stillNeeded: 'Xác nhận vẫn cần mua nếu đã qua thời gian dự kiến',
   submit: 'Ghi nhận quyết định nhu cầu',
   locked: 'Bước nhu cầu đã hết chờ duyệt, được giao cho người khác hoặc liên quan đến yêu cầu của chính bạn.'
 } as const

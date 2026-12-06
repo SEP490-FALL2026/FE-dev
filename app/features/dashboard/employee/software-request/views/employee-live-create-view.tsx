@@ -1,20 +1,18 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
-import { FilePlus2, Repeat, Undo2, UserRound, UsersRound, Lightbulb } from 'lucide-react'
+import { FilePlus2, Repeat, Undo2, UserRound, UsersRound } from 'lucide-react'
 import { EmployeeSegmented } from '../../shared/components/employee-layout'
 import { EmployeePageHeader } from '../../shared/components/employee-page-header'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useLocation, useSearchParams } from 'react-router'
 import { EmployeeButton } from '../../shared/components/employee-api-ui'
-import type { RequestMode } from '../hooks/use-live-request-form'
 import { LiveCreateForm } from '../components/live-create-form'
 import type { EmployeeTabKey } from '../../enums'
-import { isEmployeeResourceId } from '../../shared/employee-identifiers'
-import { SoftwareProposalForm } from '~/entities/request/components/software-proposal-form'
 import { Dialog } from '../../../dashboard-ui'
 
-const REQUEST_MODES = ['individual', 'group', 'proposal', 'renewal', 'return'] as const
-const modeIcons = { individual: UserRound, group: UsersRound, proposal: Lightbulb, renewal: Repeat, return: Undo2 }
+const REQUEST_MODES = ['individual', 'group', 'renewal', 'return'] as const
+type RequestMode = (typeof REQUEST_MODES)[number]
+const modeIcons = { individual: UserRound, group: UsersRound, renewal: Repeat, return: Undo2 }
 
 export function EmployeeLiveCreateView({
   onSelectTab
@@ -28,8 +26,7 @@ export function EmployeeLiveCreateView({
   const [busy, setBusy] = useState(false)
   const [nextMode, setNextMode] = useState<{ mode: RequestMode; planId?: string } | null>(null)
   const value = searchParams.get('mode')
-  const mode: RequestMode =
-    value === 'group' || value === 'proposal' || value === 'renewal' || value === 'return' ? value : 'individual'
+  const mode: RequestMode = value === 'group' || value === 'renewal' || value === 'return' ? value : 'individual'
   const changeMode = (next: { mode: RequestMode; planId?: string }) => {
     setDirty(false)
     setNextMode(null)
@@ -44,7 +41,7 @@ export function EmployeeLiveCreateView({
     if (dirty) setNextMode(next)
     else changeMode(next)
   }
-  if (value === 'service') {
+  if (value === 'service' || value === 'proposal') {
     const next = new URLSearchParams(searchParams)
     next.set('mode', 'individual')
     return <Navigate replace to={{ pathname: location.pathname, search: next.toString() }} />
@@ -65,25 +62,14 @@ export function EmployeeLiveCreateView({
           onChange={(option) => requestMode({ mode: option })}
         />
         <div onChangeCapture={() => setDirty(true)}>
-          {mode === 'proposal' ? (
-            <SoftwareProposalForm
-              onCreated={(id) => onSelectTab('request-detail', { id })}
-              onUsePlan={(planId) => requestMode({ mode: 'individual', planId })}
-              onBusyChange={setBusy}
-            />
-          ) : (
-            <LiveCreateForm
-              key={`${mode}:${searchParams.get('assignmentId') ?? ''}:${searchParams.get('planId') ?? ''}`}
-              mode={mode}
-              assignmentId={searchParams.get('assignmentId') ?? ''}
-              initialPlanId={
-                isEmployeeResourceId(searchParams.get('planId') ?? '') ? (searchParams.get('planId') ?? '') : ''
-              }
-              onSelectTab={onSelectTab}
-              onDirty={() => setDirty(true)}
-              onBusyChange={setBusy}
-            />
-          )}
+          <LiveCreateForm
+            key={`${mode}:${searchParams.get('assignmentId') ?? ''}:${searchParams.get('planId') ?? ''}`}
+            mode={mode}
+            assignmentId={searchParams.get('assignmentId') ?? ''}
+            onSelectTab={onSelectTab}
+            onDirty={() => setDirty(true)}
+            onBusyChange={setBusy}
+          />
         </div>
       </>
       {nextMode &&

@@ -64,6 +64,16 @@ export const financeRequests = {
     title: 'Request',
     summary: 'Summary',
     info: 'Request details',
+    pricing: 'Request pricing',
+    requestQuantity: 'Number of users requested',
+    unitPrice: 'Unit price on request',
+    noUnitPrice: 'No unit price recorded',
+    pricePerCycle: {
+      MONTHLY: '{{price}} / month',
+      QUARTERLY: '{{price}} / quarter',
+      ANNUAL: '{{price}} / year'
+    },
+    annualPreTaxCost: 'Pre-tax cost for {{year}}',
     reason: 'Reason of the requester',
     term: 'Time of use',
     months: '{{count}} months',
@@ -84,6 +94,8 @@ export const financeRequests = {
     overBy: 'Over by',
     notOver: 'Not over',
     nextYear: 'Next year {{year}}: {{remaining}} left, {{after}} after this Request.',
+    nextYearNoBudget: 'The {{year}} budget has not been issued, so the remaining amount cannot be calculated yet.',
+    nextYearUnavailable: 'figures unavailable',
     year: 'Year',
     cost: 'Cost',
     effectiveBudget: 'Effective budget',
@@ -96,6 +108,7 @@ export const financeRequests = {
       BLOCKED: 'Blocked'
     },
     reasons: {
+      RESERVE_DRAW_OVER_CAP: 'Reserve draw exceeds the 20% cap.',
       PRICE_EXPIRED: 'The price evidence is out of date.',
       NO_APPROVED_BUDGET: 'There is no approved budget.',
       OVER_RESERVE: 'The cost is over the base budget and the reserve.'

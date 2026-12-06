@@ -186,7 +186,7 @@ function SubscriptionFields({
       {subscription.lines.length > 0 && (
         <section className='space-y-2'>
           <p role='status' className='text-sm text-muted-foreground'>
-            {translate('lineVersionMissing')}
+            {translate('linePricesHint')}
           </p>
           {subscription.lines.map((line) => (
             <div

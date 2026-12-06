@@ -1,18 +1,23 @@
 import { notificationMessages } from './notification-messages'
 import { budgetCostLabels } from './role-contract-updates'
+import { formValidation } from './form-validation'
 export const common = {
+  formValidation,
   moneyInput: {
-    range: 'Nhập số tiền từ 1 đến 1.000.000.000.000 VND.'
+    range: 'Nhập số tiền từ 1 đến dưới 1.000.000.000.000 VND.',
+    rangeIncludingZero: 'Nhập số tiền từ 0 đến dưới 1.000.000.000.000 VND. Không được nhập số âm.',
+    required: 'Vui lòng nhập số tiền.',
+    format: 'Nhập số tiền đúng định dạng số được yêu cầu.'
   },
   budgetCosts: {
     ...budgetCostLabels,
-    runningUncommitted: 'Chi phí đang chạy chưa có commitment',
+    runningUncommitted: 'Chi phí đang chạy chưa có cam kết',
     noPriceRights_one: '{{count}} quyền chưa có giá, chưa được tính vào chi phí.',
     noPriceRights_other: '{{count}} quyền chưa có giá, chưa được tính vào chi phí.',
-    idleCost: 'Chi phí seat trống',
+    idleCost: 'Chi phí suất trống',
     invoiceVariance: 'Chênh lệch hóa đơn',
-    deviceLotPurchases: 'Mua lô license cho thiết bị',
-    replacementKeys: 'Key thay thế',
+    deviceLotPurchases: 'Mua lô bản quyền cho thiết bị',
+    replacementKeys: 'Mã bản quyền thay thế',
     inReview: 'Đang đối soát: {{amount}}'
   },
   selfService: {
@@ -51,6 +56,7 @@ export const common = {
       PRICE_EXPIRED: 'báo giá đã hết hạn',
       NO_APPROVED_BUDGET: 'chưa có ngân sách được duyệt',
       OVER_RESERVE: 'vượt ngân sách dự phòng',
+      RESERVE_DRAW_OVER_CAP: 'phần lấy từ dự phòng vượt 20% dự phòng của phòng',
       PRICE_MISSING: 'chưa có báo giá',
       RESERVE_UNCONFIRMED: 'chưa xác nhận dùng dự phòng',
       NEED: 'duyệt nhu cầu',

@@ -1,7 +1,8 @@
 export const itRenewals = {
   minimumHolder_one: 'Dòng giữ {{count}} suất sử dụng bù mức tối thiểu không gian làm việc',
   minimumHolder_other: 'Dòng giữ {{count}} suất sử dụng bù mức tối thiểu không gian làm việc',
-  minimumEvidenceHint: 'Ghi bằng chứng mức suất sử dụng tối thiểu của nhà cung cấp.',
+  minimumEvidenceHint:
+    'Đính kèm tệp bằng chứng về mức suất sử dụng tối thiểu của nhà cung cấp. Ghi chú không bắt buộc.',
   monthlyUnitPrice: 'Đơn giá tháng (VND)',
   linePriceOptional: 'Bỏ trống để giữ giá hiện tại của dòng.',
   mine: 'Tôi phụ trách',
@@ -49,7 +50,7 @@ export const itRenewals = {
   unknown: 'Chưa ghi nhận',
   choice: 'Lựa chọn điều chỉnh',
   quantity: 'Số ghế còn lại sau giảm',
-  note: 'Ghi chú điều chỉnh',
+  note: 'Ghi chú điều chỉnh (không bắt buộc)',
   opinion: 'Ý kiến người phụ trách nghiệp vụ',
   quantityPlaceholder: 'Ví dụ: 6',
   notePlaceholder: 'Lý do gia hạn, giảm ghế hoặc hủy thuê bao',
@@ -58,7 +59,7 @@ export const itRenewals = {
   releaseSeats: 'Ghế đề xuất thu hồi',
   releaseSelection: 'Chọn đúng {{count}} ghế vượt. Đã chọn: {{selected}}.',
   outcome: 'Kết quả với nhà cung cấp',
-  outcomeNote: 'Căn cứ kết quả',
+  outcomeNote: 'Ghi chú kết quả (không bắt buộc)',
   outcomeNotePlaceholder: 'Ghi xác nhận của nhà cung cấp hoặc việc còn cần theo dõi',
   outcomeHint:
     'Ghi kết quả thực tế với nhà cung cấp. Kỳ mới đã xác nhận chuyển tiếp các ghế đủ điều kiện; không tự tạo cam kết ngân sách.',

@@ -19,6 +19,10 @@ import { RenewalChoice } from '../enums/renewal-choice'
 import { AdjustmentOutcome as RenewalOutcome } from '../enums/renewal-outcome'
 import { RenewalPeriodFields } from './renewal-period-fields'
 import { isValidMoneyAmount } from '~/shared/lib/money'
+import { useItEvidenceUpload } from '../../shared/hooks/use-it-evidence-upload'
+import { ItEvidenceUpload } from '../../shared/components/it-evidence-upload'
+import { getEvidenceFileListQueryKey } from '~/shared/api/generated/operations/evidence-files/evidence-file-list'
+import { renewalProposalNeedsEvidence } from '../renewal-evidence'
 
 export function RenewalProposalDialog({
   subscription,
@@ -30,6 +34,7 @@ export function RenewalProposalDialog({
   onOpenCase: (id: string) => void
 }) {
   const { t: translate } = useTranslation('itRenewals')
+  const upload = useItEvidenceUpload('RENEWAL_EVIDENCE')
   const { formatNumber, formatDate } = useWorkspaceFormat()
   const query = useSubscriptionRenewalAdjustmentGet({ subscriptionId: subscription.id }, { query: { staleTime: 0 } })
   const adjustment = query.data?.data?.adjustment
@@ -61,11 +66,22 @@ export function RenewalProposalDialog({
   const feedback = useItMutationFeedback(
     [
       getSubscriptionRenewalListQueryKey(),
+      getEvidenceFileListQueryKey(),
       getSubscriptionRenewalAdjustmentGetQueryKey({ subscriptionId: subscription.id })
     ],
     onClose
   )
-  const mutation = useSubscriptionRenewalPropose({ mutation: { ...feedback, retry: false } })
+  const mutation = useSubscriptionRenewalPropose({
+    mutation: {
+      ...feedback,
+      retry: false,
+      onError: (error) => {
+        upload.reject(error)
+        return feedback.onError(error)
+      }
+    }
+  })
+  const needsEvidence = renewalProposalNeedsEvidence(adjustment, choice, outcome, today)
   const cancel = choice === RenewalChoice.CANCEL && outcome === RenewalOutcome.AS_DECIDED
   const needsPeriod =
     !!choice &&
@@ -84,15 +100,14 @@ export function RenewalProposalDialog({
     (choice === RenewalChoice.CANCEL && !adjustment.canCancel) ||
     (choice !== RenewalChoice.CANCEL &&
       adjustment.shortfall > 0 &&
-      (!adjustment.lines.some((line) => line.subscriptionLineId === minimumHolder) || !note.trim())) ||
-    (adjustment.target > adjustment.seatsNeeded.total && !note.trim()) ||
-    (outcome !== RenewalOutcome.AS_DECIDED && !outcomeNote.trim()) ||
+      !adjustment.lines.some((line) => line.subscriptionLineId === minimumHolder)) ||
+    (needsEvidence && !upload.ready) ||
     (cancel && (!exported || !transferred))
   return (
     <ItFormDialog
       page
       title={translate('recordOutcome')}
-      pending={checking || mutation.isPending}
+      pending={checking || mutation.isPending || (needsEvidence && upload.pending)}
       submitLabel={translate('recordOutcome')}
       onClose={onClose}
       submitDisabled={invalid || query.isFetching || query.isError}
@@ -123,6 +138,7 @@ export function RenewalProposalDialog({
             subscriptionId: subscription.id,
             choice,
             outcome,
+            ...(needsEvidence ? { evidenceDocumentIds: upload.ids } : {}),
             ...(choice !== RenewalChoice.CANCEL
               ? fresh.lines?.length
                 ? {
@@ -135,7 +151,7 @@ export function RenewalProposalDialog({
               : {}),
             ...(note.trim() ? { note: note.trim() } : {}),
             ...(choice !== RenewalChoice.CANCEL && fresh.shortfall > 0
-              ? { minimumTotalHolderLineId: minimumHolder, minimumTotalNote: note.trim() }
+              ? { minimumTotalHolderLineId: minimumHolder, ...(note.trim() ? { minimumTotalNote: note.trim() } : {}) }
               : {}),
             ...(outcomeNote.trim() ? { outcomeNote: outcomeNote.trim() } : {}),
             ...(cancel ? { closure: { dataExported: true, adminsTransferred: true } } : {}),
@@ -257,10 +273,6 @@ export function RenewalProposalDialog({
               <textarea
                 value={note}
                 onChange={(event) => setNote(event.target.value)}
-                required={
-                  adjustment.target > adjustment.seatsNeeded.total ||
-                  (choice !== RenewalChoice.CANCEL && adjustment.shortfall > 0)
-                }
                 maxLength={2000}
                 className={itInputClass}
               />
@@ -278,11 +290,11 @@ export function RenewalProposalDialog({
               <textarea
                 value={outcomeNote}
                 onChange={(event) => setOutcomeNote(event.target.value)}
-                required={outcome !== RenewalOutcome.AS_DECIDED}
                 maxLength={2000}
                 className={itInputClass}
               />
             </ItField>
+            {needsEvidence && <ItEvidenceUpload upload={upload} disabled={checking || mutation.isPending} />}
             {cancel && (
               <fieldset className='space-y-2'>
                 <label className='flex min-h-11 items-center gap-2 text-sm'>

@@ -64,6 +64,7 @@ export const seatMonthCharge: SeatMonthChargesResponseDtoDataItemsItem = {
   appliedToCommitment: budgetMoney('10000')
 }
 export const budgetAdjustment: AdjustmentListResponseDtoDataItemsItem = {
+  adjustmentRequestId: null,
   id: planId,
   year: 2026,
   kind: 'SUPPLEMENT',

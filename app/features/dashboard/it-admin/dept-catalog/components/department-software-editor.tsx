@@ -13,6 +13,7 @@ import { ItPagination } from '../../shared/components/it-pagination'
 import { ItField, ItFormDialog, itInputClass } from '../../shared/components/it-form'
 import { useItMutationFeedback } from '../../shared/hooks/use-it-mutation-feedback'
 import { useItWorkAccess } from '../../shared/hooks/use-it-work-access'
+import { departmentSoftwareMutationKey } from '../department-software-mutation-key'
 
 export function DepartmentSoftwareEditor({ departmentId, onClose }: { departmentId: string; onClose: () => void }) {
   const { t } = useTranslation('itDepartmentSoftware')
@@ -39,7 +40,9 @@ export function DepartmentSoftwareEditor({ departmentId, onClose }: { department
   })
   const plans = usePlanList({ status: 'APPROVED', search: search || undefined, page, pageSize: 20 })
   const feedback = useItMutationFeedback([getDepartmentSoftwareListQueryKey(departmentId)], onClose)
-  const mutation = useDepartmentSoftwareListChange({ mutation: feedback })
+  const mutation = useDepartmentSoftwareListChange({
+    mutation: { ...feedback, mutationKey: [...departmentSoftwareMutationKey(departmentId), 'configuration'] }
+  })
   const initial = new Map((existing.data ?? []).filter((item) => item.planId).map((item) => [item.planId!, item]))
   const add = Object.entries(changes)
     .filter(([id, change]) => change.checked && !initial.has(id))

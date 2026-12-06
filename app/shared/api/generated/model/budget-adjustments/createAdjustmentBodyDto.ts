@@ -16,11 +16,11 @@ export interface CreateAdjustmentBodyDto {
    * @maximum 2999
    */
   year: number
-  /** SUPPLEMENT: a Cost Center is given money from what is not allocated under the annual ceiling. TRANSFER: money moves from one Cost Center to another. RETURN: a Cost Center gives money back to what is not allocated. CEILING_REDUCTION: the annual ceiling goes down, from what is not allocated. */
+  /** TRANSFER moves between departments, TO_SHARED_POOL gives from a department to the pool, FROM_SHARED_POOL gives from the pool to a department; only these are made; the other values are kept to read adjustments made before (SUPPLEMENT: money given from what is not allocated; RETURN: money given back; CEILING_REDUCTION: the annual ceiling lowered). */
   kind: CreateAdjustmentBodyDtoKind
-  /** The Cost Center that gives: required for TRANSFER and RETURN, not allowed for the other two kinds. */
+  /** The giving department; required for TRANSFER and TO_SHARED_POOL, forbidden for FROM_SHARED_POOL (the pool gives). */
   fromCostCenterId?: string
-  /** The Cost Center that receives: required for SUPPLEMENT and TRANSFER, not allowed for the other two kinds. */
+  /** The receiving department; required for TRANSFER and FROM_SHARED_POOL, forbidden for TO_SHARED_POOL (the pool receives). */
   toCostCenterId?: string
   /** The amount, above nothing, in the reporting currency of the organization. */
   amount: CreateAdjustmentBodyDtoAmount
@@ -31,4 +31,21 @@ export interface CreateAdjustmentBodyDto {
   reason: string
   /** Only for TRANSFER: the department changed its Cost Center in the year and what is left moves to the new one; such a transfer is not held to the forecast of the end of the year, and takes at most what is left of the budget of the old Cost Center after what it used. */
   transferReason?: CreateAdjustmentBodyDtoTransferReason
+  /** Only TRANSFER may name this field; TO_SHARED_POOL and FROM_SHARED_POOL reject it with VALIDATION_ERROR. The request of a head the transfer is made from: it must still wait (BUDGET_ADJUSTMENT_REQUEST.NOT_OPEN), be of the same year, and name as its Cost Center the one that gives (GIVE) or receives (ASK) (BUDGET_ADJUSTMENT_REQUEST.MISMATCH); the other Cost Center and the amount are Finance's. Making the transfer answers the request and tells the head. */
+  adjustmentRequestId?: string
+  /** The challenge the code was asked with. */
+  challengeId: string
+  /**
+   * The 6-digit code of the mail.
+   * @pattern ^\d{6}$
+   */
+  code: string
+  /**
+   * The version of the statement that was shown (from the challenge).
+   * @minLength 1
+   * @maxLength 40
+   */
+  statementVersion: string
+  /** True when the person accepts the statement. */
+  statementAccepted: boolean
 }

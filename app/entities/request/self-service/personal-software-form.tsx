@@ -16,6 +16,8 @@ import type {
 import { TicketApplicationPicker } from '../tickets/ticket-application-picker'
 import { TicketPlanPicker } from '../tickets/ticket-plan-picker'
 import { TermMonthsField } from '../components/term-months-field'
+import { PlanSwitchSourcePicker } from '../components/plan-switch-source-picker'
+import { PlanSwitchConflict, planSwitchConflictId } from '../components/plan-switch-conflict'
 import { PersonalGroupMembers, type PersonalGroupMember } from './personal-group-members'
 import { requestContractErrorKey } from '../request-contract-errors'
 import { ticketButtonClass, ticketInputClass, ticketPrimaryClass } from '../tickets/ticket-ui'
@@ -27,6 +29,7 @@ export function PersonalSoftwareForm({
   onReview,
   onBusyChange,
   onDirty,
+  onOpenRequest,
   disabled = false
 }: {
   group: boolean
@@ -34,6 +37,7 @@ export function PersonalSoftwareForm({
   onReview: () => void
   onBusyChange: (busy: boolean) => void
   onDirty: () => void
+  onOpenRequest?: (id: string) => void
   disabled?: boolean
 }) {
   const { t } = useTranslation('requestFlow')
@@ -42,6 +46,7 @@ export function PersonalSoftwareForm({
   const [plan, setPlan] = useState<RequestablePlanPageResponseDtoDataItemsItem | null>(null)
   const [reason, setReason] = useState('')
   const [months, setMonths] = useState<number>()
+  const [switchFromAssignmentId, setSwitchFromAssignmentId] = useState('')
   const [members, setMembers] = useState<PersonalGroupMember[]>([])
   const [uncertain, setUncertain] = useState(false)
   const lock = useRef(false)
@@ -50,6 +55,7 @@ export function PersonalSoftwareForm({
   const body = {
     planId: plan?.id ?? '',
     businessReason: reason.trim(),
+    ...(!group && switchFromAssignmentId ? { switchFromAssignmentId } : {}),
     ...(months == null ? {} : { termMonths: months })
   }
   const groupBody = { ...body, lines: members.map((member) => ({ employeeId: member.employeeId })) }
@@ -67,6 +73,7 @@ export function PersonalSoftwareForm({
         const data = result.data
         return {
           fingerprint,
+          preview: null,
           ready:
             !!data &&
             !data.tooFewLines &&
@@ -78,9 +85,10 @@ export function PersonalSoftwareForm({
       }
       const result = await accessRequestPreview({
         planId: body.planId,
+        ...(switchFromAssignmentId ? { switchFromAssignmentId } : {}),
         ...(months == null ? {} : { termMonths: months })
       })
-      return { fingerprint, ready: result.data?.preview.canSubmit === true }
+      return { fingerprint, ready: result.data?.preview.canSubmit === true, preview: result.data?.preview }
     },
     onError: feedback
   })
@@ -109,6 +117,13 @@ export function PersonalSoftwareForm({
       }
       preview.reset()
       feedback(error)
+      if (
+        axios.isAxiosError(error) &&
+        ['ACCESS_REQUEST.HOLDS_OTHER_PLAN', 'ACCESS_REQUEST.SWITCH_SOURCE_INVALID'].includes(
+          error.response?.data?.error?.code
+        )
+      )
+        preview.mutate()
     },
     onSettled: () => {
       lock.current = false
@@ -148,6 +163,7 @@ export function PersonalSoftwareForm({
               onDirty()
               setApplication(value)
               setPlan(null)
+              setSwitchFromAssignmentId('')
               preview.reset()
             }}
           />
@@ -161,6 +177,7 @@ export function PersonalSoftwareForm({
             onChange={(value) => {
               onDirty()
               setPlan(value)
+              setSwitchFromAssignmentId('')
               setMonths(undefined)
               preview.reset()
             }}
@@ -174,6 +191,17 @@ export function PersonalSoftwareForm({
               setMembers(items)
             }}
             disabled={blocked}
+          />
+        )}
+        {!group && (
+          <PlanSwitchSourcePicker
+            plans={preview.data?.preview?.otherPlansHeld ?? []}
+            value={switchFromAssignmentId}
+            disabled={blocked}
+            onChange={(assignmentId) => {
+              onDirty()
+              setSwitchFromAssignmentId(assignmentId)
+            }}
           />
         )}
         <label className='grid gap-2 text-sm font-medium'>
@@ -222,10 +250,21 @@ export function PersonalSoftwareForm({
         </div>
         {preview.data && (
           <p role='status' className='text-sm'>
-            {t(checked ? 'ticket.checked' : 'ticket.checkBlocked')}
+            {t(
+              checked
+                ? 'ticket.checked'
+                : preview.data.preview?.limits?.refusal === 'HOLDS_OTHER_PLAN'
+                  ? 'planSwitch.holdsOther'
+                  : preview.data.preview?.limits?.refusal === 'OTHER_PLAN_REQUEST_OPEN'
+                    ? 'planSwitch.openRequest'
+                    : switchFromAssignmentId && preview.data.fingerprint === fingerprint
+                      ? 'planSwitch.sourceUnavailable'
+                      : 'ticket.checkBlocked'
+            )}
           </p>
         )}
       </fieldset>
+      <PlanSwitchConflict requestId={planSwitchConflictId(mutation.error)} onOpenRequest={onOpenRequest} />
       {uncertain && (
         <div role='status' className='space-y-2 text-sm'>
           <p>{t('ticket.unknown')}</p>

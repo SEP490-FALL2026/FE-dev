@@ -62,7 +62,8 @@ describe('Finance cost center contract integration', () => {
                         noPriceRightCount: 0
                       }
                     },
-              lastInvoiceRecordedAt: null
+              lastInvoiceRecordedAt: null,
+              spendTimingDifference: config.params?.year === 2027 ? null : money('-125000')
             }
           }
         }
@@ -207,6 +208,10 @@ describe('Finance cost center contract integration', () => {
     expect(await screen.findByText(/1\/21 cost centers have a budget/)).toBeInTheDocument()
     expect(screen.getAllByText(/120,000,000/).length).toBeGreaterThan(0)
     expect(screen.getAllByText(/90,000,000/).length).toBeGreaterThan(0)
+    const timing = within(screen.getByRole('region', { name: financeSettings.company.title }))
+    expect(timing.getByText(financeSettings.company.spendTimingDifference).nextElementSibling).toHaveTextContent(
+      /-125,000/
+    )
   })
   it('keeps the widgets for a year without a budget and shows zero for it', async () => {
     mount()
@@ -219,6 +224,7 @@ describe('Finance cost center contract integration', () => {
     )
     expect((await screen.findAllByText(financeSettings.kpis.total)).length).toBeGreaterThan(0)
     expect(await screen.findAllByText(financeSettings.charts.empty)).toHaveLength(2)
+    expect(screen.queryByText(financeSettings.company.spendTimingDifference)).not.toBeInTheDocument()
   })
   it('shows budget figures and management actions in the detail', async () => {
     mount()

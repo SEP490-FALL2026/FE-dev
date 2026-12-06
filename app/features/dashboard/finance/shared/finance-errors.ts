@@ -1,7 +1,7 @@
 import { isAxiosError } from 'axios'
 import type { finance } from '~/shared/i18n/locales/en/finance'
 
-type FinanceErrorKey = keyof typeof finance.errors
+export type FinanceErrorKey = keyof typeof finance.errors
 const errorKeys: Partial<Record<string, FinanceErrorKey>> = {
   'AUTHORIZATION.FORBIDDEN': 'forbidden',
   'INVOICE.DUPLICATE': 'invoiceDuplicate',
@@ -22,10 +22,11 @@ const errorKeys: Partial<Record<string, FinanceErrorKey>> = {
   'BUDGET_CYCLE.LOCKED': 'cycleLocked',
   'BUDGET_CYCLE.NOT_LOCKED': 'cycleNotLocked',
   'BUDGET_CYCLE.RESERVE_OVER_CEILING': 'cycleReserveOverCeiling',
+  'BUDGET_CYCLE.RESERVE_OVER_SHARE_CAP': 'cycleReserveOverShareCap',
+  'BUDGET_CYCLE.RESERVE_OVER_ALLOCATION': 'cycleReserveOverAllocation',
   'BUDGET.CYCLE_REASON_REQUIRED': 'cycleReasonRequired',
   'BUDGET.CYCLE_NOT_FOUND': 'cycleNotFound',
   'BUDGET.BASE_REASON_REQUIRED': 'baseReasonRequired',
-  'BUDGET.RESERVE_REASON_REQUIRED': 'reserveReasonRequired',
   'BUDGET.BASELINE_VERSION_NOT_ALLOWED': 'baselineNotAllowed',
   'BUDGET.CYCLE_CURRENCY_MISMATCH': 'cycleCurrencyMismatch',
   'BUDGET_VERSION.OVER_CEILING': 'versionOverCeiling',
@@ -65,6 +66,7 @@ const errorKeys: Partial<Record<string, FinanceErrorKey>> = {
   'BUDGET_ADJUSTMENT.BELOW_FORECAST_FLOOR': 'adjustmentLimit',
   'BUDGET_ADJUSTMENT.OVER_BASE': 'adjustmentLimit',
   'BUDGET_ADJUSTMENT.OVER_REMAINING': 'adjustmentLimit',
+  'BUDGET_ADJUSTMENT.OVER_POOL_REMAINING': 'adjustmentOverPoolRemaining',
   'BUDGET_ADJUSTMENT.NO_BUDGET': 'adjustmentNoBudget',
   'BUDGET_ADJUSTMENT.VERSION_IN_FLIGHT': 'adjustmentVersionInFlight',
   'BUDGET_ADJUSTMENT.BUDGET_IN_PREPARATION': 'adjustmentInPreparation',
@@ -100,6 +102,16 @@ const errorKeys: Partial<Record<string, FinanceErrorKey>> = {
 export function getFinanceErrorCode(error: unknown): string {
   const body = isAxiosError(error) ? (error.response?.data as { error?: { code?: string } } | undefined) : undefined
   return body?.error?.code ?? ''
+}
+
+export function getFinanceErrorDecimal(error: unknown, field: string): string | undefined {
+  const body = isAxiosError(error)
+    ? (error.response?.data as { error?: { details?: Record<string, unknown> } } | undefined)
+    : undefined
+  const value = body?.error?.details?.[field]
+  if (typeof value !== 'number' && typeof value !== 'string') return
+  const decimal = String(value)
+  return /^-?\d+(\.\d+)?$/.test(decimal) ? decimal : undefined
 }
 
 export function getFinanceError(error: unknown): { key: FinanceErrorKey; ambiguous: boolean; requestId?: string } {

@@ -108,7 +108,9 @@ export function FinanceDiscrepanciesView({ itemId, onSelectTab }: Props) {
                   key: 'outcome',
                   label: translate('discrepancy.outcome'),
                   render: (item) =>
-                    item.outcome ? translate(`discrepancy.outcomes.${item.outcome}`) : translate('none')
+                    item.outcome
+                      ? translate(`discrepancy.outcomes.${item.outcome}`)
+                      : translate('discrepancy.noOutcome')
                 },
                 {
                   key: 'opened',

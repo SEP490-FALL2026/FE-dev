@@ -1,5 +1,150 @@
 # Employee — tích hợp API và giới hạn contract
 
+> Cập nhật theo yêu cầu giao diện 05/12/2026: form tạo yêu cầu cá nhân, nhóm và phần mềm bổ sung không hiển thị checkbox _Dùng lâu dài_; số tháng bắt buộc với gói có hỏi thời hạn. Phần mô tả lần triển khai bên dưới là lịch sử.
+
+## Cập nhật 05/12/2026: docs `ef100e7`, BE `47b999637`
+
+Nguồn: BRD 4.20, `QĐ-129f`, `QĐ-121d`, vai Employee và changelog API
+`2026-12-05-main-47b99963-invoice-tasks-tool-vendor.md`. Phạm vi là Employee web và thành phần
+chính sách dùng chung mà Employee đang sử dụng; không triển khai nghiệp vụ Manager hay native mobile.
+
+- Swagger live khớp manifest docs: **505 operation**, 0 thêm/bỏ/đổi contract, 0 schema đổi,
+  0 thay đổi chỉ mô tả. `api:validate` qua. Đã sao lưu generated có sẵn rồi chạy `api:generate`
+  từ Swagger live: **6.080 file không đổi**, không sửa tay generated.
+- K1 tháng đã dùng giới hạn **1–12 tháng** trong nguồn hiện tại. Kiểm thử lại đủ 12 tháng qua
+  chọn phần mềm/gói, xem trước, gửi, lưu nháp và Request tiếp tục; 13 tháng bị chặn trước khi gọi preview.
+  Giữ lựa chọn số tháng bắt buộc theo yêu cầu giao diện ở đầu trang; không khôi phục checkbox
+  _Dùng lâu dài_ ở form cá nhân/nhóm/phần mềm bổ sung. Quyền K1 năm cũ vẫn theo dữ liệu và từ chối của BE.
+- PDF chính sách tải bằng response nhị phân, MIME `application/pdf`, tên `<code>-v<n>.pdf`;
+  không giải mã PDF thành văn bản hay lưu nhầm `.md`. HTML/Markdown giữ nội dung tiếng Việt.
+  Bổ sung nhãn VI/EN, khóa mọi nút tải trong khi đang tải/đang chờ `Retry-After`, giữ tên phiên bản
+  đang đọc và giải phóng object URL sau tải. Đọc envelope lỗi trả dưới dạng Blob để xử lý
+  phiên bản không còn công bố, lỗi mạng và 429; không tải envelope lỗi thành tệp.
+- K2 tiếp tục dùng số tiền, thời hạn và snapshot BE trả về. Bản BE mới giới hạn `cost.months`
+  không vượt `termMonths`; FE không tự đếm tháng lịch hay tính lại chi phí ở client.
+- Kiểm tra lại đổi gói GH-4 và tệp bằng chứng SaaS. Các test chọn phần mềm qua dropdown hiện tại,
+  không khôi phục cơ chế tự chọn gói từ URL đã được bỏ ở commit `de0f6973`.
+  Giữ giới hạn phiếu SaaS: tạo, gửi, chi tiết và đọc/tải bằng chứng; không thêm chat/mở lại.
+
+**Khoảng trống BE–Docs còn lại:** `QĐ-121d` yêu cầu dùng phiếu SaaS và ghi mã máy khi báo lỗi
+phần mềm gắn máy. Tuy nhiên, `saasIssueFormOptions` chỉ trả quyền cá nhân, `saasIssueSubmit`
+bắt buộc `assignmentId`, còn `meDeviceSoftwareList` chỉ trả activation và mô tả rõ chưa hỗ trợ
+báo lỗi trực tiếp. Chưa có contract để nối activation máy vào phiếu; không gửi `activationId`
+thay `assignmentId` hoặc tạo route/payload giả. Cần BE đồng bộ contract trước khi mở thao tác này.
+Các phần ghi rõ sau demo (`QĐ-121a`, `QĐ-121c`, `QĐ-121f`) chưa được mở rộng trong lần sửa này.
+
+Kiểm chứng tập trung: **67/67 ca, 8 suite qua**, gồm PDF, nhánh lỗi/429, thời hạn K1,
+gửi/lưu nháp/gia hạn, GH-4, bằng chứng SaaS và chi phí/dự phòng. Lint/format file sửa và
+`git diff --check` qua. Chrome headless với API giả ở 1440px/390px, sáng/tối (EN/VI):
+PDF giữ nguyên byte nhị phân và đúng tên phiên bản, nút tải hoạt động bằng bàn phím,
+preview K1 gửi `termMonths: 12`, không lỗi console/runtime hay tràn ngang. Đã xem ảnh render.
+Không gửi mutation tới BE thật; chưa chứng minh luồng ghi/xác thực thật.
+
+Kiểm tra toàn repo chưa qua: `pnpm typecheck` còn **22 lỗi ngoài Employee/policy** ở
+Approver, Finance, IT và Super Admin (đã có trước phần sửa); lỗi thiếu nhãn PDF ở policy đã hết.
+`pnpm check` dừng ở **45 file format ngoài phạm vi**. `pnpm build` bị chặn bởi Super Admin
+vẫn import model đã bỏ `onboardingChecklistResponseDtoDataStepsItemStatus`; bundle gate chưa chạy.
+Không sửa các role đó hoặc ba tài liệu rules được bảo vệ trong task Employee này.
+
+## Cập nhật 05/12/2026: đồng bộ form web với BRD 4.20 / QĐ-121 → QĐ-135
+
+Đối chiếu docs `8612392`, nhất là `QĐ-129f`, `Requiments/giai-thich-thoi-gian-dung.md`,
+`roles/employee.md` và các luồng xin quyền/đổi gói. Swagger live khớp manifest của API-Integration:
+503 operation; 0 operation thêm/bỏ/đổi, 0 schema đổi, 0 thay đổi chỉ mô tả. `api:validate` qua.
+Contract không đổi so với generated hiện có; lượt này không sinh lại client và không sửa tay generated.
+
+- Form cá nhân, nhóm và từng mục phần mềm bổ sung cho chọn _Dùng lâu dài_ đối với `K2`/`K5`.
+  Khi chọn, ô số tháng bị vô hiệu hóa; preview, lưu nháp và gửi không kèm `termMonths`.
+  Chuyển lại thời hạn cố định phải xem trước lại. `K1`/`K4` không có lựa chọn này.
+  API vẫn quyết điều kiện nhân sự; preview từ chối `TERM_LONG_TERM_NOT_ALLOWED` thì không cho gửi,
+  giữ nguyên lý do đã nhập. Không suy ra loại hợp đồng từ `/me` vì response không cung cấp trường đó.
+- Chỉ các phần mềm còn trong form mới tham gia kiểm tra xác nhận nguồn đổi gói.
+  Xóa hoặc đổi một mục có lựa chọn thay thế chưa xác nhận không còn khóa vĩnh viễn nút xem trước;
+  giữ nguyên nội dung của các mục còn lại và vẫn xem trước lại trước khi gửi.
+- Chuỗi duyệt có `waitingReason = NO_DEPARTMENT_HEAD` hiện rõ đang chờ bổ nhiệm trưởng phòng,
+  thay vì thông báo chờ phân công chung; người phụ trách và trạng thái cuối vẫn theo backend.
+- Giữ điều kiện Request tiếp tục theo ngày kết thúc dự kiến của quyền (`expectedEndDate`),
+  phân biệt với mốc kết thúc hiệu lực (`validUntil`). Không tự đổi điều kiện hoặc cửa sổ gia hạn.
+- Giữ giới hạn Employee báo lỗi SaaS: tạo/gửi/xem chi tiết và đọc bằng chứng; không thêm chat/mở lại.
+  Phần K1 trong contract live vẫn mô tả gói tháng 1–9 tháng và gói năm cũ; chưa áp luật 1–12 tháng
+  chỉ bằng validation frontend. Preview/submit backend tiếp tục quyết định điều kiện cụ thể.
+
+Kiểm chứng: **102/102 ca tập trung, 14 suite qua**, gồm 10 regression mới cho thời hạn, phiếu và trạng thái chờ.
+Lint/format các file sửa và build production/bundle budget qua (chunk lớn nhất 484,13 kB).
+Chrome với API giả lập: form K2 dùng lâu dài gửi preview không có `termMonths`, ô tháng bị khóa,
+trạng thái chờ trưởng phòng và nút gửi hiển thị được ở 1440px/390px, sáng/tối; không lỗi console hay tràn ngang.
+Không gửi mutation tới backend thật. Lượt mở rộng có 16 ca UI cũ thất bại ở 4 suite; cả 16 tên lỗi đều
+tái hiện trên checkout HEAD `5d0bebb6` trước task (baseline có thêm 1 ca thất bại). Typecheck toàn repo
+vẫn có 13 lỗi ngoài Employee ở Approver, Finance và IT; `pnpm check` dừng ở 45 file chưa đúng format
+ngoài phần sửa. Không coi các kiểm tra ngoài phạm vi này là đã qua.
+
+## Cập nhật 04/12/2026: đổi gói và tệp bằng chứng theo docs `3d26bd1`
+
+Đối chiếu đợt pull `123349d..3d26bd1`: `roles/employee.md`, `flows/paid-access-request.md#doi-goi`,
+`flows/request-tickets.md`, `flows/renewal-request.md`, `flows/provisioning-evidence-files.md#xem-file`, catalog lỗi/thông báo.
+Swagger live tại origin cấu hình trong `orval.config.ts` phản hồi 200, 503 operation. `api:validate` và `api:generate`
+đã chạy thành công; generated sau sinh giống hệt bản có sẵn trước task. Không sửa tay generated.
+
+- Form cá nhân đọc `preview.otherPlansHeld`, chọn gói cũ (một nguồn thì chọn sẵn, nhiều nguồn thì để người dùng chọn),
+  yêu cầu xác nhận trước khi gửi `switchFromAssignmentId`. Đổi lựa chọn phải xác nhận và xem trước lại; không tự chọn giữ cả hai.
+  Hiện hạn thu hồi 2 ngày làm việc sau cấp mới, ngày đã trả trước và trạng thái đang thu hồi từ API.
+- Quyền nguồn đi qua xem trước, gửi, lưu nháp cá nhân và từng mục `items[]` của phiếu nhiều phần mềm.
+  Request nhóm không nhận quyền nguồn. Không trừ chi phí gói cũ khỏi giá gói mới hoặc tự mở tác vụ thu hồi ở FE.
+- Xử lý GH-4 theo operation: nguồn sai/bận trong xem trước vẫn là response 200 với `canSubmit=false`;
+  gửi mới tải lại xem trước/chọn lại; gửi lại dùng nguồn đã lưu nên hướng dẫn rút rồi tạo Request mới;
+  gửi nháp hướng dẫn tạo mới, chỉ xóa nháp sau khi gửi thành công. API đọc nháp không trả nội dung gốc để tự khôi phục form.
+  Request mở/bận và gia hạn gặp `RENEWAL_REQUEST.SWITCH_PENDING` có lối mở Request liên quan; không tự gửi lại mutation.
+  Phiếu hiện lý do theo `position` và lối mở `openRequestId`, gồm lỗi trùng ứng dụng trong cùng phiếu.
+- Chi tiết Request đơn và từng mục phiếu hiện `request.planSwitch`; không thêm nhãn ở danh sách hoặc link tác vụ IT cho Employee.
+  `PLAN_SWITCH_OLD_PLAN_REVOKING` với `target=null` mở Quyền sử dụng và lọc gói cũ. Vì API không có tham số lọc gói,
+  FE đọc đủ các trang rồi lọc và có nút bỏ lọc; không chỉ lọc trang đầu.
+- Chi tiết báo lỗi SaaS đọc/tải bằng chứng qua đúng hai route của phiếu. Có phân trang; mỗi lần tải xin link mới,
+  không lưu URL ký; từ chối URL sai giao thức/hết hạn và ẩn phần tệp khi 404. Giữ phạm vi tạo/gửi/xem chi tiết,
+  không khôi phục chat hoặc mở lại phiếu dù docs còn liệt kê các operation đó.
+- Giữ VI/EN, toast, pending/khóa gửi lặp, invalidation và cấu trúc slice. Tách trường chi tiết biểu mẫu và xác nhận rút
+  thành component nhỏ; giữ các thay đổi chưa commit trước task và ba tài liệu quy tắc được bảo vệ.
+- Không triển khai mở rộng native mobile trong repo web. Chưa đổi K1 thành 1–12 tháng/bỏ gói năm:
+  `Requiments/giai-thich-thoi-gian-dung.md` ghi rõ quyết định này chưa vào code; contract live vẫn giữ luật hiện tại.
+
+Kiểm chứng cuối: 81 ca tập trung ở 10 suite (đổi gói, rút/gửi lại, danh sách/nháp, tệp SaaS, quyền sử dụng, thông báo và i18n) đều qua;
+lint/format 37 file source/test đã sửa và build production qua (bundle budget qua, chunk lớn nhất 484,13 kB).
+Chrome headless chạy toàn bộ shell Employee với API giả lập: form đổi gói, chi tiết Request và tệp SaaS ở 1440px/390px,
+sáng/tối; không lỗi runtime hoặc tràn ngang. Không gửi dữ liệu ghi lên BE thật, không chứng minh luồng xác thực/ghi thật.
+Kiểm tra rộng 43 suite cuối: 275 ca qua, 36 ca lỗi ở 7 suite. Chạy lại 7 suite trên bản sao source trước task
+cũng có đúng 36 ca lỗi (cùng tên), chủ yếu kỳ vọng UI/contract cũ; không coi đó là các ca đã pass.
+Typecheck toàn repo còn 13 lỗi ngoài Employee ở Approver, Finance và IT; generated không đổi so với trước task.
+`pnpm check` dừng ở 45 file chưa đúng format ngoài phạm vi sửa (không có file của task trong danh sách cảnh báo).
+
+## Cập nhật 04/12/2026: giá ước tính và dự phòng theo docs `123349d`
+
+Phạm vi: các màn Employee hiện có; giữ nguyên shell, payload gửi yêu cầu, phân quyền và thao tác của các role khác.
+Đã chạy `api:validate` và `api:generate` từ Swagger live cấu hình trong `orval.config.ts`; không sửa tay generated.
+Swagger ở thời điểm kiểm có **503 operation**, mới hơn baseline **491 operation** của API-Integration: thêm 12 operation,
+79 operation đổi contract. Có thêm các thay đổi đổi gói và OTP ngân sách; lần sửa này không dựng các workflow đó.
+
+- Xem trước và phần tài chính của thẩm định đọc `costEstimate.basis`: `NO_PRICE` hiện "Chưa có giá", `NOT_APPLICABLE`
+  hiện "Không áp dụng"; không dùng các số 0 của hai trường hợp này làm giá thật hoặc fallback sang `pricing.amount`.
+  `PROFILE`/`NO_PROFILE` vẫn hiện đúng số BE trả, kể cả giá 0 thật; `NO_PROFILE` có ghi chú thuế ước tính bằng 0.
+  Basis chưa biết hiện nhãn an toàn thay vì số tiền.
+- Request đơn và từng mục của phiếu nhiều phần mềm hiển thị `reserveDraw`/`reserveDrawCap` khi **cả hai** có số;
+  một trường `null` thì ẩn cả khối. Không suy ra tổng dự phòng, ngân sách còn lại hoặc tính lại trần 20% ở FE.
+  Việc BE cung cấp hai số cho người gửi vẫn được docs ghi là điểm cần Owner xác nhận; FE chỉ trình bày số đã được trả.
+- Thêm VI/EN cho `RESERVE_DRAW_OVER_CAP` ở chi tiết và fallback thông báo; cảnh báo dùng token `warning-ink`.
+- Form gia hạn `K2` giải thích việc không tính trùng tháng hết hạn; không tính lại tiền/ngày gia hạn ở FE.
+  Fixture cập nhật theo các field bắt buộc mới; mã từ chối chưa biết ở preview dùng fallback dịch an toàn.
+
+Kiểm chứng:
+
+- **46/46 test tập trung pass**, gồm 13 test mới cho nhãn giá, giá 0 thật, precision, dự phòng bị ẩn và mục trong phiếu.
+- Bộ test rộng Employee/request/notification/i18n: **269 pass, 36 fail**. Checkout đối chứng `e2dce118` dùng client cũ:
+  **256 pass, cùng 36 fail**; danh sách header lỗi giống hệt, không có lỗi mới. Checkout đối chứng đã được dọn.
+- Lint các file sửa và build production/bundle budget pass. Đã xem render thật bằng API giả lập:
+  preview thiếu giá và Request bị chặn dự phòng ở 1440px/390px; kiểm sáng/tối cho Request, không tràn ngang.
+  Không gửi mutation tới BE thật; chưa xác minh luồng xác thực và ghi dữ liệu trên môi trường triển khai.
+- `typecheck` toàn repo còn **15 lỗi ngoài Employee** tại Approver, Finance, IT và fixture Manager sau khi sinh client live.
+  `pnpm check` dừng ở Prettier của **46 file ngoài phần sửa**; không tự format hoặc migrate các role ngoài phạm vi.
+  `AGENTS.md`, `ARCHITECTURE.md`, `UI_UX_DESIGN_GUIDELINES.md` không thay đổi.
+
 ## Cập nhật 28/11/2026: contract đợt 1–3 trên các màn hiện có
 
 Client được sinh lại từ Swagger live `/api/docs-json` qua `orval.config.ts` (472 operation); không sửa tay generated.

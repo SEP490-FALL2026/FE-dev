@@ -13,9 +13,18 @@ import { MonitoringNoticeContent } from './monitoring-notice-content'
 import { MyDeviceUsage } from './my-device-usage'
 import { MyDeviceToolStatus } from './my-device-tool-status'
 import { MyDeviceStopRequest } from './my-device-stop-request'
+import type { ReactNode } from 'react'
+import type { MyDevicePageResponseDtoDataItemsItem } from '~/shared/api/generated/model/my-devices/myDevicePageResponseDtoDataItemsItem'
 
 /** Holder self-service, shared by Employee and IT; never calls privileged device routes. */
-export function MyDevicePrivacy() {
+export function MyDevicePrivacy({
+  renderDevices
+}: {
+  renderDevices?: (
+    items: MyDevicePageResponseDtoDataItemsItem[],
+    onOpen: (item: MyDevicePageResponseDtoDataItemsItem) => void
+  ) => ReactNode
+} = {}) {
   const { t: translate } = useTranslation('devicePrivacy')
   const { formatDate, formatDateTime } = useWorkspaceFormat()
   const [page, setPage] = useState(1)
@@ -73,72 +82,79 @@ export function MyDevicePrivacy() {
         >
           {!registrationId && data && (
             <>
-              <WorkspaceDataTable
-                label={translate('devices')}
-                actionLabel={translate('view')}
-                items={data.items}
-                rowKey={(item) => item.registrationId}
-                onOpen={(item) => {
+              {renderDevices ? (
+                renderDevices(data.items, (item) => {
                   setRegistrationId(item.registrationId)
                   setView('usage')
-                }}
-                columns={[
-                  {
-                    key: 'device',
-                    label: translate('device'),
-                    render: (item) => (
-                      <div className='min-w-0'>
-                        <p className='max-w-64 truncate font-medium' title={item.assetCode}>
-                          {item.assetCode}
-                        </p>
-                        <p className='max-w-64 truncate text-xs text-muted-foreground' title={item.hostname}>
-                          {item.hostname}
-                        </p>
-                        <p className='max-w-64 truncate text-xs text-muted-foreground' title={item.os}>
-                          {item.os}
-                        </p>
-                      </div>
-                    )
-                  },
-                  {
-                    key: 'period',
-                    label: translate('period'),
-                    align: 'right',
-                    render: (item) => (
-                      <>
-                        <p>{translate('since', { date: formatDate(item.validFrom) })}</p>
-                        {item.endedAt && (
-                          <p className='text-xs text-muted-foreground'>
-                            {translate('ended', { date: formatDateTime(item.endedAt) })}
+                })
+              ) : (
+                <WorkspaceDataTable
+                  label={translate('devices')}
+                  actionLabel={translate('view')}
+                  items={data.items}
+                  rowKey={(item) => item.registrationId}
+                  onOpen={(item) => {
+                    setRegistrationId(item.registrationId)
+                    setView('usage')
+                  }}
+                  columns={[
+                    {
+                      key: 'device',
+                      label: translate('device'),
+                      render: (item) => (
+                        <div className='min-w-0'>
+                          <p className='max-w-64 truncate font-medium' title={item.assetCode}>
+                            {item.assetCode}
                           </p>
-                        )}
-                      </>
-                    )
-                  },
-                  {
-                    key: 'acknowledgement',
-                    label: translate('acknowledgement'),
-                    render: (item) => (
-                      <>
-                        <DeviceValue value={item.acknowledgementState} />
-                        {item.stopRequestPending && (
-                          <p className='text-xs text-muted-foreground'>{translate('stopRequest.pending')}</p>
-                        )}
-                        {item.acknowledgedVersionNumber !== null && (
-                          <p className='text-xs text-muted-foreground'>
-                            {translate('acknowledgedVersion', { version: item.acknowledgedVersionNumber })}
+                          <p className='max-w-64 truncate text-xs text-muted-foreground' title={item.hostname}>
+                            {item.hostname}
                           </p>
-                        )}
-                        {item.blockedReason && (
-                          <p className='mt-1 text-xs text-muted-foreground'>
-                            <DeviceValue value={item.blockedReason} blocked />
+                          <p className='max-w-64 truncate text-xs text-muted-foreground' title={item.os}>
+                            {item.os}
                           </p>
-                        )}
-                      </>
-                    )
-                  }
-                ]}
-              />
+                        </div>
+                      )
+                    },
+                    {
+                      key: 'period',
+                      label: translate('period'),
+                      align: 'right',
+                      render: (item) => (
+                        <>
+                          <p>{translate('since', { date: formatDate(item.validFrom) })}</p>
+                          {item.endedAt && (
+                            <p className='text-xs text-muted-foreground'>
+                              {translate('ended', { date: formatDateTime(item.endedAt) })}
+                            </p>
+                          )}
+                        </>
+                      )
+                    },
+                    {
+                      key: 'acknowledgement',
+                      label: translate('acknowledgement'),
+                      render: (item) => (
+                        <>
+                          <DeviceValue value={item.acknowledgementState} />
+                          {item.stopRequestPending && (
+                            <p className='text-xs text-muted-foreground'>{translate('stopRequest.pending')}</p>
+                          )}
+                          {item.acknowledgedVersionNumber !== null && (
+                            <p className='text-xs text-muted-foreground'>
+                              {translate('acknowledgedVersion', { version: item.acknowledgedVersionNumber })}
+                            </p>
+                          )}
+                          {item.blockedReason && (
+                            <p className='mt-1 text-xs text-muted-foreground'>
+                              <DeviceValue value={item.blockedReason} blocked />
+                            </p>
+                          )}
+                        </>
+                      )
+                    }
+                  ]}
+                />
+              )}
               <DevicePagination pagination={data.pagination} busy={query.isFetching} onPage={setPage} />
             </>
           )}

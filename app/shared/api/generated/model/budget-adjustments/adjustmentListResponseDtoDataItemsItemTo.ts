@@ -7,7 +7,7 @@
  */
 
 /**
- * The Cost Center that receives; null for a return and for a reduction of the ceiling.
+ * The Cost Center that receives; null when the shared pool receives (TO_SHARED_POOL), or for a historical return or ceiling reduction.
  * @nullable
  */
 export type AdjustmentListResponseDtoDataItemsItemTo = {

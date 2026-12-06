@@ -19,8 +19,7 @@ export const admin = {
     personnel: 'Nhân sự',
     reminders: 'Tham số vận hành',
     policies: 'Thư viện chính sách',
-    operations: 'Giám sát quy trình',
-    audit: 'Nhật ký kiểm toán'
+    operations: 'Giám sát quy trình'
   },
   loading: 'Đang tải…',
   saving: 'Đang lưu…',
@@ -57,7 +56,8 @@ export const admin = {
     managerStillHeading:
       'Nhân sự này hiện là trưởng phòng, sắp nhận chức hoặc đang được chỉ định kế nhiệm. Vui lòng kết thúc phân công tại phòng ban trước khi thu hồi vai trò Quản lý.',
     openWork: 'Nhân sự vẫn còn công việc chưa hoàn tất. Vui lòng xử lý xong trước khi gán vai trò Người duyệt chi.',
-    managerRoleRequired: 'Vui lòng gán vai trò Quản lý cho tài khoản trước khi chỉ định làm trưởng phòng hoặc người kế nhiệm.',
+    managerRoleRequired:
+      'Vui lòng gán vai trò Quản lý cho tài khoản trước khi chỉ định làm trưởng phòng hoặc người kế nhiệm.',
     parameterLocked: 'Tham số này đã bị khóa do đang được sử dụng trong dữ liệu nghiệp vụ.',
     alreadyActivated: 'Tài khoản đã được kích hoạt nên không cần gửi lại lời mời.',
     accountLocked: 'Tài khoản đang bị khóa. Vui lòng mở khóa trước khi tiếp tục.',
@@ -84,14 +84,16 @@ export const admin = {
     unavailable: 'Không thể tải dữ liệu. Vui lòng thử lại.',
     forbidden: 'Tài khoản hiện tại không có quyền thực hiện thao tác này.',
     missing: 'Không thể truy cập bản ghi. Vui lòng tải lại danh sách.',
-    conflict: 'Dữ liệu vừa thay đổi hoặc còn ràng buộc liên quan. Vui lòng kiểm tra lại dữ liệu mới nhất trước khi thử lại.',
+    conflict:
+      'Dữ liệu vừa thay đổi hoặc còn ràng buộc liên quan. Vui lòng kiểm tra lại dữ liệu mới nhất trước khi thử lại.',
     validation: 'Vui lòng kiểm tra lại các giá trị đã nhập và những trường bắt buộc.',
     rateLimit: 'Bạn thao tác quá nhanh. Vui lòng chờ một lát rồi thử lại.',
     unknownOutcome: 'Chưa xác định được trạng thái lưu. Vui lòng kiểm tra lại dữ liệu mới nhất trước khi thử lại.',
     lockedCurrency: 'Đơn vị tiền tệ báo cáo đã bị khóa vì đang được sử dụng trong dữ liệu tài chính.',
     selfAction: 'Bạn không thể thực hiện thao tác này trên tài khoản của chính mình.',
     ineligible: 'Nhân sự chưa đủ điều kiện để đảm nhiệm trách nhiệm đã chọn.',
-    substituteAlreadyActive: 'Phòng ban này hiện đã có IT Admin làm thay đang hiệu lực. Vui lòng kết thúc phân công hiện tại trước.',
+    substituteAlreadyActive:
+      'Phòng ban này hiện đã có IT Admin làm thay đang hiệu lực. Vui lòng kết thúc phân công hiện tại trước.',
     substituteIsInCharge: 'Người được chọn hiện đã là IT Admin phụ trách của phòng ban này.',
     departmentInactive: 'Không thể chỉ định IT Admin làm thay cho phòng ban đã ngừng hoạt động.',
     notUsableItAdmin: 'Vui lòng chọn IT Admin đang làm việc có tài khoản đã kích hoạt và không bị khóa.',
@@ -122,7 +124,8 @@ export const admin = {
       NO_EMPLOYEE: 'Cần thêm mới hoặc nhập danh sách nhân viên.',
       NO_APPLICATION: 'IT Admin cần thiết lập danh mục ứng dụng.',
       NO_SUBSCRIPTION: 'IT Admin cần thiết lập các gói thuê bao.',
-      NOT_BUILT_YET: 'Tính năng này hiện chưa được hỗ trợ.'
+      NOT_BUILT_YET: 'Tính năng này hiện chưa được hỗ trợ.',
+      NO_USAGE_YET: 'Chưa có báo cáo sử dụng từ nhà cung cấp được nhập hoàn tất hoặc dữ liệu sử dụng từ collector.'
     },
     setupWarnings: {
       MISSING_HEAD: 'Chưa có trưởng phòng',
@@ -192,7 +195,8 @@ export const admin = {
     contract: parameterContract,
     ...parameterPresentation,
     title: 'Tham số vận hành',
-    futureOnly: 'Thay đổi chỉ áp dụng cho các yêu cầu phát sinh từ thời điểm này. Các quy trình đang chạy vẫn giữ nguyên cấu hình cũ.',
+    futureOnly:
+      'Thay đổi chỉ áp dụng cho các yêu cầu phát sinh từ thời điểm này. Các quy trình đang chạy vẫn giữ nguyên cấu hình cũ.',
     key: 'Tham số',
     value: 'Giá trị hiện hành',
     default: 'Mặc định',
@@ -288,15 +292,12 @@ export const admin = {
     operationsHint: {
       workflow: 'Theo dõi các bước đang chờ, quá hạn và các điểm nghẽn phê duyệt.',
       sla: 'Đánh giá thời gian thu hồi quyền so với cam kết theo từng nhóm.',
-      kpi2: 'Đo thời gian xử lý trung vị từ lúc gửi yêu cầu đến khi hoàn tất cấp quyền (KPI-2).',
       auditFlags: 'Các yêu cầu cần được rà soát về kiểm soát quy trình.',
-      deadlines: 'Các mốc gia hạn thuê bao sắp đến hạn hoặc đã bị bỏ lỡ.',
       unplacedWork: 'Phân công IT Admin xử lý công việc đang mở của nhân sự chưa thuộc phòng ban nào.',
       responsibilities: 'Chuyển giao IT Admin phụ trách cho ứng dụng, thuê bao, Workspace và lô bản quyền.',
       workspaces: 'Tra cứu danh sách Workspace từ nhà cung cấp và cảnh báo quản trị (chỉ xem).',
       licenseLots: 'Tra cứu các lô bản quyền vĩnh viễn và lịch sử biến động suất bản quyền (chỉ xem).',
-      deviceReturns: 'Tra cứu các tác vụ thu hồi thiết bị khi nhân sự nghỉ việc, nổi bật các tác vụ đang chờ (chỉ xem).',
-      saasIssues: 'Tra cứu các báo lỗi phần mềm, nổi bật các phiếu chưa có IT Admin tiếp nhận (chỉ xem).'
+      deviceReturns: 'Tra cứu các tác vụ thu hồi thiết bị khi nhân sự nghỉ việc, nổi bật các tác vụ đang chờ (chỉ xem).'
     },
     congestionHint: 'Danh sách người đang giữ nhiều bước chờ phê duyệt nhất.',
     noCongestionTitle: 'Không có điểm nghẽn',
@@ -318,102 +319,6 @@ export const admin = {
       policyTitle: 'Ví dụ: Quy định vận hành chung (bản bổ sung)'
     }
   },
-  kpi2: {
-    tab: 'Thời gian xử lý (KPI-2)',
-    title: 'Thời gian xử lý yêu cầu (KPI-2)',
-    subtitle: 'Thời gian xử lý trung vị theo ngày làm việc, đã trừ khoảng thời gian chờ phòng ban bổ nhiệm trưởng phòng.',
-    department: 'Phòng ban',
-    allDepartments: 'Tất cả phòng ban',
-    rangeTooLong: 'Khoảng thời gian tra cứu không được vượt quá 366 ngày.',
-    counted: 'Yêu cầu cấp quyền đã hoàn tất',
-    medianTotal: 'Trung vị tổng thời gian',
-    medianApproval: 'Trung vị gửi → duyệt xong',
-    medianGrant: 'Trung vị duyệt xong → cấp xong',
-    excludedHeadWait: 'Thời gian chờ trưởng phòng đã trừ',
-    segmentsTitle: 'Chi tiết theo từng chặng (chưa trừ thời gian chờ trưởng phòng)',
-    segment: 'Chặng xử lý',
-    sampleCount: 'Số mẫu',
-    medianDuration: 'Trung vị',
-    segments: {
-      NEED: 'Duyệt nhu cầu',
-      IT_ASSESSMENT: 'Thẩm định IT',
-      QUEUE_WAIT: 'Chờ trình / hàng đợi',
-      SPEND_DECISION: 'Duyệt chi',
-      GRANT: 'Cấp quyền'
-    },
-    renewalsTitle: 'Yêu cầu gia hạn đã hoàn tất (tính riêng)',
-    renewalCount: 'Số yêu cầu gia hạn',
-    unclosedCaveat:
-      'Có {{unclosed}} khoảng chờ chưa kết thúc và {{becameHead}} bước người gửi yêu cầu được bổ nhiệm làm trưởng phòng — thời gian trung vị thực tế có thể thấp hơn.',
-    noData: 'Chưa có yêu cầu hoàn tất nào trong khoảng thời gian này.',
-    duration: {
-      daysHours: '{{days}} ngày {{hours}} giờ',
-      hoursMinutes: '{{hours}} giờ {{minutes}} phút',
-      minutesSeconds: '{{minutes}} phút {{seconds}} giây',
-      seconds: '{{seconds}} giây',
-      zero: '0 giây'
-    }
-  },
-  audit: {
-    title: 'Nhật ký kiểm toán & Bằng chứng',
-    subtitle: 'Tra cứu toàn bộ lịch sử thao tác trên hệ thống theo hành động, tài nguyên và tệp bằng chứng cấp/thu hồi quyền.',
-    filterMode: 'Chế độ lọc hành động',
-    modeActions: 'Chọn hành động cụ thể',
-    modePrefix: 'Lọc theo nhóm hành động',
-    actionsLabel: 'Hành động (tối đa 20)',
-    actionsPlaceholder: 'Chọn hoặc tìm hành động…',
-    prefixLabel: 'Nhóm hành động',
-    prefixPlaceholder: 'Tất cả nhóm hành động',
-    resourceType: 'Loại tài nguyên',
-    resourceId: 'Mã tài nguyên',
-    resourceIdPlaceholder: 'Nhập mã định danh (ID/UUID)…',
-    occurredFrom: 'Từ ngày',
-    occurredTo: 'Đến ngày',
-    occurredAt: 'Thời điểm',
-    actor: 'Người thực hiện',
-    action: 'Hành động',
-    resource: 'Tài nguyên',
-    detailTitle: 'Chi tiết sự kiện kiểm toán',
-    beforeState: 'Trạng thái trước',
-    afterState: 'Trạng thái sau',
-    evidenceTitle: 'Tệp bằng chứng tác vụ cấp/thu hồi',
-    evidenceHint: 'Danh sách tệp đính kèm khi hoàn tất hoặc ghi nhận cắt truy cập (liên kết tải có hiệu lực trong 5 phút).',
-    evidenceEmpty: 'Tác vụ này chưa có tệp bằng chứng nào được đính kèm.',
-    stageCompletion: 'Hoàn tất cấp/thu hồi',
-    stageAccessCut: 'Ghi nhận cắt truy cập',
-    downloadEvidence: 'Tải xuống',
-    taskRef: 'Tác vụ cấp quyền · {{id}}',
-    correlationId: 'Mã phiên xử lý',
-    actorKinds: {
-      USER: 'Người dùng',
-      SYSTEM: 'Hệ thống',
-      SERVICE: 'Dịch vụ hệ thống',
-      CLI: 'Vận hành (CLI)'
-    },
-    resourceTypes: {
-      ProvisioningTask: 'Tác vụ cấp quyền',
-      Department: 'Phòng ban',
-      Employee: 'Nhân viên',
-      AppUser: 'Tài khoản',
-      AccessRequest: 'Yêu cầu cấp quyền',
-      RequestTicket: 'Phiếu yêu cầu',
-      OffboardingCase: 'Hồ sơ nghỉ việc',
-      DepartmentTransfer: 'Điều chuyển phòng ban',
-      LongLeave: 'Nghỉ dài hạn',
-      OperatingParameter: 'Tham số vận hành',
-      Policy: 'Chính sách',
-      Workspace: 'Workspace',
-      Subscription: 'Thuê bao',
-      LicenseLot: 'Lô bản quyền',
-      Device: 'Thiết bị',
-      DeviceReturnTask: 'Tác vụ thu hồi thiết bị',
-      SaasIssue: 'Báo lỗi phần mềm',
-      PurchaseInvoice: 'Hóa đơn mua',
-      BudgetCycle: 'Kỳ ngân sách',
-      BudgetVersion: 'Phiên bản ngân sách',
-      BudgetAdjustment: 'Điều chỉnh ngân sách'
-    }
-  },
   unplacedWork: {
     title: 'Phân công cho nhân sự chưa xếp phòng',
     hint: 'Chỉ định IT Admin đang làm việc xử lý các công việc đang mở của nhân sự chưa thuộc phòng ban nào.',
@@ -422,7 +327,8 @@ export const admin = {
     appointSubmit: 'Lưu chỉ định',
     end: 'Kết thúc chỉ định',
     endTitle: 'Kết thúc chỉ định xử lý',
-    endConfirm: 'Bạn có chắc muốn kết thúc chỉ định này? IT Admin được chỉ định sẽ không còn phụ trách công việc này nữa.',
+    endConfirm:
+      'Bạn có chắc muốn kết thúc chỉ định này? IT Admin được chỉ định sẽ không còn phụ trách công việc này nữa.',
     endSubmit: 'Kết thúc chỉ định',
     stateFilter: 'Trạng thái chỉ định',
     states: {

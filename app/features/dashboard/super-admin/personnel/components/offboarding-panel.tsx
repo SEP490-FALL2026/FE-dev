@@ -22,11 +22,13 @@ import { useDashboardFormat } from '../../../dashboard-ui'
 import { PersonnelForm, value, readSuccessor, successorFields } from '../../shared/components/personnel-form'
 import { PersonnelCard, PersonnelCode, PersonnelList } from '../../shared/components/personnel-list'
 import { handingOver, offboardingStates } from '../enums/offboarding-state'
+import { useLoggedInEmployeeId } from '../../shared/hooks/use-self-personnel'
 
 type Action = { kind: 'change' | 'left' | 'cancel'; id: string }
 export function OffboardingPanel() {
   const { t: translate } = useTranslation('adminPersonnel')
   const { formatDate } = useDashboardFormat()
+  const selfEmployeeId = useLoggedInEmployeeId()
   const [page, setPage] = useState(1)
   const [searchParams, setSearchParams] = useSearchParams()
   const selectedId = searchParams.get('offboardingId')
@@ -107,7 +109,7 @@ export function OffboardingPanel() {
                       <button type='button' className={adminButtonClass} onClick={() => select(item.id)}>
                         {translate('details.view')}
                       </button>
-                      {item.state === handingOver && !item.closed ? (
+                      {item.state === handingOver && !item.closed && item.employee.id !== selfEmployeeId ? (
                         <>
                           <button
                             disabled={item.pastLastDay}

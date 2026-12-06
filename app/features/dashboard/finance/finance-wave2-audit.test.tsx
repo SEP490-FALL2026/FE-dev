@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { AxiosHeaders, type InternalAxiosRequestConfig } from 'axios'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -304,7 +304,20 @@ describe('Finance Wave 2 audit fixes', () => {
           }
         })
       }
-      if (config.url?.includes('/budget-checks/')) {
+      if (config.url?.endsWith('/budget-check')) {
+        return reply(config, {
+          budgetCheck: {
+            outcome: 'BLOCKED',
+            bindingTotal: vnd('15000000'),
+            overBy: null,
+            reserveDraw: vnd('13000000'),
+            reserveDrawCap: vnd('10000000'),
+            blockedReasons: ['RESERVE_DRAW_OVER_CAP'],
+            nextYearBudget: null
+          }
+        })
+      }
+      if (config.url?.endsWith('/budget-check/years')) {
         return reply(config, { items: [], pagination: { page: 1, pageSize: 20, totalItems: 0, totalPages: 0 } })
       }
       if (config.url?.includes('/access-requests/req-1')) {
@@ -316,12 +329,18 @@ describe('Finance Wave 2 audit fixes', () => {
             state: 'COMPLETED',
             routing: 'DIRECT',
             plan: { applicationName: 'Notion', planName: 'Plus' },
+            planSwitch: {
+              fromPlan: { name: 'Notion Basic' },
+              fromMonthlyPrice: null,
+              fromPaidThroughOn: null,
+              outcome: 'REVOKE_AFTER_GRANT'
+            },
             proposal: null,
             department: { id: 'd-1', name: 'Engineering' },
             costCenter: { id: 'cc-1', code: 'CC-ENG', name: 'Engineering' },
             requester: { id: 'e-1', fullName: 'Alice' },
             beneficiary: { id: 'e-1', fullName: 'Alice' },
-            lineCount: 1,
+            lineCount: 3,
             businessReason: 'Team docs',
             termMonths: 12,
             expectedEndDate: null,
@@ -330,8 +349,8 @@ describe('Finance Wave 2 audit fixes', () => {
             renewal: null,
             spend: null,
             budgetYear: 2026,
-            pricing: { currency: 'VND' },
-            cost: { currentYear: { amount: vnd('1000000') }, nextYear: null, termCutAt: null, months: 12 },
+            pricing: { status: 'PRICED', unitPrice: vnd('500000'), billingCycle: 'MONTHLY', kind: 'RECURRING' },
+            cost: { currentYear: { year: 2026, amount: vnd('1500000') }, nextYear: null, termCutAt: null, months: 12 },
             vendorChargeUntilRenewal: {
               until: '2026-12-31',
               amount: vnd('500000'),
@@ -357,8 +376,17 @@ describe('Finance Wave 2 audit fixes', () => {
     disc.unmount()
 
     renderWithQuery(<RequestMonitorDetail id='req-1' onBack={() => undefined} />)
+    const pricing = await screen.findByRole('region', { name: 'Request pricing' })
+    expect(within(pricing).getByText('3')).toBeInTheDocument()
+    expect(within(pricing).getByText('500,000 VND / month')).toBeInTheDocument()
+    expect(within(pricing).getByText('Pre-tax cost for 2026')).toBeInTheDocument()
+    expect(within(pricing).getByText('1,500,000 VND')).toBeInTheDocument()
     expect(await screen.findByText('Vendor charge until renewal')).toBeInTheDocument()
     expect(screen.getByText(/2026-12-31/)).toBeInTheDocument()
     expect(screen.getByText(/5 seats per step/)).toBeInTheDocument()
+    expect(screen.getByText('Notion Basic')).toBeInTheDocument()
+    expect(screen.getByText('Old plan revocation opened')).toBeInTheDocument()
+    expect(await screen.findByText(/13,000,000.*10,000,000/)).toBeInTheDocument()
+    expect(screen.getByText('Reserve draw exceeds the 20% cap.')).toBeInTheDocument()
   })
 })

@@ -1,4 +1,12 @@
 export const itTransfers = {
+  cancellation: {
+    title: 'Open requests from the previous department',
+    hint: 'Close only this transferred employee’s request or line. Explain the decision; an executing grant also requires evidence files for stopping work with the vendor.',
+    closeRequest: 'Close request for transfer',
+    closeLine: 'Close employee line for transfer',
+    reason: 'Reason for closing (required)',
+    confirm: 'Confirm closure'
+  },
   title: 'Department transfers',
   listTitle: 'Transfer list',
   listCount: '{{count}} transfers',
@@ -29,7 +37,8 @@ export const itTransfers = {
   cancelledAt: 'Cancelled on {{at}}',
   viewRevocationTask: 'View revocation task',
   reopenRevocations: 'Reopen failed revocations',
-  reopenRevocationsHint: 'Only the acting IT Admin of the new department can reopen failed or missed transfer revocations.',
+  reopenRevocationsHint:
+    'Only the acting IT Admin of the new department can reopen failed or missed transfer revocations.',
   accessMethods: {
     K1: 'Personal account',
     K2: 'Workspace seat',

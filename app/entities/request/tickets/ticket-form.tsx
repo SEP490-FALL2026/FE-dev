@@ -20,15 +20,19 @@ export function TicketForm({
   onBusyChange,
   onDirty,
   disabled = false,
-  onReview
+  onReview,
+  onOpenRequest,
+  requestTab = 'request-detail'
 }: {
   onCreated: (id: string) => void
   onBusyChange?: (busy: boolean) => void
   onDirty?: () => void
   disabled?: boolean
   onReview?: () => void
+  onOpenRequest?: (id: string) => void
+  requestTab?: 'request-detail' | 'request-approval'
 }) {
-  const { t } = useTranslation('requestFlow')
+  const { t: translate } = useTranslation('requestFlow')
   const client = useQueryClient()
   const nextKey = useRef(1)
   const lock = useRef(false)
@@ -36,6 +40,8 @@ export function TicketForm({
   const [sharedReason, setSharedReason] = useState('')
   const [appliedReason, setAppliedReason] = useState('')
   const [errors, setErrors] = useState<Record<number, string>>({})
+  const [switchPending, setSwitchPending] = useState<Record<number, boolean>>({})
+  const [openRequests, setOpenRequests] = useState<Record<number, string>>({})
   const [uncertain, setUncertain] = useState(false)
   const retrySeconds = useAdminRetryDelay()
   const mutation = useMutation({
@@ -50,7 +56,7 @@ export function TicketForm({
         await client
           .fetchQuery({ ...getMeAccessRequestListQueryOptions({ page: 1, pageSize: 100 }), retry: false, staleTime: 0 })
           .catch(() => undefined)
-        toast.error(t('ticket.unknown'), { id: 'request-ticket-create' })
+        toast.error(translate('ticket.unknown'), { id: 'request-ticket-create' })
         return
       }
       const ticket = response.data.ticket
@@ -60,7 +66,7 @@ export function TicketForm({
         ticket.items.map((item) => item.requestId),
         ticket.department.id
       )
-      toast.success(t('ticket.created'), { id: 'request-ticket-create' })
+      toast.success(translate('ticket.created'), { id: 'request-ticket-create' })
       onCreated(response.data.ticket.id)
     },
     onError: async (error) => {
@@ -70,21 +76,27 @@ export function TicketForm({
         await client
           .fetchQuery({ ...getMeAccessRequestListQueryOptions({ page: 1, pageSize: 100 }), retry: false, staleTime: 0 })
           .catch(() => undefined)
-        toast.error(t('ticket.unknown'), { id: 'request-ticket-create' })
+        toast.error(translate('ticket.unknown'), { id: 'request-ticket-create' })
         return
       }
       const envelope = axios.isAxiosError(error) ? error.response?.data?.error : undefined
       const itemErrors: unknown = envelope?.details?.items
       const fieldErrors: Record<number, string> = {}
+      const pendingRequests: Record<number, string> = {}
       if (Array.isArray(itemErrors))
         for (const item of itemErrors) {
           if (typeof item?.position !== 'number' || typeof item?.reason !== 'string') continue
           const row = rows[item.position - 1]
-          if (row) fieldErrors[row.key] = t(`ticket.refused.${item.reason}`, { defaultValue: t('ticket.error') })
+          if (row)
+            fieldErrors[row.key] = translate(`ticket.refused.${item.reason}`, {
+              defaultValue: translate('ticket.error')
+            })
+          if (row && typeof item.openRequestId === 'string') pendingRequests[row.key] = item.openRequestId
         }
       setErrors(fieldErrors)
+      setOpenRequests(pendingRequests)
       const key = requestContractErrorKey(error)
-      toast.error(key ? t(key) : t('ticket.error'), { id: 'request-ticket-create' })
+      toast.error(key ? translate(key) : translate('ticket.error'), { id: 'request-ticket-create' })
     },
     onSettled: () => {
       lock.current = false
@@ -95,6 +107,7 @@ export function TicketForm({
   const changeRows = (next: typeof rows) => {
     setRows(next)
     setErrors({})
+    setOpenRequests({})
     onDirty?.()
   }
   return (
@@ -103,19 +116,24 @@ export function TicketForm({
         <div className='min-w-0 space-y-2'>
           <h2 className='flex items-center gap-2 text-lg font-semibold'>
             <FilePlus2 aria-hidden strokeWidth={1.5} className='size-5 text-primary-ink' />
-            {t('ticket.create')}
+            {translate('ticket.create')}
           </h2>
-          <p className='max-w-prose text-sm leading-relaxed text-muted-foreground'>{t('ticket.description')}</p>
+          <p className='max-w-prose text-sm leading-relaxed text-muted-foreground'>{translate('ticket.description')}</p>
         </div>
         <span className='text-right font-mono text-sm tabular-nums text-muted-foreground'>
-          {t('ticket.count', { count: rows.length })}
+          {translate('ticket.count', { count: rows.length })}
         </span>
       </header>
       <form
         className='space-y-5'
         onSubmit={(event) => {
           event.preventDefault()
-          if (lock.current || blocked || rows.some(({ value }) => !value.planId || !value.businessReason.trim())) return
+          if (
+            lock.current ||
+            blocked ||
+            rows.some(({ key, value }) => switchPending[key] || !value.planId || !value.businessReason.trim())
+          )
+            return
           lock.current = true
           onBusyChange?.(true)
           setErrors({})
@@ -124,14 +142,14 @@ export function TicketForm({
       >
         <div className='space-y-3 border-b border-border/60 pb-5'>
           <label className='grid gap-2 text-sm font-medium'>
-            {t('ticket.sharedReason')}
+            {translate('ticket.sharedReason')}
             <textarea
               value={sharedReason}
               maxLength={1000}
               rows={2}
               disabled={blocked}
               className={ticketInputClass}
-              placeholder={t('ticket.sharedReasonPlaceholder')}
+              placeholder={translate('ticket.sharedReasonPlaceholder')}
               onChange={(event) => {
                 setSharedReason(event.target.value)
                 onDirty?.()
@@ -148,9 +166,9 @@ export function TicketForm({
                 changeRows(rows.map((item) => ({ ...item, value: { ...item.value, businessReason: sharedReason } })))
               }}
             >
-              {t('ticket.copyReason')}
+              {translate('ticket.copyReason')}
             </button>
-            <p className='text-xs text-muted-foreground'>{t('ticket.sharedReasonHint')}</p>
+            <p className='text-xs text-muted-foreground'>{translate('ticket.sharedReasonHint')}</p>
           </div>
         </div>
         <div>
@@ -161,6 +179,10 @@ export function TicketForm({
               value={row.value}
               disabled={blocked}
               error={errors[row.key]}
+              pendingRequestId={openRequests[row.key]}
+              requestTab={requestTab}
+              onOpenRequest={onOpenRequest}
+              onSwitchPendingChange={(pending) => setSwitchPending((previous) => ({ ...previous, [row.key]: pending }))}
               onChange={(value) => changeRows(rows.map((item) => (item.key === row.key ? { ...item, value } : item)))}
               onRemove={rows.length > 1 ? () => changeRows(rows.filter((item) => item.key !== row.key)) : undefined}
             />
@@ -179,31 +201,34 @@ export function TicketForm({
             }
           >
             <Plus aria-hidden strokeWidth={1.5} className='size-4' />
-            {t('ticket.add')}
+            {translate('ticket.add')}
           </button>
           <button
             type='submit'
             className={ticketPrimaryClass}
-            disabled={blocked || rows.some(({ value }) => !value.planId || !value.businessReason.trim())}
+            disabled={
+              blocked ||
+              rows.some(({ key, value }) => switchPending[key] || !value.planId || !value.businessReason.trim())
+            }
           >
-            {t(mutation.isPending ? 'ticket.sending' : 'ticket.submit')}
+            {translate(mutation.isPending ? 'ticket.sending' : 'ticket.submit')}
             {retrySeconds > 0 && <span className='font-mono tabular-nums'>{retrySeconds}</span>}
           </button>
         </div>
         {Object.keys(errors).length > 0 && (
           <p role='alert' className='text-sm text-danger-ink'>
-            {t('ticket.allOrNothing')}
+            {translate('ticket.allOrNothing')}
           </p>
         )}
         {uncertain && (
           <div role='status' className='space-y-2 text-sm'>
-            <p>{t('ticket.unknown')}</p>
+            <p>{translate('ticket.unknown')}</p>
             <button
               type='button'
               className={ticketButtonClass}
               onClick={() => (onReview ? onReview() : window.location.reload())}
             >
-              {t('ticket.reload')}
+              {translate('ticket.reload')}
             </button>
           </div>
         )}

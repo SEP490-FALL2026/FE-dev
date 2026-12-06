@@ -308,7 +308,14 @@ describe('Manager Personal Profile & Employee Detail Integration', () => {
     renderWithClient(<ManagerLiveEmployeeDetail id={testEmpId} departmentId={testDeptId} onBack={onBack} />)
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Nguyen Van A' })).toBeInTheDocument()
-    expect(screen.getByText(/Work email active|Đã kích hoạt/i)).toBeInTheDocument()
+    expect(screen.getByText('Work email available')).toBeInTheDocument()
+    const employmentType = screen.getByText('Employment type').closest('div')
+    expect(employmentType).toHaveTextContent('Not available')
+    expect(employmentType).not.toHaveTextContent('Active')
+    expect(screen.getByText('Department member since')).toBeInTheDocument()
+    expect(screen.queryByText('Hire date')).not.toBeInTheDocument()
+    expect(screen.getByText('System account').closest('div')).toHaveTextContent('Not available')
+    expect(screen.getByRole('heading', { name: 'Current department assignment' })).toBeInTheDocument()
     expect((await screen.findAllByText('JetBrains IntelliJ')).length).toBeGreaterThan(0)
     expect(screen.getAllByText('Ultimate Annual').length).toBeGreaterThan(0)
 

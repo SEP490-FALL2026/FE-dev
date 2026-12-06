@@ -10,5 +10,6 @@ export type PolicyDocumentGetFormat = (typeof PolicyDocumentGetFormat)[keyof typ
 
 export const PolicyDocumentGetFormat = {
   markdown: 'markdown',
-  html: 'html'
+  html: 'html',
+  pdf: 'pdf'
 } as const

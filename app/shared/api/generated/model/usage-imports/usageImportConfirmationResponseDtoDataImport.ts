@@ -14,6 +14,8 @@ import type { UsageImportConfirmationResponseDtoDataImportSummary } from './usag
 export type UsageImportConfirmationResponseDtoDataImport = {
   id: string
   sourceId: string
+  /** @nullable */
+  rosterImportId: string | null
   format: UsageImportConfirmationResponseDtoDataImportFormat
   status: UsageImportConfirmationResponseDtoDataImportStatus
   /**

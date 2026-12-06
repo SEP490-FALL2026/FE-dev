@@ -1,3 +1,4 @@
+import { ItEvidenceFiles } from '../../shared/components/it-evidence-files'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSaasIssueGet, getSaasIssueGetQueryKey } from '~/shared/api/generated/operations/saas-issues/saas-issue-get'
@@ -83,6 +84,7 @@ export function IssueDetail({ id, onClose }: { id: string; onClose: () => void }
                 )}
               </div>
             </section>
+            <ItEvidenceFiles ownerKind='SAAS_ISSUE' ownerId={id} />
             <section className='space-y-4 rounded-lg border border-border bg-surface p-5'>
               <h2 className='font-semibold'>{translate('history')}</h2>
               <ItQueryState query={entries}>

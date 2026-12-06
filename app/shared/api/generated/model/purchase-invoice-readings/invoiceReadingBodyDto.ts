@@ -11,4 +11,6 @@ export interface InvoiceReadingBodyDto {
   documentId: string
   kind: InvoiceReadingBodyDtoKind
   subscriptionId?: string
+  requestId?: string
+  licenseLotId?: string
 }

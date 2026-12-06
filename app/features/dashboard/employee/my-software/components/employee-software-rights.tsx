@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 import { Boxes, Layers } from 'lucide-react'
-import { useMeSoftwareRightList } from '~/shared/api/generated/operations/me/me-software-right-list'
+import { useEmployeeRightsPage } from '../hooks/use-employee-rights-page'
 import { useDashboardFormat } from '../../../dashboard-ui'
 import { EmployeeDataTable } from '../../shared/components/employee-data-table'
 import {
   EmployeeField,
+  EmployeeButton,
   EmployeePagination,
   EmployeeQueryState,
   EmployeeSection
@@ -42,7 +43,8 @@ export function EmployeeSoftwareRights({
   const view =
     Object.values(SOFTWARE_RIGHT_VIEW).find((option) => option === params.get('rightsView')) ??
     SOFTWARE_RIGHT_VIEW.current
-  const query = useMeSoftwareRightList({ view, page: paging.page, pageSize: paging.pageSize })
+  const planId = params.get('planId')
+  const query = useEmployeeRightsPage({ view, page: paging.page, pageSize: paging.pageSize }, planId)
   const softwarePage = !query.isError ? query.data?.data : null
   const items = softwarePage?.items ?? []
   return (
@@ -58,6 +60,20 @@ export function EmployeeSoftwareRights({
       }
     >
       <EmployeeToolbar label={translate('ui.lists.filters')}>
+        {planId && (
+          <EmployeeButton
+            onClick={() =>
+              setParams((previous) => {
+                const next = new URLSearchParams(previous)
+                next.delete('planId')
+                next.delete('softwarePage')
+                return next
+              })
+            }
+          >
+            {translate('showAllRights')}
+          </EmployeeButton>
+        )}
         <div className='flex flex-wrap items-start justify-between gap-x-6 gap-y-2'>
           <div className='w-full sm:max-w-sm'>
             <EmployeeField label={translate('softwareRights.view')}>

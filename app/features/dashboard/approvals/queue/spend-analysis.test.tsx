@@ -106,7 +106,11 @@ it('calls decisionAnalysisList with level filter, shows truncated banner, and re
 
   // Filter by level
   fireEvent.click(within(dialog).getByRole('combobox', { name: 'Filter by level' }))
-  fireEvent.click(screen.getByRole('option', { name: 'Ask more' }))
+  const options = within(dialog).getByRole('listbox')
+  expect(options).not.toHaveClass('fixed')
+  expect(options.style.left).toBe('')
+  expect(options.style.top).toBe('')
+  fireEvent.click(within(options).getByRole('option', { name: 'Ask more' }))
   await waitFor(() => expect(listCalls).toHaveBeenCalledWith({ page: 1, pageSize: 20, level: 'ASK_MORE' }))
 
   expect(reads).not.toHaveBeenCalled()

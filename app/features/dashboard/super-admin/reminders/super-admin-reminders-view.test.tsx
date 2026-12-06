@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it } from 'vitest'
@@ -39,6 +39,75 @@ afterEach(() => server.resetHandlers())
 afterAll(() => server.close())
 beforeEach(async () => {
   await setAppLanguage('en', false)
+})
+
+it('shows one parameter group at a time and switches groups with tabs', async () => {
+  server.use(
+    http.get('*/api/v1/operating-parameters', () =>
+      HttpResponse.json({
+        success: true,
+        data: {
+          items: [
+            { ...parameters[0], group: 'APPROVAL', groupLabel: 'Approval' },
+            { ...parameters[2], group: 'USAGE', groupLabel: 'Usage' }
+          ]
+        }
+      })
+    )
+  )
+  mountParameters()
+  const tabs = await screen.findAllByRole('tab')
+  expect(tabs).toHaveLength(2)
+  expect(screen.getByRole('heading', { name: 'Approval processing deadline' })).toBeVisible()
+  expect(screen.queryByRole('heading', { name: 'Daily activity threshold' })).not.toBeInTheDocument()
+  fireEvent.click(tabs[1])
+  expect(tabs[1]).toHaveAttribute('aria-selected', 'true')
+  expect(screen.queryByRole('heading', { name: 'Approval processing deadline' })).not.toBeInTheDocument()
+})
+
+it('opens the required reason form with the AI switch set to the requested value', async () => {
+  let received: unknown
+  let current = 'OFF'
+  server.use(
+    http.get('*/api/v1/operating-parameters', () =>
+      HttpResponse.json({
+        success: true,
+        data: {
+          items: [
+            {
+              ...parameters[0],
+              key: 'AI_ENABLED',
+              value: current,
+              default: 'OFF',
+              group: 'AI',
+              constraints: { kind: 'enum', options: ['OFF', 'ON'] }
+            }
+          ]
+        }
+      })
+    ),
+    http.put('*/api/v1/operating-parameters/AI_ENABLED', async ({ request }) => {
+      received = await request.json()
+      current = 'ON'
+      return HttpResponse.json({ success: true, data: {} })
+    })
+  )
+  mountParameters()
+  const toggle = await screen.findByRole('switch')
+  expect(toggle).toHaveAttribute('aria-checked', 'false')
+  fireEvent.click(toggle)
+  const dialog = screen.getByRole('dialog')
+  expect(within(dialog).getByRole('switch')).toHaveAttribute('aria-checked', 'true')
+  expect(within(dialog).getByRole('button', { name: 'Save' })).toBeDisabled()
+  fireEvent.change(within(dialog).getByLabelText('Reason for the change'), { target: { value: 'Enable AI' } })
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+  await waitFor(() => expect(received).toEqual({ value: 'ON', reason: 'Enable AI' }))
+  await waitFor(() => expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'true'))
+  fireEvent.click(screen.getByRole('switch'))
+  const offDialog = screen.getByRole('dialog')
+  expect(within(offDialog).getByRole('switch')).toHaveAttribute('aria-checked', 'false')
+  fireEvent.click(within(offDialog).getByRole('button', { name: 'Cancel' }))
+  expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'true')
 })
 
 it('sends numeric values, preserves failed drafts and prevents duplicate saves', async () => {
@@ -298,17 +367,79 @@ it('labels the AI provider modes and sends the selected contract code', async ()
   await waitFor(() => expect(received).toEqual({ value: 'MODEL', reason: 'Approved provider configuration' }))
 })
 
-it('keeps Finance budget parameters read only for Super Admin', async () => {
+it.each(['K2_INVOICE_VARIANCE_THRESHOLD_PERCENT', 'FX_CARD_FEE_BP'])(
+  'keeps Finance parameter %s read only for Super Admin',
+  async (key) => {
+    server.use(
+      http.get('*/api/v1/operating-parameters', () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            items: [{ ...parameters[0], key }]
+          }
+        })
+      )
+    )
+    mountParameters()
+    expect(await screen.findByRole('button', { name: 'Edit' })).toBeDisabled()
+  }
+)
+
+it('localizes the card fee basis-point unit in English', async () => {
   server.use(
     http.get('*/api/v1/operating-parameters', () =>
       HttpResponse.json({
         success: true,
-        data: {
-          items: [{ ...parameters[0], key: 'BUDGET_FREEZE_MONTH' }]
-        }
+        data: { items: [{ ...parameters[0], key: 'FX_CARD_FEE_BP', unit: 'basis points', unitLabel: 'điểm cơ bản' }] }
       })
     )
   )
   mountParameters()
-  expect(await screen.findByRole('button', { name: 'Edit' })).toBeDisabled()
+  expect(await screen.findByText('Basis points')).toBeInTheDocument()
 })
+
+it.each(['en', 'vi'] as const)(
+  'presents the newest operational deadlines in %s without leaking BE fallback text',
+  async (language) => {
+    await setAppLanguage(language, false)
+    server.use(
+      http.get('*/api/v1/operating-parameters', () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            items: [
+              {
+                ...parameters[0],
+                key: 'REVOCATION_DUE_WORKING_DAYS',
+                label: 'Hạn thu hồi thường (ghost seat)',
+                description: 'RAW CONTRACT DESCRIPTION',
+                group: 'PROVISIONING',
+                groupLabel: 'Cấp và thu hồi quyền'
+              },
+              {
+                ...parameters[0],
+                key: 'GRANT_SLA_WORKING_DAYS',
+                label: 'Hạn cấp quyền sau khi phê duyệt',
+                description: 'RAW CONTRACT DESCRIPTION'
+              },
+              {
+                ...parameters[0],
+                key: 'PURCHASE_INVOICE_CONFIRM_WORKING_DAYS',
+                label: 'Hạn Finance ký hóa đơn mua hàng',
+                description: 'RAW CONTRACT DESCRIPTION'
+              }
+            ]
+          }
+        })
+      )
+    )
+    mountParameters()
+    const heading = await screen.findByRole('heading', {
+      name: language === 'en' ? 'Unused access revocation deadline' : 'Hạn thu hồi thường (ghost seat)'
+    })
+    expect(
+      within(heading.closest('article')!).getByRole('button', { name: language === 'en' ? 'Edit' : 'Sửa' })
+    ).toBeEnabled()
+    expect(screen.queryAllByText('RAW CONTRACT DESCRIPTION')).toHaveLength(0)
+  }
+)

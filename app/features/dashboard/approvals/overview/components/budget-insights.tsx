@@ -13,10 +13,10 @@ import { AmountBarChart, AmountTable } from './amount-bar-chart'
 import { InsightCard } from './insight-card'
 import { StatusDonut, type DonutTone } from './status-donut'
 
-/** One distinct hue per state, so the four parts of the donut never share a colour. */
 const VERSION_TONE: Record<(typeof VERSION_STATE_ORDER)[number], DonutTone> = {
   SENT: 'info',
   CHANGES_REQUESTED: 'warning',
+  APPROVED_AWAITING_ISSUE: 'neutral',
   APPROVED: 'success',
   REJECTED: 'danger'
 }

@@ -28,7 +28,7 @@ export type PackageResponseDtoData = {
   annualCeiling: PackageResponseDtoDataAnnualCeiling
   /** @nullable */
   sharedPoolReserve: PackageResponseDtoDataSharedPoolReserve
-  /** The annual ceiling less the shared-pool reserve: what the versions may add up to. */
+  /** The annual ceiling less the effective shared-pool reserve: what the versions may add up to. */
   available: PackageResponseDtoDataAvailable
   proposalsTotal: PackageResponseDtoDataProposalsTotal
   /** The proposals add up to more than `available` (the annual ceiling less the shared-pool reserve). */

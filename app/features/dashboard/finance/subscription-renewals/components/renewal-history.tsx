@@ -22,6 +22,7 @@ export function FinanceRenewalHistory({ subscriptionId }: { subscriptionId?: str
       ) : (
         <FinanceQueryState query={query}>
           <FinanceTable
+            layout={subscriptionId ? 'wide-table' : undefined}
             items={query.data?.data?.items ?? []}
             rowKey={(item) => item.id}
             onOpen={(item) => setSelected(item.id)}

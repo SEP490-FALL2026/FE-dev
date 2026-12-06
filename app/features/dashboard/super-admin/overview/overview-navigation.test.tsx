@@ -70,6 +70,11 @@ beforeEach(async () => {
   server.use(http.get('*/api/v1/dashboards/super-admin', () => HttpResponse.json({ success: true, data: null })))
 })
 
+it('does not recognize the removed audit tab', () => {
+  expect(isValidSuperAdminTab('audit')).toBe(false)
+  expect(isValidSuperAdminTab('operations')).toBe(true)
+})
+
 it('resolves a warning department code through the API and opens its actual detail', async () => {
   let requestedSearch: string | null = null
   server.use(

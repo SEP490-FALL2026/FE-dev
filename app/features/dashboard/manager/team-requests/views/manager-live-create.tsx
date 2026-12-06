@@ -1,5 +1,6 @@
 ﻿import { useCallback, useRef, useState } from 'react'
 import { FilePlus2 } from 'lucide-react'
+import { MobileFormActions } from '~/shared/ui/mobile-form-actions'
 import { useTranslation } from 'react-i18next'
 import type { GroupBodyDto } from '~/shared/api/generated/model/group-requests/groupBodyDto'
 import { termMonthsPayload } from '~/entities/request/term-months'
@@ -74,7 +75,7 @@ export function ManagerLiveCreate({ onOpen }: { onOpen: (id: string) => void }) 
               setPending(bodies)
             }}
           >
-            <fieldset disabled={locked} className='min-w-0 space-y-6'>
+            <fieldset disabled={locked} className='min-w-0 space-y-5'>
               <div className='space-y-4'>
                 {rows.map((row, index) => (
                   <ManagerGroupSoftwareItem
@@ -94,7 +95,7 @@ export function ManagerLiveCreate({ onOpen }: { onOpen: (id: string) => void }) 
                   </p>
                 )}
               </div>
-              <div className='space-y-4 border-t border-border/50 pt-5'>
+              <div className='space-y-3 border-t border-border/50 pt-4'>
                 <h3 className='section-accent text-sm font-semibold'>{translate('ui.create.peopleStep')}</h3>
                 <ManagerPeoplePicker
                   value={people}
@@ -105,7 +106,7 @@ export function ManagerLiveCreate({ onOpen }: { onOpen: (id: string) => void }) 
                   invalid={action.fields.some((field) => field.startsWith('lines.'))}
                 />
               </div>
-              <div className='space-y-4 border-t border-border/50 pt-5'>
+              <div className='space-y-3 border-t border-border/50 pt-4'>
                 <h3 className='section-accent text-sm font-semibold'>{translate('ui.create.reasonStep')}</h3>
                 <ManagerField label={translate('reason')}>
                   <textarea
@@ -120,11 +121,11 @@ export function ManagerLiveCreate({ onOpen }: { onOpen: (id: string) => void }) 
               </div>
             </fieldset>
             <ManagerActionState action={action} />
-            <div className='flex justify-end border-t border-border/60 pt-4'>
+            <MobileFormActions>
               <ManagerButton primary type='submit' disabled={locked || !ready} busy={action.isPending}>
                 {action.retrySeconds ? translate('retryAfter', { seconds: action.retrySeconds }) : translate('submit')}
               </ManagerButton>
-            </div>
+            </MobileFormActions>
           </form>
         </ManagerFormErrors>
       </ManagerSection>

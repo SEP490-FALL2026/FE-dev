@@ -1,7 +1,7 @@
 export const itRenewals = {
   minimumHolder_one: 'Line holding {{count}} seat for the workspace minimum',
   minimumHolder_other: 'Line holding {{count}} seats for the workspace minimum',
-  minimumEvidenceHint: 'Record the evidence for the vendor minimum seat requirement.',
+  minimumEvidenceHint: 'Attach proof files for the vendor minimum seat requirement. The note is optional.',
   monthlyUnitPrice: 'Monthly unit price (VND)',
   linePriceOptional: 'Leave blank to retain the current line price.',
   mine: 'Assigned to me',
@@ -49,7 +49,7 @@ export const itRenewals = {
   unknown: 'Not recorded',
   choice: 'Adjustment choice',
   quantity: 'Seats after reduction',
-  note: 'Adjustment note',
+  note: 'Adjustment note (optional)',
   opinion: 'Business owner opinion',
   quantityPlaceholder: 'e.g. 6',
   notePlaceholder: 'Why renew, reduce or cancel this subscription?',
@@ -58,7 +58,7 @@ export const itRenewals = {
   releaseSeats: 'Seats to revoke',
   releaseSelection: 'Select exactly {{count}} excess seats. Selected: {{selected}}.',
   outcome: 'Vendor outcome',
-  outcomeNote: 'Outcome evidence',
+  outcomeNote: 'Outcome note (optional)',
   outcomeNotePlaceholder: 'Record the vendor confirmation or remaining follow-up',
   outcomeHint:
     'Record the actual vendor result. A confirmed new period carries eligible seats forward; it does not create a budget commitment.',

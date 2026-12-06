@@ -24,6 +24,22 @@ export function policyErrorCode(error: unknown): string | undefined {
     : undefined
 }
 
+/** Download errors use the requested binary response type even when BE sends a JSON envelope. */
+export async function readPolicyDocumentError(error: unknown): Promise<void> {
+  if (!axios.isAxiosError(error) || !error.response) return
+  const body: unknown = error.response.data
+  if (!(body instanceof Blob) || body.size > 64 * 1024) return
+  const text = await new Promise<string | undefined>((resolve) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : undefined)
+    // An unreadable body keeps the original error and uses the translated fallback.
+    reader.onerror = () => resolve(undefined)
+    reader.onabort = () => resolve(undefined)
+    reader.readAsText(body)
+  })
+  if (text !== undefined) error.response.data = text
+}
+
 /** i18n key (namespace `policy`) for a checklist error of a decision route, if it is one. */
 export function policyErrorKey(error: unknown) {
   const code = policyErrorCode(error)

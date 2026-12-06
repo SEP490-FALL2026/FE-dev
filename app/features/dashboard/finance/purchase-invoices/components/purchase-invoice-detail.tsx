@@ -1,14 +1,14 @@
-import { AlertTriangle, FileText } from 'lucide-react'
+import { AlertTriangle, ArrowRight, FileText } from 'lucide-react'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   getPurchaseInvoiceGetQueryKey,
   getPurchaseInvoiceListQueryKey,
-  usePurchaseInvoiceConfirm,
+  getPurchaseInvoiceMissingPeriodListQueryKey,
   usePurchaseInvoiceGet,
   usePurchaseInvoiceReturn
 } from '~/shared/api/generated/operations/purchase-invoices'
-import { getPurchaseInvoiceReconciliationGetQueryKey } from '~/shared/api/generated/operations/purchase-invoices/purchase-invoice-reconciliation-get'
+import { getInvoiceTaskListQueryKey } from '~/shared/api/generated/operations/invoice-tasks'
 import { useCostCenterList } from '~/shared/api/generated/operations/cost-centers'
 import { AdminFormDialog } from '~/shared/ui/form-dialog'
 import {
@@ -24,10 +24,10 @@ import {
   financeInputClass
 } from '../../shared/components/finance-ui'
 import { formatMoney } from '../../shared/finance-money'
-import { invoiceLabelText, invoiceSpend } from '../invoice-label'
+import { formatInvoiceDate, invoiceLabelText, invoiceSpend } from '../invoice-label'
 import { useDocumentLink } from '../hooks/use-document-link'
 import { usePurchasesFeedback } from '../hooks/use-purchases-feedback'
-import { PurchaseInvoiceReconciliation } from './purchase-invoice-reconciliation'
+import { PurchaseInvoiceSignDialog } from './purchase-invoice-sign-dialog'
 
 interface Props {
   id: string
@@ -41,6 +41,11 @@ export function PurchaseInvoiceDetail({ id, onBack, onOpenInvoice, onOpenRequest
   const { t: translate, i18n } = useTranslation('financePurchases')
   const query = usePurchaseInvoiceGet(id)
   const invoice = query.data?.data
+  const requestId = invoice?.requestId
+  const subscriptionId = invoice?.subscriptionId
+  const openRequest = requestId && onOpenRequest ? () => onOpenRequest(requestId) : undefined
+  const openSubscription = subscriptionId && onOpenSubscription ? () => onOpenSubscription(subscriptionId) : undefined
+  const openLinkedRecord = openRequest ?? openSubscription
   const [returning, setReturning] = useState(false)
   const [signing, setSigning] = useState(false)
   const link = useDocumentLink()
@@ -118,9 +123,6 @@ export function PurchaseInvoiceDetail({ id, onBack, onOpenInvoice, onOpenRequest
                   {invoice.resubmittedAsId ? translate('invoice.resubmitted') : translate('invoice.notResubmitted')}
                 </p>
               )}
-              {(invoice.state === 'SUBMITTED' || invoice.state === 'CONFIRMED') && (
-                <PurchaseInvoiceReconciliation key={id} id={id} />
-              )}
               <FinanceSection title={translate('ui.amounts')}>
                 <FinanceStatGrid columns={4}>
                   <FinanceStat
@@ -147,10 +149,52 @@ export function PurchaseInvoiceDetail({ id, onBack, onOpenInvoice, onOpenRequest
                   />
                   <Row label={translate('invoice.servicePeriodMonth')} value={invoice.servicePeriodMonth} />
                   <Row label={translate('invoice.issuedOn')} value={invoice.issuedOn} />
+                  {invoice.confirmDueOn && (
+                    <Row
+                      label={translate('invoice.confirmDueOn')}
+                      value={
+                        <span className={invoice.confirmOverdue ? 'text-danger' : undefined}>
+                          {formatInvoiceDate(invoice.confirmDueOn, i18n.language)}
+                          {invoice.confirmOverdue && ` · ${translate('invoice.confirmOverdue')}`}
+                        </span>
+                      }
+                    />
+                  )}
+                  {invoice.exchange && (
+                    <>
+                      <Row
+                        label={translate('invoice.exchangeRate')}
+                        value={`${invoice.exchange.rate} VND / ${invoice.exchange.currency}`}
+                      />
+                      <Row
+                        label={translate('invoice.exchangeRateDate')}
+                        value={formatInvoiceDate(invoice.exchange.rateDate, i18n.language)}
+                      />
+                      <Row
+                        label={translate('invoice.exchangeSource')}
+                        value={translate(`invoice.exchangeSources.${invoice.exchange.source}`)}
+                      />
+                      <Row
+                        label={translate('invoice.exchangeOriginal')}
+                        value={money({
+                          amount: invoice.exchange.netOriginal.amount,
+                          currency: invoice.exchange.currency
+                        })}
+                      />
+                      <Row
+                        label={translate('invoice.exchangeCardFee')}
+                        value={new Intl.NumberFormat(i18n.language, {
+                          style: 'percent',
+                          maximumFractionDigits: 2
+                        }).format(invoice.exchange.cardFeeBp / 10_000)}
+                      />
+                    </>
+                  )}
                   <Row
                     label={translate('invoice.quantity')}
-                    value={`${invoice.quantity} × ${money(invoice.unitPriceOriginal)}`}
+                    value={new Intl.NumberFormat(i18n.language).format(invoice.quantity)}
                   />
+                  <Row label={translate('invoice.unitPriceOriginal')} value={money(invoice.unitPriceOriginal)} />
                   <Row
                     label={translate('invoice.paymentSource')}
                     value={translate(`invoice.sources.${invoice.paymentSource}`)}
@@ -158,39 +202,18 @@ export function PurchaseInvoiceDetail({ id, onBack, onOpenInvoice, onOpenRequest
                   <Row
                     label={translate('invoice.linkedTo')}
                     value={
-                      invoice.requestId && onOpenRequest ? (
-                        <FinanceButton variant='ghost' onClick={() => onOpenRequest(invoice.requestId as string)}>
-                          {translate('invoice.openRequest')}
-                        </FinanceButton>
-                      ) : invoice.subscriptionId && onOpenSubscription ? (
-                        <FinanceButton
-                          variant='ghost'
-                          onClick={() => onOpenSubscription(invoice.subscriptionId as string)}
-                        >
-                          {translate('invoice.openSubscription')}
+                      openLinkedRecord ? (
+                        <FinanceButton variant='secondary' onClick={openLinkedRecord}>
+                          <span className='font-semibold text-primary-ink'>
+                            {translate(openRequest ? 'invoice.openRequest' : 'invoice.openSubscription')}
+                          </span>
+                          <ArrowRight aria-hidden className='size-4 shrink-0 text-primary-ink' strokeWidth={1.5} />
                         </FinanceButton>
                       ) : (
                         translate(`invoice.linkKinds.${invoice.linkKind}`)
                       )
                     }
                   />
-                  {invoice.subscriptionId && (
-                    <Row
-                      label={translate('invoice.subscriptionId')}
-                      value={
-                        onOpenSubscription ? (
-                          <FinanceButton
-                            variant='ghost'
-                            onClick={() => onOpenSubscription(invoice.subscriptionId as string)}
-                          >
-                            <span className='font-mono text-xs'>{invoice.subscriptionId}</span>
-                          </FinanceButton>
-                        ) : (
-                          <span className='font-mono text-xs'>{invoice.subscriptionId}</span>
-                        )
-                      }
-                    />
-                  )}
                   {invoice.seatPurchaseId && (
                     <Row
                       label={translate('invoice.seatPurchaseId')}
@@ -270,7 +293,8 @@ export function PurchaseInvoiceDetail({ id, onBack, onOpenInvoice, onOpenRequest
           )}
         </FinanceQueryState>
         {signing && invoice && (
-          <SignDialog
+          <PurchaseInvoiceSignDialog
+            key={id}
             id={id}
             number={invoice.vendorInvoiceNumber}
             spend={money(invoiceSpend(invoice.netAmount, invoice.nonDeductibleTax))}
@@ -296,59 +320,18 @@ function Row({ label, value }: { label: string; value: ReactNode }) {
   )
 }
 
-/** Signing books the spend and cannot be undone, so it asks first and says what will be written. */
-function SignDialog({
-  id,
-  number,
-  spend,
-  month,
-  exception,
-  onClose
-}: {
-  id: string
-  number: string
-  spend: string
-  month: string
-  exception: boolean
-  onClose: () => void
-}) {
+function ReturnDialog({ id, number, onClose }: { id: string; number: string; onClose: () => void }) {
   const { t: translate } = useTranslation('financePurchases')
+  const [reason, setReason] = useState('')
   const feedback = usePurchasesFeedback(
     [
       getPurchaseInvoiceGetQueryKey(id),
       getPurchaseInvoiceListQueryKey(),
-      getPurchaseInvoiceReconciliationGetQueryKey(id)
+      getPurchaseInvoiceMissingPeriodListQueryKey(),
+      getInvoiceTaskListQueryKey()
     ],
     onClose
   )
-  const confirm = usePurchaseInvoiceConfirm({ mutation: feedback })
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    if (confirm.isPending) return
-    confirm.mutate({ id })
-  }
-  return (
-    <AdminFormDialog
-      title={translate('invoice.signTitle', { number })}
-      pending={confirm.isPending}
-      submitLabel={translate('invoice.signSubmit')}
-      onClose={onClose}
-      onSubmit={submit}
-    >
-      <p className='text-sm'>{translate('invoice.signBody', { spend, month })}</p>
-      {exception && (
-        <p role='status' className='text-sm text-warning-ink'>
-          {translate('invoice.exceptionWarning')}
-        </p>
-      )}
-    </AdminFormDialog>
-  )
-}
-
-function ReturnDialog({ id, number, onClose }: { id: string; number: string; onClose: () => void }) {
-  const { t: translate } = useTranslation('financePurchases')
-  const [reason, setReason] = useState('')
-  const feedback = usePurchasesFeedback([getPurchaseInvoiceGetQueryKey(id), getPurchaseInvoiceListQueryKey()], onClose)
   const returned = usePurchaseInvoiceReturn({ mutation: feedback })
   const valid = Boolean(reason.trim())
   const submit = (event: FormEvent<HTMLFormElement>) => {

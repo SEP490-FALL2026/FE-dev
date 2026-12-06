@@ -8,32 +8,61 @@ import { ItPagination } from '../../shared/components/it-pagination'
 import { itPrimaryClass } from '../../shared/components/it-form'
 import { WorkspaceDetail } from '../components/workspace-detail'
 import { WorkspaceEditor } from '../components/workspace-editor'
+import { WorkspaceSubscriptions } from '../components/workspace-subscriptions'
+import { SubscriptionDetail } from '../components/subscription-detail'
 
 export function ItWorkspacesView({
   initialId = '',
   initialFlag,
-  vendorId,
+  subscriptionId = '',
+  onBackFromSubscription,
   onOpen
 }: {
   initialId?: string
   initialFlag?: WorkspaceListFlag
-  vendorId?: string
-  onOpen?: (id: string) => void
+  subscriptionId?: string
+  onBackFromSubscription?: () => void
+  onOpen?: (id: string, subscriptionId?: string) => void
 }) {
   const { t } = useTranslation('itInventory')
-  const [selected, setSelected] = useState(initialId)
+  const [localSelected, setSelected] = useState(initialId)
+  const [localSubscription, setSubscription] = useState(subscriptionId)
+  const selected = onOpen ? initialId : localSelected
+  const selectedSubscription = onOpen ? subscriptionId : localSubscription
   const [page, setPage] = useState(1)
   const [flag, setFlag] = useState<WorkspaceListFlag | undefined>(initialFlag)
   const [creating, setCreating] = useState(false)
   const query = useWorkspaceList(
-    { page, pageSize: 20, ...(flag ? { flag } : {}), ...(vendorId ? { vendorId } : {}) },
-    { query: { enabled: !selected } }
+    { page, pageSize: 20, ...(flag ? { flag } : {}) },
+    { query: { enabled: !selected && !selectedSubscription } }
   )
-  const open = (id: string) => {
+  const open = (id: string, nextSubscriptionId = '') => {
     setSelected(id)
-    onOpen?.(id)
+    setSubscription(nextSubscriptionId)
+    onOpen?.(id, nextSubscriptionId)
   }
-  if (selected) return <WorkspaceDetail key={selected} id={selected} onBack={() => open('')} />
+  if (selectedSubscription && !selected)
+    return (
+      <SubscriptionDetail
+        key={selectedSubscription}
+        id={selectedSubscription}
+        onBack={(workspaceId) => {
+          if (onBackFromSubscription) onBackFromSubscription()
+          else open(workspaceId ?? '')
+        }}
+      />
+    )
+  if (selected)
+    return (
+      <WorkspaceDetail
+        key={selected}
+        id={selected}
+        subscriptionId={selectedSubscription}
+        onOpenSubscription={(next) => open(selected, next)}
+        onBackFromSubscription={onBackFromSubscription}
+        onBack={() => open('')}
+      />
+    )
   return (
     <section className='space-y-5'>
       <header className='flex flex-wrap items-center justify-between gap-3'>
@@ -79,13 +108,14 @@ export function ItWorkspacesView({
                   {t(`flags.${value}`)}
                 </p>
               ))}
+              <WorkspaceSubscriptions workspaceId={item.id} compact onOpen={(next) => open(item.id, next)} />
             </article>
           ))}
         </div>
         {query.data?.data?.items.length === 0 && <ItEmpty />}
       </ItQueryState>
       <ItPagination page={page} pageSize={20} total={query.data?.data?.pagination.totalItems ?? 0} onChange={setPage} />
-      {creating && <WorkspaceEditor vendorId={vendorId} onClose={() => setCreating(false)} onCreated={open} />}
+      {creating && <WorkspaceEditor onClose={() => setCreating(false)} onCreated={open} />}
     </section>
   )
 }

@@ -1,9 +1,9 @@
 export const finance = {
   policies: 'Policy library',
-  budgetAdjustments: 'Budget adjustments',
+  budgetAdjustments: 'Budget transfers',
   seatCharges: 'Seat-month costs',
+  stockReview: 'Stock review',
   outOfProcess: 'Out-of-process spending',
-  budgetParameters: 'Budget parameters',
   budgetCycles: 'Budget cycles',
   requestMonitor: 'Request monitor',
   purchaseInvoices: 'Purchase invoices',
@@ -57,6 +57,7 @@ export const finance = {
   overBudgetWarning: '{{count}} departments over budget',
   spendBatchAllDepartments: 'All departments',
   leftBatch: 'Left the batch',
+  didNotLeaveBatch: 'Did not leave the batch',
   openRequest: 'Open Request',
   outcomes: {
     SENT_TO_APPROVER: 'Sent to the spending approver',
@@ -271,6 +272,7 @@ export const finance = {
     DRAFT: 'Draft',
     SENT: 'Sent for approval',
     APPROVED: 'Approved',
+    APPROVED_AWAITING_ISSUE: 'Approved, awaiting issuance',
     REJECTED: 'Rejected',
     CHANGES_REQUESTED: 'Changes requested',
     SUPERSEDED: 'Superseded',
@@ -337,6 +339,12 @@ export const finance = {
     cycleNotDraft: 'Only a draft cycle can be deleted.',
     cycleNotLocked: 'The submission deadline has not passed. Send the version after the cycle is locked.',
     cycleReserveOverCeiling: 'The shared-pool reserve must not exceed the annual ceiling.',
+    cycleReserveOverShareCap: 'The shared-pool reserve exceeds the allowed share of the annual ceiling.',
+    reserveCapDetail: 'Maximum share is {{value}}%.',
+    cycleReserveOverAllocation: 'This reserve would leave too little budget to cover existing allocations.',
+    reserveAllocationDetail: 'Available for departments with this reserve is {{value}}.',
+    adjustmentOverPoolRemaining: 'The transfer exceeds the amount left in the shared pool.',
+    poolRemainingDetail: 'The shared pool can transfer up to {{value}}.',
     cycleDeadlinePassed:
       'The submission deadline is in the past. Move the deadline before opening or editing the cycle.',
     cycleAlreadyOpen: 'The cycle is already open.',
@@ -345,7 +353,6 @@ export const finance = {
       'The cycle is open: moving the submission deadline or changing the annual ceiling or shared-pool reserve needs a reason.',
     cycleNotFound: 'This year has no budget cycle yet.',
     baseReasonRequired: 'Changing the base of a version needs a reason.',
-    reserveReasonRequired: 'A reserve different from the organization default needs a reason.',
     baselineNotAllowed:
       'This department cannot start a version from the baseline yet (the cycle is not locked or it already has a proposal).',
     cycleCurrencyMismatch: 'The currency of the version does not match the budget cycle.',

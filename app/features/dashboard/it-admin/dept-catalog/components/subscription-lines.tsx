@@ -1,5 +1,7 @@
+import { ItEvidenceFiles } from '../../shared/components/it-evidence-files'
+import { ItDetailDialog } from '../../shared/components/it-detail-dialog'
 import type { SubscriptionResponseDtoData } from '~/shared/api/generated/model/subscriptions'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useItFormat as useWorkspaceFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 import { formatDecimalMoney } from '~/shared/lib/format-decimal-money'
@@ -10,9 +12,9 @@ import { SubscriptionLinePriceDialog } from './subscription-line-price-dialog'
 import { SeatCorrectionDialog } from './seat-correction-dialog'
 import { SeatReductionDialog } from './seat-reduction-dialog'
 import { SeatPurchaseDialog } from './seat-purchase-dialog'
-import { InvoiceSourceLink } from '../../shared/components/invoice-source-link'
+import { SubscriptionLineActions, type SubscriptionLineAction } from './subscription-line-actions'
 
-type LineDialogState = { mode: 'price' | 'correction' | 'reduction'; lineId: string } | null
+type LineDialogState = { mode: SubscriptionLineAction; lineId: string } | null
 
 export function SubscriptionLines({
   subscription,
@@ -24,6 +26,7 @@ export function SubscriptionLines({
   const { t, i18n } = useTranslation('itInventory')
   const { formatNumber } = useWorkspaceFormat()
   const [ledger, setLedger] = useState('')
+  const ledgerTrigger = useRef<HTMLButtonElement>(null)
   const [adding, setAdding] = useState(false)
   const [purchasing, setPurchasing] = useState('')
   const [dialog, setDialog] = useState<LineDialogState>(null)
@@ -51,6 +54,11 @@ export function SubscriptionLines({
       )}
       {subscription.lines.map((line) => {
         const lineEditable = canEdit && !line.closedOn && subscription.status === 'ACTIVE' && Boolean(line.updatedAt)
+        const priceEditable =
+          canEdit &&
+          !line.closedOn &&
+          (subscription.status === 'ACTIVE' || subscription.status === 'DRAFT') &&
+          Boolean(line.updatedAt)
         return (
           <article key={line.id} className='space-y-3 rounded-lg border border-border p-4'>
             <div className='flex flex-wrap items-center justify-between gap-3'>
@@ -71,55 +79,42 @@ export function SubscriptionLines({
                 </div>
               ))}
             </dl>
-            <div className='flex flex-wrap items-start gap-2'>
+            <div className='flex flex-wrap items-center gap-2'>
               <button
                 type='button'
                 className={itButtonClass}
-                aria-expanded={ledger === line.id}
-                onClick={() => setLedger((previous) => (previous === line.id ? '' : line.id))}
+                aria-haspopup='dialog'
+                onClick={(event) => {
+                  ledgerTrigger.current = event.currentTarget
+                  setLedger(line.id)
+                }}
               >
                 {t('ledger')}
               </button>
-              <details>
-                <summary className={`${itButtonClass} cursor-pointer`}>{t('details')}</summary>
-                <div className='flex flex-wrap gap-2 py-2'>
-                  <InvoiceSourceLink link={{ subscriptionId: subscription.id, subscriptionLineIds: [line.id] }} />
-                  <button
-                    type='button'
-                    className={itButtonClass}
-                    disabled={!lineEditable}
-                    onClick={() => setDialog({ mode: 'price', lineId: line.id })}
-                  >
-                    {t('linePrice')}
-                  </button>
-                  <button
-                    type='button'
-                    className={itButtonClass}
-                    disabled={!lineEditable}
-                    onClick={() => setDialog({ mode: 'correction', lineId: line.id })}
-                  >
-                    {t('correction')}
-                  </button>
-                  <button
-                    type='button'
-                    className={itButtonClass}
-                    disabled={!lineEditable}
-                    onClick={() => setDialog({ mode: 'reduction', lineId: line.id })}
-                  >
-                    {t('reduction')}
-                  </button>
-                </div>
-              </details>
               {!line.closedOn && subscription.status === 'ACTIVE' && subscription.seatCounting === 'FIXED' && (
                 <button type='button' className={itButtonClass} onClick={() => setPurchasing(line.id)}>
                   {t('buySeats')}
                 </button>
               )}
+              <SubscriptionLineActions
+                subscriptionId={subscription.id}
+                lineId={line.id}
+                canEditPrice={priceEditable}
+                canEdit={lineEditable}
+                onAction={(mode) => setDialog({ mode, lineId: line.id })}
+              />
             </div>
-            {ledger === line.id && <SeatLedger key={line.id} lineId={line.id} subscriptionId={subscription.id} />}
           </article>
         )
       })}
+      {ledger && (
+        <ItDetailDialog title={t('ledger')} returnFocusRef={ledgerTrigger} onClose={() => setLedger('')}>
+          <div className='space-y-4'>
+            <SeatLedger lineId={ledger} subscriptionId={subscription.id} />
+            <ItEvidenceFiles ownerKind='SUBSCRIPTION_LINE' ownerId={ledger} />
+          </div>
+        </ItDetailDialog>
+      )}
       {adding && (
         <SubscriptionLineEditor subscription={subscription} canEdit={canEdit} onClose={() => setAdding(false)} />
       )}

@@ -1,8 +1,11 @@
 import type { ItAdminTabKey } from './enums'
+import { lazy, Suspense } from 'react'
+import { useTranslation } from 'react-i18next'
+import { LoadingIndicator } from '~/shared/ui/page-loading'
 import { ItWorkspacesView } from './dept-catalog/views/it-workspaces-view'
 import { WorkspaceListFlag } from '~/shared/api/generated/model/workspaces'
 import './it-admin.css'
-import { useSearchParams } from 'react-router'
+import { Navigate, useSearchParams } from 'react-router'
 import { ItRenewalsView } from './renewals/views/it-renewals-view'
 import { ItPurchaseDocumentsView } from './purchases/views/it-purchase-documents-view'
 import { ItTransfersView } from './transfers/views/it-transfers-view'
@@ -12,7 +15,6 @@ import { ItDeptCatalogView } from './dept-catalog/views/it-dept-catalog-view'
 import { ItOffboardingView } from './offboarding/views/it-offboarding-view'
 import { ItSaasIssuesView } from './saas-issues/views/it-saas-issues-view'
 import { ItShadowItView } from './shadow-it/views/it-shadow-it-view'
-import { ItReconciliationView } from './reconciliation/views/it-reconciliation-view'
 import { ItUnavailableView } from './shared/components/it-unavailable-view'
 import { ItDevicesView } from './device-collectors/views/it-devices-view'
 import { TaskScope } from './provisioning/enums/task-scope'
@@ -20,12 +22,17 @@ import { ItOptimizationView } from './optimization/it-optimization-view'
 import { ItSharedStockView } from './shared-stock/it-shared-stock-view'
 import { ItUsageView } from './usage/views/it-usage-view'
 import { ItDepartmentSoftwareView } from './dept-catalog/views/it-department-software-view'
-import { ItInvoicesView } from './purchases/views/it-invoices-view'
 import { ItPersonalRequestsView } from './self-service/views/it-personal-requests-view'
 import { ItPersonalSoftwareRequestView } from './self-service/views/it-personal-software-request-view'
 import { TicketView } from '~/entities/request/tickets/ticket-view'
-import { PolicyLibrary } from '~/entities/policy/components/policy-library'
 import { ItRequestDetail } from './shared/components/it-request-detail'
+
+const ItInvoicesView = lazy(() =>
+  import('./purchases/views/it-invoices-view').then((module) => ({ default: module.ItInvoicesView }))
+)
+const ItStockReviewView = lazy(() =>
+  import('./stock-review/views/it-stock-review-view').then((module) => ({ default: module.ItStockReviewView }))
+)
 
 export function ItAdminScreen({
   tab,
@@ -36,9 +43,12 @@ export function ItAdminScreen({
   itemId?: string
   onSelectTab: (tab: ItAdminTabKey, extraParams?: Record<string, string>) => void
 }) {
+  const { t: translate } = useTranslation('errors')
   return (
     <div className='it-workspace'>
-      <ItAdminContent tab={tab} itemId={itemId} onSelectTab={onSelectTab} />
+      <Suspense fallback={<LoadingIndicator message={translate('loading')} />}>
+        <ItAdminContent tab={tab} itemId={itemId} onSelectTab={onSelectTab} />
+      </Suspense>
     </div>
   )
 }
@@ -55,6 +65,7 @@ function ItAdminContent({
   const [params, setParams] = useSearchParams()
   const ticketId = params.get('ticketId')
   const contextId = params.get('requestContextId')
+  const returnParams = new URLSearchParams(params.get('returnTo') ?? '')
   function updateContext(values: Record<string, string>) {
     setParams((previous) => {
       const next = new URLSearchParams(previous)
@@ -77,6 +88,12 @@ function ItAdminContent({
     if (contextId)
       return <ItRequestDetail key={contextId} id={contextId} onBack={() => updateContext({ requestContextId: '' })} />
   }
+  if (tab === 'dept-catalog' && params.get('subscriptionId')) {
+    const next = new URLSearchParams(params)
+    next.set('tab', 'workspaces')
+    next.delete('id')
+    return <Navigate replace to={{ search: `?${next}` }} />
+  }
   switch (tab) {
     case 'personal-requests':
       return <ItPersonalRequestsView onSelectTab={onSelectTab} />
@@ -98,6 +115,8 @@ function ItAdminContent({
       )
     case 'shared-stock':
       return <ItSharedStockView onOpenGrants={() => onSelectTab('provisioning', { queue: 'grants' })} />
+    case 'stock-review':
+      return <ItStockReviewView />
     case 'dept-catalog':
       return (
         <ItDeptCatalogView
@@ -108,10 +127,19 @@ function ItAdminContent({
     case 'workspaces':
       return (
         <ItWorkspacesView
-          key={itemId ?? tab}
           initialId={itemId}
           initialFlag={Object.values(WorkspaceListFlag).find((flag) => flag === params.get('flag'))}
-          onOpen={(id) => onSelectTab('workspaces', id ? { id } : {})}
+          subscriptionId={params.get('subscriptionId') ?? undefined}
+          onBackFromSubscription={
+            returnParams.get('tab') === 'stock-review' ? () => setParams(returnParams) : undefined
+          }
+          onOpen={(id, subscriptionId) =>
+            onSelectTab('workspaces', {
+              ...(params.get('flag') ? { flag: params.get('flag')! } : {}),
+              ...(id ? { id } : {}),
+              ...(subscriptionId ? { subscriptionId } : {})
+            })
+          }
         />
       )
     case 'department-software':
@@ -151,14 +179,10 @@ function ItAdminContent({
       return <ItTransfersView key={itemId ?? tab} initialId={itemId} />
     case 'shadow-it':
       return <ItShadowItView key={itemId ?? tab} initialRequestId={itemId} onSelectTab={onSelectTab} />
-    case 'reconciliation':
-      return <ItReconciliationView />
     case 'device-collectors':
       return <ItDevicesView key={itemId ?? tab} initialId={itemId} />
     case 'license-optimization':
       return <ItOptimizationView />
-    case 'policies':
-      return <PolicyLibrary />
     default:
       return <ItUnavailableView tab={tab} />
   }

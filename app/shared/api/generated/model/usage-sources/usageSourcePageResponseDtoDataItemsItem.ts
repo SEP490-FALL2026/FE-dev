@@ -12,6 +12,7 @@ import type { UsageSourcePageResponseDtoDataItemsItemDetectableGroupsItem } from
 import type { UsageSourcePageResponseDtoDataItemsItemEvidenceDirection } from './usageSourcePageResponseDtoDataItemsItemEvidenceDirection'
 import type { UsageSourcePageResponseDtoDataItemsItemIdentifierType } from './usageSourcePageResponseDtoDataItemsItemIdentifierType'
 import type { UsageSourcePageResponseDtoDataItemsItemReportShape } from './usageSourcePageResponseDtoDataItemsItemReportShape'
+import type { UsageSourcePageResponseDtoDataItemsItemRowMeaning } from './usageSourcePageResponseDtoDataItemsItemRowMeaning'
 
 export type UsageSourcePageResponseDtoDataItemsItem = {
   id: string
@@ -26,6 +27,7 @@ export type UsageSourcePageResponseDtoDataItemsItem = {
   capabilities: UsageSourcePageResponseDtoDataItemsItemCapabilities
   /** @maxItems 4 */
   detectableGroups: UsageSourcePageResponseDtoDataItemsItemDetectableGroupsItem[]
+  rowMeaning: UsageSourcePageResponseDtoDataItemsItemRowMeaning
   /** @nullable */
   limitation: string | null
   canConcludeAbsence: boolean

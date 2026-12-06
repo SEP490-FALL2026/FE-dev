@@ -45,7 +45,7 @@ export function EmployeeLiveReturnDetail({ id, onBack }: { id: string; onBack: (
               >
                 <XCircle strokeWidth={1.5} className='mt-0.5 size-5 shrink-0 text-danger' />
                 <div className='min-w-0 flex-1 space-y-1'>
-                  <h3 className='text-sm font-semibold'>{translate('errors.conflict')}</h3>
+                  <h3 className='text-sm font-semibold'>{translate('returnFailed')}</h3>
                   <p className='text-sm leading-relaxed [overflow-wrap:anywhere]'>{request.failureReason}</p>
                 </div>
               </div>

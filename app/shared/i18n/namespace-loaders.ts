@@ -6,8 +6,10 @@ import type { SupportedLanguage, TranslationNamespace } from './resources'
 // Explicit imports keep each namespace independently cacheable in production.
 export const namespaceLoaders: Record<SupportedLanguage, Record<TranslationNamespace, () => Promise<ResourceKey>>> = {
   vi: {
+    itInvoiceTasks: () => import('./locales/vi/it-invoice-tasks').then((module) => module.itInvoiceTasks),
+    itEvidence: () => import('./locales/vi/it-evidence').then((module) => module.itEvidence),
+    itStock: () => import('./locales/vi/it-stock').then((module) => module.itStock),
     itInventory: () => import('./locales/vi/it-inventory').then((module) => module.itInventory),
-    itReconciliation: () => import('./locales/vi/it-reconciliation').then((module) => module.itReconciliation),
     itPlaceholders: () => import('./locales/vi/it-placeholders').then((module) => module.itPlaceholders),
     itOptimization: () => import('./locales/vi/it-optimization').then((module) => module.itOptimization),
     itInvoices: () => import('./locales/vi/it-invoices').then((module) => module.itInvoices),
@@ -54,8 +56,10 @@ export const namespaceLoaders: Record<SupportedLanguage, Record<TranslationNames
     theme: () => Promise.resolve(initialResources.vi.theme)
   },
   en: {
+    itInvoiceTasks: () => import('./locales/en/it-invoice-tasks').then((module) => module.itInvoiceTasks),
+    itEvidence: () => import('./locales/en/it-evidence').then((module) => module.itEvidence),
+    itStock: () => import('./locales/en/it-stock').then((module) => module.itStock),
     itInventory: () => import('./locales/en/it-inventory').then((module) => module.itInventory),
-    itReconciliation: () => import('./locales/en/it-reconciliation').then((module) => module.itReconciliation),
     itPlaceholders: () => import('./locales/en/it-placeholders').then((module) => module.itPlaceholders),
     itOptimization: () => import('./locales/en/it-optimization').then((module) => module.itOptimization),
     itInvoices: () => import('./locales/en/it-invoices').then((module) => module.itInvoices),

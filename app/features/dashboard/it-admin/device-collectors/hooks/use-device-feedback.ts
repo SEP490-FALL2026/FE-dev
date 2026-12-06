@@ -10,6 +10,7 @@ import { getStockSummaryListQueryKey } from '~/shared/api/generated/operations/s
 import { getLicenseLotListQueryKey } from '~/shared/api/generated/operations/license-lots'
 import { getLicenseKeyListQueryKey } from '~/shared/api/generated/operations/license-keys/license-key-list'
 import { useItMutationFeedback } from '../../shared/hooks/use-it-mutation-feedback'
+import { getItEvidenceQueryKey } from '../../shared/components/it-evidence-files'
 
 export function useDeviceFeedback(
   id?: string,
@@ -27,7 +28,12 @@ export function useDeviceFeedback(
       getLicenseLotListQueryKey(),
       getLicenseKeyListQueryKey(),
       ...(id
-        ? [getDeviceGetQueryKey(id), getDeviceRegistrationListQueryKey(id), getDeviceHolderSoftwareListQueryKey(id)]
+        ? [
+            getDeviceGetQueryKey(id),
+            getDeviceRegistrationListQueryKey(id),
+            getDeviceHolderSoftwareListQueryKey(id),
+            getItEvidenceQueryKey('MANAGED_DEVICE', id)
+          ]
         : []),
       ...(registrationId ? [getDeviceCredentialListQueryKey(registrationId)] : []),
       ...extraKeys

@@ -1,8 +1,13 @@
 import { notificationMessages } from './notification-messages'
 import { budgetCostLabels } from './role-contract-updates'
+import { formValidation } from './form-validation'
 export const common = {
+  formValidation,
   moneyInput: {
-    range: 'Enter an amount from 1 to 1,000,000,000,000 VND.'
+    range: 'Enter an amount from 1 to less than 1,000,000,000,000 VND.',
+    rangeIncludingZero: 'Enter an amount from 0 to less than 1,000,000,000,000 VND. Negative amounts are not allowed.',
+    required: 'Enter an amount.',
+    format: 'Enter an amount in the required numeric format.'
   },
   budgetCosts: {
     ...budgetCostLabels,
@@ -51,6 +56,7 @@ export const common = {
       PRICE_EXPIRED: 'the quote has expired',
       NO_APPROVED_BUDGET: 'no approved budget',
       OVER_RESERVE: 'reserve budget exceeded',
+      RESERVE_DRAW_OVER_CAP: 'the reserve draw exceeds 20% of the department reserve',
       PRICE_MISSING: 'the quote is missing',
       RESERVE_UNCONFIRMED: 'reserve use has not been confirmed',
       NEED: 'need review',

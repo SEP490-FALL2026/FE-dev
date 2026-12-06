@@ -34,7 +34,7 @@ it('reads K4 purchases as license lots inside the existing plan catalog flow', a
   )
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <FinanceCatalogSubscriptions applicationId='app-1' planId='plan-4' />
+      <FinanceCatalogSubscriptions applicationId='app-1' planId='plan-4' onOpenSubscription={vi.fn()} />
     </QueryClientProvider>
   )
   expect(await screen.findByRole('heading', { name: 'License lots' })).toBeInTheDocument()

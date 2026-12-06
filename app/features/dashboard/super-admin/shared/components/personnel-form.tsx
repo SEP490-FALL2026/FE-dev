@@ -61,6 +61,7 @@ export function PersonnelForm({
   fields,
   errors = {},
   basis = false,
+  basisNote,
   pending,
   page,
   onClose,
@@ -72,6 +73,7 @@ export function PersonnelForm({
   fields: PersonnelField[]
   errors?: Readonly<Record<string, string>>
   basis?: boolean | 'note'
+  basisNote?: string
   pending: boolean
   page?: boolean
   onClose: () => void
@@ -85,7 +87,10 @@ export function PersonnelForm({
   const [checkedFields, setCheckedFields] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(
       fields
-        .filter((field) => field.type === 'checkbox' && (field.initial === 'true' || field.initial === 'on' || Boolean(field.initial)))
+        .filter(
+          (field) =>
+            field.type === 'checkbox' && (field.initial === 'true' || field.initial === 'on' || Boolean(field.initial))
+        )
         .map((field) => [field.name, true])
     )
   )
@@ -115,7 +120,11 @@ export function PersonnelForm({
       <div className='grid content-start items-start gap-4 sm:grid-cols-2'>
         {[
           ...fields,
-          ...(basis === 'note' ? [{ name: 'groundsNote', minLength: 1, maxLength: 500 }] : basis ? basisFields : [])
+          ...(basis === 'note'
+            ? [{ name: 'groundsNote', minLength: 1, maxLength: 500, initial: basisNote }]
+            : basis
+              ? basisFields
+              : [])
         ]
           .filter((field) => field.name !== 'contractEndDate' || (employmentType !== 'STAFF' && employmentType !== ''))
           .map((field) =>

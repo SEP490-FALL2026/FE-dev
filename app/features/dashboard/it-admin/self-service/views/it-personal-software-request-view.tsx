@@ -4,13 +4,12 @@ import { FilePlus2 } from 'lucide-react'
 import { useMeGet } from '~/shared/api/generated/operations/me/me-get'
 import { canCreatePersonalRequest } from '~/entities/request/personal-request-permission'
 import { TicketForm } from '~/entities/request/tickets/ticket-form'
-import { SoftwareProposalForm } from '~/entities/request/components/software-proposal-form'
 import { PolicyAcknowledgementGate } from '~/entities/policy/components/policy-acknowledgement-gate'
 import { PersonalSoftwareForm } from '~/entities/request/self-service/personal-software-form'
 import { ItPageHeader, ItSegmented } from '../../shared/components/it-page-header'
 import { ItQueryState } from '../../shared/components/it-query-state'
 import type { ItAdminTabKey } from '../../enums'
-const requestModes = ['ticket', 'single', 'group', 'proposal'] as const
+const requestModes = ['ticket', 'single', 'group'] as const
 type RequestMode = (typeof requestModes)[number]
 
 export function ItPersonalSoftwareRequestView({
@@ -70,13 +69,14 @@ export function ItPersonalSoftwareRequestView({
         )}
         {mode === 'ticket' ? (
           <TicketForm
+            onOpenRequest={(id) => onSelectTab('provisioning', { requestContextId: id })}
             disabled={me.isFetching || me.isError}
             onReview={() => onSelectTab('personal-requests')}
             onBusyChange={setBusy}
             onDirty={() => setDirty(true)}
             onCreated={(id) => onSelectTab('personal-requests', { ticketId: id })}
           />
-        ) : mode === 'single' || mode === 'group' ? (
+        ) : (
           <PersonalSoftwareForm
             key={mode}
             group={mode === 'group'}
@@ -85,18 +85,8 @@ export function ItPersonalSoftwareRequestView({
             onBusyChange={setBusy}
             onReview={() => onSelectTab('personal-requests')}
             onCreated={(id) => onSelectTab('personal-requests', { personalRequestId: id })}
+            onOpenRequest={(id) => onSelectTab('provisioning', { requestContextId: id })}
           />
-        ) : (
-          <div onChangeCapture={() => setDirty(true)}>
-            <SoftwareProposalForm
-              onBusyChange={setBusy}
-              onCreated={(id) => onSelectTab('personal-requests', { personalRequestId: id })}
-              onUsePlan={() => {
-                setMode('ticket')
-                setDirty(false)
-              }}
-            />
-          </div>
         )}
       </section>
     </PolicyAcknowledgementGate>

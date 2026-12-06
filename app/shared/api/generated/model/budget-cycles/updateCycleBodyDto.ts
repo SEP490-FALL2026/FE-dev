@@ -22,7 +22,7 @@ export interface UpdateCycleBodyDto {
   annualCeiling?: UpdateCycleBodyDtoAnnualCeiling
   sharedPoolReserve?: UpdateCycleBodyDtoSharedPoolReserve
   /**
-   * Needed once the cycle is open, when the submission deadline moves or the annual ceiling or the reserve changes; kept with the figures before and after.
+   * Needed for reserve edits after lock, and while open when the submission deadline moves or the annual ceiling or reserve changes; kept with the figures before and after.
    * @minLength 1
    * @maxLength 1000
    */

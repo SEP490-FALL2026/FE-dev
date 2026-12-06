@@ -13,6 +13,7 @@ const unitLabels = {
   hours: 'hours',
   months: 'months',
   percent: 'percent',
+  'basis points': 'basisPoints',
   '%': 'percent'
 } as const
 

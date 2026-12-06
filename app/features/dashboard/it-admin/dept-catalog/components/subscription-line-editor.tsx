@@ -8,6 +8,7 @@ import { useVendorPlans } from '../hooks/use-vendor-plans'
 import { useSubscriptionLineFeedback } from '../hooks/use-subscription-line-feedback'
 import { SubscriptionLineInputs } from './subscription-line-inputs'
 import { isValidMoneyAmount } from '~/shared/lib/money'
+import { MAX_SUBSCRIPTION_LINE_SEATS } from '../subscription-line-limits'
 
 export function SubscriptionLineEditor({
   subscription,
@@ -49,7 +50,9 @@ export function SubscriptionLineEditor({
           !plans.data?.some((plan) => plan.id === planId) ||
           subscription.lines.some((line) => line.plan.id === planId && !line.closedOn) ||
           !/^\d+$/.test(amount) ||
-          !isValidMoneyAmount(amount)
+          !isValidMoneyAmount(amount) ||
+          (minimum !== '' &&
+            (!/^\d+$/.test(minimum) || Number(minimum) < 1 || Number(minimum) > MAX_SUBSCRIPTION_LINE_SEATS))
         )
           return
         mutation.mutate({

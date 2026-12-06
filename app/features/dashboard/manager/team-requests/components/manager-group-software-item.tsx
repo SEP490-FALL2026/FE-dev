@@ -60,7 +60,7 @@ export function ManagerGroupSoftwareItem({
         disabled={disabled}
         initialPlanId={position === 1 ? undefined : ''}
       />
-      <div className='grid gap-4 sm:grid-cols-2'>
+      <div className='grid gap-4 empty:hidden sm:grid-cols-2'>
         <TermMonthsField
           allowLongTerm={false}
           key={plan?.id ?? 'none'}

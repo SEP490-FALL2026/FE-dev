@@ -21,6 +21,7 @@ import {
 } from '../../shared/components/employee-api-ui'
 import type { EmployeeTabKey } from '../../enums'
 import { canSubmitEmployeeDraft } from '../../shared/enums/draft-kind'
+import { PlanSwitchRecovery } from '~/entities/request/components/plan-switch-recovery'
 
 import { getMeAccessRequestListQueryKey } from '~/shared/api/generated/operations/me/me-access-request-list'
 export function EmployeeDraftRequests({
@@ -113,14 +114,20 @@ export function EmployeeDraftRequests({
                   {canRequest && (
                     <EmployeeButton
                       disabled={busy || feedback.blocked || !canSubmitEmployeeDraft(draft.kind)}
-                      onClick={() => setAction({ id: draft.id, kind: 'submit' })}
+                      onClick={() => {
+                        submission.reset()
+                        setAction({ id: draft.id, kind: 'submit' })
+                      }}
                     >
                       {translate('submitDraft')}
                     </EmployeeButton>
                   )}
                   <EmployeeButton
                     disabled={busy || feedback.blocked}
-                    onClick={() => setAction({ id: draft.id, kind: 'delete' })}
+                    onClick={() => {
+                      submission.reset()
+                      setAction({ id: draft.id, kind: 'delete' })
+                    }}
                   >
                     {translate('deleteDraft')}
                   </EmployeeButton>
@@ -141,6 +148,9 @@ export function EmployeeDraftRequests({
           }}
         >
           {actionDraft && <DraftPlanName planId={actionDraft.planId} />}
+          {action.kind === 'submit' && (
+            <PlanSwitchRecovery error={submission.error} context='draft' planId={actionDraft?.planId} />
+          )}
           <div className='mt-5 flex justify-end gap-3'>
             <EmployeeButton disabled={busy} onClick={() => setAction(null)}>
               {translate('cancel')}

@@ -15,6 +15,8 @@ import { readEmployeeContractDate } from '../employee-contract-date'
 import { EmployeePlacementForm } from './employee-placement-form'
 import { EmployeeEventForm, type EmployeeEventKind } from './employee-event-form'
 import { SuperAdminTransferView } from '../../transfer/views/super-admin-transfer-view'
+import { useSelfPersonnel } from '../../shared/hooks/use-self-personnel'
+import { organizationToday } from '../../shared/organization-today'
 
 export function EmployeeDetail({
   employeeId,
@@ -33,6 +35,7 @@ export function EmployeeDetail({
   const navigate = useNavigate()
   const query = useEmployeeGet(employeeId, { query: { retry: false } })
   const employee = query.data?.data
+  const self = useSelfPersonnel(employeeId)
   const contractDate = readEmployeeContractDate(employee)
   const accountId = employee?.account?.id
   const accountQuery = useAppUserGet(accountId ?? '', { query: { enabled: !!accountId, retry: false } })
@@ -53,13 +56,32 @@ export function EmployeeDetail({
   const [managingAccount, setManagingAccount] = useState(false)
   const sectionId = useId()
   const canPlace =
+    !self &&
     !!employee?.unplaced &&
     employee.status === 'ACTIVE' &&
     (employee.workState === 'WORKING' || employee.workState === 'ON_LONG_LEAVE') &&
     !query.isFetching &&
     !query.isError
+  const canCorrectPlacement = Boolean(
+    !self &&
+    employee &&
+    employee.status === 'ACTIVE' &&
+    (employee.workState === 'WORKING' || employee.workState === 'ON_LONG_LEAVE') &&
+    employee.placements.length === 1 &&
+    !employee.placementsHasMore &&
+    employee.placements[0].validFrom > organizationToday() &&
+    !query.isFetching &&
+    !query.isError
+  )
   if (placing && employee)
-    return <EmployeePlacementForm employee={employee} blocked={!canPlace} onClose={() => setPlacing(false)} />
+    return (
+      <EmployeePlacementForm
+        employee={employee}
+        correction={!employee.unplaced}
+        blocked={employee.unplaced ? !canPlace : !canCorrectPlacement}
+        onClose={() => setPlacing(false)}
+      />
+    )
   if (eventKind && employee)
     return <EmployeeEventForm employee={employee} kind={eventKind} onClose={() => setEventKind(null)} />
   if (transferHistory && employee)
@@ -74,10 +96,10 @@ export function EmployeeDetail({
       pending={false}
       onClose={onClose}
       submitLabel={translate('directory.correct')}
-      submitDisabled={!employee || query.isFetching || query.isError}
+      submitDisabled={self || !employee || query.isFetching || query.isError}
       onSubmit={(event) => {
         event.preventDefault()
-        if (employee) onCorrect(employee.id)
+        if (employee && !self) onCorrect(employee.id)
       }}
     >
       <AdminQueryState query={query}>
@@ -168,6 +190,12 @@ export function EmployeeDetail({
                       {translate('directory.place')}
                     </button>
                   )}
+                  {canCorrectPlacement && (
+                    <button type='button' className={adminButtonClass} onClick={() => setPlacing(true)}>
+                      {translate('directory.correctPlacement')}
+                    </button>
+                  )}
+                  {self && <p className='text-sm text-muted-foreground'>{translate('directory.selfChangeHint')}</p>}
                 </section>
                 <section
                   aria-labelledby={`${sectionId}-account`}
@@ -321,30 +349,34 @@ export function EmployeeDetail({
               <section className='space-y-3 rounded-xl border border-border/80 bg-surface p-5 shadow-[0_1px_2px_rgb(0_0_0/4%),0_12px_28px_-24px_rgb(35_39_65/40%)]'>
                 <h3 className='section-accent text-base font-semibold'>{translate('employeeEvents')}</h3>
                 <div className='flex flex-wrap gap-2'>
-                  <button
-                    type='button'
-                    className={adminButtonClass}
-                    disabled={employee.status !== 'ACTIVE'}
-                    onClick={() => setEventKind('leave')}
-                  >
-                    {translate('startLeave')}
-                  </button>
-                  <button
-                    type='button'
-                    className={adminButtonClass}
-                    disabled={employee.status !== 'ACTIVE'}
-                    onClick={() => setEventKind('offboarding')}
-                  >
-                    {translate('recordOffboarding')}
-                  </button>
-                  <button
-                    type='button'
-                    className={adminButtonClass}
-                    disabled={employee.status !== 'ACTIVE' || employee.unplaced}
-                    onClick={() => setEventKind('transfer')}
-                  >
-                    {translate('recordTransfer')}
-                  </button>
+                  {!self && (
+                    <>
+                      <button
+                        type='button'
+                        className={adminButtonClass}
+                        disabled={employee.status !== 'ACTIVE'}
+                        onClick={() => setEventKind('leave')}
+                      >
+                        {translate('startLeave')}
+                      </button>
+                      <button
+                        type='button'
+                        className={adminButtonClass}
+                        disabled={employee.status !== 'ACTIVE'}
+                        onClick={() => setEventKind('offboarding')}
+                      >
+                        {translate('recordOffboarding')}
+                      </button>
+                      <button
+                        type='button'
+                        className={adminButtonClass}
+                        disabled={employee.status !== 'ACTIVE' || employee.unplaced}
+                        onClick={() => setEventKind('transfer')}
+                      >
+                        {translate('recordTransfer')}
+                      </button>
+                    </>
+                  )}
                   <button type='button' className={adminButtonClass} onClick={() => setTransferHistory(true)}>
                     {translate('transferHistory')}
                   </button>

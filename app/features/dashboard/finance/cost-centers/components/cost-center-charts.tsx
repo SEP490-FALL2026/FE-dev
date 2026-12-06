@@ -16,16 +16,13 @@ interface Part {
   negative?: boolean
 }
 
-function Card({ title, hint, children }: { title: string; hint: string; children: React.ReactNode }) {
+function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section
       aria-label={title}
       className='flex min-w-0 flex-col gap-4 rounded-lg border border-border/70 bg-surface p-4 shadow-[0_1px_2px_0_rgba(0,0,0,0.04)] sm:p-5'
     >
-      <header>
-        <h3 className='text-sm font-semibold tracking-tight [text-wrap:balance]'>{title}</h3>
-        <p className='text-xs text-muted-foreground'>{hint}</p>
-      </header>
+      <h3 className='text-sm font-semibold tracking-tight [text-wrap:balance]'>{title}</h3>
       {children}
     </section>
   )
@@ -111,7 +108,7 @@ function UsageChart({ totals, lang }: { totals: BudgetSummaryTotalsItem; lang: s
   const scale = Math.max(total, spent + held + pending + running + remaining)
   const row = { name: 'budget', spent, held, pending, running, remaining }
   return (
-    <Card title={translate('charts.usage')} hint={translate('charts.usageHint')}>
+    <Card title={translate('charts.usage')}>
       {scale > 0 ? (
         <>
           <div role='img' aria-label={translate('charts.usage')} className='h-12 w-full'>
@@ -193,7 +190,7 @@ function StructureChart({ totals, lang }: { totals: BudgetSummaryTotalsItem; lan
   const shownMoney = active ? active.money : totals.effectiveBudget.total
   const shownShare = active && sum > 0 ? active.value / sum : 1
   return (
-    <Card title={translate('charts.structure')} hint={translate('charts.structureHint')}>
+    <Card title={translate('charts.structure')}>
       {sum > 0 ? (
         <div className='grid items-center gap-4 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)]'>
           <div className='min-w-0 space-y-3'>

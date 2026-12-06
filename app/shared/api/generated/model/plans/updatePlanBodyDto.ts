@@ -37,7 +37,7 @@ export interface UpdatePlanBodyDto {
    * @nullable
    */
   referencePrice?: UpdatePlanBodyDtoReferencePrice
-  /** Default commitment term in months (1 or 12) for K1/K2 plans; null clears it. */
+  /** Default commitment term in months: K1 permits only 1; K2 permits 1 or 12. Null clears it. */
   referenceCommitmentMonths?:
     (typeof UpdatePlanBodyDtoReferenceCommitmentMonths)[keyof typeof UpdatePlanBodyDtoReferenceCommitmentMonths] | null
 }

@@ -1,4 +1,25 @@
 export const operatingDefinitions = {
+  GRANT_SLA_WORKING_DAYS: {
+    name: 'Access grant deadline after approval',
+    description: 'Working days after final approval before an incomplete access grant triggers a reminder.'
+  },
+  PURCHASE_INVOICE_CONFIRM_WORKING_DAYS: {
+    name: 'Purchase invoice signing deadline',
+    description: 'Working days after submission allowed for Finance to sign a purchase invoice.'
+  },
+  K2_INVOICE_VARIANCE_THRESHOLD_PERCENT: {
+    name: 'Inventory invoice variance threshold',
+    description: 'Invoice variance percentage that opens a discrepancy case. Only Finance can edit this value.'
+  },
+  FX_CARD_FEE_BP: {
+    name: 'Company card foreign currency fee',
+    description:
+      'Card fee in basis points added to the suggested VND invoice conversion. Only Finance can edit this value.'
+  },
+  REVOCATION_DUE_WORKING_DAYS: {
+    name: 'Unused access revocation deadline',
+    description: 'Working days from the earliest revocation date allowed to complete a ghost seat revocation.'
+  },
   SEAT_PURCHASE_INVOICE_DUE_WORKING_DAYS: {
     name: 'Seat purchase invoice deadline',
     description: 'Working days allowed for IT to submit the invoice of a seat purchase.'

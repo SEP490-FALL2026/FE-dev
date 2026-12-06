@@ -25,6 +25,7 @@ import type { BudgetViewProps } from '../budget-view-props'
 import { attachmentStatus } from '../enums/attachment-rules'
 import { canEditVersion, versionState } from '../enums/version-state'
 import { BudgetVersionForm } from './budget-version-form'
+import { BudgetVersionIssueDialog } from './budget-version-issue-dialog'
 import { BudgetAttachments, attachmentPageSize } from './budget-attachments'
 
 export function BudgetVersionDetail({ itemId, onSelectTab }: BudgetViewProps & { itemId: string }) {
@@ -41,7 +42,7 @@ export function BudgetVersionDetail({ itemId, onSelectTab }: BudgetViewProps & {
   const attachmentsQuery = useBudgetVersionAttachmentList(itemId, { page: 1, pageSize: attachmentPageSize })
   const hasExplanationFile =
     attachmentsQuery.data?.data?.items.some((attachment) => attachment.status !== attachmentStatus.REMOVED) ?? false
-  const [dialog, setDialog] = useState<'edit' | 'send' | 'rebuild'>()
+  const [dialog, setDialog] = useState<'edit' | 'send' | 'rebuild' | 'issue'>()
   const feedback = useFinanceFeedback(budgetQueryKeys(itemId, version?.proposalId ?? undefined), () =>
     setDialog(undefined)
   )
@@ -62,10 +63,10 @@ export function BudgetVersionDetail({ itemId, onSelectTab }: BudgetViewProps & {
         initial={{
           base: version.base,
           reserve: version.reserve,
-          reservePercent: version.reservePercent,
           reserveReason: version.reserveReason ?? undefined
         }}
         currency={version.total.currency}
+        budgetYear={version.year}
         disabled={query.isError || query.isFetching}
         askBaseReason={dialog === 'edit'}
         pending={updateMutation.isPending || rebuildMutation.isPending}
@@ -78,8 +79,7 @@ export function BudgetVersionDetail({ itemId, onSelectTab }: BudgetViewProps & {
                 proposalId: version.proposalId,
                 base: figures.base,
                 reserve: figures.reserve,
-                reservePercent: figures.reservePercent,
-                reserveReason: figures.reserveReason
+                reserveReason: figures.reserveReason ?? undefined
               }
             })
           } else updateMutation.mutate({ id: itemId, data: figures })
@@ -90,10 +90,21 @@ export function BudgetVersionDetail({ itemId, onSelectTab }: BudgetViewProps & {
     <FinancePage
       title={translate('versions')}
       actions={
-        <FinanceButton variant='ghost' onClick={() => onSelectTab?.('budget-negotiation')}>
-          <ArrowLeft aria-hidden className='size-4' strokeWidth={1.5} />
-          {translate('back')}
-        </FinanceButton>
+        <>
+          <FinanceButton variant='ghost' onClick={() => onSelectTab?.('budget-negotiation')}>
+            <ArrowLeft aria-hidden className='size-4' strokeWidth={1.5} />
+            {translate('back')}
+          </FinanceButton>
+          {version?.state === versionState.APPROVED_AWAITING_ISSUE && (
+            <FinanceButton
+              variant='primary'
+              disabled={query.isFetching || query.isError}
+              onClick={() => setDialog('issue')}
+            >
+              {translate('issue.confirm')}
+            </FinanceButton>
+          )}
+        </>
       }
     >
       <FinanceQueryState query={query}>
@@ -126,9 +137,6 @@ export function BudgetVersionDetail({ itemId, onSelectTab }: BudgetViewProps & {
                   label={translate('fields.carriedOver')}
                   value={formatMoney(version.carriedOverNextYear, i18n.language)}
                 />
-                {version.reservePercent !== null && (
-                  <FinanceStat label={translate('fields.reservePercent')} value={`${version.reservePercent} %`} />
-                )}
                 {version.belowCarriedOver && (
                   <FinanceStat
                     emphasis
@@ -153,6 +161,11 @@ export function BudgetVersionDetail({ itemId, onSelectTab }: BudgetViewProps & {
                 {translate('versionNotices.waitingNoApprover')}
               </p>
             )}
+            {version.state === versionState.APPROVED_AWAITING_ISSUE && (
+              <p role='status' className='text-sm text-warning-ink'>
+                {translate('issue.pending')}
+              </p>
+            )}
             {version.detachedAt && (
               <p role='status' className='text-sm text-warning-ink'>
                 {translate('versionNotices.detached')}
@@ -169,12 +182,6 @@ export function BudgetVersionDetail({ itemId, onSelectTab }: BudgetViewProps & {
               </p>
             )}
             <dl className='grid gap-3 rounded-lg border border-border/70 bg-surface-subtle/50 p-4 text-sm sm:grid-cols-2'>
-              {version.defaultReserve && (
-                <DetailItem
-                  label={translate('detail.defaultReserve')}
-                  value={formatMoney(version.defaultReserve, i18n.language)}
-                />
-              )}
               {version.baseReason && <DetailItem label={translate('detail.baseReason')} value={version.baseReason} />}
               {version.reserveReason && (
                 <DetailItem label={translate('detail.reserveReason')} value={version.reserveReason} />
@@ -279,6 +286,14 @@ export function BudgetVersionDetail({ itemId, onSelectTab }: BudgetViewProps & {
           target='version'
           ownerId={itemId}
           editable={canEditVersion(version.state) && !version.detachedAt && !query.isError && !query.isFetching}
+        />
+      )}
+      {dialog === 'issue' && version && (
+        <BudgetVersionIssueDialog
+          versions={[version]}
+          onClose={() => setDialog(undefined)}
+          onIssued={() => setDialog(undefined)}
+          onStale={() => setDialog(undefined)}
         />
       )}
       {dialog === 'send' && (

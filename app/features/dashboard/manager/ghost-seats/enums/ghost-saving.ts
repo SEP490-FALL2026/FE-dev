@@ -1,0 +1,1 @@
+export { RecommendationResponseDtoDataRecommendationPotentialSavingRealisableAt as GHOST_SAVING_POINT } from '~/shared/api/generated/model/ghost-seats/recommendationResponseDtoDataRecommendationPotentialSavingRealisableAt'

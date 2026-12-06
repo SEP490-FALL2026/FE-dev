@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import type { AssessmentResponseDtoDataAssessment } from '~/shared/api/generated/model/access-requests/assessmentResponseDtoDataAssessment'
 import { RequestMoney as EmployeeMoney } from './request-money'
 import { useWorkspaceFormat as useDashboardFormat } from '~/shared/hooks/use-workspace-format'
+import { RequestCostEstimate } from './request-cost-estimate'
 
 export function AssessmentFinancials({ assessment }: { assessment: AssessmentResponseDtoDataAssessment }) {
   const { t: translate } = useTranslation('employee')
@@ -48,22 +49,7 @@ export function AssessmentFinancials({ assessment }: { assessment: AssessmentRes
           </div>
         </dl>
       )}
-      {assessment.costEstimate && (
-        <dl className='grid gap-4 text-sm sm:grid-cols-2'>
-          <div>
-            <dt className='text-right text-muted-foreground'>{translate('estimatedCost')}</dt>
-            <dd className='mt-2 text-right'>
-              <EmployeeMoney value={assessment.costEstimate.estimatedCost} />
-            </dd>
-          </div>
-          <div>
-            <dt className='text-right text-muted-foreground'>{translate('assessment.totalPayable')}</dt>
-            <dd className='mt-2 text-right'>
-              <EmployeeMoney value={assessment.costEstimate.totalPayable} />
-            </dd>
-          </div>
-        </dl>
-      )}
+      <RequestCostEstimate estimate={assessment.costEstimate} showTotal />
       <p className='text-xs leading-relaxed text-muted-foreground'>{translate('assessment.estimateHint')}</p>
     </div>
   )

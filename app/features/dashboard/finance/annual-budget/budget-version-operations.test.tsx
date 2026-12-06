@@ -19,11 +19,13 @@ describe('budget version API operations', () => {
   let requests: InternalAxiosRequestConfig[]
   let currentVersion = apiVersion
   let rejectWrite = false
+  let issued = false
   beforeEach(async () => {
     await budgetTestLanguage()
     requests = []
     currentVersion = apiVersion
     rejectWrite = false
+    issued = false
     apiClient.defaults.adapter = async (config) => {
       const sideList = budgetSideList(config)
       if (sideList) return sideList
@@ -35,6 +37,37 @@ describe('budget version API operations', () => {
           data: { error: { code: 'VALIDATION_ERROR' } }
         })
       const path = config.url?.split('/api/v1')[1] ?? ''
+      if (path === '/budget-versions') {
+        return apiResponse(
+          config,
+          apiPage(
+            issued
+              ? []
+              : [
+                  currentVersion,
+                  {
+                    ...currentVersion,
+                    id: 'version-2',
+                    number: 2,
+                    costCenter: { ...currentVersion.costCenter, name: 'Design' }
+                  }
+                ]
+          )
+        )
+      }
+      if (path === '/budget-version-issuances/confirmation-challenges') {
+        return apiResponse(config, {
+          challengeId: 'challenge-1',
+          sentTo: 'f***@example.com',
+          expiresAt: new Date(Date.now() + 600_000).toISOString(),
+          resendAvailableAt: new Date(Date.now() + 60_000).toISOString(),
+          statement: { version: 'BV-ISSUE-1', text: 'Finance issues the versions listed above.' }
+        })
+      }
+      if (path === '/budget-version-issuances') {
+        issued = true
+        return apiResponse(config, { versions: [] })
+      }
       if (path.endsWith('/history'))
         return apiResponse(
           config,
@@ -83,6 +116,37 @@ describe('budget version API operations', () => {
   const selectTab = vi.fn()
   const mount = () => renderBudget(<FinanceBudgetNegotiationView itemId='version-1' onSelectTab={selectTab} />)
   const mountHistory = () => renderBudget(<FinanceVersionHistoryView itemId='version-1' onSelectTab={selectTab} />)
+
+  it('issues two selected versions with the same list used to request the email code', async () => {
+    currentVersion = { ...apiVersion, state: 'APPROVED_AWAITING_ISSUE' }
+    renderBudget(<FinanceBudgetNegotiationView onSelectTab={selectTab} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Awaiting issuance' }))
+    const table = within(await screen.findByRole('table'))
+    fireEvent.click(await table.findByRole('checkbox', { name: /select engineering api/i }))
+    fireEvent.click(table.getByRole('checkbox', { name: /select design/i }))
+    fireEvent.click(screen.getByRole('button', { name: 'Issue (2)' }))
+    const dialog = within(screen.getByRole('dialog', { name: 'Issue budget versions' }))
+    expect(dialog.getAllByRole('listitem')).toHaveLength(2)
+    expect(dialog.getByRole('button', { name: 'Issue budget' })).toBeDisabled()
+    fireEvent.click(dialog.getByRole('button', { name: 'Send code' }))
+    fireEvent.click(await dialog.findByRole('checkbox', { name: 'Finance issues the versions listed above.' }))
+    fireEvent.change(dialog.getByRole('textbox', { name: /email code/i }), { target: { value: '012345' } })
+    fireEvent.click(dialog.getByRole('button', { name: 'Issue budget' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    const versionIds = ['version-1', 'version-2']
+    const requestBody = (suffix: string) => JSON.parse(requests.find(({ url }) => url?.endsWith(suffix))?.data)
+    expect(
+      requests.some(({ params }) => params?.state === 'APPROVED_AWAITING_ISSUE' && params.year === undefined)
+    ).toBe(true)
+    expect(requestBody('/confirmation-challenges')).toEqual({ versionIds })
+    expect(requestBody('/budget-version-issuances')).toEqual({
+      versionIds,
+      challengeId: 'challenge-1',
+      code: '012345',
+      statementVersion: 'BV-ISSUE-1',
+      statementAccepted: true
+    })
+  })
   const write = (suffix: string) =>
     requests.find((request) => request.method !== 'get' && request.url?.endsWith(suffix))
   it('updates figures with exact decimals and invalidates the version', async () => {
@@ -99,7 +163,10 @@ describe('budget version API operations', () => {
     fireEvent.change(screen.getByLabelText(/Reason for changing the base/), { target: { value: 'Leadership change' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save version' }))
     await waitFor(() => expect(write('/budget-versions/version-1')).toBeDefined())
-    expect(JSON.parse(write('/budget-versions/version-1')?.data).base.amount).toBe('999999999999.99')
+    expect(JSON.parse(write('/budget-versions/version-1')?.data)).toEqual({
+      base: { amount: '999999999999.99' },
+      baseReason: 'Leadership change'
+    })
     await waitFor(() =>
       expect(
         requests.filter((request) => request.method === 'get' && request.url?.endsWith('/budget-versions/version-1'))

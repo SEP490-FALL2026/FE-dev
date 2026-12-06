@@ -45,14 +45,17 @@ export interface SearchableSelectProps {
   /** Native form field name; a hidden input carries the value for FormData readers. */
   name?: string
   className?: string
+  /** Keeps the options below the field in scrollable dialogs. */
+  inlineOptions?: boolean
   'aria-label'?: string
   'aria-describedby'?: string
+  'aria-invalid'?: boolean | 'true' | 'false' | 'grammar' | 'spelling'
   /** Passed by field wrappers (AdminField and similar) that describe the control. */
   descriptionId?: string
 }
 
 const inputClass =
-  'min-h-11 w-full rounded-md border bg-background py-2 pr-16 pl-9 text-base text-foreground outline-none transition-colors duration-150 placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 md:min-h-10 md:text-sm'
+  'min-h-11 w-full rounded-md border bg-background py-2 pr-24 pl-9 text-base text-foreground outline-none transition-colors duration-150 placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 md:min-h-10 md:pr-16 md:text-sm'
 
 /** Lower-cases and strips Vietnamese diacritics so "phong ky thuat" finds "Phòng Kỹ thuật". */
 export function normalizeSearchText(text: string) {
@@ -62,8 +65,7 @@ export function normalizeSearchText(text: string) {
 /**
  * Combobox: the field itself is the search box. Click or focus opens the list, typing filters it (locally, or through
  * `onSearchChange` for server search), arrows/Enter pick, Escape restores the previous value. The list is rendered in
- * place with fixed positioning, so it escapes scroll containers without leaving a modal layer (portals to body would
- * be made inert by `useModalLayer`).
+ * place with fixed positioning by default. Inline options scroll with the field inside a dialog.
  */
 export function SearchableSelect({
   value,
@@ -79,15 +81,23 @@ export function SearchableSelect({
   onLoadMore,
   disabled = false,
   required,
-  invalid = false,
+  invalid: invalidProp = false,
   id,
   name,
   className = '',
+  inlineOptions = false,
   'aria-label': ariaLabel,
   'aria-describedby': ariaDescribedBy,
+  'aria-invalid': ariaInvalid,
   descriptionId
 }: SearchableSelectProps) {
   const { t: translate } = useTranslation('common')
+  const invalid =
+    invalidProp ||
+    ariaInvalid === true ||
+    ariaInvalid === 'true' ||
+    ariaInvalid === 'grammar' ||
+    ariaInvalid === 'spelling'
   const generatedId = useId()
   const inputId = id ?? `${generatedId}-input`
   const listId = `${generatedId}-list`
@@ -135,7 +145,7 @@ export function SearchableSelect({
 
   // Keep the list glued under (or above, when there is no room below) the field while anything scrolls.
   useLayoutEffect(() => {
-    if (!open) return
+    if (!open || inlineOptions) return
     const position = () => {
       if (!input.current || !list.current) return
       const bounds = input.current.getBoundingClientRect()
@@ -160,7 +170,7 @@ export function SearchableSelect({
       window.removeEventListener('resize', position)
       window.removeEventListener('scroll', position, true)
     }
-  }, [open, visibleOptions.length])
+  }, [open, inlineOptions, visibleOptions.length])
 
   useEffect(() => {
     if (!open) return
@@ -205,88 +215,91 @@ export function SearchableSelect({
   return (
     <div ref={root} className={`relative min-w-0 ${className}`}>
       {name && <input type='hidden' name={name} value={value ?? ''} />}
-      <Search
-        aria-hidden='true'
-        strokeWidth={1.5}
-        className='pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground'
-      />
-      <input
-        ref={input}
-        id={inputId}
-        type='text'
-        role='combobox'
-        autoComplete='off'
-        spellCheck={false}
-        aria-autocomplete='list'
-        aria-controls={listId}
-        aria-expanded={open}
-        aria-activedescendant={activeOption ? `${listId}-${safeActive}` : undefined}
-        aria-label={ariaLabel}
-        aria-describedby={describedBy}
-        aria-invalid={invalid || undefined}
-        aria-required={required || undefined}
-        disabled={disabled}
-        className={`${inputClass} ${
-          invalid
-            ? 'border-danger focus-visible:ring-2 focus-visible:ring-danger/25'
-            : 'border-border hover:border-primary/40 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/25'
-        }`}
-        placeholder={open && currentLabel ? currentLabel : placeholder}
-        title={currentLabel || placeholder}
-        value={open ? query : currentLabel}
-        onChange={(event) => {
-          if (!open) openList()
-          updateQuery(event.target.value)
-        }}
-        onClick={openList}
-        onFocus={openList}
-        onKeyDown={onKeyDown}
-      />
-      <span className='absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-0.5'>
-        {loading && (
-          <LoaderCircle aria-hidden='true' strokeWidth={1.5} className='size-4 animate-spin text-muted-foreground' />
-        )}
-        {clearable && value && !disabled && (
+      <div className='relative'>
+        <Search
+          aria-hidden='true'
+          strokeWidth={1.5}
+          className='pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground'
+        />
+        <input
+          ref={input}
+          data-field-name={name}
+          id={inputId}
+          type='text'
+          role='combobox'
+          autoComplete='off'
+          spellCheck={false}
+          aria-autocomplete='list'
+          aria-controls={listId}
+          aria-expanded={open}
+          aria-activedescendant={activeOption ? `${listId}-${safeActive}` : undefined}
+          aria-label={ariaLabel}
+          aria-describedby={describedBy}
+          aria-invalid={invalid || undefined}
+          aria-required={required || undefined}
+          disabled={disabled}
+          className={`${inputClass} ${
+            invalid
+              ? 'border-danger focus-visible:ring-2 focus-visible:ring-danger/25'
+              : 'border-border hover:border-primary/40 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/25'
+          }`}
+          placeholder={open && currentLabel ? currentLabel : placeholder}
+          title={currentLabel || placeholder}
+          value={open ? query : currentLabel}
+          onChange={(event) => {
+            if (!open) openList()
+            updateQuery(event.target.value)
+          }}
+          onClick={openList}
+          onFocus={openList}
+          onKeyDown={onKeyDown}
+        />
+        <span className='absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-0.5'>
+          {loading && (
+            <LoaderCircle aria-hidden='true' strokeWidth={1.5} className='size-4 animate-spin text-muted-foreground' />
+          )}
+          {clearable && value && !disabled && (
+            <button
+              type='button'
+              aria-label={translate('searchSelect.clear')}
+              className='grid size-11 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-surface-subtle hover:text-foreground md:size-7'
+              onClick={() => {
+                onChange('', null)
+                input.current?.focus()
+              }}
+            >
+              <X aria-hidden='true' strokeWidth={1.5} className='size-3.5' />
+            </button>
+          )}
           <button
             type='button'
-            aria-label={translate('searchSelect.clear')}
-            className='grid size-7 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-surface-subtle hover:text-foreground'
+            tabIndex={-1}
+            aria-label={translate('searchSelect.toggle')}
+            disabled={disabled}
+            className='grid size-11 place-items-center rounded-md text-muted-foreground transition-colors hover:text-foreground md:size-7'
             onClick={() => {
-              onChange('', null)
-              input.current?.focus()
+              if (open) closeList()
+              else {
+                openList()
+                input.current?.focus()
+              }
             }}
           >
-            <X aria-hidden='true' strokeWidth={1.5} className='size-3.5' />
+            <ChevronDown
+              aria-hidden='true'
+              strokeWidth={1.5}
+              className={`size-4 transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
+            />
           </button>
-        )}
-        <button
-          type='button'
-          tabIndex={-1}
-          aria-label={translate('searchSelect.toggle')}
-          disabled={disabled}
-          className='grid size-7 place-items-center rounded-md text-muted-foreground transition-colors hover:text-foreground'
-          onClick={() => {
-            if (open) closeList()
-            else {
-              openList()
-              input.current?.focus()
-            }
-          }}
-        >
-          <ChevronDown
-            aria-hidden='true'
-            strokeWidth={1.5}
-            className={`size-4 transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
-          />
-        </button>
-      </span>
+        </span>
+      </div>
       {open && (
         <div
           ref={list}
           id={listId}
           role='listbox'
           aria-label={ariaLabel}
-          className='searchable-select-list fixed z-[70] overflow-y-auto rounded-lg border border-border bg-surface p-1 shadow-[0_16px_40px_-16px_rgb(35_39_65/35%)]'
+          className={`searchable-select-list overflow-y-auto rounded-lg border border-border bg-surface p-1 shadow-[0_16px_40px_-16px_rgb(35_39_65/35%)] ${inlineOptions ? 'mt-1.5 max-h-64' : 'fixed z-[70]'}`}
         >
           {visibleOptions.map((option, index) => {
             const selected = option.value === value
@@ -298,12 +311,15 @@ export function SearchableSelect({
                 role='option'
                 aria-selected={selected}
                 aria-disabled={option.disabled || undefined}
-                className={`flex cursor-pointer items-start gap-2 rounded-md px-2.5 py-2 text-sm transition-colors duration-100 ${
+                className={`flex min-h-11 cursor-pointer items-start gap-2 rounded-md px-2.5 py-2 text-sm transition-colors duration-100 md:min-h-9 ${
                   index === safeActive ? 'bg-primary-soft/70 text-foreground' : 'text-foreground'
                 } ${option.disabled ? 'cursor-not-allowed opacity-50' : ''}`}
                 onPointerDown={(event) => event.preventDefault()}
                 onPointerMove={() => setActiveIndex(index)}
-                onClick={() => choose(option)}
+                onClick={(event) => {
+                  event.preventDefault()
+                  choose(option)
+                }}
               >
                 <Check
                   aria-hidden='true'
@@ -332,7 +348,7 @@ export function SearchableSelect({
             <button
               type='button'
               disabled={loading}
-              className='mt-1 flex min-h-9 w-full items-center justify-center gap-2 rounded-md border-t border-border/60 text-sm font-medium text-primary-ink transition-colors hover:bg-surface-subtle disabled:opacity-60'
+              className='mt-1 flex min-h-11 w-full items-center justify-center gap-2 rounded-md border-t border-border/60 text-sm font-medium text-primary-ink transition-colors hover:bg-surface-subtle disabled:opacity-60 md:min-h-9'
               onPointerDown={(event) => event.preventDefault()}
               onClick={onLoadMore}
             >

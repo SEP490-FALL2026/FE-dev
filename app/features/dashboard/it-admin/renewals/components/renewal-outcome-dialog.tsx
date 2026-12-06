@@ -16,6 +16,9 @@ import { ItChoiceSelect } from '../../shared/components/it-choice-select'
 import { useItMutationFeedback } from '../../shared/hooks/use-it-mutation-feedback'
 import { RenewalOutcome } from '../enums/renewal-outcome'
 import { isValidMoneyAmount } from '~/shared/lib/money'
+import { useItEvidenceUpload } from '../../shared/hooks/use-it-evidence-upload'
+import { ItEvidenceUpload } from '../../shared/components/it-evidence-upload'
+import { getItEvidenceQueryKey } from '../../shared/components/it-evidence-files'
 
 export function RenewalOutcomeDialog({
   renewal,
@@ -25,6 +28,7 @@ export function RenewalOutcomeDialog({
   onClose: () => void
 }) {
   const { t: translate } = useTranslation('itRenewals')
+  const upload = useItEvidenceUpload('RENEWAL_EVIDENCE')
   const [outcome, setOutcome] = useState<RenewalOutcome>(RenewalOutcome.AS_DECIDED)
   const [confirmedPeriod, setConfirmedPeriod] = useState(false)
   const me = useMeGet()
@@ -35,28 +39,40 @@ export function RenewalOutcomeDialog({
     !!me.data?.data?.employee.id &&
     me.data.data.employee.id === renewal.subscription.responsibleItAdmin?.employeeId
   const [note, setNote] = useState('')
-  const needsNote = outcome === RenewalOutcome.VENDOR_REFUSED || outcome === RenewalOutcome.DIFFERENT
+  const needsEvidence = outcome === RenewalOutcome.VENDOR_REFUSED || outcome === RenewalOutcome.DIFFERENT
   const needsPeriod = outcome === RenewalOutcome.AS_DECIDED && renewal.decidedChoice !== 'CANCEL'
   const showPeriod = needsPeriod || (outcome === RenewalOutcome.DIFFERENT && confirmedPeriod)
   const feedback = useItMutationFeedback(
     [
       getSubscriptionRenewalListQueryKey(),
       getSubscriptionRenewalGetQueryKey(renewal.id),
+      getItEvidenceQueryKey('SUBSCRIPTION_RENEWAL', renewal.id),
       getSubscriptionListQueryKey()
     ],
     onClose
   )
-  const mutation = useSubscriptionRenewalRecordOutcome({ mutation: { ...feedback, retry: false } })
+  const mutation = useSubscriptionRenewalRecordOutcome({
+    mutation: {
+      ...feedback,
+      retry: false,
+      onError: (error) => {
+        upload.reject(error)
+        return feedback.onError(error)
+      }
+    }
+  })
   const cancellationBlocked =
     outcome === RenewalOutcome.AS_DECIDED && renewal.decidedChoice === 'CANCEL' && renewal.period.seatsInUse > 0
   return (
     <ItFormDialog
       page={showPeriod}
       title={translate('recordOutcome')}
-      pending={mutation.isPending}
+      pending={mutation.isPending || (needsEvidence && upload.pending)}
       onClose={onClose}
       submitLabel={translate('recordOutcome')}
-      submitDisabled={!responsible || renewal.state !== 'DECIDED' || cancellationBlocked || (needsNote && !note.trim())}
+      submitDisabled={
+        !responsible || renewal.state !== 'DECIDED' || cancellationBlocked || (needsEvidence && !upload.ready)
+      }
       onSubmit={(event) => {
         event.preventDefault()
         if (
@@ -64,7 +80,7 @@ export function RenewalOutcomeDialog({
           mutation.isPending ||
           renewal.state !== 'DECIDED' ||
           cancellationBlocked ||
-          (needsNote && !note.trim())
+          (needsEvidence && !upload.ready)
         )
           return
         const form = new FormData(event.currentTarget)
@@ -99,7 +115,12 @@ export function RenewalOutcomeDialog({
           : undefined
         mutation.mutate({
           id: renewal.id,
-          data: { outcome, ...(note.trim() ? { note: note.trim() } : {}), ...(nextPeriod ? { nextPeriod } : {}) }
+          data: {
+            outcome,
+            ...(needsEvidence ? { evidenceDocumentIds: upload.ids } : {}),
+            ...(note.trim() ? { note: note.trim() } : {}),
+            ...(nextPeriod ? { nextPeriod } : {})
+          }
         })
       }}
     >
@@ -122,7 +143,6 @@ export function RenewalOutcomeDialog({
       <ItField label={translate('outcomeNote')} hint={translate('fieldHints.outcomeNote')}>
         <textarea
           name='note'
-          required={needsNote}
           value={note}
           onChange={(event) => setNote(event.target.value)}
           maxLength={2000}
@@ -130,6 +150,7 @@ export function RenewalOutcomeDialog({
           className={itInputClass}
         />
       </ItField>
+      {needsEvidence && <ItEvidenceUpload upload={upload} disabled={mutation.isPending} />}
       {outcome === RenewalOutcome.DIFFERENT && (
         <label className='flex min-h-11 items-center gap-2 text-sm'>
           <input

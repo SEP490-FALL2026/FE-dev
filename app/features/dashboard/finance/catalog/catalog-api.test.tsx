@@ -1,15 +1,17 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AxiosHeaders } from 'axios'
+import { MemoryRouter, useSearchParams } from 'react-router'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { apiClient } from '~/shared/api/axios-client'
 import { i18n, setAppLanguage } from '~/shared/i18n/i18n'
 import { financeSettings } from '~/shared/i18n/locales/en/finance-settings'
 import { finance } from '~/shared/i18n/locales/en/finance'
-import { FinanceCatalogView } from './views/finance-catalog-view'
+import { FinanceScreen } from '../finance-screen'
 
 const previousAdapter = apiClient.defaults.adapter
 const requests: { url?: string; method?: string; params?: Record<string, unknown> }[] = []
+const subscriptionId = '3f6c2a1e-7b4d-4c8e-9a21-000000000101'
 beforeEach(async () => {
   requests.length = 0
   i18n.addResourceBundle('en', 'financeSettings', financeSettings)
@@ -17,6 +19,18 @@ beforeEach(async () => {
   await setAppLanguage('en', false)
   apiClient.defaults.adapter = async (config) => {
     requests.push({ url: config.url, method: config.method, params: config.params })
+    if (config.url?.endsWith(`/subscriptions/${subscriptionId}`)) {
+      return {
+        config,
+        status: 200,
+        statusText: 'OK',
+        headers: new AxiosHeaders(),
+        data: {
+          success: true,
+          data: { id: subscriptionId, planName: 'Business Plan', status: 'DRAFT', missing: [], lines: [] }
+        }
+      }
+    }
     if (config.url?.endsWith('/terms') || config.url?.endsWith('/plans/plan')) {
       return {
         config,
@@ -44,7 +58,7 @@ beforeEach(async () => {
           ]
         : [
             {
-              id: 'sub',
+              id: subscriptionId,
               planName: 'Business Plan',
               status: 'DRAFT',
               purchasedQuantity: null,
@@ -72,10 +86,23 @@ beforeEach(async () => {
 afterEach(() => {
   apiClient.defaults.adapter = previousAdapter
 })
+
+function CatalogRoute() {
+  const [params] = useSearchParams()
+  return (
+    <>
+      <output data-testid='catalog-query'>{params.toString()}</output>
+      <FinanceScreen tab='saas-cost' itemId={params.get('id') ?? undefined} onSelectTab={() => undefined} />
+    </>
+  )
+}
+
 it('reads plans and subscriptions for the chosen application without inventing missing prices', async () => {
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <FinanceCatalogView />
+      <MemoryRouter initialEntries={['/dashboard/finance?tab=saas-cost&catalogView=applications']}>
+        <CatalogRoute />
+      </MemoryRouter>
     </QueryClientProvider>
   )
   expect(screen.getByPlaceholderText(financeSettings.searchApplicationsPlaceholder)).toBeInTheDocument()
@@ -104,5 +131,16 @@ it('reads plans and subscriptions for the chosen application without inventing m
       )
     ).toBe(true)
   )
+  const subscriptions = screen.getByRole('region', { name: financeSettings.subscriptions })
+  fireEvent.click((await within(subscriptions).findAllByRole('button', { name: finance.open }))[0])
+  expect(await screen.findByRole('heading', { level: 1, name: /Business Plan/ })).toBeVisible()
+  expect(screen.getByTestId('catalog-query')).toHaveTextContent(`id=subscription%3A${subscriptionId}`)
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(screen.queryByRole('heading', { level: 1, name: 'Business App' })).not.toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: /Back to application/ }))
+  expect(screen.getByTestId('catalog-query')).toHaveTextContent('tab=saas-cost&catalogView=applications')
+  expect(screen.getByTestId('catalog-query')).not.toHaveTextContent('id=')
+  expect(screen.getByRole('heading', { level: 1, name: 'Business App' })).toBeVisible()
+  expect(screen.getByText(/Filtered by plan/)).toBeVisible()
   expect(requests.every((request) => request.method === 'get')).toBe(true)
 })

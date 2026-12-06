@@ -7,9 +7,7 @@ import {
   LayoutDashboard,
   MessageSquare,
   PackageCheck,
-  ScrollText,
   Warehouse,
-  ShieldAlert,
   Sparkles,
   UploadCloud,
   UserMinus,
@@ -26,13 +24,13 @@ export type ItAdminSubMenuItem = {
   translationKey:
     | 'provisioning'
     | 'sharedStock'
+    | 'stockReview'
     | 'purchaseDocuments'
     | 'purchaseInvoices'
     | 'usageImport'
     | 'deviceCollectors'
     | 'licenseOptimization'
     | 'shadowIt'
-    | 'reconciliation'
     | 'offboarding'
     | 'transfers'
     | 'saasIssues'
@@ -49,7 +47,7 @@ export type ItAdminMenuItem = {
   directTabKey?: ItAdminTabKey
   icon: LucideIcon
   key: string
-  translationKey: 'overview' | 'licenses' | 'usageSources' | 'optimize' | 'deptCatalog' | 'selfService' | 'policies'
+  translationKey: 'overview' | 'licenses' | 'usageSources' | 'optimize' | 'deptCatalog' | 'selfService'
 }
 export const itAdminMenuItems: readonly ItAdminMenuItem[] = [
   { key: 'overview', directTabKey: 'overview', icon: LayoutDashboard, translationKey: 'overview' },
@@ -69,6 +67,7 @@ export const itAdminMenuItems: readonly ItAdminMenuItem[] = [
     children: [
       { key: 'provisioning', icon: PackageCheck, translationKey: 'provisioning' },
       { key: 'shared-stock', icon: Warehouse, translationKey: 'sharedStock' },
+      { key: 'stock-review', icon: Warehouse, translationKey: 'stockReview' },
       { key: 'offboarding', icon: UserMinus, translationKey: 'offboarding' },
       { key: 'transfers', icon: ArrowRightLeft, translationKey: 'transfers' },
       { key: 'saas-issues', icon: MessageSquare, translationKey: 'saasIssues' },
@@ -90,10 +89,7 @@ export const itAdminMenuItems: readonly ItAdminMenuItem[] = [
     key: 'optimize',
     icon: Sparkles,
     translationKey: 'optimize',
-    children: [
-      { key: 'license-optimization', icon: Sparkles, translationKey: 'licenseOptimization' },
-      { key: 'reconciliation', icon: ShieldAlert, translationKey: 'reconciliation' }
-    ]
+    children: [{ key: 'license-optimization', icon: Sparkles, translationKey: 'licenseOptimization' }]
   },
   {
     key: 'software-catalog',
@@ -104,8 +100,7 @@ export const itAdminMenuItems: readonly ItAdminMenuItem[] = [
       { key: 'workspaces', icon: Layers, translationKey: 'workspaces' },
       { key: 'department-software', icon: Layers, translationKey: 'departmentSoftware' }
     ]
-  },
-  { key: 'policies', directTabKey: 'policies', icon: ScrollText, translationKey: 'policies' }
+  }
 ]
 export function getParentMenuKey(tab: ItAdminTabKey): string {
   return (

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type ChangeEvent, type InputHTMLAttributes } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type ChangeEvent, type InputHTMLAttributes } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isOptionalMoneyAmount, MAX_MONEY_AMOUNT, MIN_MONEY_AMOUNT } from '~/shared/lib/money'
 
@@ -49,24 +49,53 @@ type Props = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 
   /** The plain decimal string, for example "1000.5"; the field shows it grouped by thousands. */
   value: string
   onValueChange: (value: string) => void
+  allowZero?: boolean
+  /** The containing field already renders its validation description. */
+  hasExternalErrorDescription?: boolean
+  /** Pass null for a valid value when the form uses its own amount rules. */
+  validationError?: string | null
 }
 
 const isDigit = (char: string) => char >= '0' && char <= '9'
 const currencyCode = 'VND'
 
 /** Amount field that shows 1000 as 1.000 (vi) or 1,000 (en) while the form keeps the plain number. */
-export function MoneyInput({ value, onValueChange, inputMode = 'decimal', maxLength, onKeyDown, ...props }: Props) {
+export function MoneyInput({
+  value,
+  onValueChange,
+  inputMode = 'decimal',
+  maxLength,
+  onKeyDown,
+  allowZero = true,
+  hasExternalErrorDescription = false,
+  validationError,
+  ...props
+}: Props) {
   const { t, i18n } = useTranslation('common')
   const locale = i18n.language
   const { decimal, group } = separatorsOf(locale)
   const ref = useRef<HTMLInputElement>(null)
+  const errorId = useId()
+  const [nativeError, setNativeError] = useState<{ kind: 'required' | 'format'; value: string }>()
   const caret = useRef<number | null>(null)
   const display = formatMoneyInput(value, locale)
-  const invalid = !isOptionalMoneyAmount(value) || (maxLength !== undefined && value.length > maxLength)
+  const minimum = allowZero ? MIN_MONEY_AMOUNT : 1
+  const amountError =
+    validationError === undefined
+      ? !isOptionalMoneyAmount(value, minimum) || (maxLength !== undefined && value.length > maxLength)
+        ? t(allowZero ? 'moneyInput.rangeIncludingZero' : 'moneyInput.range')
+        : ''
+      : (validationError ?? '')
+  const invalid = Boolean(amountError)
+  const error = invalid ? amountError : nativeError?.value === display ? t(`moneyInput.${nativeError.kind}`) : undefined
+  const hasError = Boolean(error) || props['aria-invalid'] === true || props['aria-invalid'] === 'true'
+  const visibleError = hasExternalErrorDescription ? undefined : error
+  const describedBy =
+    [props['aria-describedby'], visibleError ? errorId : undefined].filter(Boolean).join(' ') || undefined
 
   useLayoutEffect(() => {
-    ref.current?.setCustomValidity(invalid ? t('moneyInput.range') : '')
-  }, [invalid, t])
+    ref.current?.setCustomValidity(amountError)
+  }, [amountError])
 
   useLayoutEffect(() => {
     const input = ref.current
@@ -84,6 +113,7 @@ export function MoneyInput({ value, onValueChange, inputMode = 'decimal', maxLen
   }, [display, decimal])
 
   const change = (event: ChangeEvent<HTMLInputElement>) => {
+    setNativeError(undefined)
     const text = event.target.value
     const before = text.slice(0, event.target.selectionStart ?? text.length)
     caret.current = [...before].filter((char) => isDigit(char) || char === decimal).length
@@ -96,51 +126,75 @@ export function MoneyInput({ value, onValueChange, inputMode = 'decimal', maxLen
   }
 
   return (
-    <span className='relative block min-w-0'>
-      <input
-        {...props}
-        type='text'
-        min={MIN_MONEY_AMOUNT}
-        max={MAX_MONEY_AMOUNT}
-        className={`${props.className ?? ''} w-full pr-14 text-right font-mono tabular-nums`}
-        aria-invalid={invalid || props['aria-invalid'] || undefined}
-        ref={ref}
-        inputMode={inputMode}
-        autoComplete='off'
-        value={display}
-        onChange={change}
-        onKeyDown={(event) => {
-          onKeyDown?.(event)
-          if (
-            event.defaultPrevented ||
-            event.altKey ||
-            event.ctrlKey ||
-            event.metaKey ||
-            event.nativeEvent.isComposing ||
-            props.readOnly
-          )
-            return
-          const start = event.currentTarget.selectionStart ?? 0
-          if (start !== event.currentTarget.selectionEnd) return
-          const backward = event.key === 'Backspace' && display[start - 1] === group
-          const forward = event.key === 'Delete' && display[start] === group
-          if (!backward && !forward) return
-          const offset = [...display.slice(0, start)].filter((char) => isDigit(char) || char === decimal).length
-          const index = backward ? offset - 1 : offset
-          if (index < 0 || index >= value.length || value[index] === '.') return
-          event.preventDefault()
-          const next = value.slice(0, index) + value.slice(index + 1)
-          const normalized = next.replace(/^0+(?=\d)/, '')
-          caret.current = Math.max(0, index - (next.length - normalized.length))
-          onValueChange(normalized)
-        }}
-      />
-      <span
-        aria-hidden
-        className='pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-muted-foreground'
-      >
-        {currencyCode}
+    <span className='grid min-w-0 gap-1.5'>
+      <span className='relative block min-w-0'>
+        <input
+          {...props}
+          type='text'
+          min={minimum}
+          max={MAX_MONEY_AMOUNT}
+          className={`${props.className ?? ''} w-full pr-14 text-right font-mono tabular-nums ${hasError ? 'border-danger ring-1 ring-danger/20' : ''}`}
+          aria-invalid={hasError || undefined}
+          aria-describedby={describedBy}
+          ref={ref}
+          inputMode={inputMode}
+          autoComplete='off'
+          value={display}
+          onChange={change}
+          onInvalid={(event) => {
+            if (!invalid)
+              setNativeError({
+                kind: event.currentTarget.validity.valueMissing ? 'required' : 'format',
+                value: event.currentTarget.value
+              })
+            props.onInvalid?.(event)
+          }}
+          onBlur={(event) => {
+            if (!event.currentTarget.validity.valid && !invalid)
+              setNativeError({
+                kind: event.currentTarget.validity.valueMissing ? 'required' : 'format',
+                value: event.currentTarget.value
+              })
+            props.onBlur?.(event)
+          }}
+          onKeyDown={(event) => {
+            onKeyDown?.(event)
+            if (
+              event.defaultPrevented ||
+              event.altKey ||
+              event.ctrlKey ||
+              event.metaKey ||
+              event.nativeEvent.isComposing ||
+              props.readOnly
+            )
+              return
+            const start = event.currentTarget.selectionStart ?? 0
+            if (start !== event.currentTarget.selectionEnd) return
+            const backward = event.key === 'Backspace' && display[start - 1] === group
+            const forward = event.key === 'Delete' && display[start] === group
+            if (!backward && !forward) return
+            const offset = [...display.slice(0, start)].filter((char) => isDigit(char) || char === decimal).length
+            const index = backward ? offset - 1 : offset
+            if (index < 0 || index >= value.length || value[index] === '.') return
+            event.preventDefault()
+            const next = value.slice(0, index) + value.slice(index + 1)
+            const normalized = next.replace(/^0+(?=\d)/, '')
+            caret.current = Math.max(0, index - (next.length - normalized.length))
+            onValueChange(normalized)
+          }}
+        />
+        <span
+          aria-hidden
+          className='pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-muted-foreground'
+        >
+          {currencyCode}
+        </span>
       </span>
+      {visibleError && (
+        <span id={errorId} role='alert' className='text-xs font-normal leading-relaxed text-danger'>
+          {visibleError}
+        </span>
+      )}
     </span>
   )
 }

@@ -27,9 +27,9 @@ export function WorkspaceSubscriptionCreate({
   const [billing, setBilling] = useState('MONTHLY')
   const [commitment, setCommitment] = useState('1')
   const [counting, setCounting] = useState('FIXED')
+  const plans = useVendorPlans(vendorId)
   const invalidTerms = billing === 'ANNUAL' && commitment === '1'
   const invalidCounting = counting === 'MEMBERS' && commitment !== '1'
-  const plans = useVendorPlans(vendorId)
   const feedback = useItMutationFeedback([getSubscriptionListQueryKey(), getWorkspaceGetQueryKey(workspaceId)])
   const mutation = useSubscriptionCreate({
     mutation: {
@@ -43,7 +43,7 @@ export function WorkspaceSubscriptionCreate({
   })
   return (
     <ItFormDialog
-      page
+      wide
       title={t('createSubscription')}
       pending={mutation.isPending}
       submitDisabled={!plans.isSuccess || plans.isFetching || !plans.data.length || invalidTerms || invalidCounting}

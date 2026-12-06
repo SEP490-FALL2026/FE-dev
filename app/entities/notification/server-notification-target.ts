@@ -17,7 +17,7 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
   const validYear = /^\d{4}$/.test(year) && Number(year) >= 2000 && Number(year) <= 2200
   if (
     target.operationId === 'policyGet' &&
-    ['employee', 'manager', 'finance', 'spending-approver', 'super-admin', 'it-admin'].includes(role)
+    ['finance', 'spending-approver', 'super-admin', 'it-admin'].includes(role)
   ) {
     const code = params.code
     return typeof code === 'string' && /^POL-[A-Z0-9]+$/.test(code)
@@ -42,6 +42,8 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
       break
     case 'manager':
       switch (target.operationId) {
+        case 'meSoftwareRightList':
+          return { tab: 'team-software', params: { toolsView: 'mine' } }
         case 'accessRequestGet':
           return detail('request-approval')
         case 'returnRequestGet':
@@ -61,14 +63,26 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
           return { tab: 'annual-budget', params: { budgetView: 'reviews' } }
         case 'budgetAdjustmentList':
           return { tab: 'annual-budget', params: { budgetView: 'adjustments' } }
+        case 'budgetAdjustmentRequestList':
+          return { tab: 'annual-budget', params: { budgetView: 'requests' } }
+        case 'budgetReviewFiguresGet':
+          return { tab: 'annual-budget', params: { budgetView: 'reviews' } }
         case 'budgetCommitmentList':
           return { tab: 'annual-budget', params: { budgetView: 'commitments' } }
       }
       break
     case 'it-admin':
       switch (target.operationId) {
+        case 'stockIdleTaskList':
+          return { tab: 'stock-review', params: { stockView: 'tasks' } }
+        case 'accessRequestGet':
+          return id ? { tab: 'provisioning', params: { requestContextId: id } } : undefined
         case 'purchaseInvoiceGet':
           return id ? { tab: 'purchase-invoices', params: { invoiceId: id } } : undefined
+        case 'invoiceTaskGet':
+          return id ? { tab: 'purchase-invoices', params: { view: 'tasks', invoiceTaskId: id } } : undefined
+        case 'invoiceTaskList':
+          return { tab: 'purchase-invoices', params: { view: 'tasks' } }
         case 'ghostSeatRecommendationGet':
           return id ? { tab: 'license-optimization', params: { recommendation: id } } : undefined
         case 'provisioningTaskGet':
@@ -89,7 +103,7 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
         case 'deviceReturnTaskList':
           return { tab: 'device-collectors', params: { deviceView: 'returns' } }
         case 'subscriptionGet':
-          return id ? { tab: 'dept-catalog', params: { subscriptionId: id } } : undefined
+          return id ? { tab: 'workspaces', params: { subscriptionId: id } } : undefined
         case 'workspaceGet':
           return detail('workspaces')
         case 'licenseLotGet':
@@ -103,7 +117,7 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
         case 'workspaceGet':
           return id ? { tab: 'saas-cost', params: { catalogView: 'workspaces' } } : undefined
         case 'licenseLotGet':
-          return id ? { tab: 'saas-cost', params: {} } : undefined
+          return id ? { tab: 'stock-review', params: { id: `lot:${id}` } } : undefined
         case 'accessRequestGet':
           return detail('request-monitor')
         case 'budgetProposalGet':
@@ -122,8 +136,12 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
           return { tab: 'period-close', params: {} }
         case 'budgetAdjustmentList':
           return { tab: 'budget-adjustments', params: {} }
+        case 'budgetAdjustmentRequestList':
+          return { tab: 'budget-adjustments', params: { id: 'requests' } }
         case 'seatMonthChargeList':
           return { tab: 'seat-charges', params: {} }
+        case 'stockIdleTaskList':
+          return { tab: 'stock-review', params: { id: 'tasks' } }
         case 'outOfProcessCaseList':
           return { tab: 'out-of-process', params: {} }
         case 'operatingParameterList':
@@ -155,6 +173,11 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
       break
     case 'super-admin':
       switch (target.operationId) {
+        case 'invoiceTaskGet':
+        case 'invoiceTaskList':
+        case 'vendorAccountDiscrepancyList':
+        case 'outOfProcessCaseList':
+          return undefined
         case 'employeeGet':
           return id ? { tab: 'personnel', params: { employeeId: id } } : undefined
         case 'departmentGet':
@@ -170,7 +193,7 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
         case 'unplacedWorkDesignationList':
           return { tab: 'departments', params: {} }
         case 'provisioningTaskEvidenceFileList':
-          return id ? { tab: 'audit', params: { taskId: id } } : undefined
+          return undefined
       }
       break
   }

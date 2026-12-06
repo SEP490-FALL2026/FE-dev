@@ -25,6 +25,7 @@ import { PersonnelCard, PersonnelCode, PersonnelList } from '../../shared/compon
 import { NoticeActionForm, type NoticeAction } from './notice-action-form'
 import { noticeStatuses, noticePending } from '../enums/notice-status'
 import { noticeKinds, noticeTitleChange } from '../enums/notice-kind'
+import { useSelfPersonnel } from '../../shared/hooks/use-self-personnel'
 
 export function NoticePanel() {
   const { t: translate } = useTranslation('adminPersonnel')
@@ -61,7 +62,8 @@ export function NoticePanel() {
   const pending = record.isPending || link.isPending || reject.isPending
   const data = query.data?.data
   const notice = detail.data?.data
-  const canHandle = notice?.status === noticePending && noticeKinds.includes(notice.kind)
+  const self = useSelfPersonnel(notice?.employee.id ?? '')
+  const canHandle = !self && notice?.status === noticePending && noticeKinds.includes(notice.kind)
   return (
     <section className='space-y-5'>
       {!selectedId && (
@@ -113,6 +115,7 @@ export function NoticePanel() {
                 <PersonnelCode code={notice.status} values={noticeStatuses} />
                 <p>{translate('noticeSender', { name: notice.sender.fullName })}</p>
                 <p>{translate('noticeDue', { date: formatDate(notice.dueOn) })}</p>
+                {self && <p className='text-sm text-muted-foreground'>{translate('directory.selfChangeHint')}</p>}
                 {notice.note && <p>{translate('noticeNote', { note: notice.note })}</p>}
                 {canHandle && (
                   <div className='grid gap-2'>

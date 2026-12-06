@@ -12,5 +12,7 @@ import type { UsageSourceResponseDtoDataTemplateEventClasses } from './usageSour
 export type UsageSourceResponseDtoDataTemplate = {
   columns: UsageSourceResponseDtoDataTemplateColumns
   eventClasses?: UsageSourceResponseDtoDataTemplateEventClasses
+  /** @minimum 0 */
+  activityThreshold?: number
   dateFormat?: UsageSourceResponseDtoDataTemplateDateFormat
 }

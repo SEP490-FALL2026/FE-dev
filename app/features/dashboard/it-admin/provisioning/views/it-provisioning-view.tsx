@@ -139,6 +139,20 @@ export function ItProvisioningView({
                   <dt className='text-muted-foreground'>{translate('kind')}</dt>
                   <dd>{translate(`values.${task.kind}`, { defaultValue: translate('unavailable') })}</dd>
                 </div>
+                {task.dueOn && (
+                  <div className='text-right'>
+                    <dt className='text-muted-foreground'>{translate('sla.dueOn')}</dt>
+                    <dd className='font-mono tabular-nums'>
+                      <time dateTime={task.dueOn}>{formatDate(task.dueOn)}</time>
+                    </dd>
+                  </div>
+                )}
+                {task.revocation?.source === 'PLAN_SWITCH' && (
+                  <div>
+                    <dt className='text-muted-foreground'>{translate('sla.source')}</dt>
+                    <dd>{translate('sla.planSwitch')}</dd>
+                  </div>
+                )}
               </dl>
               {task.claimableNow === false && task.notBefore && (
                 <p role='status' className='text-sm text-muted-foreground'>
@@ -258,6 +272,20 @@ export function ItProvisioningView({
                   onChange={(value) => filter('channel', value)}
                 />
               </div>
+              <label className='flex min-h-11 items-center gap-2 text-sm'>
+                <input
+                  type='checkbox'
+                  checked={params.overdue === 'true'}
+                  onChange={(event) => {
+                    setParams((previous) => ({
+                      ...previous,
+                      overdue: event.target.checked ? 'true' : undefined,
+                      page: 1
+                    }))
+                  }}
+                />
+                {translate('sla.overdueOnly')}
+              </label>
               <ItQueryState query={list}>
                 {page?.items.length ? (
                   <div className='space-y-3'>
@@ -286,6 +314,11 @@ export function ItProvisioningView({
                           <p className='mt-1 font-mono text-xs tabular-nums text-muted-foreground'>
                             {translate('waitSeconds', { count: item.elapsedSeconds })}
                           </p>
+                          {item.dueOn && (
+                            <p className='mt-1 text-right font-mono text-xs tabular-nums text-muted-foreground'>
+                              {translate('sla.dueOn')}: <time dateTime={item.dueOn}>{formatDate(item.dueOn)}</time>
+                            </p>
+                          )}
                         </div>
                         <button className={itButtonClass} onClick={() => setSelectedTask(item.id)}>
                           {translate('details')}

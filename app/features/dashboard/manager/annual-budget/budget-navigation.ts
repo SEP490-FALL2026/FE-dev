@@ -1,4 +1,4 @@
-export const budgetViews = ['annual', 'reviews', 'charges', 'adjustments', 'commitments'] as const
+export const budgetViews = ['annual', 'reviews', 'requests', 'charges', 'adjustments', 'commitments'] as const
 export type BudgetView = (typeof budgetViews)[number]
 export function budgetView(value: string | null): BudgetView {
   return budgetViews.find((view) => view === value) ?? 'annual'
@@ -17,7 +17,9 @@ export function resetBudgetDetails(params: URLSearchParams) {
     'reviewLinePage',
     'chargePage',
     'adjustmentPage',
-    'commitmentPage'
+    'commitmentPage',
+    'budgetRequestPage',
+    'budgetRequestState'
   ])
     params.delete(key)
   return params

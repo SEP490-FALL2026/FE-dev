@@ -4,18 +4,21 @@ import type { ParameterListResponseDtoDataItemsItem } from '~/shared/api/generat
 import { useDashboardFormat } from '../../../dashboard-ui'
 import { adminButtonClass } from '../../shared/components/admin-form'
 import { useParameterPresentation } from '../hooks/use-parameter-presentation'
+import { isAiSwitch, ParameterSwitch } from './parameter-switch'
 
 export function ParameterRow({
   parameter,
   disabled,
   historyLoading,
   onEdit,
+  onToggle,
   onHistory
 }: {
   parameter: ParameterListResponseDtoDataItemsItem
   disabled: boolean
   historyLoading: boolean
   onEdit: () => void
+  onToggle: () => void
   onHistory: () => void
 }) {
   const { t: translate } = useTranslation('admin')
@@ -23,7 +26,8 @@ export function ParameterRow({
   const { formatDateTime } = useDashboardFormat()
   const name = presentation.name(parameter.key, parameter.label)
   const editable =
-    ['int', 'enum', 'int-list'].includes(parameter.constraints?.kind) && !parameter.key.startsWith('BUDGET_')
+    ['int', 'enum', 'int-list'].includes(parameter.constraints?.kind) &&
+    !['K2_INVOICE_VARIANCE_THRESHOLD_PERCENT', 'FX_CARD_FEE_BP'].includes(parameter.key)
   return (
     <article className='grid min-w-0 gap-4 p-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-start'>
       <div className='min-w-0'>
@@ -75,28 +79,42 @@ export function ParameterRow({
           )}
         </p>
       </div>
-      <details className='relative justify-self-end'>
-        <summary className={`${adminButtonClass} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
-          {translate('actions')}
-        </summary>
-        <div className='absolute right-0 z-10 mt-1 grid min-w-36 gap-1 rounded-md border border-border bg-surface p-2 shadow-lg'>
-          <button className={adminButtonClass} type='button' disabled={disabled || !editable} onClick={onEdit}>
-            {translate('edit')}
-          </button>
-          <button
-            className={adminButtonClass}
-            type='button'
-            disabled={disabled}
-            aria-busy={historyLoading}
-            onClick={onHistory}
-          >
-            {historyLoading && (
-              <LoaderCircle aria-hidden className='size-4 animate-spin motion-reduce:animate-none' strokeWidth={1.5} />
-            )}
-            {translate(historyLoading ? 'loading' : 'parameters.history')}
-          </button>
-        </div>
-      </details>
+      <div className='flex items-center justify-end gap-3'>
+        {isAiSwitch(parameter) && (
+          <ParameterSwitch
+            name={name}
+            checked={parameter.value === 'ON'}
+            disabled={disabled || !editable}
+            onChange={onToggle}
+          />
+        )}
+        <details className='relative justify-self-end'>
+          <summary className={`${adminButtonClass} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
+            {translate('actions')}
+          </summary>
+          <div className='absolute right-0 z-10 mt-1 grid min-w-36 gap-1 rounded-md border border-border bg-surface p-2 shadow-lg'>
+            <button className={adminButtonClass} type='button' disabled={disabled || !editable} onClick={onEdit}>
+              {translate('edit')}
+            </button>
+            <button
+              className={adminButtonClass}
+              type='button'
+              disabled={disabled}
+              aria-busy={historyLoading}
+              onClick={onHistory}
+            >
+              {historyLoading && (
+                <LoaderCircle
+                  aria-hidden
+                  className='size-4 animate-spin motion-reduce:animate-none'
+                  strokeWidth={1.5}
+                />
+              )}
+              {translate(historyLoading ? 'loading' : 'parameters.history')}
+            </button>
+          </div>
+        </details>
+      </div>
     </article>
   )
 }

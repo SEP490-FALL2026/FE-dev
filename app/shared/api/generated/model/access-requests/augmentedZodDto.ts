@@ -15,12 +15,13 @@ export type AugmentedZodDto =
        */
       businessReason: string
       /**
-       * The time of use in whole months: required for a plan bought by the month (1 to 9); 1 to 12, or null for a right with no end, for a plan of seats or internal software (not for a contractor, a freelancer or an intern); none for a plan bought once.
+       * The time of use in whole months: required for a plan bought by the month (1 to 12); 1 to 12, or null for a right with no end, for a plan of seats or internal software (not for a contractor, a freelancer or an intern); none for a plan bought once.
        * @minimum -9007199254740991
        * @maximum 9007199254740991
        * @nullable
        */
       termMonths?: number | null
+      switchFromAssignmentId?: string
       kind: 'INDIVIDUAL'
     }
   | {
@@ -38,7 +39,7 @@ export type AugmentedZodDto =
        */
       businessReason: string
       /**
-       * The time of use in whole months: required for a plan bought by the month (1 to 9); 1 to 12, or null for a right with no end, for a plan of seats or internal software (not for a contractor, a freelancer or an intern); none for a plan bought once.
+       * The time of use in whole months: required for a plan bought by the month (1 to 12); 1 to 12, or null for a right with no end, for a plan of seats or internal software (not for a contractor, a freelancer or an intern); none for a plan bought once.
        * @minimum -9007199254740991
        * @maximum 9007199254740991
        * @nullable

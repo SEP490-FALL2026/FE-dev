@@ -3,6 +3,7 @@ import { parseYearFilter } from '../../shared/finance-validation'
 import { useTranslation } from 'react-i18next'
 import { useBudgetVersionList } from '~/shared/api/generated/operations/budget-versions/budget-version-list'
 import type { BudgetVersionListState } from '~/shared/api/generated/model/budget-versions/budgetVersionListState'
+import type { VersionPageResponseDtoDataItemsItem } from '~/shared/api/generated/model/budget-versions'
 import {
   FinanceButton,
   FinancePage,
@@ -18,7 +19,12 @@ import { formatDay } from '../../shared/finance-date'
 import type { BudgetViewProps } from '../budget-view-props'
 import { BudgetListFilters } from '../components/budget-list-filters'
 import { BudgetVersionDetail } from '../components/budget-version-detail'
-import { versionStates } from '../enums/version-state'
+import {
+  BudgetVersionIssueDialog,
+  budgetIssueLimit,
+  type BudgetIssueVersion
+} from '../components/budget-version-issue-dialog'
+import { versionState, versionStates } from '../enums/version-state'
 
 export function FinanceBudgetNegotiationView(props: BudgetViewProps) {
   if (props.itemId) return <BudgetVersionDetail key={props.itemId} {...props} itemId={props.itemId} />
@@ -29,6 +35,9 @@ function VersionList({ onSelectTab }: BudgetViewProps) {
   const { t: translate, i18n } = useTranslation('financeBudget')
   const { page, pageSize, setPage, year, setYear } = useFinanceList()
   const [state, setState] = useState<BudgetVersionListState>()
+  const [selected, setSelected] = useState<BudgetIssueVersion[]>([])
+  const [issuing, setIssuing] = useState(false)
+  const showIssueQueue = state === versionState.APPROVED_AWAITING_ISSUE
   const query = useBudgetVersionList({
     page,
     pageSize,
@@ -36,33 +45,108 @@ function VersionList({ onSelectTab }: BudgetViewProps) {
     ...(state ? { state } : {})
   })
   const result = query.data?.data
+  const changeState = (value?: BudgetVersionListState) => {
+    setState(value)
+    setSelected([])
+    setPage(1)
+  }
+  const finishIssue = () => {
+    setIssuing(false)
+    setSelected([])
+    setPage(1)
+  }
   return (
     <FinancePage
       title={translate('versions')}
       description={translate('screen.versionsDescription')}
       actions={
-        <FinanceButton onClick={() => onSelectTab?.('annual-proposals')}>
-          {translate('actions.openProposals')}
-        </FinanceButton>
+        <>
+          {showIssueQueue ? (
+            <FinanceButton
+              variant='primary'
+              disabled={!selected.length || query.isFetching || query.isError}
+              onClick={() => setIssuing(true)}
+            >
+              {translate('issue.open', { count: selected.length })}
+            </FinanceButton>
+          ) : (
+            <FinanceButton
+              variant='primary'
+              onClick={() => {
+                setYear('')
+                changeState(versionState.APPROVED_AWAITING_ISSUE)
+              }}
+            >
+              {translate('issue.queue')}
+            </FinanceButton>
+          )}
+          <FinanceButton onClick={() => onSelectTab?.('annual-proposals')}>
+            {translate('actions.openProposals')}
+          </FinanceButton>
+        </>
       }
     >
       <BudgetListFilters
         year={year}
-        onYearChange={setYear}
+        onYearChange={(value) => {
+          setYear(value)
+          setSelected([])
+        }}
         states={versionStates}
         state={state}
-        onStateChange={(value) => {
-          setState(value)
-          setPage(1)
-        }}
+        onStateChange={changeState}
       />
-      <FinanceSection title={translate('screen.versionList')}>
+      <FinanceSection
+        title={translate(showIssueQueue ? 'issue.queue' : 'screen.versionList')}
+        actions={
+          showIssueQueue && selected.length > 0 ? (
+            <FinanceButton variant='ghost' onClick={() => setSelected([])}>
+              {translate('issue.clear')}
+            </FinanceButton>
+          ) : undefined
+        }
+      >
         <FinanceQueryState query={query}>
           <FinanceTable
             items={result?.items ?? []}
             rowKey={(version) => version.id}
             onOpen={(version) => onSelectTab?.('budget-negotiation', { id: version.id })}
             columns={[
+              ...(showIssueQueue
+                ? [
+                    {
+                      key: 'select',
+                      label: translate('issue.selectColumn'),
+                      render: (version: VersionPageResponseDtoDataItemsItem) => {
+                        const checked = selected.some((item) => item.id === version.id)
+                        return (
+                          <input
+                            type='checkbox'
+                            className='size-4 accent-primary'
+                            aria-label={translate('issue.selectVersion', {
+                              name: version.costCenter.name,
+                              number: version.number
+                            })}
+                            checked={checked}
+                            disabled={
+                              version.state !== versionState.APPROVED_AWAITING_ISSUE ||
+                              (!checked && selected.length >= budgetIssueLimit)
+                            }
+                            onChange={() =>
+                              setSelected((current) =>
+                                current.some((item) => item.id === version.id)
+                                  ? current.filter((item) => item.id !== version.id)
+                                  : current.length < budgetIssueLimit
+                                    ? [...current, version]
+                                    : current
+                              )
+                            }
+                          />
+                        )
+                      }
+                    }
+                  ]
+                : []),
               {
                 key: 'costCenter',
                 label: translate('fields.costCenter'),
@@ -104,6 +188,14 @@ function VersionList({ onSelectTab }: BudgetViewProps) {
           <FinancePagination pagination={result?.pagination} onPageChange={setPage} />
         </FinanceQueryState>
       </FinanceSection>
+      {issuing && (
+        <BudgetVersionIssueDialog
+          versions={selected}
+          onClose={() => setIssuing(false)}
+          onIssued={finishIssue}
+          onStale={finishIssue}
+        />
+      )}
     </FinancePage>
   )
 }

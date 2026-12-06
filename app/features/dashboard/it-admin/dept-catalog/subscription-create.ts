@@ -1,5 +1,6 @@
 import type { DeclareSubscriptionBodyDto } from '~/shared/api/generated/model/subscriptions'
 import { isOptionalMoneyAmount, isValidMoneyAmount } from '~/shared/lib/money'
+import { MAX_SUBSCRIPTION_LINE_SEATS } from './subscription-line-limits'
 export function buildSubscriptionCreate(form: FormData, planId: string): DeclareSubscriptionBodyDto | undefined {
   const kind = form.get('kind')
   if (kind !== 'TERM') return
@@ -22,9 +23,11 @@ export function buildSubscriptionCreate(form: FormData, planId: string): Declare
           !/^\d+$/.test(amounts[index] ?? '') ||
           !isValidMoneyAmount(amounts[index]) ||
           !/^\d+$/.test(quantities[index] ?? '') ||
-          Number(quantities[index]) > 1000000000 ||
+          Number(quantities[index]) > MAX_SUBSCRIPTION_LINE_SEATS ||
           (!!minimums[index] &&
-            (!/^\d+$/.test(minimums[index]) || Number(minimums[index]) < 1 || Number(minimums[index]) > 1000000000))
+            (!/^\d+$/.test(minimums[index]) ||
+              Number(minimums[index]) < 1 ||
+              Number(minimums[index]) > MAX_SUBSCRIPTION_LINE_SEATS))
       ))
   )
     return

@@ -7,6 +7,8 @@ import { setupServer } from 'msw/node'
 import { MemoryRouter } from 'react-router'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setAppLanguage } from '~/shared/i18n/i18n'
+import { toast } from 'sonner'
+import { answerChecklist, checklistBody } from '../../../../test/fixtures/policy'
 import { getSpendQueueListQueryKey } from '~/shared/api/generated/operations/spend-submission/spend-queue-list'
 import { managerId, managerProfile, managerRequest, queueItem } from '../../../../test/fixtures/manager-api'
 import { requestId, employeeId, planId, pageResponse, groupCheck } from '../../../../test/fixtures/employee-api'
@@ -18,7 +20,10 @@ import { ManagerStatus } from './shared/components/manager-api-ui'
 
 const server = setupServer(...managerCatalogHandlers, ...managerReadHandlers)
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
-afterEach(() => server.resetHandlers())
+afterEach(() => {
+  server.resetHandlers()
+  vi.restoreAllMocks()
+})
 afterAll(() => server.close())
 beforeEach(async () => {
   await setAppLanguage('en', false)
@@ -81,13 +86,14 @@ describe('Manager need approval and spend submission', () => {
     const view = mount(<ManagerLiveRequest id={requestId} employeeId={managerId} onBack={vi.fn()} />)
     view.client.setQueryData(getSpendQueueListQueryKey(), { success: true })
     await screen.findByRole('radio', { name: 'Approve need' })
+    await answerChecklist()
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
     const dialog = screen.getByRole('dialog')
     const confirm = within(dialog).getByRole('button', { name: 'Confirm' })
     fireEvent.click(confirm)
     fireEvent.click(confirm)
     await waitFor(() => expect(written).toHaveBeenCalledTimes(1))
-    expect(written).toHaveBeenCalledWith({ decision: 'APPROVE' })
+    expect(written).toHaveBeenCalledWith({ decision: 'APPROVE', checklist: checklistBody('1.2') })
     expect(confirm).toBeDisabled()
     finish()
     await waitFor(() => expect(view.client.getQueryState(getSpendQueueListQueryKey())?.isInvalidated).toBe(true))
@@ -119,16 +125,18 @@ describe('Manager need approval and spend submission', () => {
     )
     mount(<ManagerLiveRequest id={requestId} employeeId={managerId} onBack={vi.fn()} />)
     fireEvent.click(await screen.findByLabelText('Reject need'))
-    fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'No business requirement' } })
+    await answerChecklist()
+    fireEvent.change(screen.getByLabelText('Reason for rejection'), { target: { value: 'No business requirement' } })
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirm' }))
     expect(await screen.findByText(/The previous action may have been recorded/)).toBeInTheDocument()
-    expect(screen.getByLabelText('Reason')).toHaveValue('No business requirement')
+    expect(screen.getByLabelText('Reason for rejection')).toHaveValue('No business requirement')
     expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirm' })).toBeDisabled()
     expect(written).toHaveBeenCalledTimes(1)
   })
-  it('submits only selected ready requests and displays per-request batch results', async () => {
+  it('submits only selected ready requests and confirms the batch without exposing result IDs', async () => {
     const written = vi.fn()
+    const saved = vi.spyOn(toast, 'success')
     server.use(
       http.get('*/api/v1/spend-queue', () =>
         HttpResponse.json(
@@ -146,7 +154,16 @@ describe('Manager need approval and spend submission', () => {
       ),
       http.post('*/api/v1/spend-batches', async ({ request }) => {
         written(await request.json())
-        return HttpResponse.json({ success: true, data: { batch: { id: planId } } }, { status: 201 })
+        return HttpResponse.json(
+          {
+            success: true,
+            data: {
+              batch: { id: planId },
+              results: [{ requestId, outcome: 'SENT_TO_APPROVER', stopReason: null, reserveConfirmation: 'NOT_GIVEN' }]
+            }
+          },
+          { status: 201 }
+        )
       }),
       http.get('*/api/v1/spend-batches/:id', () =>
         HttpResponse.json({ success: true, data: { batch: { id: planId } } })
@@ -162,8 +179,9 @@ describe('Manager need approval and spend submission', () => {
     expect(screen.getByRole('checkbox', { name: 'Blocked Software' })).toBeDisabled()
     fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirm' }))
-    expect(await screen.findByText('Sent to spending approver')).toBeInTheDocument()
-    expect(written).toHaveBeenCalledWith({ requestIds: [requestId], reserveConfirmations: [] })
+    await waitFor(() => expect(saved).toHaveBeenCalled())
+    expect(written).toHaveBeenCalledExactlyOnceWith({ requestIds: [requestId] })
+    expect(screen.queryByRole('region', { name: 'Result for each item' })).not.toBeInTheDocument()
   })
   it('requires a reserve reason and sends it with the same selected request only once', async () => {
     const written = vi.fn()
@@ -173,7 +191,13 @@ describe('Manager need approval and spend submission', () => {
       ),
       http.post('*/api/v1/spend-batches', async ({ request }) => {
         written(await request.json())
-        return HttpResponse.json({ success: true, data: { batch: { id: planId } } })
+        return HttpResponse.json({
+          success: true,
+          data: {
+            batch: { id: planId },
+            results: [{ requestId, outcome: 'SENT_TO_APPROVER', stopReason: null, reserveConfirmation: 'APPLIED' }]
+          }
+        })
       }),
       http.get('*/api/v1/spend-batches/:id', () =>
         HttpResponse.json({ success: true, data: { batch: { id: planId } } })
@@ -184,6 +208,7 @@ describe('Manager need approval and spend submission', () => {
     fireEvent.click(await screen.findByRole('checkbox', { name: 'Test Software' }))
     fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
     const dialog = within(screen.getByRole('dialog'))
+    await answerChecklist()
     const confirm = dialog.getByRole('button', { name: 'Confirm' })
     expect(confirm).toBeDisabled()
     fireEvent.change(dialog.getByLabelText(/Reason for using the reserve/), {
@@ -194,7 +219,8 @@ describe('Manager need approval and spend submission', () => {
     await waitFor(() =>
       expect(written).toHaveBeenCalledExactlyOnceWith({
         requestIds: [requestId],
-        reserveConfirmations: [{ requestId, reason: 'Additional project seats' }]
+        reserveConfirmations: [{ requestId, reason: 'Additional project seats' }],
+        checklist: checklistBody('1.6')
       })
     )
   })
@@ -280,11 +306,11 @@ describe('Manager need approval and spend submission', () => {
     mount(<ManagerLiveCreate onOpen={vi.fn()} />, '/dashboard/manager')
     await chooseCatalogPlan()
     await screen.findByText('Sharing not allowed')
-    fireEvent.change(screen.getByLabelText('Expected end date'), { target: { value: '2027-01-31' } })
+    fireEvent.change(screen.getByLabelText('Term of use (months)'), { target: { value: '6' } })
     fireEvent.click(screen.getByRole('combobox', { name: 'Beneficiaries' }))
     fireEvent.click(await screen.findByRole('option', { name: /Test Employee/ }))
-    fireEvent.click(screen.getByRole('option', { name: /Second Employee/ }))
-    fireEvent.keyDown(screen.getByRole('searchbox'), { key: 'Escape' })
+    fireEvent.click(screen.getByRole('combobox', { name: 'Beneficiaries' }))
+    fireEvent.click(await screen.findByRole('option', { name: /Second Employee/ }))
     fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'Onboarding' } })
     fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
     await waitFor(() =>
@@ -294,7 +320,7 @@ describe('Manager need approval and spend submission', () => {
     expect(await screen.findByText('Created requests')).toBeInTheDocument()
     expect(written).toHaveBeenCalledWith({
       businessReason: 'Onboarding',
-      expectedEndDate: '2027-01-31',
+      termMonths: 6,
       planId,
       lines: [{ employeeId }, { employeeId: planId }]
     })

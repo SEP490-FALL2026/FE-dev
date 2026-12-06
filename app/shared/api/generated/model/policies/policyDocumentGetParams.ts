@@ -15,7 +15,7 @@ export type PolicyDocumentGetParams = {
    */
   version?: number
   /**
-   * Document format: markdown (default) or self-contained html.
+   * Document format: markdown (default), self-contained html, or pdf.
    */
   format?: PolicyDocumentGetFormat
 }

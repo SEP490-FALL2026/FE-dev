@@ -2,6 +2,7 @@ import { isAxiosError } from 'axios'
 import { useTranslation } from 'react-i18next'
 import { useBudgetCheckGet } from '~/shared/api/generated/operations/budget-checks/budget-check-get'
 import { useBudgetCheckYearList } from '~/shared/api/generated/operations/budget-checks/budget-check-year-list'
+import { RequestReserveDraw } from '~/entities/request/components/request-reserve-draw'
 import {
   FinanceEmpty,
   FinanceQueryState,
@@ -71,11 +72,17 @@ export function RequestBudgetCheck({ requestId }: { requestId: string }) {
             )}
             {check.nextYearBudget && (
               <p role='status' className={check.nextYearBudget.warning ? 'text-sm text-warning-ink' : 'text-sm'}>
-                {translate('check.nextYear', {
-                  year: check.nextYearBudget.year,
-                  remaining: money(check.nextYearBudget.remaining),
-                  after: money(check.nextYearBudget.remainingAfter)
-                })}
+                {check.nextYearBudget.approved === null
+                  ? translate('check.nextYearNoBudget', { year: check.nextYearBudget.year })
+                  : translate('check.nextYear', {
+                      year: check.nextYearBudget.year,
+                      remaining: check.nextYearBudget.remaining
+                        ? money(check.nextYearBudget.remaining)
+                        : translate('check.nextYearUnavailable'),
+                      after: check.nextYearBudget.remainingAfter
+                        ? money(check.nextYearBudget.remainingAfter)
+                        : translate('check.nextYearUnavailable')
+                    })}
               </p>
             )}
           </div>
@@ -83,6 +90,7 @@ export function RequestBudgetCheck({ requestId }: { requestId: string }) {
           <FinanceEmpty message={translate('check.none')} />
         )}
       </FinanceQueryState>
+      <RequestReserveDraw draw={check?.reserveDraw} cap={check?.reserveDrawCap} />
       {checkQuery.isSuccess && (
         <FinanceQueryState query={yearsQuery}>
           <FinanceTable

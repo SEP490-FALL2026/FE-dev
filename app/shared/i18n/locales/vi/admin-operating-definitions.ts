@@ -1,4 +1,24 @@
 export const operatingDefinitions = {
+  GRANT_SLA_WORKING_DAYS: {
+    name: 'Hạn cấp quyền sau khi phê duyệt',
+    description: 'Số ngày làm việc từ lần duyệt cuối trước khi nhắc việc cấp quyền chưa hoàn tất.'
+  },
+  PURCHASE_INVOICE_CONFIRM_WORKING_DAYS: {
+    name: 'Hạn Finance ký hóa đơn mua hàng',
+    description: 'Số ngày làm việc sau ngày nộp để Finance ký xác nhận hóa đơn mua hàng.'
+  },
+  K2_INVOICE_VARIANCE_THRESHOLD_PERCENT: {
+    name: 'Ngưỡng lệch hóa đơn kho',
+    description: 'Tỷ lệ lệch hóa đơn để mở hồ sơ sai lệch. Chỉ Finance được chỉnh sửa tham số này.'
+  },
+  FX_CARD_FEE_BP: {
+    name: 'Phí giao dịch ngoại tệ thẻ công ty',
+    description: 'Phí thẻ theo điểm cơ bản, cộng vào số VND gợi ý khi quy đổi hóa đơn. Chỉ Finance được chỉnh sửa.'
+  },
+  REVOCATION_DUE_WORKING_DAYS: {
+    name: 'Hạn thu hồi thường (ghost seat)',
+    description: 'Số ngày làm việc từ ngày sớm nhất được thu hồi để hoàn tất tác vụ thu hồi suất không sử dụng.'
+  },
   SEAT_PURCHASE_INVOICE_DUE_WORKING_DAYS: {
     name: 'Hạn nộp hóa đơn mua suất bản quyền',
     description: 'Số ngày làm việc để IT Admin nộp hóa đơn cho đợt mua thêm suất bản quyền.'

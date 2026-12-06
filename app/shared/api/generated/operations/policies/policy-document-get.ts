@@ -28,7 +28,7 @@ import { customAxios } from '../../../mutator/custom-axios'
 import type { ErrorType } from '../../../mutator/custom-axios'
 
 /**
- * @summary Download a published policy as Markdown or HTML
+ * @summary Download a published policy as Markdown, HTML or PDF
  */
 export const policyDocumentGet = (
   code: string,
@@ -36,8 +36,14 @@ export const policyDocumentGet = (
   options?: SecondParameter<typeof customAxios>,
   signal?: AbortSignal
 ) => {
-  return customAxios<string>(
-    { url: `${env.API_BASE_URL}/api/v1/policies/${code}/document`, method: 'GET', params, signal },
+  return customAxios<string | Blob>(
+    {
+      url: `${env.API_BASE_URL}/api/v1/policies/${code}/document`,
+      method: 'GET',
+      params,
+      responseType: 'blob',
+      signal
+    },
     options
   )
 }
@@ -127,7 +133,7 @@ export function usePolicyDocumentGet<
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Download a published policy as Markdown or HTML
+ * @summary Download a published policy as Markdown, HTML or PDF
  */
 
 export function usePolicyDocumentGet<

@@ -8,6 +8,7 @@
 import type { InvoiceReadingResponseDtoDataReadingResultChecksItem } from './invoiceReadingResponseDtoDataReadingResultChecksItem'
 import type { InvoiceReadingResponseDtoDataReadingResultFields } from './invoiceReadingResponseDtoDataReadingResultFields'
 import type { InvoiceReadingResponseDtoDataReadingResultLinesItem } from './invoiceReadingResponseDtoDataReadingResultLinesItem'
+import type { InvoiceReadingResponseDtoDataReadingResultTaxLinesItem } from './invoiceReadingResponseDtoDataReadingResultTaxLinesItem'
 
 /**
  * @nullable
@@ -16,7 +17,9 @@ export type InvoiceReadingResponseDtoDataReadingResult = {
   fields: InvoiceReadingResponseDtoDataReadingResultFields
   /** @maxItems 10 */
   lines: InvoiceReadingResponseDtoDataReadingResultLinesItem[]
-  /** @maxItems 4 */
+  /** @maxItems 3 */
+  taxLines?: InvoiceReadingResponseDtoDataReadingResultTaxLinesItem[]
+  /** @maxItems 6 */
   checks: InvoiceReadingResponseDtoDataReadingResultChecksItem[]
   textTruncated: boolean
 } | null

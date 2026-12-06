@@ -1,6 +1,7 @@
 import { itCatalogTerms } from './it-catalog-terms'
 import { itCatalogHelp } from './it-catalog-help'
 export const itCatalog = {
+  linePricesHint: 'Mỗi gói có giá tháng riêng. Sửa giá tại các dòng của thuê bao.',
   monthlyUnitAmount: 'Đơn giá tháng (VND)',
   ledgerSeatHint: 'Số lượng seat được ghi nhận qua sổ biến động seat, không chỉnh sửa trực tiếp trên thuê bao.',
   lineVersionMissing: 'Chưa thể sửa giá dòng này. Cần tải phiên bản dữ liệu mới nhất của dòng trước khi lưu.',
@@ -43,6 +44,8 @@ export const itCatalog = {
     workspace: 'Không gian làm việc của nhà cung cấp',
     workspaceHint: 'Chọn hai IT Admin đang làm việc và khác nhau. Không nhập mật khẩu.',
     openWorkspace: 'Thiết lập không gian làm việc',
+    manageSubscriptions: 'Đến Không gian làm việc',
+    manageSubscriptionsHint: 'Mở danh sách đầy đủ các không gian làm việc và thuê bao.',
     workspaceExists: 'Gói đã có hồ sơ không gian làm việc. Màn này không thay thế hồ sơ hiện có.',
     primaryOwner: 'Chủ sở hữu chính',
     secondAdmin: 'Quản trị viên thứ hai',
@@ -220,9 +223,6 @@ export const itCatalog = {
   retire: 'Ngừng ứng dụng vĩnh viễn',
   retirementHint: 'Chỉ ngừng sử dụng khi không còn quyền hoặc thuê bao đang chặn.',
   departmentUnavailable: 'Hệ thống chưa cung cấp quy tắc cho phép yêu cầu theo phòng ban.',
-  baseline: 'Dữ liệu suất sử dụng ban đầu',
-  baselineOpen: 'Đang mở',
-  baselineClosed: 'Đã đóng',
   addPlan: 'Thêm gói',
   planName: 'Tên gói',
   provisioning: 'Loại cấp phát',
@@ -232,6 +232,7 @@ export const itCatalog = {
   quantity: 'Số suất đã mua',
   plan: 'Gói',
   keys: {
+    row: 'Dòng {{number}}',
     lotLimit: 'Tối đa 200 khóa mỗi lần nhập.',
     confirmReveal: 'Xác nhận xem khóa',
     revealConfirm: 'Hiển thị khóa bản quyền trên màn hình. Lượt xem này được ghi vào lịch sử truy cập.',
@@ -262,36 +263,6 @@ export const itCatalog = {
     KEY_COUNT_DIFFERS: 'Số khóa dùng được khác số lượng đã mua.',
     QUANTITY_UNKNOWN: 'Chưa xác định số lượng đã mua.'
   },
-  import: {
-    unknownColumn: 'Cột khác',
-    unknownError: 'Dòng này không thể nhập. Kiểm tra lại các giá trị.',
-    internalPlan: 'Gói nội bộ',
-    another: 'Nhập tệp khác',
-    subscription: 'Thuê bao nhập hiện trạng',
-    file: 'Tệp CSV',
-    fileInvalid: 'Chọn tệp CSV có nội dung và không quá 2 MiB.',
-    fileHint: 'CSV tối đa 2 MiB. Máy chủ kiểm tra các cột và từng dòng trước khi xác nhận.',
-    upload: 'Tải bản xem trước',
-    uploading: 'Đang tải bản xem trước…',
-    confirm: 'Xác nhận dòng hợp lệ',
-    confirming: 'Đang xác nhận…',
-    cancel: 'Hủy lần nhập',
-    cancelling: 'Đang hủy…',
-    totalRows: 'Tổng số dòng',
-    valid: 'Dòng hợp lệ',
-    errors: 'Lỗi',
-    row: 'Dòng {{number}}',
-    result: 'Đã tạo: {{count}} · Lỗi: {{errors}}',
-    confirmHint: 'Chỉ dòng hợp lệ được tạo cấp phát. Dòng lỗi không tạo dữ liệu.',
-    occupiedBefore: 'Đang dùng trước nhập',
-    freeBefore: 'Trống trước nhập',
-    freeAfter: 'Trống sau nhập',
-    close: 'Đóng hiện trạng vĩnh viễn',
-    closeHint:
-      'Thao tác đóng hiện trạng cho toàn bộ tổ chức và không thể mở lại. Chỉ xác nhận sau khi đã kiểm tra và nhập đầy đủ hiện trạng.'
-  },
-  importStates: { PREVIEW: 'Xem trước', COMPLETED: 'Hoàn tất', CANCELLED: 'Đã hủy' },
-  importOutcomes: { VALID: 'Hợp lệ', ERROR: 'Lỗi' },
   editPlan: 'Sửa gói',
   legacyK3ReadOnly: 'Gói K3 lịch sử chỉ được xem, không hỗ trợ chỉnh sửa hoặc tạo thuê bao mới.',
   editSubscription: 'Sửa thuê bao',
@@ -318,18 +289,6 @@ export const itCatalog = {
     UNIT_PRICE: 'Đơn giá',
     EXCHANGE_RATE: 'Tỷ giá của ngày tính giá'
   },
-  importColumns: {
-    employee_code: 'Mã nhân viên',
-    employeeCode: 'Mã nhân viên',
-    account_identifier: 'Định danh tài khoản',
-    accountIdentifier: 'Định danh tài khoản',
-    kind: 'Loại cấp phát',
-    granted_on: 'Ngày cấp',
-    expected_end_date: 'Ngày kết thúc dự kiến',
-    reason: 'Lý do',
-    cost_center_code: 'Mã trung tâm chi phí'
-  },
-  importErrors: { EMPLOYEE_NOT_FOUND: 'Không tìm thấy nhân viên', 'EMPLOYEE.NOT_FOUND': 'Không tìm thấy nhân viên' },
   enums: {
     MONTHLY: 'Hàng tháng',
     QUARTERLY: 'Hàng quý',

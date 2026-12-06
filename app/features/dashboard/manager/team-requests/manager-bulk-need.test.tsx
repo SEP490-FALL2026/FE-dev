@@ -10,6 +10,7 @@ import { managerId, managerRequest } from '../../../../../test/fixtures/manager-
 import { employeeId, pageResponse, person, planId, requestId } from '../../../../../test/fixtures/employee-api'
 import { answerChecklist, checklistBody, policyStepHandlers } from '../../../../../test/fixtures/policy'
 import { ManagerNeedQueue } from './components/manager-need-queue'
+import { ManagerTicketNeedDecision } from './components/manager-ticket-need-decision'
 import { submitManagerNeedSelection, type NeedQueueItem } from './hooks/submit-manager-need-selection'
 import { readCrossCheck } from './hooks/need-cross-check'
 
@@ -61,6 +62,39 @@ const decision = {
     answers: checklistBody('1.2').answers.map((item) => ({ ...item, answer: 'YES' as const }))
   }
 }
+
+it('shows ticket choices and policy inline and sends only selected software after confirmation', async () => {
+  remaining = [needItem, second].map((row, index) => ({
+    ...row,
+    ticketRef: { id: ticketId, position: index + 1, itemCount: 2 }
+  }))
+  const batch = vi.fn()
+  server.use(
+    http.post('*/api/v1/request-tickets/:id/need-decisions', async ({ request }) => {
+      const body = await request.json()
+      batch(body)
+      return HttpResponse.json({ success: true, data: { results: [{ requestId, outcome: 'APPROVED', reason: null }] } })
+    })
+  )
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter>
+        <ManagerTicketNeedDecision id={ticketId} employeeId={managerId} />
+      </MemoryRouter>
+    </QueryClientProvider>
+  )
+  fireEvent.click(await screen.findByRole('checkbox', { name: /Other tool/ }))
+  expect(screen.queryByRole('button', { name: 'View decision assessment' })).not.toBeInTheDocument()
+  expect(screen.getByRole('radio', { name: 'Approve need' })).toBeChecked()
+  expect(screen.getByRole('radio', { name: 'Reject need' })).toBeInTheDocument()
+  expect(screen.getByRole('radio', { name: 'Return' })).toBeInTheDocument()
+  await answerChecklist()
+  fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
+  expect(batch).not.toHaveBeenCalled()
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirm' }))
+  await waitFor(() => expect(batch).toHaveBeenCalledOnce())
+  expect(batch).toHaveBeenCalledWith(expect.objectContaining({ decision: 'APPROVE', requestIds: [requestId] }))
+})
 
 it('passes the viewed assessment for each independent request without leaking IDs to other requests', async () => {
   const unseen: NeedQueueItem = { ...second, requestId: planId, stepId: planId }

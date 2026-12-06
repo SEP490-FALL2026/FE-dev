@@ -45,7 +45,12 @@ export function CycleDetail({ year, onBack }: { year: number; onBack: () => void
   const cycle = cycleQuery.data?.data
   const budgetPackage = packageQuery.data?.data
   const openable = Boolean(cycle && isCycleStatus(cycle.status) && canOpenCycle(cycle.status))
-  const editable = Boolean(cycle && isCycleStatus(cycle.status) && canEditCycle(cycle.status))
+  const locked = cycle?.status === CYCLE_STATUS.LOCKED
+  const editable = Boolean(
+    cycle &&
+    isCycleStatus(cycle.status) &&
+    (locked ? cycle.reserveEditable === true : cycle.reserveEditable !== false && canEditCycle(cycle.status))
+  )
   const [editing, setEditing] = useState(false)
   const [confirming, setConfirming] = useState<'open' | 'delete'>()
   const day = (value: string) => <span className='font-mono tabular-nums'>{formatDay(value, i18n.language)}</span>
@@ -61,7 +66,9 @@ export function CycleDetail({ year, onBack }: { year: number; onBack: () => void
               {translate('back')}
             </FinanceButton>
             {editable && (
-              <FinanceButton onClick={() => setEditing(true)}>{translate('budgetCycle.edit')}</FinanceButton>
+              <FinanceButton onClick={() => setEditing(true)}>
+                {translate(locked ? 'budgetCycle.editReserve' : 'budgetCycle.edit')}
+              </FinanceButton>
             )}
             {openable && (
               <FinanceButton variant='ghost' pending={remove.isPending} onClick={() => setConfirming('delete')}>
@@ -87,7 +94,11 @@ export function CycleDetail({ year, onBack }: { year: number; onBack: () => void
                     emphasis
                   />
                   <FinanceStat
-                    label={translate('budgetCycle.sharedPoolReserve')}
+                    label={translate(
+                      cycle.sharedPoolReserveEffective === undefined
+                        ? 'budgetCycle.sharedPoolReserve'
+                        : 'budgetCycle.reserveEntered'
+                    )}
                     value={
                       cycle.sharedPoolReserve ? formatMoney(cycle.sharedPoolReserve, i18n.language) : translate('none')
                     }
@@ -97,6 +108,44 @@ export function CycleDetail({ year, onBack }: { year: number; onBack: () => void
                     value={formatMoney(cycle.available, i18n.language)}
                   />
                 </FinanceStatGrid>
+                {cycle.sharedPoolReserveEffective !== undefined && (
+                  <FinanceStatGrid columns={2}>
+                    <FinanceStat
+                      label={translate('budgetCycle.reserveEffective')}
+                      value={
+                        cycle.sharedPoolReserveEffective === null
+                          ? translate('none')
+                          : formatMoney(
+                              {
+                                amount: cycle.sharedPoolReserveEffective,
+                                currency: cycle.annualCeiling.currency
+                              },
+                              i18n.language
+                            )
+                      }
+                    />
+                    <FinanceStat
+                      label={translate('budgetCycle.reserveTransferred')}
+                      value={
+                        cycle.sharedPoolTransferred === undefined
+                          ? translate('none')
+                          : (cycle.sharedPoolTransferred.startsWith('+') ? '+' : '') +
+                            formatMoney(
+                              {
+                                amount: cycle.sharedPoolTransferred.replace(/^\+/, ''),
+                                currency: cycle.annualCeiling.currency
+                              },
+                              i18n.language
+                            )
+                      }
+                    />
+                  </FinanceStatGrid>
+                )}
+                {cycle.reserveShareWarning && (
+                  <p role='status' className='text-sm text-warning-ink'>
+                    {translate('budgetCycle.reserveWarning')}
+                  </p>
+                )}
                 <dl className='soft-panel grid gap-4 p-4 text-sm sm:grid-cols-2 lg:grid-cols-4'>
                   <CycleFact label={translate('fields.state')}>
                     <FinanceStatus
@@ -125,7 +174,7 @@ export function CycleDetail({ year, onBack }: { year: number; onBack: () => void
                 )}
                 {cycle.status === CYCLE_STATUS.LOCKED && (
                   <p role='status' className='text-sm text-muted-foreground [text-wrap:pretty]'>
-                    {translate('budgetCycle.lockedHint')}
+                    {translate(editable ? 'budgetCycle.lockedReserveHint' : 'budgetCycle.lockedHint')}
                   </p>
                 )}
               </>

@@ -22,7 +22,7 @@ export function ManagerDepartmentRequests({ ended, onOpen }: { ended?: boolean; 
   const { formatDateTime } = useWorkspaceFormat()
   const me = useMeGet()
   const departmentId = me.data?.data?.managerScope?.departmentId ?? ''
-  const paging = useManagerPage('departmentRequestPage')
+  const paging = useManagerPage('departmentRequestPage', 10)
   const query = useDepartmentAccessRequestList(
     departmentId,
     { page: paging.page, pageSize: paging.pageSize, view: ended ? 'ended' : 'open' },
@@ -112,7 +112,12 @@ export function ManagerDepartmentRequests({ ended, onOpen }: { ended?: boolean; 
               ]}
             />
           )}
-          <ManagerPagination pagination={query.data?.data?.pagination} onPage={paging.onPage} busy={query.isFetching} />
+          <ManagerPagination
+            pagination={query.isError ? undefined : query.data?.data?.pagination}
+            onPage={paging.onPage}
+            busy={query.isFetching}
+            showSinglePage
+          />
         </>
       )}
     </ManagerSection>

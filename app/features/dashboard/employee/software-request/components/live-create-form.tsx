@@ -6,8 +6,6 @@ import { EmployeeFormStep } from '../../shared/components/employee-layout'
 import {
   EmployeeFormErrors,
   EmployeeButton,
-  EmployeeField,
-  EmployeeInput,
   EmployeeSection,
   employeeInputClass
 } from '../../shared/components/employee-api-ui'
@@ -17,12 +15,13 @@ import {
   type RequestMode,
   type RequestFields
 } from '../hooks/use-live-request-form'
-import { LiveRequestPreview } from './live-request-preview'
+import { EmployeePreviewResults } from './employee-preview-results'
+import { PlanSwitchRecovery } from '~/entities/request/components/plan-switch-recovery'
 import { LiveGroupMembers } from './live-group-members'
-import { LiveGroupEligibility } from './live-group-eligibility'
 import { EmployeeCatalogPicker } from './employee-catalog-picker'
 import { EmployeeCatalogPlanDetails } from './employee-catalog-plan-details'
-import { EmployeeAssignmentPicker } from './employee-assignment-picker'
+import { EmployeeRequestDetailsFields } from './employee-request-details-fields'
+import { EmployeeTicketRefusals } from './employee-ticket-refusals'
 import { useRequestAssignments } from '../hooks/use-request-assignments'
 import { useEmployeeCatalogSelection } from '../hooks/use-employee-catalog-selection'
 import type { EmployeeTabKey } from '../../enums'
@@ -30,18 +29,19 @@ import { TermMonthsField } from '~/entities/request/components/term-months-field
 import { useWorkspaceFormat } from '~/shared/hooks/use-workspace-format'
 import { termRule } from '~/entities/request/term-months'
 import { EmployeeAdditionalSoftware, type AdditionalSoftware } from './employee-additional-software'
+import { useFormValidation } from '~/shared/hooks/use-form-validation'
+import { MobileFormActions } from '~/shared/ui/mobile-form-actions'
 
 export function LiveCreateForm({
   mode,
   assignmentId,
-  initialPlanId,
+
   onSelectTab,
   onDirty,
   onBusyChange
 }: {
   mode: Exclude<RequestMode, 'proposal'>
   assignmentId: string
-  initialPlanId: string
   onSelectTab: (tab: EmployeeTabKey, params?: Record<string, string>) => void
   onDirty: () => void
   onBusyChange: (busy: boolean) => void
@@ -52,12 +52,13 @@ export function LiveCreateForm({
   const formRef = useRef<HTMLFormElement>(null)
   const submittedFields = useRef<RequestFields | null>(null)
   const [selectedAssignmentId, setAssignmentId] = useState(assignmentId)
-  const [renewalLongTerm, setRenewalLongTerm] = useState(false)
   const nextSoftwareKey = useRef(0)
   const [softwareRows, setSoftwareRows] = useState<{ key: number; value?: AdditionalSoftware }[]>([])
+  const [switchSources, setSwitchSources] = useState<Record<string, string>>({})
+  const [unconfirmedSources, setUnconfirmedSources] = useState<Record<string, boolean>>({})
   const assignments = useRequestAssignments(mode)
   const selectedAssignment = assignments.items.find((item) => item.assignmentId === selectedAssignmentId)
-  const selection = useEmployeeCatalogSelection(initialPlanId)
+  const selection = useEmployeeCatalogSelection()
   const { plan, setPlan } = selection
   const workflow = useLiveRequestForm(
     mode,
@@ -70,6 +71,7 @@ export function LiveCreateForm({
     () => onSelectTab('my-requests')
   )
   const resetPreview = workflow.preview.reset
+  const validation = useFormValidation(workflow.feedback.issues)
   const updateSoftware = useCallback(
     (key: number, value: AdditionalSoftware) => {
       setSoftwareRows((rows) => rows.map((row) => (row.key === key ? { ...row, value } : row)))
@@ -77,17 +79,19 @@ export function LiveCreateForm({
     },
     [resetPreview]
   )
-  const readFields = (form: HTMLFormElement): RequestFields => {
+  const readFields = (form: HTMLFormElement, sources = switchSources): RequestFields => {
     if (workflow.sentCount > 0 && submittedFields.current) return submittedFields.current
     const fields = readRequestFields(form)
     const result = {
       ...fields,
+      switchFromAssignmentId: mode === 'individual' ? sources[fields.planId] : undefined,
       additionalSoftware: softwareRows.flatMap(({ value }) =>
         value
           ? [
               {
                 planId: value.planId,
                 businessReason: fields.businessReason,
+                ...(sources[value.planId] ? { switchFromAssignmentId: sources[value.planId] } : {}),
                 ...(value.termMonths === undefined ? {} : { termMonths: value.termMonths })
               }
             ]
@@ -109,6 +113,7 @@ export function LiveCreateForm({
   const partiallySent = workflow.sentCount > 0
   const softwareBlocked = busy || workflow.feedback.blocked || partiallySent
   const selectionIncomplete =
+    planIds.some((planId) => !!planId && unconfirmedSources[planId]) ||
     duplicatePlan ||
     softwareRows.some(({ value }) => !value?.ready) ||
     (needsPreview &&
@@ -119,7 +124,8 @@ export function LiveCreateForm({
         assignments.query.isError ||
         (mode === 'renewal' && workflow.renewalWindow?.assignmentId === selectedAssignmentId)))
   const onReview = () => {
-    if (!selectionIncomplete && formRef.current?.reportValidity()) workflow.preview.mutate(readFields(formRef.current))
+    if (!selectionIncomplete && formRef.current && validation.validate(formRef.current))
+      workflow.preview.mutate(readFields(formRef.current))
   }
   return (
     <EmployeeSection>
@@ -131,7 +137,12 @@ export function LiveCreateForm({
         </p>
       )}
       {mode === 'return' && <p className='text-sm text-muted-foreground'>{translate('returnHint')}</p>}
+      {mode === 'renewal' && selectedAssignment?.provisioningType === PROVISIONING_TYPE.K2 && (
+        <p className='text-sm text-muted-foreground'>{flow('renewalBoundaryHint')}</p>
+      )}
       <form
+        noValidate
+        onChangeCapture={validation.onChangeCapture}
         ref={formRef}
         className='space-y-5'
         onChange={(event) => {
@@ -142,8 +153,10 @@ export function LiveCreateForm({
               field instanceof HTMLSelectElement) &&
             field.name &&
             field.name !== 'businessReason'
-          )
+          ) {
             workflow.clearPreview()
+            setUnconfirmedSources({})
+          }
         }}
         onSubmit={(event) => {
           event.preventDefault()
@@ -151,12 +164,13 @@ export function LiveCreateForm({
             !busy &&
             !workflow.feedback.blocked &&
             !selectionIncomplete &&
-            (!needsPreview || (selection.canSubmit && softwareRows.every(({ value }) => value?.canSubmit)))
+            (!needsPreview || (selection.canSubmit && softwareRows.every(({ value }) => value?.canSubmit))) &&
+            validation.validate(event.currentTarget)
           )
             workflow.submit.mutate({ fields: readFields(event.currentTarget), draft: false })
         }}
       >
-        <EmployeeFormErrors fields={workflow.feedback.invalidFields}>
+        <EmployeeFormErrors fields={workflow.feedback.invalidFields} validation={validation}>
           <fieldset disabled={softwareBlocked} className='min-w-0 space-y-5'>
             {needsPreview && (
               <EmployeeFormStep
@@ -166,19 +180,25 @@ export function LiveCreateForm({
               >
                 <EmployeeCatalogPicker
                   value={plan}
-                  initialPlanId={initialPlanId}
+
                   onSelectPlanId={(id) => {
+                    validation.clear('planId')
                     onDirty()
+                    setSwitchSources({})
+                    setUnconfirmedSources({})
                     selection.setPlanId(id)
                     workflow.clearPreview()
                   }}
                   onChange={(choice) => {
+                    validation.clear('planId')
                     onDirty()
+                    setSwitchSources({})
+                    setUnconfirmedSources({})
                     setPlan(choice)
                     workflow.clearPreview()
                   }}
                   disabled={softwareBlocked}
-                  invalid={workflow.feedback.invalidFields.includes('planId')}
+                  invalid={!!validation.messages.planId}
                 />
                 <EmployeeCatalogPlanDetails selection={selection} />
                 <div className='grid items-start gap-5 sm:grid-cols-2'>
@@ -187,7 +207,7 @@ export function LiveCreateForm({
                     key={plan?.id ?? 'none'}
                     subject={plan?.provisioningType}
                     refusal={preview?.preview?.termRefusal ?? preview?.groupCheck?.termRefusal}
-                    invalid={workflow.feedback.invalidFields.includes('termMonths')}
+                    invalid={!!validation.messages.termMonths}
                     inputClassName={employeeInputClass}
                     placeholder={translate('ui.placeholders.termMonths')}
                     onChange={workflow.clearPreview}
@@ -226,12 +246,7 @@ export function LiveCreateForm({
                     {translate('multipleSoftware.duplicate')}
                   </p>
                 )}
-                {Object.entries(workflow.itemErrors).map(([position, reason]) => (
-                  <p key={position} role='alert' className='text-sm text-danger-ink'>
-                    {translate('multipleSoftware.item', { position })}:{' '}
-                    {flow(`ticket.refused.${reason}`, { defaultValue: flow('ticket.error') })}
-                  </p>
-                ))}
+                <EmployeeTicketRefusals error={workflow.submit.error} />
               </EmployeeFormStep>
             )}
             {mode === 'group' && (
@@ -239,7 +254,7 @@ export function LiveCreateForm({
                 <LiveGroupMembers
                   members={workflow.members}
                   disabled={softwareBlocked}
-                  invalid={workflow.feedback.invalidFields.some(
+                  invalid={Object.keys(validation.messages).some(
                     (field) => field === 'lines' || field.startsWith('lines.')
                   )}
                   onChange={(members) => {
@@ -250,102 +265,39 @@ export function LiveCreateForm({
                 />
               </EmployeeFormStep>
             )}
-            <EmployeeFormStep
-              step={mode === 'group' ? 3 : needsPreview ? 2 : 1}
-              title={translate('ui.create.detailsStep')}
-              hint={
-                mode === 'individual'
-                  ? translate('multipleSoftware.reasonHint')
-                  : translate('ui.create.detailsStepHint')
-              }
-            >
-              <div className='grid items-start gap-5 sm:grid-cols-2'>
-                {(mode === 'renewal' || mode === 'return') && (
-                  <EmployeeAssignmentPicker
-                    assignments={assignments}
-                    value={selectedAssignmentId}
-                    onChange={(id) => {
-                      onDirty()
-                      setAssignmentId(id)
-                      setRenewalLongTerm(false)
-                    }}
-                    disabled={busy || workflow.feedback.blocked}
-                    invalid={workflow.feedback.invalidFields.includes('assignmentId')}
-                  />
-                )}
-                {mode === 'renewal' && (
-                  <div className='space-y-2'>
-                    <EmployeeField label={translate('extensionMonths')}>
-                      <EmployeeInput
-                        required={!renewalLongTerm}
-                        type='number'
-                        name='extensionMonths'
-                        min={1}
-                        max={12}
-                        step={1}
-                        defaultValue={1}
-                        placeholder={translate('ui.placeholders.extensionMonths')}
-                        disabled={!selectedAssignment || renewalLongTerm}
-                      />
-                    </EmployeeField>
-                    {selectedAssignment?.provisioningType === PROVISIONING_TYPE.K1 && (
-                      <p className='text-xs text-muted-foreground'>{flow('termHintK1')}</p>
-                    )}
-                    {(selectedAssignment?.provisioningType === PROVISIONING_TYPE.K2 ||
-                      selectedAssignment?.provisioningType === PROVISIONING_TYPE.K5) && (
-                      <label className='flex min-h-11 items-center gap-2 text-sm'>
-                        <input
-                          type='checkbox'
-                          name='longTerm'
-                          checked={renewalLongTerm}
-                          disabled={!selectedAssignment}
-                          onChange={(event) => setRenewalLongTerm(event.target.checked)}
-                        />
-                        {flow('longTerm')}
-                      </label>
-                    )}
-                  </div>
-                )}
-              </div>
-              <EmployeeField label={translate('reason')}>
-                <textarea
-                  required
-                  name='businessReason'
-                  disabled={partiallySent}
-                  maxLength={1000}
-                  rows={3}
-                  placeholder={translate('ui.placeholders.businessReason')}
-                  className={employeeInputClass}
-                />
-              </EmployeeField>
-            </EmployeeFormStep>
+            <EmployeeRequestDetailsFields
+              mode={mode}
+              assignments={assignments}
+              assignmentId={selectedAssignmentId}
+              selectedAssignment={selectedAssignment}
+              disabled={busy || workflow.feedback.blocked}
+              partiallySent={partiallySent}
+              invalidAssignment={!!validation.messages.assignmentId}
+              onAssignment={(id) => {
+                validation.clear('assignmentId')
+                onDirty()
+                setAssignmentId(id)
+              }}
+            />
           </fieldset>
-          {preview && (
-            <section className='soft-panel space-y-3 p-4 sm:p-5' aria-label={translate('preview')}>
-              <h3 className='section-accent font-semibold'>{translate('preview')}</h3>
-              {preview.preview && (
-                <LiveRequestPreview preview={preview.preview} termAsked={termRule(plan?.provisioningType).asked} />
-              )}
-              {preview.groupCheck && <LiveGroupEligibility check={preview.groupCheck} members={workflow.members} />}
-              {preview.additional?.map((item, index) => (
-                <div key={index} className='space-y-3 border-t border-border/60 pt-4'>
-                  <h4 className='font-medium'>{translate('multipleSoftware.item', { position: index + 2 })}</h4>
-                  {item.preview && (
-                    <LiveRequestPreview
-                      preview={item.preview}
-                      termAsked={softwareRows[index]?.value?.termAsked === true}
-                    />
-                  )}
-                  {item.groupCheck && <LiveGroupEligibility check={item.groupCheck} members={workflow.members} />}
-                </div>
-              ))}
-              {!preview.canSubmit && (
-                <p role='status' className='text-sm text-warning-ink'>
-                  {translate(mode === 'group' ? 'groupInvalid' : 'cannotSubmit')}
-                </p>
-              )}
-            </section>
-          )}
+          <PlanSwitchRecovery error={workflow.submit.error} context='submit' />
+          <EmployeePreviewResults
+            workflow={workflow}
+            termAsked={termRule(plan?.provisioningType).asked}
+            additionalTermAsked={softwareRows.map(({ value }) => value?.termAsked === true)}
+            individual={mode === 'individual'}
+            sources={switchSources}
+            disabled={softwareBlocked}
+            onSelectionChange={(planId) => setUnconfirmedSources((previous) => ({ ...previous, [planId]: true }))}
+            onSwitch={(planId, source) => {
+              if (!formRef.current || busy || workflow.feedback.blocked) return
+              const sources = { ...switchSources, [planId]: source }
+              onDirty()
+              setSwitchSources(sources)
+              setUnconfirmedSources((previous) => ({ ...previous, [planId]: false }))
+              workflow.preview.mutate(readFields(formRef.current, sources))
+            }}
+          />
           {partiallySent && (
             <div role='status' className='space-y-2 text-sm'>
               <p>{translate('multipleSoftware.sent', { count: workflow.sentCount })}</p>
@@ -357,13 +309,13 @@ export function LiveCreateForm({
               {translate('errors.unknownOutcome')}
             </p>
           )}
-          <div className='flex flex-wrap justify-end gap-3 border-t border-border/60 pt-5'>
+          <MobileFormActions>
             {needsPreview && softwareRows.length === 0 && (
               <EmployeeButton
                 type='button'
                 disabled={busy || workflow.feedback.blocked || selectionIncomplete}
                 onClick={() => {
-                  if (!selectionIncomplete && formRef.current?.reportValidity())
+                  if (!selectionIncomplete && formRef.current && validation.validate(formRef.current))
                     workflow.submit.mutate({ fields: readFields(formRef.current), draft: true })
                 }}
               >
@@ -402,7 +354,7 @@ export function LiveCreateForm({
                   : translate('submit')}
               </EmployeeButton>
             )}
-          </div>
+          </MobileFormActions>
         </EmployeeFormErrors>
       </form>
     </EmployeeSection>

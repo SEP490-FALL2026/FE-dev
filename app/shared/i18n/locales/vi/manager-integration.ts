@@ -1,4 +1,18 @@
 export const managerIntegration = {
+  personalSoftware: 'Phần mềm của tôi',
+  personalSoftwareViews: { current: 'Quyền hiện tại', ended: 'Quyền đã kết thúc' },
+  personalSoftwareStates: {
+    UPCOMING: 'Sắp hiệu lực',
+    PROVISIONING: 'Đang cấp',
+    ACTIVE: 'Đang dùng',
+    EXPIRED: 'Hết hạn',
+    REVOKING: 'Đang thu hồi',
+    ENDING: 'Sắp kết thúc',
+    ENDED: 'Đã kết thúc'
+  },
+  switchRelatedPlan: 'Gói được nhắc trong thông báo',
+  validUntil: 'Hiệu lực đến',
+  noEndDate: 'Không có ngày kết thúc',
   overview: 'Tổng quan phòng ban',
   asOf: 'Dữ liệu tại ngày {{date}}',
   seeList: 'Xem danh sách',
@@ -19,6 +33,8 @@ export const managerIntegration = {
   noNeed: 'Không có yêu cầu chờ bạn duyệt',
   requester: 'Người gửi',
   people: '{{number}} người',
+  people_one: '{{number}} người',
+  people_other: '{{number}} người',
   dueOn: 'Hạn xử lý',
   sharing: 'Điều khoản chia sẻ tài khoản',
   sharingValues: { ALLOWED: 'Cho phép chia sẻ', NOT_ALLOWED: 'Không cho phép chia sẻ' },

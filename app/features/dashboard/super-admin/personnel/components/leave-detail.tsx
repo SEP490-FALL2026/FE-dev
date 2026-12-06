@@ -7,6 +7,7 @@ import { adminButtonClass } from '../../shared/components/admin-form'
 import { AdminQueryState } from '../../shared/components/admin-query-state'
 import { AdminPagination } from '../../shared/components/admin-pagination'
 import { PersonnelCard, PersonnelList } from '../../shared/components/personnel-list'
+import { useSelfPersonnel } from '../../shared/hooks/use-self-personnel'
 
 export function LeaveDetail({
   id,
@@ -23,6 +24,7 @@ export function LeaveDetail({
   const query = useLongLeaveGet(id, { query: { retry: false } })
   const changes = useLongLeaveChangeList(id, { page, pageSize: 20 })
   const data = query.data?.data
+  const self = useSelfPersonnel(data?.employee.id ?? '')
   const code = (value: string) =>
     translate(`eventCodes.${value}`, {
       defaultValue: translate(`codes.${value}`, { defaultValue: translate('unknown') })
@@ -42,7 +44,7 @@ export function LeaveDetail({
           <PersonnelCard
             title={data.employee.fullName}
             actions={
-              data.status === 'ACTIVE' && !query.isFetching && !query.isError ? (
+              !self && data.status === 'ACTIVE' && !query.isFetching && !query.isError ? (
                 <>
                   <button type='button' className={adminButtonClass} onClick={() => onAction('change')}>
                     {translate('changeReturn')}
@@ -55,6 +57,7 @@ export function LeaveDetail({
             }
           >
             <p>{code(data.status)}</p>
+            {self && <p className='text-sm text-muted-foreground'>{translate('directory.selfChangeHint')}</p>}
             <dl className='grid gap-4 sm:grid-cols-2'>
               <div>
                 <dt>{translate('fields.startedOn')}</dt>

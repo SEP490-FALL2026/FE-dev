@@ -15,6 +15,22 @@ const w1w2Codes = [
 ] as const
 
 describe('notificationBodyTemplate W1-W3 fallback messages', () => {
+  it('uses the supplied collection scope and purpose in both languages', () => {
+    const params = {
+      activityDefinition: 'Recorded application activity',
+      dataKinds: 'Application activity dates.',
+      purpose: 'Software cost review.',
+      retentionMonths: 6
+    }
+    for (const messages of [enMessages, viMessages]) {
+      const compiled = notificationBodyTemplate('USAGE_TRACKING_NOTICE', messages.USAGE_TRACKING_NOTICE.body, params)
+      expect(compiled).toContain('{{dataKinds}}')
+      expect(compiled).toContain('{{purpose}}')
+      expect(compiled).toContain('{{activityDefinition}}')
+      expect(compiled).toContain('{{retentionMonths}}')
+    }
+  })
+
   it.each(w1w2Codes)('renders non-empty en and vi fallback copy for %s', (code) => {
     expect(enMessages[code].title).toBeTruthy()
     expect(viMessages[code].title).toBeTruthy()

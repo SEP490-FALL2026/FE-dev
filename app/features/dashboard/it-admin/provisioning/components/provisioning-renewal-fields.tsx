@@ -25,6 +25,7 @@ export function ProvisioningRenewalFields({
   k1Ticks: K1ChecklistTicks
   setK1Ticks: (value: K1ChecklistTicks) => void
 }) {
+  const { t: evidenceText } = useTranslation('itEvidence')
   const { t: translate } = useTranslation('itProvisioning')
   return (
     <>
@@ -48,9 +49,8 @@ export function ProvisioningRenewalFields({
         }}
       />
       {accessState === 'CUT' && (
-        <ItField label={translate('accessEvidence')} hint={translate('fieldHints.accessEvidence')}>
+        <ItField label={evidenceText('note')}>
           <textarea
-            required
             maxLength={2000}
             className={itInputClass}
             placeholder={translate('placeholders.accessEvidence')}

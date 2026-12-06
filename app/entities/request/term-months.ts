@@ -12,8 +12,7 @@ export interface TermRule {
 }
 
 /**
- * K1: 1–9 months for monthly plans, exactly 12 for annual plans. The requestable catalog does not expose
- * the commitment, so preview validates which rule applies. K2, K5 and new software: 1–12 months or
+ * K1: 1–12 months. Preview checks employment-contract eligibility. K2, K5 and new software: 1–12 months or
  * long-term use; K4 is not asked. K3 follows the generic 1–12 rule; the server's preview has the final say.
  */
 export function termRule(subject: TermSubject | null | undefined): TermRule {

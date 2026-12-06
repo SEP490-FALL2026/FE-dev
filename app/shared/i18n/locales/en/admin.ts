@@ -19,8 +19,7 @@ export const admin = {
     personnel: 'Personnel',
     reminders: 'Operating parameters',
     policies: 'Policy library',
-    operations: 'Workflow monitoring',
-    audit: 'Audit trail'
+    operations: 'Workflow monitoring'
   },
   loading: 'Loading…',
   saving: 'Saving…',
@@ -93,12 +92,14 @@ export const admin = {
     lockedCurrency: 'Reporting currency is locked because financial records already use it.',
     selfAction: 'You cannot change your own account with this action.',
     ineligible: 'This person is not eligible for the selected responsibility.',
-    substituteAlreadyActive: 'This department already has an active IT Admin substitute. End it before appointing another.',
+    substituteAlreadyActive:
+      'This department already has an active IT Admin substitute. End it before appointing another.',
     substituteIsInCharge: 'The chosen person is already the responsible IT Admin for this department.',
     departmentInactive: 'Cannot appoint a substitute for a retired department.',
     notUsableItAdmin: 'Choose an active IT Admin with an activated, unlocked account.',
     substituteAlreadyEnded: 'This substitute appointment has already ended.',
-    unplacedEmployeePlaced: 'This employee is already placed in a department and does not need an unplaced-work designation.',
+    unplacedEmployeePlaced:
+      'This employee is already placed in a department and does not need an unplaced-work designation.',
     unplacedAlreadyActive: 'One or more selected works already have an active IT Admin designation.',
     unplacedAlreadyEnded: 'This unplaced-work designation has already ended.'
   },
@@ -119,7 +120,8 @@ export const admin = {
       NO_EMPLOYEE: 'Create or import employees.',
       NO_APPLICATION: 'An information technology administrator must configure the application catalog.',
       NO_SUBSCRIPTION: 'An information technology administrator must configure subscriptions.',
-      NOT_BUILT_YET: 'This capability is not available yet.'
+      NOT_BUILT_YET: 'This capability is not available yet.',
+      NO_USAGE_YET: 'No completed vendor report import or collector usage data is available yet.'
     },
     setupWarnings: {
       MISSING_HEAD: 'No department head',
@@ -285,15 +287,11 @@ export const admin = {
     operationsHint: {
       workflow: 'Track waiting and overdue steps and congested responsibilities.',
       sla: 'Compare handling time against commitments by group.',
-      kpi2: 'Measure median request-to-grant duration over a business-date window (KPI-2).',
       auditFlags: 'Control flags that need review.',
-      deadlines: 'Upcoming and overdue deadlines.',
       unplacedWork: 'Designate an IT Admin to handle open works belonging to employees not placed in any department.',
-      responsibilities: 'Change the responsible IT Admin for applications, subscriptions, workspaces, and license lots.',
       workspaces: 'Read-only monitoring of vendor workspaces and administrator risk flags.',
       licenseLots: 'Read-only view of perpetual license lots and subscription line seat ledger changes.',
-      deviceReturns: 'Read-only monitoring of offboarding device return tasks, highlighting waiting tasks.',
-      saasIssues: 'Read-only monitoring of reported software issues, highlighting unassigned reports.'
+      deviceReturns: 'Read-only monitoring of offboarding device return tasks, highlighting waiting tasks.'
     },
     congestionHint: 'People currently holding the most steps awaiting action.',
     noCongestionTitle: 'No congestion',
@@ -313,102 +311,6 @@ export const admin = {
       stepTitle: 'Example: Send the request to the department head',
       checklistText: 'Example: I have read and understood the software usage rules',
       policyTitle: 'Example: General operating policy, supplementary version'
-    }
-  },
-  kpi2: {
-    tab: 'Request timing (KPI-2)',
-    title: 'Request-to-grant timing (KPI-2)',
-    subtitle: 'Median durations over a business-date window, excluding waits for a department head.',
-    department: 'Department',
-    allDepartments: 'All departments',
-    rangeTooLong: 'Date range cannot exceed 366 days.',
-    counted: 'Completed grant requests',
-    medianTotal: 'Median total duration',
-    medianApproval: 'Median submit → approved',
-    medianGrant: 'Median approved → granted',
-    excludedHeadWait: 'Excluded department-head wait',
-    segmentsTitle: 'Breakdown by stage (raw duration)',
-    segment: 'Stage',
-    sampleCount: 'Samples',
-    medianDuration: 'Median',
-    segments: {
-      NEED: 'Need decision',
-      IT_ASSESSMENT: 'IT assessment',
-      QUEUE_WAIT: 'Queue wait',
-      SPEND_DECISION: 'Spend decision',
-      GRANT: 'Provisioning'
-    },
-    renewalsTitle: 'Completed renewal requests (separate)',
-    renewalCount: 'Renewal count',
-    unclosedCaveat:
-      '{{unclosed}} unclosed wait(s) and {{becameHead}} step(s) where requester became department head — medians may read higher.',
-    noData: 'No completed samples in this date window.',
-    duration: {
-      daysHours: '{{days}}d {{hours}}h',
-      hoursMinutes: '{{hours}}h {{minutes}}m',
-      minutesSeconds: '{{minutes}}m {{seconds}}s',
-      seconds: '{{seconds}}s',
-      zero: '0s'
-    }
-  },
-  audit: {
-    title: 'Audit trail & Evidence',
-    subtitle: 'Search system audit events by action, resource, or inspect provisioning evidence files.',
-    filterMode: 'Action filter mode',
-    modeActions: 'Specific actions',
-    modePrefix: 'Action family (prefix)',
-    actionsLabel: 'Actions (up to 20)',
-    actionsPlaceholder: 'Select or search actions…',
-    prefixLabel: 'Action family',
-    prefixPlaceholder: 'All action families',
-    resourceType: 'Resource type',
-    resourceId: 'Resource ID',
-    resourceIdPlaceholder: 'UUID / ID…',
-    occurredFrom: 'Occurred from',
-    occurredTo: 'Occurred to',
-    occurredAt: 'Occurred at',
-    actor: 'Actor',
-    action: 'Action',
-    resource: 'Resource',
-    detailTitle: 'Audit event details',
-    beforeState: 'Before state',
-    afterState: 'After state',
-    evidenceTitle: 'Provisioning task evidence files',
-    evidenceHint: 'Files attached on completion or access cut (download links expire in 5 minutes).',
-    evidenceEmpty: 'No evidence files attached to this task.',
-    stageCompletion: 'Completion evidence',
-    stageAccessCut: 'Access-cut evidence',
-    downloadEvidence: 'Download',
-    taskRef: 'Provisioning task · {{id}}',
-    correlationId: 'Correlation ID',
-    actorKinds: {
-      USER: 'User',
-      SYSTEM: 'System',
-      SERVICE: 'Service',
-      CLI: 'CLI'
-    },
-    resourceTypes: {
-      ProvisioningTask: 'Provisioning task',
-      Department: 'Department',
-      Employee: 'Employee',
-      AppUser: 'Account',
-      AccessRequest: 'Access request',
-      RequestTicket: 'Request ticket',
-      OffboardingCase: 'Offboarding case',
-      DepartmentTransfer: 'Department transfer',
-      LongLeave: 'Long leave',
-      OperatingParameter: 'Operating parameter',
-      Policy: 'Policy',
-      Workspace: 'Workspace',
-      Subscription: 'Subscription',
-      LicenseLot: 'License lot',
-      Device: 'Device',
-      DeviceReturnTask: 'Device return task',
-      SaasIssue: 'SaaS issue',
-      PurchaseInvoice: 'Purchase invoice',
-      BudgetCycle: 'Budget cycle',
-      BudgetVersion: 'Budget version',
-      BudgetAdjustment: 'Budget adjustment'
     }
   },
   unplacedWork: {

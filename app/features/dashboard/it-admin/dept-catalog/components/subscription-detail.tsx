@@ -6,8 +6,9 @@ import { ItQueryState } from '../../shared/components/it-query-state'
 import { itButtonClass } from '../../shared/components/it-form'
 import { SubscriptionLines } from './subscription-lines'
 import { CatalogSubscriptionEditor } from './catalog-subscription-editor'
+import { SubscriptionPeriodSummary } from './subscription-period-summary'
 
-export function SubscriptionDetail({ id, onBack }: { id: string; onBack: () => void }) {
+export function SubscriptionDetail({ id, onBack }: { id: string; onBack: (workspaceId?: string) => void }) {
   const { t } = useTranslation('itInventory')
   const { t: catalog } = useTranslation('itCatalog')
   const query = useSubscriptionGet(id, { query: { staleTime: 0 } })
@@ -23,18 +24,16 @@ export function SubscriptionDetail({ id, onBack }: { id: string; onBack: () => v
     me.data.data.employee.id === subscription.responsibleItAdminEmployeeId
   return (
     <section className='space-y-5'>
-      <button type='button' className={itButtonClass} onClick={onBack}>
+      <button type='button' className={itButtonClass} onClick={() => onBack(subscription?.workspace?.id)}>
         {t('back')}
       </button>
       <ItQueryState query={query}>
         {subscription && (
           <>
             <h1 className='text-2xl font-semibold tracking-tight'>
-              {subscription.workspace?.name ?? subscription.planName}
+              {subscription.lines.map((line) => line.plan.name).join(' · ') || subscription.planName}
             </h1>
-            <p>
-              {t('responsible')}: {subscription.responsibleItAdmin?.fullName ?? t('unknown')}
-            </p>
+            <SubscriptionPeriodSummary subscription={subscription} />
             {!canEdit && <p className='text-sm text-muted-foreground'>{t('readOnly')}</p>}
             <button type='button' className={itButtonClass} disabled={!canEdit} onClick={() => setEditing(true)}>
               {catalog('editSubscription')}

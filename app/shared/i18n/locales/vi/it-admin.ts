@@ -8,7 +8,6 @@ export const itAdmin = {
     kind: 'Loại yêu cầu',
     modes: {
       ticket: 'Gói trả phí',
-      proposal: 'Đề xuất phần mềm mới',
       single: 'Một gói hoặc phần mềm nội bộ',
       group: 'Đăng ký theo nhóm'
     },
@@ -29,6 +28,8 @@ export const itAdmin = {
     atSource: 'Xem tại nguồn',
     notAvailable: 'Chưa có dữ liệu',
     metrics: {
+      invoiceTasksOpen: 'Việc nộp hóa đơn đang mở',
+      invoiceTasksOverdue: 'Việc nộp hóa đơn quá hạn',
       missingInvoicePeriods: 'Kỳ chưa có hóa đơn',
       grantTasks: 'Chờ cấp phát',
       revocationTasks: 'Chờ thu hồi',
@@ -43,8 +44,7 @@ export const itAdmin = {
       deviceReturnTasksOverdue: 'Việc thu máy quá hạn',
       transferRevocationFailed: 'Thu hồi điều chuyển thất bại',
       workspacesBelowVendorAdminMinimum: 'Workspace thiếu quản trị viên tối thiểu',
-      plansBelowVendorAdminMinimum: 'Gói thiếu quản trị viên tối thiểu',
-      outOfProcessRevocationsDue: 'Thu hồi ngoài quy trình tới hạn'
+      plansBelowVendorAdminMinimum: 'Gói thiếu quản trị viên tối thiểu'
     },
     calendarTitle: 'Lịch 10 ngày làm việc tới',
     calendarRange: 'Từ {{from}} đến {{to}}',
@@ -91,7 +91,7 @@ export const itAdmin = {
       'Theo dõi tồn kho seat và khóa bản quyền dùng chung theo từng gói. Số liệu tại đây thuộc từng thuê bao; hàng đợi cấp quyền hiển thị tổng tồn của cả gói.',
     seats: 'Kho seat',
     keys: 'Kho khóa bản quyền',
-    seatsHint: 'Theo dõi số seat đã mua và nhập hiện trạng sử dụng ban đầu.',
+    seatsHint: 'Theo dõi số seat đã mua và đang sử dụng.',
     keysHint: 'Nạp và quản lý khóa bản quyền theo từng thuê bao.',
     choosePlan: 'Chọn gói phần mềm',
     choosePlanHint: 'Mở gói để xem danh sách thuê bao và thao tác với kho.',
@@ -106,10 +106,6 @@ export const itAdmin = {
     occupied: 'Đang sử dụng',
     free: 'Còn trống',
     openKeys: 'Nạp và quản lý khóa',
-    baseline: 'Nhập hiện trạng seat ban đầu',
-    baselineDescription:
-      'Nhập tệp CSV các quyền đã được cấp trước khi vận hành hệ thống. Các dòng hợp lệ sẽ được ghi nhận sau bước xem trước và xác nhận; thao tác này không phát sinh giao dịch mua mới.',
-    csvColumns: 'CSV UTF-8: bắt buộc mã nhân viên và email tài khoản công ty. Tài khoản dịch vụ cần ghi rõ lý do.',
     downloadTemplate: 'Tải mẫu CSV',
     purchaseHint:
       'Cần mua thêm seat? Khi kho hết, hãy mở yêu cầu đã duyệt trong hàng đợi cấp quyền để ghi nhận mua bổ sung song song với cấp quyền.',
@@ -135,6 +131,7 @@ export const itAdmin = {
     catalogPlans: 'Danh mục phần mềm',
     workspaces: 'Không gian làm việc',
     sharedStock: 'Kho dùng chung',
+    stockReview: 'Rà soát và việc kho',
     transfers: 'Điều chuyển phòng ban',
     purchaseDocuments: 'Hợp đồng và chứng từ',
     overview: 'Tổng quan',
@@ -143,7 +140,6 @@ export const itAdmin = {
     optimize: 'Tối ưu và thẩm định',
     deptCatalog: 'Danh mục phần mềm',
     provisioning: 'Cấp phát và thu hồi quyền',
-    reconciliation: 'Đối soát và xử lý sai lệch',
     usageImport: 'Nhập dữ liệu sử dụng',
     deviceCollectors: 'Thiết bị và công cụ thu thập',
     licenseOptimization: 'Tối ưu bản quyền',
@@ -151,8 +147,7 @@ export const itAdmin = {
     offboarding: 'Thu hồi khi nghỉ việc',
     saasIssues: 'Báo lỗi phần mềm trực tuyến',
     identities: 'Ghép danh tính',
-    renewals: 'Gia hạn và điều chỉnh thuê bao',
-    policies: 'Chính sách'
+    renewals: 'Gia hạn và điều chỉnh thuê bao'
   },
   title: 'Trung tâm điều hành công nghệ thông tin',
   loading: 'Đang tải dữ liệu',
@@ -210,8 +205,7 @@ export const itAdmin = {
   totalHint: 'Số bản ghi từ hệ thống',
   overviewNote: 'Các công việc cần quản trị viên công nghệ thông tin xử lý.',
   unsupported: {
-    reconciliation: 'Đối chiếu chứng từ và chi phí chưa có API. Không thể xác nhận số lượng mua, thiếu hoặc dư.',
-    'usage-import': 'Nhập dữ liệu sử dụng chưa có API. Hiện có thể quản lý danh mục và hiện trạng ghế ban đầu.',
+    'usage-import': 'Nhập dữ liệu sử dụng chưa có API. Hiện có thể quản lý danh mục phần mềm.',
     'device-collectors': 'Quản lý thiết bị và dữ liệu telemetry chưa có API.',
     'license-optimization': 'Phân tích sử dụng và đề xuất tối ưu bản quyền chưa có API.',
     'shadow-it': 'Yêu cầu phần mềm ngoài danh mục được quản lý theo quy trình thẩm định phần mềm mới.',
@@ -326,8 +320,6 @@ export const itAdmin = {
     quantityUnknown: 'Thuê bao chưa có số lượng ghế xác nhận.',
     subscriptionDraft: 'Thuê bao còn ở bản nháp. Cần hoàn tất cấu hình trước.',
     identifierInUse: 'Định danh tài khoản này đang có quyền sử dụng.',
-    baselineClosed: 'Hiện trạng ghế đã đóng và không thể nhập thêm.',
-    previewStale: 'Bản xem trước đã thay đổi hoặc hết hạn. Tải lại và kiểm tra trước khi xác nhận.',
     unavailable: 'Không tải được dữ liệu. Vui lòng thử lại.',
     forbidden: 'Bạn không có quyền thực hiện thao tác này.',
     missing: 'Bản ghi không còn tồn tại hoặc không thuộc phạm vi truy cập.',
@@ -336,7 +328,6 @@ export const itAdmin = {
     rateLimit: 'Đã đạt giới hạn thao tác. Vui lòng chờ trước khi thử lại.',
     unknownOutcome: 'Chưa xác định được kết quả ghi. Kiểm tra lại dữ liệu trước khi gửi lần nữa.',
     anotherAdmin: 'Cần quản trị viên công nghệ thông tin khác thực hiện thao tác này.',
-    baselineOpen: 'Cần hoàn tất hiện trạng ghế ban đầu trước khi cấp phát.',
     noSeats: 'Thuê bao không còn ghế để cấp.',
     purchaseRefused: 'Kho đã có ghế hoặc khóa trống. Kiểm tra tồn kho vừa cập nhật và cấp từ kho.',
     personalAccount: 'Hãy dùng email công ty hợp lệ. Nếu nhân viên chưa có email công việc, nhờ Super Admin bổ sung.',
@@ -359,7 +350,8 @@ export const itAdmin = {
     planBoundToDevice: 'Gói này gắn theo thiết bị. Hãy kích hoạt trực tiếp trên thiết bị thay vì cấp theo cá nhân.',
     subscriptionWorkspaceRequired: 'Chọn không gian làm việc trước khi lưu thuê bao này.',
     subscriptionK1HasNoSubscription: 'Gói tài khoản cá nhân không sử dụng thuê bao dùng chung.',
-    subscriptionPerpetualIsLicenseLot: 'Khoản mua khóa bản quyền vĩnh viễn được quản lý theo lô khóa, không tạo thuê bao.',
+    subscriptionPerpetualIsLicenseLot:
+      'Khoản mua khóa bản quyền vĩnh viễn được quản lý theo lô khóa, không tạo thuê bao.',
     subscriptionPrimaryRetired: 'Ứng dụng hoặc gói chính đã ngừng sử dụng nên không thể cập nhật thuê bao này.',
     lotKeysExceedLicenses: 'Số lượng khóa vượt quá số bản quyền của lô khóa này.',
     contractSubscriptionNotK2: 'Hợp đồng chỉ có thể gắn với thuê bao không gian làm việc dùng chung.',

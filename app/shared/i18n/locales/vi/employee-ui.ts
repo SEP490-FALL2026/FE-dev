@@ -35,7 +35,7 @@ export const employeeUi = {
   },
   create: {
     softwareStep: 'Phần mềm và gói',
-    softwareStepHint: 'Chọn phần mềm của phòng hoặc từ toàn bộ danh mục, sau đó chọn gói.',
+    softwareStepHint: 'Chọn phần mềm của phòng ban, sau đó chọn gói.',
     detailsStep: 'Thông tin yêu cầu',
     detailsStepHint: 'Nêu thời gian sử dụng và lý do để người duyệt xử lý nhanh hơn.',
     removeMember: 'Bỏ {{name}} khỏi danh sách',

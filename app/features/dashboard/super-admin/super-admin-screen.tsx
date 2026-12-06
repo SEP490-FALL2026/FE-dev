@@ -10,7 +10,6 @@ import { SuperAdminPersonnelView } from './personnel/views/super-admin-personnel
 import { SuperAdminRemindersView } from './reminders/views/super-admin-reminders-view'
 import { SuperAdminOperationsView } from './operations/views/super-admin-operations-view'
 import { SuperAdminPoliciesView } from './policies'
-import { SuperAdminAuditView } from './audit/views/super-admin-audit-view'
 import './super-admin.css'
 
 export function SuperAdminScreen({ tab, onSelectTab }: { tab: SuperAdminTabKey; onSelectTab: SuperAdminSelectTab }) {
@@ -90,8 +89,6 @@ function SuperAdminContent({ tab, onSelectTab }: { tab: SuperAdminTabKey; onSele
       return <SuperAdminOperationsView />
     case 'policies':
       return <SuperAdminPoliciesView />
-    case 'audit':
-      return <SuperAdminAuditView />
     default:
       return <SuperAdminOverviewView onSelectTab={onSelectTab} />
   }

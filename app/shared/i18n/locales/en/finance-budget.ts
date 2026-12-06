@@ -38,11 +38,9 @@ export const financeBudget = {
     total: 'Total',
     base: 'Base amount',
     reserve: 'Reserve amount',
-    reserveMode: 'Reserve entered as',
-    reservePercent: 'Reserve (% of base)',
     carriedOver: 'Carried into next year',
     shortfall: 'Shortfall',
-    reserveReason: 'Reason for the reserve amount',
+    reserveReason: 'Reserve note (optional)',
     baseReason: 'Reason for changing the base',
     lineType: 'Line type',
     priorityRank: 'Priority rank',
@@ -79,6 +77,21 @@ export const financeBudget = {
     proposal: 'Source proposal',
     decision: 'Decision reason'
   },
+  reserveAmountHint: 'Leave blank for no reserve.',
+  reserveAmountInvalid: 'Enter a non-negative whole amount in VND, up to 16 digits.',
+  issue: {
+    queue: 'Awaiting issuance',
+    title: 'Issue budget versions',
+    open: 'Issue ({{count}})',
+    clear: 'Clear selection',
+    confirm: 'Issue budget',
+    selectColumn: 'Select',
+    selectVersion: 'Select {{name}}, version {{number}}',
+    version: '{{name}} · {{year}} · Version {{number}}',
+    pending: 'The budget takes effect after Finance issues this version.',
+    effect: 'All the listed versions take effect together after issuance.',
+    uncertain: 'The outcome is unclear. Check the version list before trying again.'
+  },
   states: {
     SUBMITTED: 'Submitted',
     WITHDRAWN: 'Withdrawn',
@@ -88,6 +101,7 @@ export const financeBudget = {
     DRAFT: 'Draft',
     SENT: 'Sent',
     APPROVED: 'Approved',
+    APPROVED_AWAITING_ISSUE: 'Approved, awaiting issuance',
     REJECTED: 'Rejected',
     CHANGES_REQUESTED: 'Changes requested',
     SUPERSEDED: 'Superseded',
@@ -121,7 +135,20 @@ export const financeBudget = {
     available: 'Available for departments',
     draftHint: 'Draft: heads are not notified yet. Open the cycle so departments can submit proposals.',
     lockedHint: 'The cycle locked after the submission deadline: it can no longer be edited.',
+    lockedReserveHint: 'The submission deadline has passed. The shared-pool reserve can still be edited.',
+    editReserve: 'Edit shared-pool reserve',
+    reserveEntered: 'Shared-pool reserve entered',
+    reserveEffective: 'Effective shared-pool reserve',
+    reserveTransferred: 'Net transfers to the shared pool',
+    reserveWarning: 'The entered reserve is above the warning threshold for this annual ceiling.',
     unallocated: 'Unallocated',
+    unallocatedForEntry: 'Unallocated budget',
+    proposalsEntryHint: 'Total of departments’ proposals under review, not the remaining budget.',
+    unallocatedEntryHint:
+      'For reference after deducting the shared pool reserve and department budgets sent for approval or approved. Drafts, including the amount being entered, are not deducted.',
+    unallocatedUnavailable: 'Unable to load the amount',
+    unallocatedLoading: 'Loading...',
+    unallocatedRetry: 'Try again',
     overByWarning:
       'The versions exceed the amount available to departments by {{amount}}. Lower this department or another.',
     versionsAdjustmentNote: 'The versions total includes {{amount}} from approved budget adjustments.',
@@ -150,7 +177,8 @@ export const financeBudget = {
     ceilingReason: 'Reason for the new amount',
     ceilingReasonHint:
       'While the cycle is open, moving the submission deadline or changing the annual ceiling or the shared-pool reserve needs a reason.',
-    reserveOverCeiling: 'The shared-pool reserve should not be larger than the annual ceiling.',
+    reserveOverCeiling: 'The shared-pool reserve must not exceed the annual ceiling.',
+    legacyReserveLimit: 'The shared-pool reserve must not exceed 30% of the annual ceiling.',
     deadlinePast: 'While the cycle is open, the submission deadline cannot be earlier than today.',
     openedAt: 'Opened {{time}}',
     openConfirm: 'Open the cycle for {{year}}? Every department head is notified and can start submitting proposals.',
@@ -219,12 +247,6 @@ export const financeBudget = {
     download: 'Download BM-10 template',
     failed: 'Could not download the template.'
   },
-  reserveMode: {
-    percent: 'Percent of base',
-    amount: 'Amount'
-  },
-  reservePercentHint:
-    'Whole number 0–100. Leave empty for the organisation default ({{percent}} %); any other share needs a reason.',
   detail: {
     submittedBy: 'Submitted by',
     submittedAt: 'Submitted at',
@@ -243,8 +265,7 @@ export const financeBudget = {
     sentAt: 'Sent at',
     expiredAt: 'Expired at',
     baseReason: 'Reason the base changed',
-    reserveReason: 'Reason for a non-default reserve',
-    defaultReserve: 'Reserve at the current default',
+    reserveReason: 'Reserve note',
     decisionBy: 'Decided by',
     decisionAt: 'Decided at',
     decisionResult: 'Latest decision',
@@ -266,7 +287,6 @@ export const financeBudget = {
     noProposalSubmitted:
       'Built from the baseline: the department sent no proposal. The Spending Approver sees this flag.'
   },
-  reserveReasonHint: 'A reserve other than the default needs a reason when the version is sent.',
   yearRange: 'Enter a four-digit year from 2000 to 2200.',
   fieldInvalid: 'Enter a valid value.',
   optionalHint: 'Optional.',
@@ -283,12 +303,10 @@ export const financeBudget = {
     proposalList: 'Proposals',
     versionList: 'Versions',
     statePlaceholder: 'Choose a state (type to search)',
-    reserveModePlaceholder: 'Choose how to enter the reserve',
     yearPlaceholder: 'For example: 2027',
     prioritiesPlaceholder: 'For example: Renew security tools first, cut rarely used subscriptions',
     ceilingReasonPlaceholder: 'For example: The board raised the ceiling after the Q1 plan review',
     baseReasonPlaceholder: 'For example: Lowered to the seats actually used after the Q3 review',
-    percentPlaceholder: 'For example: {{percent}} (the default)',
     cycleInfo: 'Cycle details',
     cycleNotes: 'Deadlines and priorities',
     submissionShort: 'Submission deadline',

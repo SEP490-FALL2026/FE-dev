@@ -216,7 +216,7 @@ describe('Employee submitted request list', () => {
   it('shows pagination on one page and disables both boundaries', async () => {
     mount()
     const list = section('Submitted requests')
-    expect(await list.findByText('1–1 of 1 requests')).toBeVisible()
+    expect(await list.findByText('1–1 of 1 request')).toBeVisible()
     expect(list.getByRole('button', { name: 'Previous' })).toBeDisabled()
     expect(list.getByRole('button', { name: 'Next' })).toBeDisabled()
     expect(list.getByRole('button', { name: 'Go to page 1' })).toHaveAttribute('aria-current', 'page')

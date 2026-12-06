@@ -1,0 +1,67 @@
+RÀ SOÁT CHẶN TIỀN 0 TRÊN TOÀN ROLE IT ADMIN
+Ngày: 06/12/2026
+
+KẾT LUẬN SOURCE
+Không phát hiện thêm ràng buộc FE bắt buộc số tiền >0 sau phần hóa đơn đã sửa.
+Các ô tiền hiện chấp nhận 0, vẫn chặn số âm và giữ giới hạn/định dạng tiền.
+Lần rà này không cần sửa thêm source sản phẩm; không gỡ các điều kiện khác
+chỉ để tạo ra thay đổi code.
+
+PHẠM VI ĐÃ ĐỌC
+- Toàn cây app/features/dashboard/it-admin và các helper tiền dùng chung,
+  pattern hiển thị tiền, mô tả validation VI/EN.
+- 13 file IT Admin dùng MoneyInput và các ô tiền ngoại tệ riêng của hóa đơn.
+- Tạo/sửa gói: giá tham khảo.
+- Tạo/sửa thuê bao: giá VND, giá gốc ngoại tệ và các dòng thuê bao.
+- Sửa đơn giá dòng thuê bao; tạo/sửa lô license.
+- Đề xuất/kết quả gia hạn, giá kỳ tiếp theo và giá từng dòng.
+- Báo giá thẩm định/đăng ký nội bộ trong source hiện có.
+- Hóa đơn: đơn giá, tiền hàng, thuế và tiền gốc ngoại tệ.
+
+VÌ SAO CÁC FORM NHẬN ĐƯỢC 0
+- shared/lib/money.ts: MIN_MONEY_AMOUNT=0; isValidMoneyAmount và
+  isOptionalMoneyAmount mặc định lấy mốc này.
+- shared/ui/money-input.tsx: allowZero mặc định true; không có call site
+  IT Admin đặt allowZero=false.
+- Không thấy call site tiền IT Admin truyền minimum=1 hay kiểm tra amount>0.
+- it-money-pattern.ts: pattern VI/EN đều nhận chuỗi "0".
+- Các hàm tạo payload xử lý amount dạng chuỗi; "0" không bị coi là chuỗi rỗng.
+- isPositiveDecimal trong invoice-exchange.ts hiện chỉ dùng cho tỷ giá,
+  không dùng để chặn tiền hàng bằng 0.
+
+KIỂM CHỨNG RUNTIME CÁC HÀM TẠO PAYLOAD
+Đã chạy các module FE qua dev server, chỉ tạo object/FormData trong trình duyệt,
+không gọi API ghi với các ID audit giả định:
+- buildSubscriptionCreate, một gói: monthlyUnitPrice.amount="0".
+- buildSubscriptionCreate, nhiều dòng: lines[0].monthlyUnitPrice.amount="0".
+- buildSubscriptionUpdate: monthlyUnitPrice.amount="0" và originalPrice.amount="0".
+- readPlanRules K2: referencePrice.amount="0".
+- readRenewalLines: monthlyUnitPrice.amount="0" vẫn có trong payload.
+- itMoneyPattern('vi'/'en'): cả hai nhận "0".
+Kết quả đầy đủ: C:\fe_capstone\scratch\it-admin-zero-audit-20261206\runtime-builders.json.
+
+CÁC RÀNG BUỘC CÒN THẤY NHƯNG KHÔNG PHẢI TIỀN
+- subscription-line-price-dialog.tsx min=1: lineMinimumSeats.
+- license-lot-create.tsx min=1: licenseCount.
+- subscription-extra-fields.tsx: số ghế tối thiểu của vendor.
+- subscription-period-fields.tsx/catalog-terms-editor.tsx: thời hạn/giới hạn thiết bị.
+- seat-purchase-dialog.tsx/seat-reduction-dialog.tsx: số ghế mua/giảm.
+- workspace-admins-editor.tsx: giới hạn owner/admin.
+- catalog-key-vault.tsx/license-key-cap-dialog.tsx: số lượt kích hoạt.
+- invoice-exchange.ts: tỷ giá phải dương.
+Không tự gỡ các quy tắc này vì yêu cầu hiện tại là số tiền không âm.
+
+KIỂM THỬ
+Chạy các test liên quan MoneyInput/helper tiền, tạo thuê bao, dòng thuê bao,
+gia hạn và toàn bộ purchases: 13 file, 142/142 test đạt, exit code 0.
+Kết quả lần chạy này ghi ở:
+C:\fe_capstone\scratch\it-admin-zero-audit-20261206\tests.log.
+Không chạy lại TypeScript do lần rà này không sửa code TS/TSX.
+
+GIỚI HẠN
+- Không kiểm thử giao dịch ghi thật cho từng loại form và không sửa BE.
+- API hóa đơn thật vẫn từ chối netAmount=0 với 422 MONEY_OUT_OF_RANGE,
+  đã có bằng chứng ở báo cáo it-admin-invoice-zero-validation-20261206-report.txt.
+  Đây là ràng buộc BE, không phải điều kiện FE còn bỏ sót trong lần rà này.
+- Kết luận là không thấy ràng buộc tiền >0 trong phạm vi source đã rà;
+  không đồng nghĩa mọi API BE đã chấp nhận số tiền 0.

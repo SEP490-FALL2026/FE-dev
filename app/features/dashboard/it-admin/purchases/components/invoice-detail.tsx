@@ -4,24 +4,28 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePurchaseInvoiceGet } from '~/shared/api/generated/operations/purchase-invoices/purchase-invoice-get'
 import { useMeGet } from '~/shared/api/generated/operations/me/me-get'
-import { useItFormat as useDashboardFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
-import { formatMoney } from '~/shared/lib/money'
 import { ItEmpty, ItQueryState } from '../../shared/components/it-query-state'
 import { itButtonClass } from '../../shared/components/it-form'
 import { DocumentDetail } from './document-detail'
 import { InvoiceEntry } from './invoice-entry'
+import { InvoiceDecisionDetails } from './invoice-decision-details'
+import { InvoiceExchangeDetails } from './invoice-exchange-details'
+import { InvoiceSavedFields } from './invoice-saved-fields'
+import { InvoiceSavedLinks } from './invoice-saved-links'
+import { InvoiceSourceDetail } from './invoice-source-detail'
 
 export function InvoiceDetail({
   id,
   onBack,
-  onSubmitted
+  onSubmitted,
+  onOpenInvoice
 }: {
   id: string
   onBack: () => void
   onSubmitted: (id: string) => void
+  onOpenInvoice?: (id: string) => void
 }) {
-  const { t: translate, i18n } = useTranslation('itInvoices')
-  const { formatDate } = useDashboardFormat()
+  const { t: translate } = useTranslation('itInvoices')
   const query = usePurchaseInvoiceGet(id)
   const me = useMeGet()
   const invoice = query.data?.data
@@ -41,6 +45,7 @@ export function InvoiceDetail({
         : subscription.data?.data?.responsibleItAdminEmployeeId
   const [documentId, setDocumentId] = useState('')
   const [resubmitting, setResubmitting] = useState(false)
+  const [sourceOpen, setSourceOpen] = useState(false)
   const canResubmit =
     invoice?.state === 'RETURNED' &&
     !invoice.resubmittedAsId &&
@@ -56,15 +61,16 @@ export function InvoiceDetail({
     return (
       <InvoiceEntry
         resubmissionId={invoice.id}
+        previousInvoice={invoice}
         link={
           invoice.linkKind === 'REQUEST'
-            ? { requestId: invoice.requestId ?? undefined }
+            ? { requestId: invoice.requestId ?? undefined, provisioningTaskId: invoice.provisioningTaskId ?? undefined }
             : invoice.linkKind === 'LICENSE_LOT'
               ? { licenseLotId: invoice.licenseLotId ?? undefined }
               : {
                   subscriptionId: invoice.subscriptionId ?? undefined,
                   ...(invoice.seatPurchaseId ? { seatPurchaseId: invoice.seatPurchaseId } : {}),
-                  ...(subscriptionLineIds.length ? { subscriptionLineIds } : {})
+                  ...(!invoice.seatPurchaseId && subscriptionLineIds.length ? { subscriptionLineIds } : {})
                 }
         }
         month={invoice.servicePeriodMonth}
@@ -75,6 +81,7 @@ export function InvoiceDetail({
         }}
       />
     )
+  if (sourceOpen && invoice) return <InvoiceSourceDetail invoice={invoice} onBack={() => setSourceOpen(false)} />
   if (documentId)
     return (
       <section className='space-y-5'>
@@ -94,42 +101,20 @@ export function InvoiceDetail({
           <>
             <h1 className='text-2xl font-semibold'>{invoice.vendorInvoiceNumber}</h1>
             <p>{translate(`states.${invoice.state}`, { defaultValue: translate('unavailable') })}</p>
-            <dl className='grid gap-4 rounded-lg border border-border bg-surface p-5 sm:grid-cols-2'>
-              <div className='flex min-w-0 items-baseline justify-between gap-4'>
-                <dt>{translate('issuedOn')}</dt>
-                <dd className='text-right font-mono tabular-nums'>{formatDate(invoice.issuedOn)}</dd>
-              </div>
-              <div className='flex min-w-0 items-baseline justify-between gap-4'>
-                <dt>{translate('month')}</dt>
-                <dd className='text-right font-mono tabular-nums'>{invoice.servicePeriodMonth}</dd>
-              </div>
-              <div className='flex min-w-0 items-baseline justify-between gap-4'>
-                <dt>{translate('quantity')}</dt>
-                <dd className='text-right font-mono tabular-nums'>{invoice.quantity}</dd>
-              </div>
-              <div className='flex min-w-0 items-baseline justify-between gap-4'>
-                <dt>{translate('amount')}</dt>
-                <dd className='text-right font-mono tabular-nums'>{formatMoney(invoice.netAmount, i18n.language)}</dd>
-              </div>
-              <div className='flex min-w-0 items-baseline justify-between gap-4'>
-                <dt>{translate('paymentSource')}</dt>
-                <dd className='text-right'>
-                  {translate(`sources.${invoice.paymentSource}`, { defaultValue: translate('unavailable') })}
-                </dd>
-              </div>
-            </dl>
+            <InvoiceSavedFields invoice={invoice} />
+            <InvoiceSavedLinks
+              invoice={invoice}
+              onOpenSource={() => setSourceOpen(true)}
+              onOpenInvoice={onOpenInvoice ?? onSubmitted}
+            />
             <p>{translate(`matches.${invoice.matchResult}`, { defaultValue: translate('unavailable') })}</p>
             {invoice.flags.map((flag) => (
               <p key={flag} className='text-sm text-warning-ink'>
                 {translate(`flags.${flag}`, { defaultValue: translate('unavailable') })}
               </p>
             ))}
-            {invoice.returnReason && (
-              <section>
-                <h2 className='font-semibold'>{translate('returnReason')}</h2>
-                <p className='whitespace-pre-wrap text-sm'>{invoice.returnReason}</p>
-              </section>
-            )}
+            {invoice.exchange && <InvoiceExchangeDetails exchange={invoice.exchange} />}
+            <InvoiceDecisionDetails invoice={invoice} />
             <section className='space-y-2'>
               <h2 className='font-semibold'>{translate('uploaded')}</h2>
               {invoice.documents.map((document) => (

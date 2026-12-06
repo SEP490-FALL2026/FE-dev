@@ -8,7 +8,6 @@ export const itAdmin = {
     kind: 'Request type',
     modes: {
       ticket: 'Paid plans',
-      proposal: 'Propose software',
       single: 'One plan or internal software',
       group: 'For a group'
     },
@@ -29,6 +28,8 @@ export const itAdmin = {
     atSource: 'View at source',
     notAvailable: 'Not available',
     metrics: {
+      invoiceTasksOpen: 'Open invoice tasks',
+      invoiceTasksOverdue: 'Overdue invoice tasks',
       missingInvoicePeriods: 'Periods missing invoices',
       grantTasks: 'Pending grants',
       revocationTasks: 'Pending revocations',
@@ -43,8 +44,7 @@ export const itAdmin = {
       deviceReturnTasksOverdue: 'Overdue device returns',
       transferRevocationFailed: 'Failed transfer revocations',
       workspacesBelowVendorAdminMinimum: 'Workspaces below admin minimum',
-      plansBelowVendorAdminMinimum: 'Plans below admin minimum',
-      outOfProcessRevocationsDue: 'Out-of-process revocations due'
+      plansBelowVendorAdminMinimum: 'Plans below admin minimum'
     },
     calendarTitle: 'Upcoming 10-working-day schedule',
     calendarRange: '{{from}} to {{to}}',
@@ -77,6 +77,7 @@ export const itAdmin = {
     catalogPlans: 'Software plans',
     workspaces: 'Workspaces',
     sharedStock: 'Shared stock',
+    stockReview: 'Stock review and tasks',
     transfers: 'Technical transfers',
     purchaseDocuments: 'Contracts & documents',
     overview: 'Overview',
@@ -85,7 +86,6 @@ export const itAdmin = {
     optimize: 'Optimization and assessment',
     deptCatalog: 'Software catalog',
     provisioning: 'Grant / revocation tasks',
-    reconciliation: 'Reconciliation and discrepancies',
     usageImport: 'Usage data',
     deviceCollectors: 'Device collectors',
     licenseOptimization: 'License optimization',
@@ -93,8 +93,7 @@ export const itAdmin = {
     offboarding: 'Offboarding',
     saasIssues: 'SaaS issues',
     identities: 'Identity matching',
-    renewals: 'Renewals',
-    policies: 'Policies'
+    renewals: 'Renewals'
   },
   title: 'IT operations',
   stock: {
@@ -121,7 +120,7 @@ export const itAdmin = {
       'Browse shared seats and license keys by plan. Availability shown here is per subscription; the grant queue shows availability across the plan.',
     seats: 'Shared seats',
     keys: 'License keys',
-    seatsHint: 'Track purchased seats and import the initial assignment baseline.',
+    seatsHint: 'Track purchased and occupied seats.',
     keysHint: 'Import and manage license keys by subscription.',
     choosePlan: 'Choose a software plan',
     choosePlanHint: 'Open a plan to view subscriptions and manage its stock.',
@@ -136,11 +135,6 @@ export const itAdmin = {
     occupied: 'Occupied',
     free: 'Free',
     openKeys: 'Import and manage keys',
-    baseline: 'Import initial seat baseline',
-    baselineDescription:
-      'Upload a CSV of rights granted before using the system. Valid rows are recorded after preview and confirmation; this does not purchase additional seats.',
-    csvColumns:
-      'UTF-8 CSV: employee code and company account email are required. Service accounts also require a reason.',
     downloadTemplate: 'Download CSV template',
     purchaseHint:
       'Need another seat? When stock is empty, open an approved request in the grant queue to record a purchase with the grant.',
@@ -210,9 +204,7 @@ export const itAdmin = {
   totalHint: 'Records reported by the server',
   overviewNote: 'Work requiring an IT administrator.',
   unsupported: {
-    reconciliation:
-      'Document and cost reconciliation has no API. Purchased quantities and shortfalls cannot be verified.',
-    'usage-import': 'Usage data imports have no API. The software catalog and initial seat baseline are available.',
+    'usage-import': 'Usage data imports have no API. The software catalog is available.',
     'device-collectors': 'Device management and telemetry have no API.',
     'license-optimization': 'Usage analytics and license optimization recommendations have no API.',
     'shadow-it': 'External software requests follow the new software assessment workflow.',
@@ -327,8 +319,6 @@ export const itAdmin = {
     quantityUnknown: 'The subscription seat quantity has not been confirmed.',
     subscriptionDraft: 'This subscription is a draft. Complete its setup first.',
     identifierInUse: 'This account identifier already has an assignment.',
-    baselineClosed: 'The initial seat baseline is closed and no longer accepts imports.',
-    previewStale: 'The preview changed or expired. Reload and review it before confirming.',
     unavailable: 'Unable to load data. Please try again.',
     forbidden: 'You do not have permission for this action.',
     missing: 'This record no longer exists or is outside your access scope.',
@@ -337,7 +327,6 @@ export const itAdmin = {
     rateLimit: 'The action limit was reached. Please wait before trying again.',
     unknownOutcome: 'The write outcome is unknown. Check the latest data before submitting again.',
     anotherAdmin: 'Another IT administrator must perform this action.',
-    baselineOpen: 'Complete the initial seat baseline before granting access.',
     noSeats: 'No seats are available in this subscription.',
     purchaseRefused: 'The pool has an available seat or key. Review the refreshed stock and grant from the pool.',
     personalAccount: 'Use a valid company email. If the employee has no work email, ask a Super Admin to add it.',
@@ -357,15 +346,19 @@ export const itAdmin = {
     handoverNothing: 'This IT Admin no longer answers for any subscription or application.',
     handoverSamePerson: 'Choose a different IT Admin to receive the responsibilities.',
     handoverTargetInvalid: 'The selected person is not an IT Admin who works now. Choose another.',
-    planBoundToDevice: 'This plan is bound to a company device. Activate it on the device instead of granting per person.',
+    planBoundToDevice:
+      'This plan is bound to a company device. Activate it on the device instead of granting per person.',
     subscriptionWorkspaceRequired: 'Select a workspace before saving this subscription.',
     subscriptionK1HasNoSubscription: 'Individual K1 plans do not use shared subscriptions.',
-    subscriptionPerpetualIsLicenseLot: 'Perpetual license key purchases are managed as license lots, not subscriptions.',
-    subscriptionPrimaryRetired: 'The primary application or plan is retired and cannot accept this subscription change.',
+    subscriptionPerpetualIsLicenseLot:
+      'Perpetual license key purchases are managed as license lots, not subscriptions.',
+    subscriptionPrimaryRetired:
+      'The primary application or plan is retired and cannot accept this subscription change.',
     lotKeysExceedLicenses: 'The number of keys exceeds the license count of this lot.',
     contractSubscriptionNotK2: 'Contracts can only be linked to K2 workspace subscriptions.',
     transferRevocationNotDue: 'Transfer revocations cannot be reopened before the grace period ends.',
     transferNothingToRevoke: 'No failed or missed old rights remain to reopen for revocation.',
-    licenseKeyInitializationClosed: 'Initial activation counts can only be imported while the initialization phase is open.'
+    licenseKeyInitializationClosed:
+      'Initial activation counts can only be imported while the initialization phase is open.'
   }
 } as const

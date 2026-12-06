@@ -57,6 +57,8 @@ export const requestTickets = {
   department: 'Department',
   status: { IN_PROGRESS: 'In progress', DONE: 'Completed' },
   selected: '{{count}} items selected',
+  selected_one: '{{count}} item selected',
+  selected_other: '{{count}} items selected',
   noAssigned: 'There are no items currently assigned to you for this decision.',
   select: 'Select item {{position}}',
   decision: 'Decision for selected items',
@@ -125,6 +127,11 @@ export const requestTickets = {
     RETRYABLE: 'Can be retried'
   },
   refused: {
+    HOLDS_OTHER_PLAN: 'Choose the existing plan to replace in the preview',
+    OTHER_PLAN_REQUEST_OPEN: 'Another plan of this application already has an open request',
+    SWITCH_SOURCE_INVALID: 'Reload the preview and choose a valid replacement source',
+    SWITCH_SOURCE_BUSY: 'The selected access has an open renewal or replacement request',
+    DUPLICATE_APPLICATION_IN_TICKET: 'Choose only one paid plan per application in a ticket',
     PLAN_NOT_FOUND: 'This plan is unavailable',
     APPLICATION_RETIRED: 'This application no longer accepts requests',
     PLAN_BOUND_TO_DEVICE: 'This plan is assigned to a company device',

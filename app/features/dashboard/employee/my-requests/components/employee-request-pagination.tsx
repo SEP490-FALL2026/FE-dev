@@ -32,6 +32,7 @@ export function EmployeeRequestPagination({
       <div className='space-y-1 text-sm text-muted-foreground'>
         <p className='tabular-nums'>
           {translate('requestPaging.range', {
+            count: pagination.totalItems,
             from: totalItems ? Math.min((page - 1) * pageSize + 1, totalItems) : 0,
             to: Math.min(page * pageSize, totalItems),
             total: totalItems

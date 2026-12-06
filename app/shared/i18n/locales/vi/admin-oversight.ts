@@ -4,13 +4,10 @@ export const adminOversight = {
     workflow: 'Hàng đợi xử lý',
     sla: 'Thời hạn thu hồi quyền',
     auditFlags: 'Yêu cầu không qua duyệt nhu cầu',
-    deadlines: 'Mốc thuê bao bị bỏ lỡ',
     unplacedWork: 'Phân công nhân sự chưa xếp phòng',
-    responsibilities: 'Chuyển IT Admin phụ trách',
     workspaces: 'Workspace',
     licenseLots: 'Lô bản quyền & Biến động suất',
     deviceReturns: 'Thu hồi thiết bị',
-    saasIssues: 'Báo lỗi phần mềm',
     readOnly: {
       readOnlyBadge: 'Chế độ chỉ xem',
       flagFilter: 'Loại cảnh báo',

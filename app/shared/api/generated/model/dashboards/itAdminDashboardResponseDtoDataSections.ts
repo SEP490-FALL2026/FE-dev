@@ -12,6 +12,8 @@ import type { ItAdminDashboardResponseDtoDataSectionsDeviceReturnTasksOverdue } 
 import type { ItAdminDashboardResponseDtoDataSectionsDiscrepancies } from './itAdminDashboardResponseDtoDataSectionsDiscrepancies'
 import type { ItAdminDashboardResponseDtoDataSectionsGhostSeats } from './itAdminDashboardResponseDtoDataSectionsGhostSeats'
 import type { ItAdminDashboardResponseDtoDataSectionsGrantTasks } from './itAdminDashboardResponseDtoDataSectionsGrantTasks'
+import type { ItAdminDashboardResponseDtoDataSectionsInvoiceTasksOpen } from './itAdminDashboardResponseDtoDataSectionsInvoiceTasksOpen'
+import type { ItAdminDashboardResponseDtoDataSectionsInvoiceTasksOverdue } from './itAdminDashboardResponseDtoDataSectionsInvoiceTasksOverdue'
 import type { ItAdminDashboardResponseDtoDataSectionsLicenseKeys } from './itAdminDashboardResponseDtoDataSectionsLicenseKeys'
 import type { ItAdminDashboardResponseDtoDataSectionsMissingInvoicePeriods } from './itAdminDashboardResponseDtoDataSectionsMissingInvoicePeriods'
 import type { ItAdminDashboardResponseDtoDataSectionsOffboardingHandovers } from './itAdminDashboardResponseDtoDataSectionsOffboardingHandovers'
@@ -61,4 +63,8 @@ export type ItAdminDashboardResponseDtoDataSections = {
   deviceReturnTasksOpen: ItAdminDashboardResponseDtoDataSectionsDeviceReturnTasksOpen
   /** Overdue open offboarding device return tasks where the caller is an acting IT Admin. */
   deviceReturnTasksOverdue: ItAdminDashboardResponseDtoDataSectionsDeviceReturnTasksOverdue
+  /** Open periodic invoice submission tasks where the caller is the current recipient. */
+  invoiceTasksOpen: ItAdminDashboardResponseDtoDataSectionsInvoiceTasksOpen
+  /** Overdue open periodic invoice submission tasks where the caller is the current recipient. */
+  invoiceTasksOverdue: ItAdminDashboardResponseDtoDataSectionsInvoiceTasksOverdue
 }

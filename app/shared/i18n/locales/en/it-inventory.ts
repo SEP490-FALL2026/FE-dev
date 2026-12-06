@@ -1,4 +1,7 @@
 export const itInventory = {
+  workspaceSubscriptions: 'Subscriptions in this workspace',
+  noSubscriptions: 'No subscriptions in this workspace.',
+  subscriptionPeriod: '{{start}} → {{end}}',
   minimumTotal: 'Minimum seats across the workspace',
   invalidTerms: 'Annual billing requires a 12-month commitment.',
   invalidCounting: 'Membership counting requires a one-month commitment.',
@@ -13,7 +16,12 @@ export const itInventory = {
   save: 'Save',
   all: 'All',
   details: 'Details',
+  detailActions: 'Detailed actions',
+  correctionHint:
+    'Record the difference between the vendor’s actual seat count and the system ledger: positive to increase, negative to decrease. Attach vendor evidence; this does not purchase seats from the vendor.',
   responsible: 'Responsible IT administrator',
+  workspaceResponsible: 'IT administrator responsible for this workspace',
+  subscriptionResponsible: 'IT administrator responsible for this subscription',
   readOnly: 'Only the responsible IT administrator can edit this record.',
   flag: 'Workspace flag',
   flags: {
@@ -35,6 +43,7 @@ export const itInventory = {
   createSubscription: 'Create subscription period',
   openSubscription: 'Open subscription period',
   lines: 'Subscription lines',
+  lineNumber: 'Line {{count}}',
   addLine: 'Add line',
   removeLine: 'Remove line',
   plan: 'Plan',
@@ -64,6 +73,15 @@ export const itInventory = {
   buySeats: 'Record seat purchase',
   purchasedOn: 'Purchase date',
   pendingPeople: 'People awaiting seats',
+  purchaseSelectionHints: {
+    STANDARD: 'Select 1–50 people. The number of seats to purchase equals the number of people selected.',
+    TIER: 'Select one person whose request triggers the purchase. The seats to purchase are the vendor tier quantity entered above.',
+    REPLACE:
+      'Select one person who needs the target plan. This adds one seat to this line and removes one from the source line.'
+  },
+  purchaseSelectedPeople: 'Selected: {{count}} / {{maximum}} people',
+  purchaseSeatQuantity: 'Seats to purchase: {{count}}',
+  purchaseSelectionReset: 'This purchase type allows one person. Select the person again.',
   purchaseMode: 'Purchase type',
   modes: { STANDARD: 'Standard purchase', TIER: 'Vendor seat tier', REPLACE: 'Change seat type' },
   tier: 'Seats in vendor tier',

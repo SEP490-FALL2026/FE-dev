@@ -95,6 +95,7 @@ export function FinanceBudgetCyclesView({ itemId, onSelectTab }: BudgetViewProps
       </FinanceSection>
       {creating && (
         <CycleCreateDialog
+          legacyReserveLimit={result?.items.some((cycle) => !('reserveShareWarning' in cycle))}
           onClose={() => setCreating(false)}
           onCreated={(year) => onSelectTab?.('budget-cycles', { id: String(year) })}
         />

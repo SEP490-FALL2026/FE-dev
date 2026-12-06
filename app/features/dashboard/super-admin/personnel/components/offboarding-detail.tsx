@@ -23,6 +23,7 @@ import { ItAdminHandoverDialog, ItAdminHandoverSummary } from '../../shared/comp
 import { PersonnelCard, PersonnelList } from '../../shared/components/personnel-list'
 import { getAdminError } from '../../shared/hooks/admin-errors'
 import { recordAdminRetryDelay } from '../../shared/hooks/use-admin-retry-delay'
+import { useSelfPersonnel } from '../../shared/hooks/use-self-personnel'
 
 export function OffboardingDetail({
   id,
@@ -80,14 +81,18 @@ export function OffboardingDetail({
     }
   })
   const data = query.data?.data
+  const self = useSelfPersonnel(data?.employee.id ?? '')
   const code = (value: string) =>
     translate(`eventCodes.${value}`, {
       defaultValue: translate(`codes.${value}`, { defaultValue: translate('unknown') })
     })
   const canHandover =
-    Boolean(data && !data.closed && data.itHandover?.state === 'PENDING') && !query.isFetching && !query.isError
+    !self &&
+    Boolean(data && !data.closed && data.itHandover?.state === 'PENDING') &&
+    !query.isFetching &&
+    !query.isError
   const canManageCase =
-    Boolean(data && data.state === 'HANDING_OVER' && !data.closed) && !query.isFetching && !query.isError
+    !self && Boolean(data && data.state === 'HANDING_OVER' && !data.closed) && !query.isFetching && !query.isError
   return (
     <section className='space-y-5'>
       <header className='flex flex-wrap items-center justify-between gap-3'>
@@ -137,6 +142,7 @@ export function OffboardingDetail({
                 {code(data.state)} · {translate(data.closed ? 'details.closed' : 'details.open')}
               </p>
               <p>{data.department?.name ?? translate('directory.unplaced')}</p>
+              {self && <p className='text-sm text-muted-foreground'>{translate('directory.selfChangeHint')}</p>}
               <dl className='grid gap-4 sm:grid-cols-2'>
                 <div>
                   <dt>{translate('fields.lastWorkingDay')}</dt>
@@ -217,16 +223,14 @@ export function OffboardingDetail({
                 </dl>
               )}
             </PersonnelCard>
-            {handoverOpen && (
+            {handoverOpen && canHandover && (
               <ItAdminHandoverDialog
                 title={translate('itAdminHandover.titleOffboarding')}
                 description={translate('itAdminHandover.helpOffboarding')}
                 excludeEmployeeId={data.employee.id}
                 pending={handoverMutation.isPending}
                 onClose={() => setHandoverOpen(false)}
-                onSubmit={(toItAdminEmployeeId) =>
-                  handoverMutation.mutate({ id, data: { toItAdminEmployeeId } })
-                }
+                onSubmit={(toItAdminEmployeeId) => handoverMutation.mutate({ id, data: { toItAdminEmployeeId } })}
               />
             )}
           </>

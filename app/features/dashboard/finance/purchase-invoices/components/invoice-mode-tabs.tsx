@@ -1,15 +1,15 @@
-import { CalendarClock, FileCheck2, type LucideIcon } from 'lucide-react'
+import { CalendarClock, ClipboardList, FileCheck2, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useWorkspaceFormat } from '~/shared/hooks/use-workspace-format'
 
-export type InvoiceMode = 'queue' | 'missing'
+export type InvoiceMode = 'queue' | 'missing' | 'tasks'
 
 const modes: readonly { key: InvoiceMode; icon: LucideIcon }[] = [
   { key: 'queue', icon: FileCheck2 },
-  { key: 'missing', icon: CalendarClock }
+  { key: 'missing', icon: CalendarClock },
+  { key: 'tasks', icon: ClipboardList }
 ]
 
-/** Segmented switch between the signing queue and the periods still missing an invoice, with the count of each. */
 export function InvoiceModeTabs({
   mode,
   counts,

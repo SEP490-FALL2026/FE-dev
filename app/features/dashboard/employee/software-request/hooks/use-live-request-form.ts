@@ -38,6 +38,7 @@ export function readRequestFields(form: HTMLFormElement) {
   const read = (name: string) => String(fields.get(name) ?? '').trim()
   return {
     planId: read('planId'),
+    ...(read('switchFromAssignmentId') ? { switchFromAssignmentId: read('switchFromAssignmentId') } : {}),
     businessReason: read('businessReason'),
     termMonths: readTermMonths(fields),
     assignmentId: read('assignmentId'),
@@ -64,8 +65,13 @@ type PreviewResult = {
   additional?: PreviewResult[]
 }
 export function requestPayload(fields: Fields): SubmitBodyDto {
-  const { planId, businessReason, termMonths } = fields
-  return { planId, businessReason, ...termMonthsPayload(termMonths) }
+  const { planId, businessReason, termMonths, switchFromAssignmentId } = fields
+  return {
+    planId,
+    businessReason,
+    ...termMonthsPayload(termMonths),
+    ...(switchFromAssignmentId ? { switchFromAssignmentId } : {})
+  }
 }
 
 export function useLiveRequestForm(
@@ -97,7 +103,12 @@ export function useLiveRequestForm(
       mode,
       planId: fields.planId,
       termMonths: fields.termMonths ?? null,
-      additionalSoftware: fields.additionalSoftware?.map(({ planId, termMonths }) => ({ planId, termMonths })),
+      switchFromAssignmentId: fields.switchFromAssignmentId,
+      additionalSoftware: fields.additionalSoftware?.map(({ planId, termMonths, switchFromAssignmentId }) => ({
+        planId,
+        termMonths,
+        switchFromAssignmentId
+      })),
       members: members.map(({ employeeId }) => employeeId)
     })
   const preview = useMutation({
@@ -127,6 +138,7 @@ export function useLiveRequestForm(
         }
         const response = await accessRequestPreview({
           planId: item.planId,
+          ...(item.switchFromAssignmentId ? { switchFromAssignmentId: item.switchFromAssignmentId } : {}),
           ...termMonthsPayload(item.termMonths ?? undefined)
         })
         return {

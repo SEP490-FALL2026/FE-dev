@@ -27,6 +27,9 @@ export const usageImportUpload = (
   const formData = new FormData()
   formData.append(`file`, usageImportUploadBody.file)
   formData.append(`sourceId`, usageImportUploadBody.sourceId)
+  if (usageImportUploadBody.rosterImportId !== undefined) {
+    formData.append(`rosterImportId`, usageImportUploadBody.rosterImportId)
+  }
   if (usageImportUploadBody.coverageFrom !== undefined) {
     formData.append(`coverageFrom`, usageImportUploadBody.coverageFrom)
   }

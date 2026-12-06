@@ -1,3 +1,4 @@
+import { ItEvidenceFiles } from './it-evidence-files'
 import { useEffect, useState } from 'react'
 import { useCallback, useRef } from 'react'
 import { useMutation } from '@tanstack/react-query'
@@ -31,6 +32,8 @@ import { LicenseKeyCapDialog } from './license-key-cap-dialog'
 import { LicenseKeyWithdrawDialog } from './license-key-withdraw-dialog'
 export function CatalogKeyVault({ subscriptionId, licenseLotId }: { subscriptionId?: string; licenseLotId?: string }) {
   const { t: translate } = useTranslation('itCatalog')
+  const { t: evidenceText } = useTranslation('itEvidence')
+  const [evidenceKey, setEvidenceKey] = useState('')
   const { t: common } = useTranslation('itAdmin')
   const [page, setPage] = useState(1)
   const [secret, setSecret] = useState<{ id: string; value: string }>()
@@ -264,6 +267,14 @@ export function CatalogKeyVault({ subscriptionId, licenseLotId }: { subscription
                       )}
                 </button>
               </div>
+              <details
+                onToggle={(event) => {
+                  if (event.currentTarget.open) setEvidenceKey(key.id)
+                }}
+              >
+                <summary className={`${itButtonClass} cursor-pointer`}>{evidenceText('title')}</summary>
+                {evidenceKey === key.id && <ItEvidenceFiles key={key.id} ownerKind='LICENSE_KEY' ownerId={key.id} />}
+              </details>
             </article>
           ))}
           {query.data?.data?.items.length === 0 && <ItEmpty />}
@@ -342,7 +353,7 @@ export function CatalogKeyVault({ subscriptionId, licenseLotId }: { subscription
           <p>{translate('keys.result', { count: result.imported })}</p>
           {result.errors.map((error) => (
             <p key={error.line} className='text-sm text-danger'>
-              {translate('import.row', { number: error.line })} ·{' '}
+              {translate('keys.row', { number: error.line })} ·{' '}
               {translate(`keyErrors.${error.code}`, { defaultValue: translate('keys.invalidLine') })}
             </p>
           ))}

@@ -12,5 +12,7 @@ import type { UsageSourceUpdateBodyDtoTemplateEventClasses } from './usageSource
 export type UsageSourceUpdateBodyDtoTemplate = {
   columns: UsageSourceUpdateBodyDtoTemplateColumns
   eventClasses?: UsageSourceUpdateBodyDtoTemplateEventClasses
+  /** @minimum 0 */
+  activityThreshold?: number
   dateFormat?: UsageSourceUpdateBodyDtoTemplateDateFormat
 }

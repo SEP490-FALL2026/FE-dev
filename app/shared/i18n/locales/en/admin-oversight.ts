@@ -4,13 +4,10 @@ export const adminOversight = {
     workflow: 'Workflow queues',
     sla: 'Revocation deadlines',
     auditFlags: 'Requests without a need approver',
-    deadlines: 'Missed subscription milestones',
     unplacedWork: 'Unplaced work designations',
-    responsibilities: 'IT responsibility transfers',
     workspaces: 'Workspaces',
     licenseLots: 'License lots & seat ledger',
     deviceReturns: 'Device returns',
-    saasIssues: 'Software issues',
     readOnly: {
       readOnlyBadge: 'Read-only monitoring',
       flagFilter: 'Risk flag',

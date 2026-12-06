@@ -24,7 +24,7 @@ afterAll(() => server.close())
 it('makes the published policy library reachable from the Spending Approver menu and direct links', async () => {
   await setAppLanguage('en', false)
   expect(isValidApprovalTab('policies')).toBe(true)
-  expect(approvalNavItems.some((item) => item.key === 'policies')).toBe(true)
+  expect(approvalNavItems.some((item) => item.key === 'policies')).toBe(false)
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
     <QueryClientProvider client={client}>

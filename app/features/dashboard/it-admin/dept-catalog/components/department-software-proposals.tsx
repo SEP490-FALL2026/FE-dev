@@ -18,16 +18,11 @@ import { ItQueryState } from '../../shared/components/it-query-state'
 import { ItPagination } from '../../shared/components/it-pagination'
 import { ItField, ItFormDialog, itButtonClass, itInputClass, itPrimaryClass } from '../../shared/components/it-form'
 import { useItMutationFeedback } from '../../shared/hooks/use-it-mutation-feedback'
+import { departmentSoftwareMutationKey } from '../department-software-mutation-key'
 
 const PROPOSAL_STATES: readonly DepartmentSoftwareProposalListState[] = ['PENDING', 'ACCEPTED', 'REJECTED']
 
-export function DepartmentSoftwareProposals({
-  departmentId,
-  canManage
-}: {
-  departmentId: string
-  canManage: boolean
-}) {
+export function DepartmentSoftwareProposals({ departmentId, canManage }: { departmentId: string; canManage: boolean }) {
   const { t: translate } = useTranslation('itDepartmentSoftware')
   const { formatDateTime } = useDashboardFormat()
   const [stateFilter, setStateFilter] = useState<DepartmentSoftwareProposalListState>('PENDING')
@@ -51,6 +46,7 @@ export function DepartmentSoftwareProposals({
   ])
 
   const acceptMutation = useMutation({
+    mutationKey: [...departmentSoftwareMutationKey(departmentId), 'accept'],
     retry: false,
     mutationFn: (proposalId: string) => departmentSoftwareProposalAccept(proposalId),
     onSuccess: async () => {
@@ -62,6 +58,7 @@ export function DepartmentSoftwareProposals({
   })
 
   const rejectMutation = useMutation({
+    mutationKey: [...departmentSoftwareMutationKey(departmentId), 'reject'],
     retry: false,
     mutationFn: ({ proposalId, reason }: { proposalId: string; reason: string }) =>
       departmentSoftwareProposalReject(proposalId, { reason }),
@@ -81,7 +78,7 @@ export function DepartmentSoftwareProposals({
   const stateLabels = translate('proposals.states', { returnObjects: true }) as Record<string, string>
 
   return (
-    <section className='space-y-4 border-t border-border/70 pt-6'>
+    <section className='space-y-4'>
       <div className='flex flex-wrap items-end justify-between gap-3'>
         <div>
           <h2 className='text-lg font-semibold'>{translate('proposals.title')}</h2>
@@ -132,8 +129,8 @@ export function DepartmentSoftwareProposals({
                       </p>
                     )}
                     <p className='text-xs text-muted-foreground'>
-                      {translate('proposals.proposedBy')}: {proposal.proposedBy.fullName} ({proposal.proposedBy.employeeCode})
-                      {' · '}
+                      {translate('proposals.proposedBy')}: {proposal.proposedBy.fullName} (
+                      {proposal.proposedBy.employeeCode}){' · '}
                       {translate('proposals.proposedAt')}: {formatDateTime(proposal.proposedAt)}
                     </p>
                     {proposal.state === 'PENDING' && isOwn && (

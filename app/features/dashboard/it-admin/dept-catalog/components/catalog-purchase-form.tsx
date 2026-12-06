@@ -18,7 +18,6 @@ import { buildSubscriptionCreate } from '../subscription-create'
 import { SubscriptionExtraFields } from './subscription-extra-fields'
 import { getLicenseLotListQueryKey } from '~/shared/api/generated/operations/license-lots'
 import { usePurchaseWorkspaces } from '../hooks/use-purchase-workspaces'
-import { CatalogWorkspaceSetup } from './catalog-workspace-setup'
 import { LicenseLotCreate } from '../../shared/components/license-lot-create'
 import { LicenseLotDetail } from '../../shared/components/license-lot-detail'
 export function CatalogPurchaseForm({
@@ -43,7 +42,6 @@ export function CatalogPurchaseForm({
   const [selectedType, setSelectedType] = useState('')
   const [kind, setKind] = useState('')
   const [invalidTerms, setInvalidTerms] = useState(false)
-  const [workspaceOpen, setWorkspaceOpen] = useState(false)
   const [createdLot, setCreatedLot] = useState('')
   const selectedPlan = usePlanGet(planId ?? '', { query: { enabled: mode === 'subscription' && !!planId } })
   const sharedPool = selectedPlan.data?.data?.provisioningType === 'K2'
@@ -178,14 +176,6 @@ export function CatalogPurchaseForm({
           </>
         ) : (
           <>
-            {workspaceRequired && selectedPlan.data?.data?.workspaceProfile === null && (
-              <div className='space-y-2'>
-                <p className='text-sm text-muted-foreground'>{translate('subscriptionCreate.workspaceHint')}</p>
-                <button type='button' className='underline' onClick={() => setWorkspaceOpen(true)}>
-                  {translate('setup.openWorkspace')}
-                </button>
-              </div>
-            )}
             {workspaceRequired && (
               <ItField label={translate('workspaceId')}>
                 <select name='workspaceId' className={itInputClass} required={(workspaces.data?.length ?? 0) > 1}>
@@ -277,7 +267,6 @@ export function CatalogPurchaseForm({
           </>
         )}
       </ItFormDialog>
-      {workspaceOpen && planId && <CatalogWorkspaceSetup planId={planId} onClose={() => setWorkspaceOpen(false)} />}
     </>
   )
 }

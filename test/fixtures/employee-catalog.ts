@@ -82,7 +82,7 @@ export async function chooseCatalogPlan() {
   fireEvent.click(await screen.findByRole('option', { name: /Standard/ }))
   const details = screen.queryByRole('region', { name: 'Selected plan details' })
   if (details) await waitFor(() => expect(within(details).queryByRole('status')).not.toBeInTheDocument())
-  // The fixture plan is K1, whose "Thời gian dùng" is required (1–9 months).
+  // The fixture plan is K1, whose "Thời gian dùng" is required (1–12 months).
   const term = screen.queryByLabelText(/^Term of use/)
   if (term) fireEvent.change(term, { target: { value: catalogTermMonths } })
 }

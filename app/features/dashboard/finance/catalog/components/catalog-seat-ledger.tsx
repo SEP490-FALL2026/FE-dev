@@ -13,6 +13,7 @@ export function CatalogSeatLedger({ lineId, planName }: { lineId: string; planNa
     <FinanceSection title={translate('catalogW3.ledgerTitle', { plan: planName })}>
       <FinanceQueryState query={query}>
         <FinanceTable
+          layout='cards'
           items={query.data?.data?.items ?? []}
           rowKey={(change) => change.id}
           columns={[

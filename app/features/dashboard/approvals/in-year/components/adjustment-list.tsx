@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { poolTransferSide } from '~/entities/budget/budget-transfer'
 import { useBudgetAdjustmentList } from '~/shared/api/generated/operations/budget-adjustments/budget-adjustment-list'
 import { BudgetAdjustmentListState } from '~/shared/api/generated/model/budget-adjustments/budgetAdjustmentListState'
 import { useDashboardFormat } from '../../../dashboard-ui'
@@ -21,7 +22,7 @@ export function AdjustmentList({ onOpen }: { onOpen: (id: string) => void }) {
   const years = useBudgetYearOptions()
   const [page, setPage] = useState(1)
   const [year, setYear] = useState('')
-  const [state, setState] = useState<BudgetAdjustmentListState | ''>(BudgetAdjustmentListState.PENDING)
+  const [state, setState] = useState<BudgetAdjustmentListState | ''>('')
   const query = useBudgetAdjustmentList({
     ...(year ? { year: Number(year) } : {}),
     ...(state ? { state } : {}),
@@ -74,9 +75,16 @@ export function AdjustmentList({ onOpen }: { onOpen: (id: string) => void }) {
             {
               key: 'from',
               label: translate('inYear.from'),
-              render: (item) => item.from?.name ?? translate('inYear.none')
+              render: (item) =>
+                item.from?.name ??
+                translate(poolTransferSide(item.kind) === 'from' ? 'inYear.sharedPool' : 'inYear.none')
             },
-            { key: 'to', label: translate('inYear.to'), render: (item) => item.to?.name ?? translate('inYear.none') },
+            {
+              key: 'to',
+              label: translate('inYear.to'),
+              render: (item) =>
+                item.to?.name ?? translate(poolTransferSide(item.kind) === 'to' ? 'inYear.sharedPool' : 'inYear.none')
+            },
             {
               key: 'amount',
               label: translate('inYear.amount'),

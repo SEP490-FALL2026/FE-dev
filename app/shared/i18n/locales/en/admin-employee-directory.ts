@@ -24,6 +24,11 @@ export const adminEmployeeDirectory = {
     viewDetails: 'View details',
     correct: 'Edit employee information',
     place: 'Assign department',
+    correctPlacement: 'Correct department placement',
+    correctionHelp: 'Correct the future first placement. Give a reason and change the department or effective date.',
+    selfChangeHint:
+      'Your own personnel record can only be changed through the controlled procedure outside this application.',
+    placementNoChanges: 'Change the department or effective date before saving.',
     effectiveFrom: 'Effective from',
     placementHelp: 'Choose an active department and a date on or after today and the hire date.',
     official: 'Official information',

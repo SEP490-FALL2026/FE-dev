@@ -105,3 +105,70 @@ it.each([false, true])(
     })
   }
 )
+
+it('requires a checked replacement source and sends it to both preview and submit', async () => {
+  const previews: unknown[] = []
+  const paidPlan = { ...plan, name: 'Premium plan', costsMoney: true, provisioningType: 'K2' }
+  server.use(
+    http.get('*/api/v1/requestable-plans', () => HttpResponse.json(page([paidPlan]))),
+    http.get('*/api/v1/requestable-plans/plan', () => HttpResponse.json({ data: paidPlan })),
+    http.post('*/api/v1/access-requests/preview', async ({ request }) => {
+      const body = (await request.json()) as { switchFromAssignmentId?: string }
+      previews.push(body)
+      return HttpResponse.json({
+        data: {
+          preview: {
+            canSubmit: body.switchFromAssignmentId === 'assignment-standard',
+            limits: { refusal: body.switchFromAssignmentId ? null : 'HOLDS_OTHER_PLAN' },
+            otherPlansHeld: [
+              {
+                assignmentId: 'assignment-standard',
+                planId: 'standard',
+                planName: 'Standard plan',
+                provisioningType: 'K2',
+                monthlyPrice: { amount: '250000', currency: 'VND' },
+                paidThroughOn: '2026-12-31',
+                revocationUnderWay: false
+              }
+            ]
+          }
+        }
+      })
+    })
+  )
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <PersonalSoftwareForm
+        group={false}
+        onCreated={() => {}}
+        onReview={() => {}}
+        onBusyChange={() => {}}
+        onDirty={() => {}}
+      />
+    </QueryClientProvider>
+  )
+  fireEvent.focus(screen.getByRole('combobox', { name: 'Software' }))
+  fireEvent.click(await screen.findByRole('option', { name: 'Internal Workspace' }))
+  fireEvent.focus(screen.getByRole('combobox', { name: 'Software plan' }))
+  fireEvent.click(await screen.findByRole('option', { name: 'Premium plan' }))
+  fireEvent.change(screen.getByLabelText('Reason for this item'), { target: { value: 'Design work' } })
+  fireEvent.change(screen.getByLabelText(/^Term of use/), { target: { value: '3' } })
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Check this item' })).toBeEnabled())
+  fireEvent.click(screen.getByRole('button', { name: 'Check this item' }))
+  const source = await screen.findByRole('radio', { name: /Standard plan/ })
+  expect(screen.getByRole('button', { name: 'Send request' })).toBeDisabled()
+  fireEvent.click(source)
+  fireEvent.click(screen.getByRole('checkbox', { name: /replaces Standard plan/ }))
+  expect(screen.getByRole('button', { name: 'Send request' })).toBeDisabled()
+  fireEvent.click(screen.getByRole('button', { name: 'Check this item' }))
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Send request' })).toBeEnabled())
+  fireEvent.click(screen.getByRole('button', { name: 'Send request' }))
+  await waitFor(() => expect(writes).toHaveLength(1))
+  expect(previews[1]).toEqual({ planId: 'plan', termMonths: 3, switchFromAssignmentId: 'assignment-standard' })
+  expect(writes[0].body).toEqual({
+    planId: 'plan',
+    businessReason: 'Design work',
+    termMonths: 3,
+    switchFromAssignmentId: 'assignment-standard'
+  })
+})

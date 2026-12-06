@@ -14,6 +14,7 @@ const secondId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 const ticketId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
 const secondPlan = { ...catalogPlan, id: secondId, name: 'Other plan' }
 const server = setupServer(
+  http.get('*/api/v1/group-request-candidates', () => HttpResponse.json(pageResponse([]))),
   http.get('*/api/v1/requestable-plans', () => HttpResponse.json(pageResponse([catalogPlan, secondPlan]))),
   http.get('*/api/v1/requestable-plans/:id', ({ params }) =>
     HttpResponse.json({
@@ -171,4 +172,68 @@ it('rejects multiple software in group previews before calling the API', async (
   }
   await expect(hook.result.current.preview.mutateAsync(fields)).rejects.toThrow('Group requests accept one plan')
   expect(checked).not.toHaveBeenCalled()
+})
+
+it('allows a new preview after removing a software row with an unconfirmed replacement', async () => {
+  server.use(
+    http.post('*/api/v1/access-requests/preview', async ({ request }) => {
+      const body = (await request.json()) as { planId: string }
+      const replacing = body.planId === secondId
+      return HttpResponse.json({
+        success: true,
+        data: {
+          preview: {
+            ...requestPreview,
+            plan: { ...requestPreview.plan, planId: body.planId },
+            canSubmit: !replacing,
+            otherPlansHeld: replacing
+              ? [
+                  {
+                    assignmentId: ticketId,
+                    planId,
+                    planName: 'Previous plan',
+                    provisioningType: 'K2',
+                    monthlyPrice: null,
+                    paidThroughOn: null,
+                    revocationUnderWay: false
+                  }
+                ]
+              : [],
+            limits: { ...requestPreview.limits, refusal: replacing ? 'HOLDS_OTHER_PLAN' : null }
+          }
+        }
+      })
+    })
+  )
+  mount()
+  await fillTwoSoftware()
+  fireEvent.change(screen.getByLabelText('Plan to replace'), { target: { value: '' } })
+  expect(screen.getByRole('button', { name: 'Submit request' })).toBeDisabled()
+  fireEvent.click(screen.getByRole('button', { name: 'Remove software 2' }))
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Preview request' })).toBeEnabled())
+  expect(screen.getByLabelText('Business reason')).toHaveValue('  Shared project  ')
+  fireEvent.click(screen.getByRole('button', { name: 'Preview request' }))
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Submit request' })).toBeEnabled())
+})
+
+it('requires a term for an additional K2 plan', async () => {
+  server.use(
+    http.get('*/api/v1/requestable-plans', () =>
+      HttpResponse.json(pageResponse([catalogPlan, { ...secondPlan, provisioningType: 'K2' }]))
+    ),
+    http.get('*/api/v1/requestable-plans/:id', ({ params }) =>
+      HttpResponse.json({
+        success: true,
+        data: {
+          ...catalogPlanDetails,
+          ...(params.id === secondId ? { ...secondPlan, provisioningType: 'K2' } : catalogPlan)
+        }
+      })
+    )
+  )
+  mount()
+  await fillTwoSoftware()
+  const row = within(screen.getByRole('group', { name: 'Software 2' }))
+  expect(row.getByLabelText('Term of use (months)')).toBeRequired()
+  expect(row.queryByRole('checkbox', { name: 'Long-term use' })).not.toBeInTheDocument()
 })

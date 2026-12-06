@@ -17,7 +17,7 @@ import { customAxios } from '../../../mutator/custom-axios'
 import type { ErrorType, BodyType } from '../../../mutator/custom-axios'
 
 /**
- * @summary Ask for an adjustment of the budget of the year
+ * @summary Transfer budget between two Cost Centers
  */
 export const budgetAdjustmentCreate = (
   createAdjustmentBodyDto: BodyType<CreateAdjustmentBodyDto>,
@@ -77,7 +77,7 @@ export type BudgetAdjustmentCreateMutationBody = BodyType<CreateAdjustmentBodyDt
 export type BudgetAdjustmentCreateMutationError = ErrorType<ErrorEnvelopeDto>
 
 /**
- * @summary Ask for an adjustment of the budget of the year
+ * @summary Transfer budget between two Cost Centers
  */
 export const useBudgetAdjustmentCreate = <TError = ErrorType<ErrorEnvelopeDto>, TContext = unknown>(
   options?: {

@@ -1,5 +1,6 @@
 import {
   Building2,
+  Boxes,
   CalendarRange,
   FileInput,
   FileText,
@@ -8,7 +9,6 @@ import {
   Layers,
   LineChart,
   ReceiptText,
-  ScrollText,
   Store
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -32,8 +32,8 @@ export type FinanceTranslationKey =
   | 'periodClose'
   | 'budgetAdjustments'
   | 'seatCharges'
+  | 'stockReview'
   | 'outOfProcess'
-  | 'budgetParameters'
   | 'policies'
 
 export interface FinanceTab {
@@ -56,7 +56,7 @@ export const financeAreas: readonly FinanceArea[] = [
       { key: 'cost-centers', icon: Building2, translationKey: 'costCenters' },
       { key: 'budget-adjustments', icon: Landmark, translationKey: 'budgetAdjustments' },
       { key: 'seat-charges', icon: Layers, translationKey: 'seatCharges' },
-      { key: 'budget-parameters', icon: Landmark, translationKey: 'budgetParameters' }
+      { key: 'stock-review', icon: Boxes, translationKey: 'stockReview' }
     ]
   },
   {
@@ -89,11 +89,6 @@ export const financeAreas: readonly FinanceArea[] = [
     key: 'close',
     icon: FileText,
     tabs: [{ key: 'period-close', icon: CalendarRange, translationKey: 'periodClose' }]
-  },
-  {
-    key: 'policies',
-    icon: ScrollText,
-    tabs: [{ key: 'policies', icon: ScrollText, translationKey: 'policies' }]
   }
 ]
 

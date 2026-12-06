@@ -1,27 +1,38 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useWorkspaceGet } from '~/shared/api/generated/operations/workspaces'
-import { useSubscriptionList } from '~/shared/api/generated/operations/subscriptions/subscription-list'
 import { useMeGet } from '~/shared/api/generated/operations/me/me-get'
-import { ItQueryState, ItEmpty } from '../../shared/components/it-query-state'
-import { ItPagination } from '../../shared/components/it-pagination'
+import { ItQueryState } from '../../shared/components/it-query-state'
 import { itButtonClass } from '../../shared/components/it-form'
 import { WorkspaceEditor } from './workspace-editor'
 import { WorkspaceAdminsEditor } from './workspace-admins-editor'
 import { WorkspaceSubscriptionCreate } from './workspace-subscription-create'
 import { SubscriptionDetail } from './subscription-detail'
+import { WorkspaceSubscriptions } from './workspace-subscriptions'
 
-export function WorkspaceDetail({ id, onBack }: { id: string; onBack: () => void }) {
+export function WorkspaceDetail({
+  id,
+  subscriptionId,
+  onOpenSubscription,
+  onBackFromSubscription,
+  onBack
+}: {
+  id: string
+  subscriptionId?: string
+  onOpenSubscription?: (id: string) => void
+  onBackFromSubscription?: () => void
+  onBack: () => void
+}) {
   const { t } = useTranslation('itInventory')
   const query = useWorkspaceGet(id, { query: { staleTime: 0 } })
   const me = useMeGet()
-  const [page, setPage] = useState(1)
   const [editor, setEditor] = useState<'profile' | 'admins' | 'subscription'>()
-  const [subscription, setSubscription] = useState('')
-  const subscriptions = useSubscriptionList(
-    { workspaceId: id, page, pageSize: 20 },
-    { query: { enabled: !subscription } }
-  )
+  const [localSubscription, setSubscription] = useState('')
+  const subscription = onOpenSubscription ? subscriptionId : localSubscription
+  const openSubscription = (next: string) => {
+    setSubscription(next)
+    onOpenSubscription?.(next)
+  }
   const workspace = query.data?.data
   const canEdit =
     !query.isFetching &&
@@ -30,7 +41,14 @@ export function WorkspaceDetail({ id, onBack }: { id: string; onBack: () => void
     !!workspace &&
     me.data?.data?.roles.includes('IT_ADMIN') === true &&
     workspace.responsibleItAdmin?.employeeId === me.data.data.employee.id
-  if (subscription) return <SubscriptionDetail id={subscription} onBack={() => setSubscription('')} />
+  if (subscription)
+    return (
+      <SubscriptionDetail
+        key={subscription}
+        id={subscription}
+        onBack={onBackFromSubscription ?? (() => openSubscription(''))}
+      />
+    )
   return (
     <section className='space-y-5'>
       <button type='button' className={itButtonClass} onClick={onBack}>
@@ -43,7 +61,7 @@ export function WorkspaceDetail({ id, onBack }: { id: string; onBack: () => void
             <dl className='grid gap-4 sm:grid-cols-2'>
               {[
                 [t('vendor'), workspace.vendor.name],
-                [t('responsible'), workspace.responsibleItAdmin?.name ?? t('unknown')],
+                [t('workspaceResponsible'), workspace.responsibleItAdmin?.name ?? t('unknown')],
                 [t('email'), workspace.ownerAccountEmail ?? t('unknown')],
                 [t('note'), workspace.adminNote ?? t('unknown')]
               ].map(([label, value]) => (
@@ -82,25 +100,7 @@ export function WorkspaceDetail({ id, onBack }: { id: string; onBack: () => void
                   {t('createSubscription')}
                 </button>
               </div>
-              <ItQueryState query={subscriptions}>
-                {subscriptions.data?.data?.items.map((item) => (
-                  <button
-                    type='button'
-                    key={item.id}
-                    className={`${itButtonClass} block w-full text-left`}
-                    onClick={() => setSubscription(item.id)}
-                  >
-                    {item.planName} · {t('openSubscription')}
-                  </button>
-                ))}
-                {subscriptions.data?.data?.items.length === 0 && <ItEmpty />}
-              </ItQueryState>
-              <ItPagination
-                page={page}
-                pageSize={20}
-                total={subscriptions.data?.data?.pagination.totalItems ?? 0}
-                onChange={setPage}
-              />
+              <WorkspaceSubscriptions workspaceId={id} onOpen={openSubscription} />
             </section>
             {editor === 'profile' && (
               <WorkspaceEditor workspace={workspace} canEdit={canEdit} onClose={() => setEditor(undefined)} />
@@ -115,7 +115,7 @@ export function WorkspaceDetail({ id, onBack }: { id: string; onBack: () => void
                 onClose={() => setEditor(undefined)}
                 onCreated={(next) => {
                   setEditor(undefined)
-                  setSubscription(next)
+                  openSubscription(next)
                 }}
               />
             )}

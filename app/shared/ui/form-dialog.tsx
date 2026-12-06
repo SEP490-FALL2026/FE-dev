@@ -6,7 +6,7 @@ import { useAdminRetryDelay } from '../lib/use-retry-delay'
 import { ModalLayerDepth, useModalLayer } from './use-modal-layer'
 
 export const adminInputClass =
-  'min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-base text-foreground outline-none placeholder:text-muted-foreground transition-colors duration-150 hover:border-primary/40 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/25 disabled:cursor-not-allowed disabled:opacity-50 md:min-h-10 md:text-sm'
+  'min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-base text-foreground outline-none placeholder:text-muted-foreground transition-colors duration-150 hover:border-primary/40 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/25 aria-invalid:border-danger aria-invalid:ring-1 aria-invalid:ring-danger/20 disabled:cursor-not-allowed disabled:opacity-50 md:min-h-10 md:text-sm'
 const adminControlClass =
   'inline-flex min-h-11 items-center justify-center gap-2 rounded-md border px-4 py-2 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-50 md:min-h-10'
 export const adminButtonClass = `${adminControlClass} border-border bg-surface hover:bg-surface-subtle enabled:active:border-primary/50 enabled:active:bg-primary-soft enabled:active:text-primary-ink aria-selected:border-primary/40 aria-selected:bg-primary-soft aria-selected:text-primary-ink aria-pressed:border-primary/40 aria-pressed:bg-primary-soft aria-pressed:text-primary-ink aria-expanded:border-primary/40 aria-expanded:bg-primary-soft`

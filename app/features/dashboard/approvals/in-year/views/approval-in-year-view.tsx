@@ -42,7 +42,7 @@ export function ApprovalInYearView(props: ApprovalBudgetViewProps) {
     )
   const section = IN_YEAR_SECTIONS.find((value) => props.itemId === `section:${value}`) ?? 'adjustments'
   return (
-    <ApprovalsPage icon={CalendarClock} title={translate('inYear.title')} description={translate('inYear.description')}>
+    <ApprovalsPage icon={CalendarClock} title={translate('inYear.title')}>
       <nav aria-label={translate('inYear.title')} className='flex gap-2 overflow-x-auto border-b border-border/60 pb-3'>
         {IN_YEAR_SECTIONS.map((value) => (
           <button

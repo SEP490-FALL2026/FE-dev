@@ -3,22 +3,22 @@ export interface Money {
   currency: string
 }
 
-export const MIN_MONEY_AMOUNT = 1
+export const MIN_MONEY_AMOUNT = 0
 export const MAX_MONEY_AMOUNT = 1_000_000_000_000
 
-/** Validate raw entered VND decimals exactly, including fractions at the upper boundary. */
-export function isValidMoneyAmount(value: unknown): boolean {
+/** Validate entered amounts exactly: the minimum is inclusive, the trillion-VND ceiling is exclusive. */
+export function isValidMoneyAmount(value: unknown, minimum = MIN_MONEY_AMOUNT): boolean {
   if (typeof value !== 'string' && typeof value !== 'number') return false
   const raw = String(value)
   if (!/^\d+(?:\.\d+)?$/.test(raw)) return false
-  const [integer, fraction = ''] = raw.split('.')
+  const [integer] = raw.split('.')
   const whole = BigInt(integer)
   const ceiling = BigInt(MAX_MONEY_AMOUNT)
-  return whole >= BigInt(MIN_MONEY_AMOUNT) && (whole < ceiling || (whole === ceiling && !/[1-9]/.test(fraction)))
+  return whole >= BigInt(minimum) && whole < ceiling
 }
 
-export function isOptionalMoneyAmount(value: unknown): boolean {
-  return value === '' || value === null || value === undefined || isValidMoneyAmount(value)
+export function isOptionalMoneyAmount(value: unknown, minimum = MIN_MONEY_AMOUNT): boolean {
+  return value === '' || value === null || value === undefined || isValidMoneyAmount(value, minimum)
 }
 
 export function isDecimal(value: string): boolean {
