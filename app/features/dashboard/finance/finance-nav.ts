@@ -33,7 +33,6 @@ export type FinanceTranslationKey =
   | 'budgetAdjustments'
   | 'seatCharges'
   | 'stockReview'
-  | 'outOfProcess'
   | 'policies'
 
 export interface FinanceTab {
@@ -76,8 +75,7 @@ export const financeAreas: readonly FinanceArea[] = [
       { key: 'commitments', icon: ReceiptText, translationKey: 'commitments' },
       { key: 'request-monitor', icon: Layers, translationKey: 'requestMonitor' },
       { key: 'purchase-invoices', icon: FileInput, translationKey: 'purchaseInvoices' },
-      { key: 'invoice-discrepancies', icon: Layers, translationKey: 'invoiceDiscrepancies' },
-      { key: 'out-of-process', icon: ReceiptText, translationKey: 'outOfProcess' }
+      { key: 'invoice-discrepancies', icon: Layers, translationKey: 'invoiceDiscrepancies' }
     ]
   },
   {

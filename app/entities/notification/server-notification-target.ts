@@ -142,8 +142,6 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
           return { tab: 'seat-charges', params: {} }
         case 'stockIdleTaskList':
           return { tab: 'stock-review', params: { id: 'tasks' } }
-        case 'outOfProcessCaseList':
-          return { tab: 'out-of-process', params: {} }
         case 'operatingParameterList':
           return { tab: 'budget-parameters', params: {} }
         case 'subscriptionDeadlineEventList':

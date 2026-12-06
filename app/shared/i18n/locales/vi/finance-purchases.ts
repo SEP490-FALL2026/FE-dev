@@ -234,56 +234,5 @@ export const financePurchases: Translation<typeof english> = {
     closedAt: 'Đóng lúc',
     suspectedNote: 'Đã gửi hồ sơ cho quản trị viên IT rà soát.',
     mismatchNames: { EXPECTED_AMOUNT: 'Số tiền dự kiến', QUANTITY: 'Số lượng', UNIT_PRICE: 'Đơn giá' }
-  },
-  outOfProcess: {
-    title: 'Chi ngoài quy trình',
-    description:
-      'Theo dõi phần mềm được mua hoặc sử dụng ngoài quy trình. Tài chính ghi nhận khoản đã chi, quản trị viên IT thu hồi quyền.',
-    state: 'Trạng thái',
-    outcome: 'Kết quả',
-    application: 'Phần mềm',
-    openedAt: 'Mở lúc',
-    amount: 'Số tiền đã ghi nhận',
-    costCenter: 'Trung tâm chi phí',
-    companyAsset: 'Tài sản công ty',
-    yes: 'Có',
-    no: 'Không',
-    revocation: 'Thu hồi',
-    revocationDue: 'Đã đến hạn',
-    revocationWaiting: 'Chờ đến {{date}}',
-    revocationNone: 'Không cần',
-    noteLabel: 'Ghi chú hồ sơ',
-    close: 'Đóng hồ sơ',
-    closeTitle: 'Đóng hồ sơ chi ngoài quy trình',
-    closeSubmit: 'Đóng hồ sơ',
-    closeOutcome: 'Kết quả xử lý',
-    noteField: 'Ghi chú',
-    noteHint: 'Bắt buộc. Nêu điều bạn đã xác minh.',
-    amountField: 'Số tiền đã chi (VND)',
-    costCenterField: 'Trung tâm chi phí chịu khoản chi',
-    unallocated: 'Chưa phân bổ trung tâm chi phí',
-    documents: 'Chứng từ thanh toán',
-    documentsHint: 'Bằng chứng thanh toán PDF, PNG hoặc JPEG. Bắt buộc khi ghi chi, tối đa 20 tệp.',
-    addFile: 'Thêm tệp',
-    uploading: 'Đang tải lên…',
-    removeFile: 'Bỏ',
-    empty: 'Không có hồ sơ chi ngoài quy trình.',
-    states: { OPEN: 'Đang mở', CLOSED: 'Đã đóng' },
-    outcomes: {
-      FALSE_ALARM: 'Báo nhầm',
-      RECORD_SPENT: 'Ghi nhận khoản đã chi',
-      REPORT_ONLY: 'Chỉ báo cáo',
-      REVOKED: 'Đã thu hồi'
-    },
-    outcomeHints: {
-      FALSE_ALARM: 'Không có gì sai. Không chọn được khi hồ sơ đã ghi tiền.',
-      RECORD_SPENT:
-        'Ghi nhận khoản chi trực tiếp, không qua cam kết. Hồ sơ liên quan đến tài sản công ty vẫn mở đến khi IT thu hồi.',
-      REPORT_ONLY: 'Đóng hồ sơ ở mức báo cáo, không ghi tiền.'
-    },
-    concludedOn: 'Ngày kết luận',
-    noVendorNote: 'Hồ sơ chưa biết nhà cung cấp nên chưa ghi phần đã chi được; chỉ đóng ở mức báo cáo.',
-    companyAssetNote: 'Hồ sơ tài sản công ty vẫn mở sau khi ghi nhận khoản chi để IT thu hồi quyền.',
-    revokedByIt: 'Quản trị viên IT thực hiện thu hồi.'
   }
 }

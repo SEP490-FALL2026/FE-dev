@@ -3,7 +3,6 @@ export const finance = {
   budgetAdjustments: 'Budget transfers',
   seatCharges: 'Seat-month costs',
   stockReview: 'Stock review',
-  outOfProcess: 'Out-of-process spending',
   budgetCycles: 'Budget cycles',
   requestMonitor: 'Request monitor',
   purchaseInvoices: 'Purchase invoices',

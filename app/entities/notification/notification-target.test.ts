@@ -61,6 +61,11 @@ describe('notification target', () => {
       params: { view: 'tasks' }
     })
   })
+  it('does not link Finance notifications to the removed out-of-process screen', () => {
+    expect(
+      notificationTarget(notification({ operationId: 'outOfProcessCaseList', pathParams: {} }), 'finance')
+    ).toBeUndefined()
+  })
   it('does not link Super Admin notifications to removed monitoring tabs', () => {
     expect(
       notificationTarget(notification({ operationId: 'invoiceTaskGet', pathParams: { id } }), 'super-admin')

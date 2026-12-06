@@ -3,7 +3,6 @@ export const finance = {
   budgetAdjustments: 'Chuyển ngân sách',
   seatCharges: 'Chi phí theo suất',
   stockReview: 'Rà soát kho',
-  outOfProcess: 'Chi ngoài quy trình',
   budgetCycles: 'Kỳ lập ngân sách',
   requestMonitor: 'Theo dõi yêu cầu',
   purchaseInvoices: 'Hóa đơn mua phần mềm',
