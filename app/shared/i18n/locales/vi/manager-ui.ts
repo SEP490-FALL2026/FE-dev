@@ -16,6 +16,8 @@ export const managerUi = {
     planFirst: 'Chọn phần mềm trước, sau đó chọn gói',
     people: 'Thêm nhân viên trong phòng (gõ tên hoặc email để tìm, tối đa {{count}} người)',
     peopleFull: 'Đã đủ {{count}} người thụ hưởng',
+    peopleFull_one: 'Đã đủ {{count}} người thụ hưởng',
+    peopleFull_other: 'Đã đủ {{count}} người thụ hưởng',
     requestType: 'Chọn loại yêu cầu (gõ để tìm)',
     noticeEmployee: 'Chọn nhân viên trong phòng (gõ tên hoặc mã nhân viên để tìm)',
     noticeKind: 'Chọn loại biến động (gõ để tìm)',

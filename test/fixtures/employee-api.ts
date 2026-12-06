@@ -6,8 +6,6 @@ import type {
   SaasIssueResponseDtoData
 } from '~/shared/api/generated/model'
 
-import { costEstimateWithoutTaxProfile } from './cost-estimate'
-
 export const employeeId = '11111111-1111-4111-8111-111111111111'
 export const planId = '22222222-2222-4222-8222-222222222222'
 export const requestId = '33333333-3333-4333-8333-333333333333'
@@ -43,6 +41,29 @@ export const pricing = {
   monthlyPrice: { amount: '20', currency: 'USD' },
   nextYearAmount: null
 } as const
+export const costEstimate: PreviewResponseDtoDataPreview['costEstimate'] = {
+  label: 'ESTIMATE',
+  basis: 'PROFILE',
+  taxGroup: 'T1',
+  preTax: pricing.amount,
+  tax: { amount: '0', currency: 'USD' },
+  deductibleTax: { amount: '0', currency: 'USD' },
+  nonDeductibleTax: { amount: '0', currency: 'USD' },
+  estimatedCost: pricing.amount,
+  totalPayable: pricing.amount
+}
+const zero = { amount: '0', currency: 'VND' }
+export const unpricedCostEstimate: PreviewResponseDtoDataPreview['costEstimate'] = {
+  basis: 'NO_PRICE',
+  label: 'NO_PRICE',
+  taxGroup: null,
+  preTax: zero,
+  tax: zero,
+  deductibleTax: zero,
+  nonDeductibleTax: zero,
+  estimatedCost: zero,
+  totalPayable: zero
+}
 export const groupCheck: NonNullable<GroupCheckResponseDtoData> = {
   plan: { eligible: true, reason: null },
   tooManyLines: null,
@@ -55,7 +76,6 @@ export const groupCheck: NonNullable<GroupCheckResponseDtoData> = {
   amountPerPerson: null
 }
 export const accessRequest: AccessRequestResponseDtoDataRequest = {
-  planSwitch: null,
   ticketRef: null,
   latestReply: null,
   limitExemption: null,
@@ -76,6 +96,7 @@ export const accessRequest: AccessRequestResponseDtoDataRequest = {
   expectedEndDate: null,
   serviceAccount: null,
   renewal: null,
+  planSwitch: null,
   spend: null,
   budgetYear: null,
   pricing,
@@ -98,7 +119,6 @@ export const accessRequest: AccessRequestResponseDtoDataRequest = {
   cost: null
 }
 export const requestPreview: PreviewResponseDtoDataPreview = {
-  otherPlansHeld: [],
   priceSource: null,
   limitExemption: null,
   termMonths: 6,
@@ -117,10 +137,11 @@ export const requestPreview: PreviewResponseDtoDataPreview = {
   department: { id: employeeId, code: 'ENG', name: 'Engineering' },
   costCenter: null,
   existingAccess: null,
+  otherPlansHeld: [],
   canSubmit: true,
   budgetYear: null,
   pricing,
-  costEstimate: costEstimateWithoutTaxProfile(pricing.amount),
+  costEstimate,
   spendSubmission: 'ALLOWED',
   chain: [],
   totalExpectedWorkingDays: 3,

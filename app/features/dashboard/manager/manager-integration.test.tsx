@@ -38,6 +38,7 @@ import { ManagerLineWithdrawals } from './team-requests/components/manager-line-
 const server = setupServer(
   ...managerCatalogHandlers,
   ...managerReadHandlers,
+  http.get('*/api/v1/group-request-candidates', () => HttpResponse.json(pageResponse([]))),
   http.get('*/api/v1/access-requests/:id', () =>
     HttpResponse.json({ success: true, data: { request: managerRequest } })
   ),
@@ -95,7 +96,8 @@ it('loads, filters and paginates the NEED queue without sending a decision on ro
   expect(screen.getByText('Awaiting need approval')).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: 'Next' }))
   await waitFor(() => expect(reads.at(-1)?.searchParams.get('page')).toBe('2'))
-  fireEvent.change(screen.getByLabelText('Request type'), { target: { value: 'GROUP_GRANT' } })
+  fireEvent.click(screen.getByRole('combobox', { name: 'Request type' }))
+  fireEvent.click(await screen.findByRole('option', { name: 'Group access' }))
   await waitFor(() => expect(reads.at(-1)?.searchParams.get('type')).toBe('GROUP_GRANT'))
   expect(reads.at(-1)?.searchParams.get('page')).toBe('1')
   fireEvent.click(screen.getByRole('button', { name: 'Open' }))
@@ -117,8 +119,8 @@ it('recovers a failed NEED queue and handles empty results', async () => {
 it('validates a shared plan through the catalog rather than trusting URL labels', async () => {
   mount(<ManagerLiveCreate onOpen={vi.fn()} />, `/dashboard/manager?planId=${assignedTool.plan.id}&planName=Untrusted`)
   expect(await screen.findByText('Sharing not allowed')).toBeInTheDocument()
-  expect(screen.getByRole('combobox', { name: 'Software' })).toHaveTextContent('Test Software')
-  expect(screen.getByRole('combobox', { name: 'Software plan' })).toHaveTextContent('Standard')
+  expect(screen.getByRole('combobox', { name: 'Software' })).toHaveValue('Test Software')
+  expect(screen.getByRole('combobox', { name: 'Software plan' })).toHaveValue('Standard')
   expect(screen.queryByText('Untrusted')).not.toBeInTheDocument()
 })
 it('refuses to send a plan whose detail cannot be read', async () => {
@@ -146,12 +148,13 @@ it('searches and filters the application catalog on the server and resets pagina
   mount(<ManagerLiveCreate onOpen={vi.fn()} />)
   fireEvent.click(screen.getByRole('combobox', { name: 'Software' }))
   await screen.findByRole('option', { name: /Test Software/ })
-  fireEvent.click(screen.getByRole('button', { name: 'Next' }))
-  await waitFor(() => expect(reads.at(-1)?.searchParams.get('page')).toBe('2'))
-  fireEvent.change(screen.getByLabelText('Software type'), { target: { value: 'SAAS' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Load more' }))
+  await waitFor(() => expect(reads.at(-1)?.searchParams.get('pageSize')).toBe('40'))
+  fireEvent.click(screen.getByRole('combobox', { name: 'Software type' }))
+  fireEvent.click(await screen.findByRole('option', { name: 'SaaS' }))
   await waitFor(() => expect(reads.at(-1)?.searchParams.get('kind')).toBe('SAAS'))
   expect(reads.at(-1)?.searchParams.get('page')).toBe('1')
-  fireEvent.change(screen.getByRole('searchbox'), { target: { value: '  Vendor  ' } })
+  fireEvent.change(screen.getByRole('combobox', { name: 'Software' }), { target: { value: '  Vendor  ' } })
   await waitFor(() => expect(reads.at(-1)?.searchParams.get('search')).toBe('Vendor'))
   expect(reads.at(-1)?.searchParams.get('pageSize')).toBe('20')
 })
@@ -285,7 +288,8 @@ it('filters and paginates the list of returns', async () => {
   await screen.findByText('Test Software')
   fireEvent.click(screen.getByRole('button', { name: 'Next' }))
   await waitFor(() => expect(reads.at(-1)?.searchParams.get('page')).toBe('2'))
-  fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'FAILED' } })
+  fireEvent.click(screen.getByRole('combobox', { name: 'Status' }))
+  fireEvent.click(await screen.findByRole('option', { name: 'Failed' }))
   await waitFor(() => expect(reads.at(-1)?.searchParams.get('state')).toBe('FAILED'))
   expect(reads.at(-1)?.searchParams.get('page')).toBe('1')
   fireEvent.click(screen.getByRole('button', { name: 'Open' }))

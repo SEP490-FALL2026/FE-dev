@@ -146,7 +146,7 @@ export function DashboardSidebar({
           </div>
           <button
             aria-label={t('mobile.closeMenu')}
-            className='grid size-9 place-items-center rounded-lg text-muted-foreground hover:bg-surface-subtle lg:hidden'
+            className='grid size-11 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-surface-subtle lg:hidden'
             onClick={onCloseMobileNavigation}
             type='button'
           >

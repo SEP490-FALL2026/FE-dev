@@ -11,7 +11,7 @@ export function RequestReserveDraw({ draw, cap }: { draw?: Money; cap?: Money })
   if (!amount || !ceiling) return null
   return (
     <p className='rounded-lg border border-border/70 bg-surface-subtle p-3 text-sm tabular-nums'>
-      {t('reserveDraw', { amount, ceiling })}
+      {t('reserveDrawSummary', { amount, ceiling })}
     </p>
   )
 }

@@ -49,12 +49,13 @@ export interface SearchableSelectProps {
   inlineOptions?: boolean
   'aria-label'?: string
   'aria-describedby'?: string
+  'aria-invalid'?: boolean | 'true' | 'false' | 'grammar' | 'spelling'
   /** Passed by field wrappers (AdminField and similar) that describe the control. */
   descriptionId?: string
 }
 
 const inputClass =
-  'min-h-11 w-full rounded-md border bg-background py-2 pr-16 pl-9 text-base text-foreground outline-none transition-colors duration-150 placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 md:min-h-10 md:text-sm'
+  'min-h-11 w-full rounded-md border bg-background py-2 pr-24 pl-9 text-base text-foreground outline-none transition-colors duration-150 placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 md:min-h-10 md:pr-16 md:text-sm'
 
 /** Lower-cases and strips Vietnamese diacritics so "phong ky thuat" finds "Phòng Kỹ thuật". */
 export function normalizeSearchText(text: string) {
@@ -80,16 +81,23 @@ export function SearchableSelect({
   onLoadMore,
   disabled = false,
   required,
-  invalid = false,
+  invalid: invalidProp = false,
   id,
   name,
   className = '',
   inlineOptions = false,
   'aria-label': ariaLabel,
   'aria-describedby': ariaDescribedBy,
+  'aria-invalid': ariaInvalid,
   descriptionId
 }: SearchableSelectProps) {
   const { t: translate } = useTranslation('common')
+  const invalid =
+    invalidProp ||
+    ariaInvalid === true ||
+    ariaInvalid === 'true' ||
+    ariaInvalid === 'grammar' ||
+    ariaInvalid === 'spelling'
   const generatedId = useId()
   const inputId = id ?? `${generatedId}-input`
   const listId = `${generatedId}-list`
@@ -215,6 +223,7 @@ export function SearchableSelect({
         />
         <input
           ref={input}
+          data-field-name={name}
           id={inputId}
           type='text'
           role='combobox'
@@ -253,7 +262,7 @@ export function SearchableSelect({
             <button
               type='button'
               aria-label={translate('searchSelect.clear')}
-              className='grid size-7 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-surface-subtle hover:text-foreground'
+              className='grid size-11 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-surface-subtle hover:text-foreground md:size-7'
               onClick={() => {
                 onChange('', null)
                 input.current?.focus()
@@ -267,7 +276,7 @@ export function SearchableSelect({
             tabIndex={-1}
             aria-label={translate('searchSelect.toggle')}
             disabled={disabled}
-            className='grid size-7 place-items-center rounded-md text-muted-foreground transition-colors hover:text-foreground'
+            className='grid size-11 place-items-center rounded-md text-muted-foreground transition-colors hover:text-foreground md:size-7'
             onClick={() => {
               if (open) closeList()
               else {
@@ -302,12 +311,15 @@ export function SearchableSelect({
                 role='option'
                 aria-selected={selected}
                 aria-disabled={option.disabled || undefined}
-                className={`flex cursor-pointer items-start gap-2 rounded-md px-2.5 py-2 text-sm transition-colors duration-100 ${
+                className={`flex min-h-11 cursor-pointer items-start gap-2 rounded-md px-2.5 py-2 text-sm transition-colors duration-100 md:min-h-9 ${
                   index === safeActive ? 'bg-primary-soft/70 text-foreground' : 'text-foreground'
                 } ${option.disabled ? 'cursor-not-allowed opacity-50' : ''}`}
                 onPointerDown={(event) => event.preventDefault()}
                 onPointerMove={() => setActiveIndex(index)}
-                onClick={() => choose(option)}
+                onClick={(event) => {
+                  event.preventDefault()
+                  choose(option)
+                }}
               >
                 <Check
                   aria-hidden='true'
@@ -336,7 +348,7 @@ export function SearchableSelect({
             <button
               type='button'
               disabled={loading}
-              className='mt-1 flex min-h-9 w-full items-center justify-center gap-2 rounded-md border-t border-border/60 text-sm font-medium text-primary-ink transition-colors hover:bg-surface-subtle disabled:opacity-60'
+              className='mt-1 flex min-h-11 w-full items-center justify-center gap-2 rounded-md border-t border-border/60 text-sm font-medium text-primary-ink transition-colors hover:bg-surface-subtle disabled:opacity-60 md:min-h-9'
               onPointerDown={(event) => event.preventDefault()}
               onClick={onLoadMore}
             >

@@ -10,6 +10,7 @@ import {
   useGhostSeatRecommendationGet
 } from '~/shared/api/generated/operations/ghost-seats/ghost-seat-recommendation-get'
 import { ghostSeatDecisionCreate } from '~/shared/api/generated/operations/ghost-seats/ghost-seat-decision-create'
+import { getManagerDashboardGetQueryKey } from '~/shared/api/generated/operations/dashboards/manager-dashboard-get'
 import { usePolicyChecklist } from '~/entities/policy/hooks/use-policy-checklist'
 import { POLICY_STEP } from '~/entities/policy/policy-steps'
 import { PolicyChecklist } from '~/entities/policy/components/policy-checklist'
@@ -24,12 +25,12 @@ import {
   managerInputClass
 } from '../../shared/components/manager-api-ui'
 import { useManagerAction } from '../../shared/hooks/use-manager-action'
-import { GHOST_CHOICE } from '../enums/ghost-seat'
+import { GHOST_CHOICE, GHOST_STATE } from '../enums/ghost-seat'
 import { canDecideGhostSeat, canSubmitGhostDecision } from '../ghost-seat-decision'
 import { ManagerGhostEvidence } from '../components/manager-ghost-evidence'
 
 export function ManagerGhostSeatDetail({ id, onBack }: { id: string; onBack: () => void }) {
-  const { t } = useTranslation('manager')
+  const { t: translate } = useTranslation('manager')
   const me = useMeGet()
   const query = useGhostSeatRecommendationGet(id)
   const item = !query.isError ? query.data?.data?.recommendation : null
@@ -54,35 +55,39 @@ export function ManagerGhostSeatDetail({ id, onBack }: { id: string; onBack: () 
       getGhostSeatQueueListQueryKey(),
       getGhostSeatExemptionListQueryKey(),
       getGhostSeatRecommendationGetQueryKey(id),
+      getManagerDashboardGetQueryKey(),
       getMeGetQueryKey()
     ],
     onSuccess: onBack,
     successMessage: (result) => {
       const outcome = result.data?.items[0]?.outcome
-      return outcome ? t(`ghost.outcomes.${outcome}`) : t('saved')
+      return outcome ? translate(`ghost.outcomes.${outcome}`) : translate('saved')
     },
-    onError: () => checklist.reload()
+    onError: () => {
+      checklist.reload()
+      void query.refetch()
+    }
   })
   const busy = action.blocked || query.isFetching
   return (
     <div className='space-y-5'>
       <ManagerPageHeader
-        title={t('ghost.detail')}
+        title={translate('ghost.detail')}
         icon={ScanLine}
-        actions={<ManagerButton onClick={onBack}>{t('back')}</ManagerButton>}
+        actions={<ManagerButton onClick={onBack}>{translate('back')}</ManagerButton>}
       />
       <ManagerQueryState query={query} empty={!item} />
       {item && (
         <>
           <ManagerSection title={`${item.application.applicationName} · ${item.plan.planName}`}>
-            <p className='font-mono text-sm'>{item.holder?.employeeCode ?? t('empty')}</p>
+            <p className='font-mono text-sm'>{item.holder?.employeeCode ?? translate('empty')}</p>
             {item.holder?.employeeId === me.data?.data?.employee.id && (
-              <p className='text-sm text-warning-ink'>{t('ghost.selfHint')}</p>
+              <p className='text-sm text-warning-ink'>{translate('ghost.selfHint')}</p>
             )}
             <ManagerGhostEvidence item={item} />
           </ManagerSection>
           {decidable ? (
-            <ManagerSection title={t('ghost.decision')}>
+            <ManagerSection title={translate('ghost.decision')}>
               <ManagerFormErrors fields={action.fields}>
                 <form
                   className='space-y-5'
@@ -103,9 +108,9 @@ export function ManagerGhostSeatDetail({ id, onBack }: { id: string; onBack: () 
                     })
                   }}
                 >
-                  <PolicyChecklist checklist={checklist} disabled={busy} noMessage={t('ghost.onlyReclaim')} />
+                  <PolicyChecklist checklist={checklist} disabled={busy} noMessage={translate('ghost.onlyReclaim')} />
                   <fieldset disabled={busy} className='space-y-4'>
-                    <legend className='sr-only'>{t('ghost.decision')}</legend>
+                    <legend className='sr-only'>{translate('ghost.decision')}</legend>
                     <div className='flex flex-wrap gap-2'>
                       {Object.values(GHOST_CHOICE).map((value) => (
                         <label
@@ -120,16 +125,16 @@ export function ManagerGhostSeatDetail({ id, onBack }: { id: string; onBack: () 
                             disabled={checklist.hasNo && value !== GHOST_CHOICE.RECLAIM}
                             onChange={() => setChoice(value)}
                           />
-                          {t(`ghost.choices.${value}`)}
+                          {translate(`ghost.choices.${value}`)}
                         </label>
                       ))}
                     </div>
                     {effectiveChoice === GHOST_CHOICE.EXEMPT && (
-                      <ManagerField label={t('ghost.exemptUntil')}>
+                      <ManagerField label={translate('ghost.exemptUntil')}>
                         <input
                           type='date'
                           name='exemptUntil'
-                          placeholder={t('ui.placeholders.date')}
+                          placeholder={translate('ui.placeholders.date')}
                           required
                           className={managerInputClass}
                           value={until}
@@ -137,10 +142,10 @@ export function ManagerGhostSeatDetail({ id, onBack }: { id: string; onBack: () 
                         />
                       </ManagerField>
                     )}
-                    <ManagerField label={t('ghost.reason')}>
+                    <ManagerField label={translate('ghost.reason')}>
                       <textarea
                         name='reason'
-                        placeholder={t('ui.placeholders.ghostReason')}
+                        placeholder={translate('ui.placeholders.ghostReason')}
                         required
                         minLength={3}
                         maxLength={1000}
@@ -152,10 +157,10 @@ export function ManagerGhostSeatDetail({ id, onBack }: { id: string; onBack: () 
                     </ManagerField>
                   </fieldset>
                   {effectiveChoice === GHOST_CHOICE.EXEMPT && (
-                    <p className='text-sm text-muted-foreground'>{t('ghost.exemptionHint')}</p>
+                    <p className='text-sm text-muted-foreground'>{translate('ghost.exemptionHint')}</p>
                   )}
                   {effectiveChoice === GHOST_CHOICE.RECLAIM && (
-                    <p className='text-sm text-muted-foreground'>{t('ghost.reclaimHint')}</p>
+                    <p className='text-sm text-muted-foreground'>{translate('ghost.reclaimHint')}</p>
                   )}
                   <ManagerButton
                     type='submit'
@@ -167,16 +172,25 @@ export function ManagerGhostSeatDetail({ id, onBack }: { id: string; onBack: () 
                       (effectiveChoice === GHOST_CHOICE.EXEMPT && !until)
                     }
                   >
-                    {action.retrySeconds ? t('retryAfter', { seconds: action.retrySeconds }) : t('ghost.submit')}
+                    {action.retrySeconds
+                      ? translate('retryAfter', { seconds: action.retrySeconds })
+                      : translate('ghost.submit')}
                   </ManagerButton>
                   <ManagerActionState action={action} />
                 </form>
               </ManagerFormErrors>
             </ManagerSection>
           ) : (
-            <p role='status' className='text-sm text-muted-foreground'>
-              {t('ghost.notDecidable')}
-            </p>
+            <div className='space-y-3'>
+              <p role='status' className='text-sm text-muted-foreground'>
+                {translate(item.state === GHOST_STATE.PAUSED ? 'ghost.paused' : 'ghost.notDecidable')}
+              </p>
+              {item.state === GHOST_STATE.PAUSED && (
+                <ManagerButton busy={query.isFetching} disabled={busy} onClick={() => void query.refetch()}>
+                  {translate('ghost.refresh')}
+                </ManagerButton>
+              )}
+            </div>
           )}
         </>
       )}

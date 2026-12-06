@@ -7,7 +7,7 @@ import { PolicyDocumentGetFormat } from '~/shared/api/generated/model/policies/p
 import { policyDocumentGet } from '~/shared/api/generated/operations/policies/policy-document-get'
 import { localizedErrorMessage } from '~/shared/api/localized-messages'
 import { recordAdminRetryDelay, useAdminRetryDelay } from '~/shared/lib/use-retry-delay'
-import { policyErrorCode } from '../policy-errors'
+import { policyErrorCode, readPolicyDocumentError } from '../policy-errors'
 
 export function PolicyDownload({
   code,
@@ -26,12 +26,14 @@ export function PolicyDownload({
   const download = useMutation({
     retry: false,
     mutationFn: async (format: PolicyDocumentGetFormat) => {
-      const text = await policyDocumentGet(code, { version, format }, { responseType: 'text' })
-      const blob = new Blob([text], { type: format === PolicyDocumentGetFormat.html ? 'text/html' : 'text/markdown' })
+      const pdf = format === PolicyDocumentGetFormat.pdf
+      const html = format === PolicyDocumentGetFormat.html
+      const content = await policyDocumentGet(code, { version, format }, { responseType: pdf ? 'blob' : 'text' })
+      const blob = new Blob([content], { type: pdf ? 'application/pdf' : html ? 'text/html' : 'text/markdown' })
       const url = URL.createObjectURL(blob)
       const anchor = document.createElement('a')
       anchor.href = url
-      anchor.download = `${code}-v${version}.${format === PolicyDocumentGetFormat.html ? 'html' : 'md'}`
+      anchor.download = `${code}-v${version}.${pdf ? 'pdf' : html ? 'html' : 'md'}`
       document.body.append(anchor)
       anchor.click()
       anchor.remove()
@@ -39,7 +41,8 @@ export function PolicyDownload({
       window.setTimeout(() => URL.revokeObjectURL(url), 0)
     },
     onSuccess: () => toast.success(translate('download.saved'), { id: 'policy-download' }),
-    onError: (error: unknown) => {
+    onError: async (error: unknown) => {
+      await readPolicyDocumentError(error)
       recordAdminRetryDelay(client, error)
       const code = policyErrorCode(error)
       const missing = ['POLICY.NOT_PUBLISHED', 'POLICY.NOT_FOUND', 'POLICY.VERSION_NOT_FOUND'].includes(code ?? '')

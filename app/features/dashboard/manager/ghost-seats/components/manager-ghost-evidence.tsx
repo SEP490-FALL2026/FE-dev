@@ -2,8 +2,7 @@ import { GHOST_CHOICE, GHOST_CONFIDENCE } from '../enums/ghost-seat'
 import { useTranslation } from 'react-i18next'
 import type { RecommendationResponseDtoDataRecommendation } from '~/shared/api/generated/model'
 import { useWorkspaceFormat } from '~/shared/hooks/use-workspace-format'
-import { moneyFromMinor } from '~/shared/lib/money'
-import { ManagerMoney } from '../../shared/components/manager-api-ui'
+import { ManagerGhostSaving } from './manager-ghost-saving'
 
 function record(value: unknown): Record<string, unknown> {
   return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {}
@@ -22,58 +21,55 @@ export function ManagerGhostEvidence({ item }: { item: RecommendationResponseDto
     typeof value === 'number' && Number.isFinite(value) ? formatNumber(value) : t('empty')
   const date = (value: unknown) =>
     typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? formatDate(value) : t('empty')
-  const saving = item.potentialSaving
   return (
-    <div className='space-y-5'>
-      <h2 className='font-semibold'>{t('ghost.evidence')}</h2>
-      <dl className='grid gap-x-6 gap-y-4 sm:grid-cols-2'>
-        {(
-          [
+    <div className='space-y-6'>
+      <section className='space-y-3'>
+        <h2 className='text-base font-semibold'>{t('ghost.evidence')}</h2>
+        <dl className='grid overflow-hidden rounded-lg border border-border/60 bg-surface-subtle/50 sm:grid-cols-2'>
+          {(
             [
-              t('ghost.activity'),
-              item.activityStatus ? t(`ghost.activityStatuses.${item.activityStatus}`) : t('empty')
-            ],
-            [t('ghost.lastActive'), date(evidence.lastActiveDate ?? item.lastActiveDate), true],
-            [t('ghost.inactive'), count(evidence.inactiveDays ?? item.inactiveDays), true],
-            [t('ghost.coverage'), count(evidence.coverageDays), true],
-            [
-              t('ghost.confidence'),
-              confidence === GHOST_CONFIDENCE.HIGH ||
-              confidence === GHOST_CONFIDENCE.MEDIUM ||
-              confidence === GHOST_CONFIDENCE.LOW
-                ? t(`ghost.confidences.${confidence}`)
-                : t('empty')
-            ],
-            [
-              t('ghost.timeBound'),
-              evidence.timeBound === true
-                ? t('ghost.limited')
-                : evidence.timeBound === false
-                  ? t('ghost.unlimited')
+              [
+                t('ghost.activity'),
+                item.activityStatus ? t(`ghost.activityStatuses.${item.activityStatus}`) : t('empty')
+              ],
+              [t('ghost.lastActive'), date(evidence.lastActiveDate ?? item.lastActiveDate), true],
+              [t('ghost.inactive'), count(evidence.inactiveDays ?? item.inactiveDays), true],
+              [t('ghost.coverage'), count(evidence.coverageDays), true],
+              [
+                t('ghost.confidence'),
+                confidence === GHOST_CONFIDENCE.HIGH ||
+                confidence === GHOST_CONFIDENCE.MEDIUM ||
+                confidence === GHOST_CONFIDENCE.LOW
+                  ? t(`ghost.confidences.${confidence}`)
                   : t('empty')
-            ],
-            [t('ghost.reviewThreshold'), count(thresholds.reviewDays), true],
-            [t('ghost.actionThreshold'), count(thresholds.actionDays), true]
-          ] satisfies [string, string, boolean?][]
-        ).map(([label, value, numeric]) => (
-          <div key={label} className='border-b border-border/40 pb-3'>
-            <dt className={`text-xs text-muted-foreground ${numeric ? 'text-right' : ''}`}>{label}</dt>
-            <dd className={`mt-1 text-sm ${numeric ? 'text-right font-mono tabular-nums' : ''}`}>{value}</dd>
-          </div>
-        ))}
-        <div>
-          <dt className='text-right text-xs text-muted-foreground'>{t('ghost.saving')}</dt>
-          <dd className='mt-1 text-right text-sm'>
-            <ManagerMoney
-              money={
-                saving?.monthlyAmountMinor && saving.currency
-                  ? moneyFromMinor(saving.monthlyAmountMinor, saving.currency)
-                  : null
-              }
-            />
-          </dd>
-        </div>
-      </dl>
+              ],
+              [
+                t('ghost.timeBound'),
+                evidence.timeBound === true
+                  ? t('ghost.limited')
+                  : evidence.timeBound === false
+                    ? t('ghost.unlimited')
+                    : t('empty')
+              ],
+              [t('ghost.reviewThreshold'), count(thresholds.reviewDays), true],
+              [t('ghost.actionThreshold'), count(thresholds.actionDays), true]
+            ] satisfies [string, string, boolean?][]
+          ).map(([label, value, numeric]) => (
+            <div
+              key={label}
+              className='flex min-w-0 items-start justify-between gap-4 border-b border-border/40 px-4 py-3 sm:odd:border-r'
+            >
+              <dt className='min-w-0 text-sm text-muted-foreground'>{label}</dt>
+              <dd
+                className={`min-w-0 max-w-[55%] text-right text-sm font-medium [overflow-wrap:anywhere] ${numeric ? 'font-mono tabular-nums' : ''}`}
+              >
+                {value}
+              </dd>
+            </div>
+          ))}
+          <ManagerGhostSaving saving={item.potentialSaving} />
+        </dl>
+      </section>
       {previousChoice && (
         <section className='space-y-2 border-t border-border/50 pt-4'>
           <h3 className='text-sm font-medium'>{t('ghost.previousDecision')}</h3>
@@ -85,7 +81,7 @@ export function ManagerGhostEvidence({ item }: { item: RecommendationResponseDto
           )}
         </section>
       )}
-      <h3 className='text-sm font-medium'>{t('ghost.sources')}</h3>
+      <h3 className='text-sm font-semibold'>{t('ghost.sources')}</h3>
       {!sources.length ? (
         <p className='text-sm text-muted-foreground'>{t('empty')}</p>
       ) : (

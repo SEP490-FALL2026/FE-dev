@@ -43,7 +43,7 @@ export function ManagerLiveTeam({
   onOpenTool?: (tool: DepartmentToolsResponseDtoDataItemsItem) => void
 }) {
   const { t: translate } = useTranslation('manager')
-  const paging = useManagerPage()
+  const paging = useManagerPage('page', tools ? 10 : 20)
   const valid = isResourceId(departmentId ?? '')
   const department = useDepartmentGet(departmentId ?? '', { query: { enabled: valid } })
   return (
@@ -294,7 +294,7 @@ function Tools({
           }
         ]}
       />
-      <ManagerPagination pagination={data?.pagination} onPage={paging.onPage} busy={query.isFetching} />
+      <ManagerPagination pagination={data?.pagination} onPage={paging.onPage} busy={query.isFetching} showSinglePage />
       {returning && (
         <ManagerReturnForm
           assignment={returning}

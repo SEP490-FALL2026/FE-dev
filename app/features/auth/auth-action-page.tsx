@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { useFormValidation } from '~/shared/hooks/use-form-validation'
 import { useMutation } from '@tanstack/react-query'
 import { ArrowLeft, Eye, EyeOff, LoaderCircle } from 'lucide-react'
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from 'react'
@@ -54,6 +55,7 @@ function readFragmentToken(action: AuthAction) {
 }
 
 export function AuthActionPage({ action }: { action: AuthAction }) {
+  const formValidation = useFormValidation()
   const { t: translate } = useTranslation('auth')
   const { t: common } = useTranslation('common')
   const navigate = useNavigate()
@@ -110,6 +112,7 @@ export function AuthActionPage({ action }: { action: AuthAction }) {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (mutation.isPending || retrySeconds > 0 || invalidLink) return
+    if (action === 'change' && !formValidation.validate(event.currentTarget)) return
     setValidationError(null)
     if (action !== 'forgot' && newPassword !== confirmPassword) {
       setValidationError('mismatch')
@@ -194,7 +197,12 @@ export function AuthActionPage({ action }: { action: AuthAction }) {
               {translate('session.checking')}
             </p>
           ) : (
-            <form className='mt-8 space-y-4' onSubmit={submit}>
+            <form
+              className='mt-8 space-y-4'
+              noValidate={action === 'change'}
+              onChangeCapture={action === 'change' ? formValidation.onChangeCapture : undefined}
+              onSubmit={submit}
+            >
               {action === 'forgot' && (
                 <label className='block text-sm font-medium'>
                   {translate('email.label')}
@@ -215,7 +223,15 @@ export function AuthActionPage({ action }: { action: AuthAction }) {
                   {translate('actions.currentPassword')}
                   <input
                     autoComplete='current-password'
-                    aria-invalid={invalidFields.has('currentPassword') || undefined}
+                    name='currentPassword'
+                    data-preserve-whitespace='true'
+                    aria-describedby={formValidation.messages.currentPassword ? 'current-password-error' : undefined}
+                    aria-invalid={
+                      !!formValidation.messages.currentPassword ||
+                      invalidFields.has('currentPassword') ||
+                      getActionErrorCode(mutation.error) === 'AUTH.CURRENT_PASSWORD_INVALID' ||
+                      undefined
+                    }
                     aria-description={
                       invalidFields.has('currentPassword') ? translate('actions.currentPasswordInvalid') : undefined
                     }
@@ -225,6 +241,13 @@ export function AuthActionPage({ action }: { action: AuthAction }) {
                     type='password'
                     value={currentPassword}
                   />
+                  <span
+                    id='current-password-error'
+                    className='block min-h-5 text-xs text-danger-ink'
+                    aria-live='polite'
+                  >
+                    {formValidation.messages.currentPassword}
+                  </span>
                 </label>
               )}
               {action !== 'forgot' && (
@@ -234,12 +257,14 @@ export function AuthActionPage({ action }: { action: AuthAction }) {
                     <div className='relative'>
                       <input
                         id='new-password'
+                        name='newPassword'
+                        data-preserve-whitespace='true'
                         autoComplete='new-password'
-                        aria-invalid={invalidPassword || undefined}
+                        aria-invalid={invalidPassword || !!formValidation.messages.newPassword || undefined}
                         aria-describedby={
                           validationError === 'policy'
                             ? 'auth-password-policy auth-local-error'
-                            : 'auth-password-policy'
+                            : 'auth-password-policy new-password-error'
                         }
                         aria-description={
                           invalidFields.has(action === 'activate' ? 'password' : 'newPassword')
@@ -269,6 +294,9 @@ export function AuthActionPage({ action }: { action: AuthAction }) {
                       </button>
                     </div>
                   </div>
+                  <p id='new-password-error' className='min-h-5 text-xs text-danger-ink' aria-live='polite'>
+                    {formValidation.messages.newPassword}
+                  </p>
                   <p id='auth-password-policy' className='text-xs leading-5 text-muted-foreground'>
                     {translate('actions.passwordPolicy')}
                   </p>
@@ -277,15 +305,24 @@ export function AuthActionPage({ action }: { action: AuthAction }) {
                     <div className='relative'>
                       <input
                         id='confirm-password'
+                        name='confirmPassword'
+                        data-preserve-whitespace='true'
                         autoComplete='new-password'
-                        aria-invalid={validationError === 'mismatch' || undefined}
-                        aria-describedby={validationError === 'mismatch' ? 'auth-local-error' : undefined}
+                        aria-invalid={
+                          validationError === 'mismatch' || !!formValidation.messages.confirmPassword || undefined
+                        }
+                        aria-describedby={
+                          validationError === 'mismatch' ? 'auth-local-error' : 'confirm-password-error'
+                        }
                         className='mt-2 h-11 w-full rounded-lg border border-border bg-background pr-12 pl-3.5 text-base outline-none focus:border-primary'
                         onChange={(event) => setConfirmPassword(event.target.value)}
                         required
                         type={showConfirmation ? 'text' : 'password'}
                         value={confirmPassword}
                       />
+                      <p id='confirm-password-error' className='min-h-5 text-xs text-danger-ink' aria-live='polite'>
+                        {formValidation.messages.confirmPassword}
+                      </p>
                       <button
                         type='button'
                         aria-label={translate(

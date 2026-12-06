@@ -1,10 +1,12 @@
 import { requestPersonnel } from './request-personnel'
-import { requestPlanSwitch } from './request-plan-switch'
 import { requestTickets } from './request-tickets'
 import { requestProgress } from './request-progress'
+import { requestPlanSwitch } from './request-plan-switch'
 export const requestFlow = {
-  reserveDraw: 'Draw from reserve: {{amount}} · 20% cap: {{ceiling}}',
+  reserveDrawSummary: 'Draw from reserve: {{amount}} · 20% cap: {{ceiling}}',
   planSwitch: requestPlanSwitch,
+  HOLDS_OTHER_PLAN: requestPlanSwitch.errors.held,
+  OTHER_PLAN_REQUEST_OPEN: requestPlanSwitch.errors.open,
   ticket: requestTickets,
   baselinePurchased: 'Purchased seats',
   baselineAssigned: 'Assigned seats',
@@ -33,6 +35,8 @@ export const requestFlow = {
   renewalWindowUnknown: 'The renewal window is not open yet. Reload your software before trying again.',
   renewalNotAllowed: 'This access cannot be renewed now. Reload your software to check its status.',
   renewalAlreadyRequested: 'This access already has a pending renewal request.',
+  renewalBoundaryHint:
+    'If the current access already covers its expiry month, renewal billing starts the following month. The renewal end date stays the same.',
   reload: 'Reload request',
   retryAfter: 'Try again in {{seconds}} seconds',
   VIA_HEAD: 'Department review and spending approval',
@@ -73,18 +77,18 @@ export const requestFlow = {
   longTerm: 'Long-term use',
   termHint: 'Enter 1 to {{max}} months, or select long-term use (permanent employees only).',
   termHintRequired: 'Required, from 1 to {{max}} months.',
-  termHintK1:
-    'Monthly K1 plans: 1 to 9 months. Annual K1 plans: exactly 12 months, with at least 12 months left on the employment contract.',
+  termHintK1: 'K1 plans: enter 1 to 12 months. The permitted term also depends on the employment contract end date.',
   planBoundToDevice: 'This software is tied to a company device. Contact IT Admin for help.',
   employeeNotStarted: 'The employee has not started work yet, so this action is unavailable.',
   vendorChargeUntilRenewal: 'Vendor charges until {{date}} (estimate)',
   baselineRows: 'Showing {{count}} / {{total}} subscription and plan rows',
   awaitingItAdmin: 'Waiting for Super Admin to assign an IT Admin in charge.',
   monthsValue: '{{count}} months',
+  monthsValue_one: '{{count}} month',
+  monthsValue_other: '{{count}} months',
   termRefusal: {
     TERM_REQUIRED: 'Enter the term of use in months.',
-    TERM_MONTHS_OUT_OF_RANGE:
-      'The term must be a whole number of months: monthly K1 plans use 1 to 9, annual K1 plans exactly 12; other plans use 1 to 12.',
+    TERM_MONTHS_OUT_OF_RANGE: 'The term must be a whole number from 1 to 12 months.',
     TERM_NOT_ASKED: 'This plan is a one-time purchase, so no term is needed.',
     TERM_LONG_TERM_NOT_ALLOWED:
       'Contractors, collaborators and interns can only be granted access for a number of months.',
@@ -106,9 +110,6 @@ export const requestFlow = {
   stepNotPending: 'The need review of this request has already been handled.',
   limits: '{{open}} / {{max}} new requests this week · resets on {{date}}',
   HAS_OPEN_REQUEST: 'You already have an open request for this plan.',
-  HOLDS_OTHER_PLAN: 'Another plan for this application is already held. Select the plan to replace.',
-  OTHER_PLAN_REQUEST_OPEN: 'Another request for a different plan of this application is still open.',
-  RESERVE_DRAW_OVER_CAP: 'This request would draw more than 20% of the department reserve.',
   OPEN_LIMIT_REACHED: 'The weekly limit of new requests has been reached. Try again from next Monday.',
   existingAccess: 'You already hold access to this plan.',
   openRequest: 'Open existing request',
@@ -140,6 +141,14 @@ export const requestFlow = {
   USES_RESERVE: 'Reserve confirmation required',
   BLOCKED: 'Blocked',
   OVER_RESERVE: 'Exceeds the available reserve',
+  RESERVE_DRAW_OVER_CAP: 'The reserve draw exceeds 20% of the department reserve',
+  reserveDraw: 'Reserve draw',
+  reserveDrawCap: 'Reserve draw cap',
+  costBasis: {
+    NO_PRICE: 'No price yet',
+    NOT_APPLICABLE: 'Not applicable',
+    NO_PROFILE: 'No tax profile — estimated tax is zero'
+  },
   NO_APPROVED_BUDGET: 'No approved budget for this year',
   PRICE_EXPIRED: 'The quote has expired',
   reserveReason: 'Reason for using the reserve',

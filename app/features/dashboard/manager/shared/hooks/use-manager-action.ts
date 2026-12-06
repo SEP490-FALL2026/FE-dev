@@ -71,7 +71,7 @@ export function useManagerAction<Result, Variables = void>(options: {
       if (failure.key === 'unknownOutcome') setUncertain(true)
       if (failure.key === 'rateLimit') setRetrySeconds(failure.retrySeconds)
       else await refresh()
-      if (failure.key === 'forbidden')
+      if (failure.status === 403)
         await client
           .fetchQuery({ ...getMeGetQueryOptions(), staleTime: 0, retry: false, networkMode: 'always' })
           .catch(() => undefined)

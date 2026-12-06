@@ -7,6 +7,8 @@ import { requestTermLabel } from '~/entities/request/term-months'
 import { useDashboardFormat } from '../../../dashboard-ui'
 import { EmployeeStatus } from '../../shared/components/employee-api-ui'
 import { EmployeeMoney } from '../../shared/components/employee-money'
+import { EmployeeRequestSpend } from './employee-request-spend'
+import { RequestPlanSwitch } from '~/entities/request/components/request-plan-switch'
 
 export function EmployeeTicketSoftwareItem({
   request,
@@ -63,6 +65,8 @@ export function EmployeeTicketSoftwareItem({
         </div>
       </dl>
       <RequestReply reply={request.latestReply} />
+      <RequestPlanSwitch value={request.planSwitch} />
+      <EmployeeRequestSpend request={request} />
       {children}
     </article>
   )

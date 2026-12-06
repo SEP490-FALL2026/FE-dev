@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { termRule, type TermSubject } from '../term-months'
 import { isTermRefusal } from '../enums/term-refusal'
 import { PROVISIONING_TYPE } from '../enums/provisioning-type'
+import { useFieldValidation } from '~/shared/ui/form-validation'
 
 /**
  * Numeric months are required unless long-term use is explicitly selected; K4 has no term field.
@@ -35,6 +36,7 @@ export function TermMonthsField({
   onChange?: (months: number | undefined) => void
 }) {
   const { t: translate } = useTranslation('requestFlow')
+  const field = useFieldValidation(name)
   const id = useId()
   const input = useRef<HTMLInputElement>(null)
   const rule = termRule(subject)
@@ -43,6 +45,7 @@ export function TermMonthsField({
   if (!rule.asked) return null
   const max = Math.min(rule.maxMonths, maxMonths ?? rule.maxMonths)
   const refusalText = isTermRefusal(refusal) ? translate(`termRefusal.${refusal}`) : undefined
+  const errorText = field.message ?? refusalText
   const hintId = `${id}-hint`
   return (
     <div className='grid gap-2 text-sm'>
@@ -62,10 +65,11 @@ export function TermMonthsField({
         disabled={longTerm}
         defaultValue={defaultMonths ?? undefined}
         placeholder={placeholder}
-        aria-invalid={invalid || !!refusalText || undefined}
+        aria-invalid={invalid || !!errorText || undefined}
         aria-describedby={hintId}
         className={inputClassName}
         onChange={(event) => {
+          field.clear()
           const value = event.target.valueAsNumber
           onChange?.(Number.isInteger(value) && value > 0 ? value : undefined)
         }}
@@ -83,8 +87,12 @@ export function TermMonthsField({
           {translate('longTerm')}
         </label>
       )}
-      <p id={hintId} className={`text-xs ${refusalText ? 'text-danger' : 'text-muted-foreground'}`}>
-        {refusalText ??
+      <p
+        id={hintId}
+        aria-live='polite'
+        className={`min-h-5 text-xs ${errorText ? 'text-danger-ink' : 'text-muted-foreground'}`}
+      >
+        {errorText ??
           translate(
             subject === PROVISIONING_TYPE.K1
               ? 'termHintK1'

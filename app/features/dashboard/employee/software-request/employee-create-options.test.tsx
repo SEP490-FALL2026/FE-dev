@@ -116,6 +116,15 @@ it('switches an untouched form without a discard prompt', async () => {
   expect(await screen.findByRole('combobox', { name: 'Software access' })).toBeInTheDocument()
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 })
+it('removes the proposal tab and redirects old proposal links to individual access', async () => {
+  mount('proposal')
+  await screen.findByRole('combobox', { name: 'Software' })
+  expect(screen.queryByRole('button', { name: 'Propose new software' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: 'Propose new software' })).not.toBeInTheDocument()
+  expect(screen.queryByLabelText('Software name')).not.toBeInTheDocument()
+  expect(screen.getByTestId('current-url')).toHaveTextContent('mode=individual')
+  expect(screen.getByTestId('current-url')).toHaveTextContent('keep=1')
+})
 it('removes the service-account tab and redirects old links without opening its drawer', async () => {
   mount('service')
   await screen.findByRole('combobox', { name: 'Software' })
@@ -161,14 +170,19 @@ it('reads all personal-right pages, searches by software name and sends the sele
   expect(reads).toContain('view=current&page=2&pageSize=100')
   expect(reads.every((query) => !query.includes('employeeId'))).toBe(true)
 })
-it('resolves preselected links on later pages and submits a strict renewal payload', async () => {
+it.each([
+  ['K2', 3],
+  ['K1', 12]
+] as const)('resolves a later-page %s assignment and renews it for %i months', async (provisioningType, months) => {
   const written = vi.fn()
   server.use(
     http.get('*/api/v1/me/software-rights', ({ request }) => {
       const page = Number(new URL(request.url).searchParams.get('page'))
       return HttpResponse.json(
         response(
-          page === 1 ? [right] : [{ ...right, assignmentId: secondId, plan: { id: planId, name: 'Extended' } }],
+          page === 1
+            ? [right]
+            : [{ ...right, provisioningType, assignmentId: secondId, plan: { id: planId, name: 'Extended' } }],
           page,
           2
         )
@@ -185,11 +199,12 @@ it('resolves preselected links on later pages and submits a strict renewal paylo
   )
   expect(screen.getByLabelText('Extension in months')).toHaveAttribute('min', '1')
   fillRenewal()
+  fireEvent.change(screen.getByLabelText('Extension in months'), { target: { value: String(months) } })
   fireEvent.click(screen.getByRole('button', { name: 'Submit request' }))
   await waitFor(() =>
     expect(written).toHaveBeenCalledWith({
       assignmentId: secondId,
-      extensionMonths: 3,
+      extensionMonths: months,
       businessReason: 'Continue project work'
     })
   )

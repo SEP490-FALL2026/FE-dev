@@ -17,7 +17,7 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
   const validYear = /^\d{4}$/.test(year) && Number(year) >= 2000 && Number(year) <= 2200
   if (
     target.operationId === 'policyGet' &&
-    ['employee', 'manager', 'finance', 'spending-approver', 'super-admin', 'it-admin'].includes(role)
+    ['finance', 'spending-approver', 'super-admin', 'it-admin'].includes(role)
   ) {
     const code = params.code
     return typeof code === 'string' && /^POL-[A-Z0-9]+$/.test(code)
@@ -42,6 +42,8 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
       break
     case 'manager':
       switch (target.operationId) {
+        case 'meSoftwareRightList':
+          return { tab: 'team-software', params: { toolsView: 'mine' } }
         case 'accessRequestGet':
           return detail('request-approval')
         case 'returnRequestGet':
@@ -61,6 +63,10 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
           return { tab: 'annual-budget', params: { budgetView: 'reviews' } }
         case 'budgetAdjustmentList':
           return { tab: 'annual-budget', params: { budgetView: 'adjustments' } }
+        case 'budgetAdjustmentRequestList':
+          return { tab: 'annual-budget', params: { budgetView: 'requests' } }
+        case 'budgetReviewFiguresGet':
+          return { tab: 'annual-budget', params: { budgetView: 'reviews' } }
         case 'budgetCommitmentList':
           return { tab: 'annual-budget', params: { budgetView: 'commitments' } }
       }

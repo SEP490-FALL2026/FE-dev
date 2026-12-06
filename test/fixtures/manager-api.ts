@@ -4,6 +4,19 @@ import type {
   ProposalResponseDtoDataProposal
 } from '~/shared/api/generated/model'
 import { accessRequest, employeeProfile, person, planId, requestId, employeeId, pricing } from './employee-api'
+import type { BudgetAttachmentMinePageResponseDtoDataItemsItem } from '~/shared/api/generated/model/budgets/budgetAttachmentMinePageResponseDtoDataItemsItem'
+
+export const managerProposalFile: BudgetAttachmentMinePageResponseDtoDataItemsItem = {
+  id: requestId,
+  target: 'PROPOSAL',
+  status: 'UPLOADED',
+  fileName: 'BM-10.xlsx',
+  contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  sizeBytes: 100,
+  versionId: null,
+  createdAt: '2026-11-01T00:00:00Z',
+  expiresAt: '2099-01-01T00:00:00Z'
+}
 
 export const managerId = '55555555-5555-4555-8555-555555555555'
 export const managerProfile = {
@@ -17,8 +30,6 @@ export const managerRequest: AccessRequestResponseDtoDataRequest = {
   needStep: { ...accessRequest.needStep, assignee: { ...person, employeeId: managerId, fullName: 'Test Manager' } }
 }
 export const queueItem: QueueResponseDtoDataItemsItem = {
-  reserveDraw: null,
-  reserveDrawCap: null,
   ticketRef: null,
   replyNoteRequired: false,
   requestId,
@@ -33,6 +44,8 @@ export const queueItem: QueueResponseDtoDataItemsItem = {
   blockedReasons: [],
   budgetOutcome: 'WITHIN_BASE',
   overBy: null,
+  reserveDraw: null,
+  reserveDrawCap: null,
   readyToSubmit: true,
   updatedAt: '2026-10-31T03:00:00Z',
   queuedAt: null,

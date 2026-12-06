@@ -1,10 +1,12 @@
 import { requestPersonnel } from './request-personnel'
-import { requestPlanSwitch } from './request-plan-switch'
 import { requestTickets } from './request-tickets'
 import { requestProgress } from './request-progress'
+import { requestPlanSwitch } from './request-plan-switch'
 export const requestFlow = {
-  reserveDraw: 'Rút từ dự phòng: {{amount}} · Hạn mức 20%: {{ceiling}}',
+  reserveDrawSummary: 'Rút từ dự phòng: {{amount}} · Hạn mức 20%: {{ceiling}}',
   planSwitch: requestPlanSwitch,
+  HOLDS_OTHER_PLAN: requestPlanSwitch.errors.held,
+  OTHER_PLAN_REQUEST_OPEN: requestPlanSwitch.errors.open,
   ticket: requestTickets,
   baselinePurchased: 'Seat đã mua',
   baselineAssigned: 'Seat đã gán',
@@ -32,6 +34,8 @@ export const requestFlow = {
   renewalWindowUnknown: 'Chưa đến thời gian gửi gia hạn. Tải lại danh sách phần mềm trước khi thử lại.',
   renewalNotAllowed: 'Quyền sử dụng này hiện không thể gia hạn. Tải lại danh sách phần mềm để kiểm tra trạng thái.',
   renewalAlreadyRequested: 'Đã có yêu cầu gia hạn cho quyền sử dụng này.',
+  renewalBoundaryHint:
+    'Nếu quyền hiện tại đã tính tiền tháng hết hạn, kỳ gia hạn bắt đầu tính tiền từ tháng sau. Ngày kết thúc kỳ gia hạn không đổi.',
   reload: 'Tải lại yêu cầu',
   retryAfter: 'Thử lại sau {{seconds}} giây',
   VIA_HEAD: 'Duyệt nhu cầu và duyệt chi',
@@ -72,17 +76,18 @@ export const requestFlow = {
   longTerm: 'Dùng lâu dài',
   termHint: 'Nhập từ 1 đến {{max}} tháng, hoặc chọn dùng lâu dài (chỉ dành cho nhân viên chính thức).',
   termHintRequired: 'Bắt buộc, từ 1 đến {{max}} tháng.',
-  termHintK1: 'Gói K1 tháng: từ 1 đến 9 tháng. Gói K1 năm: đúng 12 tháng; hợp đồng nhân sự phải còn đủ 12 tháng.',
+  termHintK1: 'Gói K1: nhập từ 1 đến 12 tháng. Thời gian dùng còn phụ thuộc thời hạn hợp đồng nhân sự.',
   planBoundToDevice: 'Phần mềm này đi theo máy công ty. Hãy liên hệ IT Admin để được hỗ trợ.',
   employeeNotStarted: 'Nhân viên chưa tới ngày bắt đầu làm việc nên chưa thể thực hiện thao tác này.',
   vendorChargeUntilRenewal: 'Nhà cung cấp thu tới {{date}} (ước tính)',
   baselineRows: 'Hiển thị {{count}} / {{total}} dòng thuê bao và gói',
   awaitingItAdmin: 'Đang chờ Super Admin phân công IT Admin phụ trách.',
   monthsValue: '{{count}} tháng',
+  monthsValue_one: '{{count}} tháng',
+  monthsValue_other: '{{count}} tháng',
   termRefusal: {
     TERM_REQUIRED: 'Vui lòng nhập thời gian sử dụng (số tháng).',
-    TERM_MONTHS_OUT_OF_RANGE:
-      'Thời gian sử dụng phải là số tháng nguyên: K1 tháng từ 1 đến 9, K1 năm đúng 12; các gói còn lại từ 1 đến 12.',
+    TERM_MONTHS_OUT_OF_RANGE: 'Thời gian sử dụng phải là số nguyên từ 1 đến 12 tháng.',
     TERM_NOT_ASKED: 'Gói này mua một lần nên không cần nhập thời gian sử dụng.',
     TERM_LONG_TERM_NOT_ALLOWED:
       'Nhà thầu, cộng tác viên hoặc thực tập sinh chỉ được cấp quyền theo số tháng. Vui lòng nhập số tháng sử dụng.',
@@ -101,9 +106,6 @@ export const requestFlow = {
   stepNotPending: 'Bước duyệt nhu cầu của yêu cầu này đã được xử lý.',
   limits: '{{open}} / {{max}} yêu cầu cấp mới trong tuần · tính lại từ {{date}}',
   HAS_OPEN_REQUEST: 'Bạn đã có yêu cầu đang mở cho gói này.',
-  HOLDS_OTHER_PLAN: 'Bạn đang giữ gói khác của ứng dụng này. Chọn gói cần thay thế.',
-  OTHER_PLAN_REQUEST_OPEN: 'Còn yêu cầu đang mở cho gói khác của ứng dụng này.',
-  RESERVE_DRAW_OVER_CAP: 'Phần lấy từ dự phòng vượt 20% dự phòng của phòng.',
   OPEN_LIMIT_REACHED: 'Đã đủ số yêu cầu cấp mới trong tuần. Vui lòng gửi lại từ thứ Hai tuần sau.',
   existingAccess: 'Bạn đã có quyền sử dụng gói này.',
   openRequest: 'Xem yêu cầu đang mở',
@@ -131,10 +133,18 @@ export const requestFlow = {
   supplement: 'Lý do thay đổi',
   dropMembers: 'Bỏ người khỏi yêu cầu',
   stage: 'Tiến độ duyệt chi',
-  WITHIN_BASE: 'Trong số cơ sở',
+  WITHIN_BASE: 'Trong ngân sách cơ sở',
   USES_RESERVE: 'Cần xác nhận dùng dự phòng',
   BLOCKED: 'Chưa thể trình',
   OVER_RESERVE: 'Vượt dự phòng còn lại',
+  RESERVE_DRAW_OVER_CAP: 'Phần lấy từ dự phòng vượt 20% dự phòng của phòng',
+  reserveDraw: 'Phần lấy từ dự phòng',
+  reserveDrawCap: 'Trần lấy từ dự phòng',
+  costBasis: {
+    NO_PRICE: 'Chưa có giá',
+    NOT_APPLICABLE: 'Không áp dụng',
+    NO_PROFILE: 'Chưa có hồ sơ thuế — thuế ước tính bằng 0'
+  },
   NO_APPROVED_BUDGET: 'Năm này chưa có ngân sách được duyệt',
   PRICE_EXPIRED: 'Báo giá đã hết hiệu lực',
   reserveReason: 'Lý do sử dụng dự phòng',

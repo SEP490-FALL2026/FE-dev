@@ -1,4 +1,6 @@
 import axios from 'axios'
+import { validationIssues } from '~/shared/api/validation-issues'
+import type { FormIssue } from '~/shared/lib/form-validation'
 
 const errorKeys = {
   'RETURN_REQUEST.ASSIGNMENT_NOT_RETURNABLE': 'accessUnavailable',
@@ -15,7 +17,13 @@ const errorKeys = {
   'GROUP_REQUEST.TOO_FEW_LINES': 'groupMinimum',
   'RENEWAL_REQUEST.NOT_HOLDER': 'renewalHolder',
   'REQUEST_PARTY.INELIGIBLE': 'requestParty',
-  'SAAS_ISSUE.REOPEN_WINDOW_ENDED': 'reopenExpired'
+  'SAAS_ISSUE.REOPEN_WINDOW_ENDED': 'reopenExpired',
+  'SAAS_ISSUE.OCCURRED_IN_FUTURE': 'issueFuture',
+  'SAAS_ISSUE.NO_IT_ADMIN': 'issueNoIt',
+  'SAAS_ISSUE.ASSIGNMENT_NOT_OPEN': 'issueAssignmentClosed',
+  'SAAS_ISSUE.ASSIGNMENT_NOT_YOURS': 'issueAssignmentOwner',
+  'ACCESS_REQUEST.REASON_REQUIRED': 'withdrawReason',
+  'GROUP_REQUEST.TOO_MANY_LINES': 'groupMinimum'
 } as const
 
 export function getEmployeeError(error: unknown) {
@@ -29,6 +37,14 @@ export function getEmployeeError(error: unknown) {
     ? error.response
     : undefined
   const code = response?.data?.error?.code ?? ''
+  const issues = validationIssues(error)
+  const businessIssue: Record<string, FormIssue> = {
+    'SAAS_ISSUE.OCCURRED_IN_FUTURE': { path: 'occurredAt', code: 'dateFuture' },
+    'SAAS_ISSUE.ASSIGNMENT_NOT_OPEN': { path: 'assignmentId', code: 'choiceUnavailable' },
+    'SAAS_ISSUE.ASSIGNMENT_NOT_YOURS': { path: 'assignmentId', code: 'choiceUnavailable' },
+    'ACCESS_REQUEST.REASON_REQUIRED': { path: 'reason', code: 'required' }
+  }
+  if (Object.hasOwn(businessIssue, code)) issues.push(businessIssue[code])
   let key:
     | (typeof errorKeys)[keyof typeof errorKeys]
     | 'unavailable'
@@ -42,7 +58,7 @@ export function getEmployeeError(error: unknown) {
   else if (response?.status === 403) key = 'forbidden'
   else if (response?.status === 404) key = 'missing'
   else if (response?.status === 409) key = 'conflict'
-  else if (response?.status === 422) key = 'validation'
+  else if (response?.status === 422 || code === 'VALIDATION_ERROR' || response?.status === 400) key = 'validation'
   else if (response?.status === 429) key = 'rateLimit'
   else if (
     axios.isAxiosError(error) &&
@@ -54,11 +70,8 @@ export function getEmployeeError(error: unknown) {
   return {
     key,
     status: response?.status,
-    fields: (response?.data?.error?.details?.issues ?? [])
-      .map((issue) =>
-        typeof issue.path === 'string' ? issue.path : Array.isArray(issue.path) ? issue.path.join('.') : ''
-      )
-      .filter(Boolean),
+    fields: issues.map((issue) => issue.path),
+    issues,
     requestId: response?.data?.error?.requestId,
     retryAfter: Number.isFinite(retryAfter) ? Math.max(1, retryAfter) : 60
   }

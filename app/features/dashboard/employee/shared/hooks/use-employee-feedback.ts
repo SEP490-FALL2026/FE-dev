@@ -7,6 +7,7 @@ import { getMeGetQueryOptions } from '~/shared/api/generated/operations/me/me-ge
 import { getEmployeeError } from './employee-errors'
 import { requestContractErrorKey } from '~/entities/request/request-contract-errors'
 import { invalidateRequestMutation } from '~/entities/request/request-query-invalidation'
+import type { FormIssue } from '~/shared/lib/form-validation'
 
 /** Mutation feedback only; each slice owns its generated operations and invalidation scope. */
 export function useEmployeeFeedback(queryKeys: readonly QueryKey[]) {
@@ -15,7 +16,7 @@ export function useEmployeeFeedback(queryKeys: readonly QueryKey[]) {
   const { t: flow } = useTranslation('requestFlow')
   const [retrySeconds, setRetrySeconds] = useState(0)
   const [unknownOutcome, setUnknownOutcome] = useState(false)
-  const [invalidFields, setInvalidFields] = useState<string[]>([])
+  const [issues, setIssues] = useState<FormIssue[]>([])
   const active = useRef(true)
   useEffect(() => {
     active.current = true
@@ -32,7 +33,7 @@ export function useEmployeeFeedback(queryKeys: readonly QueryKey[]) {
   const handleError = async (error: unknown, writing: boolean) => {
     const failure = getEmployeeError(error)
     const key = !writing && failure.key === 'unknownOutcome' ? 'unavailable' : failure.key
-    setInvalidFields(failure.fields)
+    setIssues(failure.issues)
     if (key === 'unknownOutcome') setUnknownOutcome(true)
     if (key === 'rateLimit') setRetrySeconds(failure.retryAfter)
     else if (writing) await invalidate()
@@ -56,13 +57,14 @@ export function useEmployeeFeedback(queryKeys: readonly QueryKey[]) {
       void invalidate()
       toast.error(translate('errors.unknownOutcome'), { id: 'employee-write' })
     },
-    invalidFields,
+    issues,
+    invalidFields: issues.map((issue) => issue.path),
     retrySeconds,
     unknownOutcome,
     blocked: retrySeconds > 0 || unknownOutcome,
     onReadError: (error: unknown) => handleError(error, false),
     onSuccess: async (result?: unknown) => {
-      setInvalidFields([])
+      setIssues([])
       await invalidate()
       toast.success(localizedSuccessMessage(result) ?? translate('saved'), { id: 'employee-write' })
     },

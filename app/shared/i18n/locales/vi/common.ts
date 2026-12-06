@@ -1,6 +1,8 @@
 import { notificationMessages } from './notification-messages'
 import { budgetCostLabels } from './role-contract-updates'
+import { formValidation } from './form-validation'
 export const common = {
+  formValidation,
   moneyInput: {
     range: 'Nhập số tiền từ 1 đến dưới 1.000.000.000.000 VND.',
     rangeIncludingZero: 'Nhập số tiền từ 0 đến dưới 1.000.000.000.000 VND. Không được nhập số âm.',
@@ -54,6 +56,7 @@ export const common = {
       PRICE_EXPIRED: 'báo giá đã hết hạn',
       NO_APPROVED_BUDGET: 'chưa có ngân sách được duyệt',
       OVER_RESERVE: 'vượt ngân sách dự phòng',
+      RESERVE_DRAW_OVER_CAP: 'phần lấy từ dự phòng vượt 20% dự phòng của phòng',
       PRICE_MISSING: 'chưa có báo giá',
       RESERVE_UNCONFIRMED: 'chưa xác nhận dùng dự phòng',
       NEED: 'duyệt nhu cầu',

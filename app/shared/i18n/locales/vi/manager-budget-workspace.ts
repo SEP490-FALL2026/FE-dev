@@ -3,6 +3,7 @@ export const managerBudgetWorkspace = {
   views: {
     annual: 'Ngân sách năm',
     reviews: 'Rà soát ngân sách',
+    requests: 'Đề nghị chuyển ngân sách',
     charges: 'Chi phí seat-tháng',
     adjustments: 'Điều chỉnh',
     commitments: 'Cam kết dài hạn'
@@ -12,7 +13,7 @@ export const managerBudgetWorkspace = {
   commitmentInvoiced: 'Đã ghi hóa đơn',
   currentOnly: 'Số liệu trong năm dành cho phòng ban bạn đang quản lý. Hãy chọn phòng ban đó để tiếp tục.',
   unavailable: 'Không có dữ liệu ngân sách phù hợp với phòng ban và năm đã chọn.',
-  reviewHint: 'Xem số liệu đã chốt và giải trình các dòng Finance yêu cầu.',
+  reviewHint: 'Xem ảnh chụp quý tháng 3/6/9 và giải trình các dòng Finance yêu cầu. Ảnh chụp tháng chỉ là dữ liệu cũ.',
   month: 'Tháng',
   monthYear: '{{month}}/{{year}}',
   kind: 'Loại',
@@ -68,7 +69,7 @@ export const managerBudgetWorkspace = {
   subscriptionId: 'Mã thuê bao',
   appliedToCommitment: 'Đã trừ vào cam kết',
   adjustmentHint:
-    'Xem điều chỉnh liên quan tới phòng ban. Finance lập và Người duyệt chi quyết định. Chỉ điều chỉnh đã duyệt mới thay đổi ngân sách hiệu lực.',
+    'Xem các lần chuyển liên quan tới phòng. Finance thực hiện chuyển bằng mã email, không còn bước Người duyệt chi duyệt điều chỉnh. Các loại điều chỉnh khác chỉ là dữ liệu cũ.',
   allStates: 'Tất cả trạng thái',
   from: 'Cost Center nguồn',
   to: 'Cost Center nhận',

@@ -1,4 +1,5 @@
-import { SPEND_QUEUE_STAGE } from '../enums/spend-queue-stage'
+import { ManagerSpendQueueStatus } from '../components/manager-spend-queue-status'
+import { RequestReserveAmounts } from '~/entities/request/components/request-reserve-amounts'
 import { collectTicketRows } from '~/entities/request/tickets/group-ticket-rows'
 import { sumDecimalMoney } from '~/shared/lib/sum-decimal-money'
 import { BUDGET_OUTCOME } from '../enums/budget-outcome'
@@ -30,8 +31,7 @@ import {
   ManagerMoney,
   ManagerPagination,
   ManagerQueryState,
-  ManagerSection,
-  ManagerStatus
+  ManagerSection
 } from '../../shared/components/manager-api-ui'
 
 export function ManagerLiveBatch({
@@ -215,57 +215,7 @@ export function ManagerLiveBatch({
               {
                 key: 'status',
                 label: translate('status'),
-                render: (group) => {
-                  const item = group[0]
-                  const same = group.every(
-                    (entry) =>
-                      entry.stage === item.stage &&
-                      entry.budgetOutcome === item.budgetOutcome &&
-                      entry.readyToSubmit === item.readyToSubmit &&
-                      entry.replyNoteRequired === item.replyNoteRequired &&
-                      JSON.stringify(entry.blockedReasons) === JSON.stringify(item.blockedReasons) &&
-                      JSON.stringify(entry.overBy) === JSON.stringify(item.overBy)
-                  )
-                  const reserveActions = group.filter(
-                    (entry) => entry.stage === SPEND_QUEUE_STAGE.RESERVE_CONFIRMATION && !entry.replyNoteRequired
-                  )
-                  return (
-                    <div className='space-y-2'>
-                      {!same ? (
-                        <span className='text-xs text-muted-foreground'>{employee('requestBundle.mixedStates')}</span>
-                      ) : (
-                        <>
-                          <ManagerStatus value={item.stage} />
-                          {item.budgetOutcome && <p className='text-xs'>{flow(item.budgetOutcome)}</p>}
-                          {item.blockedReasons.map((reason) => (
-                            <p key={reason} className='text-xs text-warning'>
-                              {flow(reason)}
-                            </p>
-                          ))}
-                          {item.overBy && <ManagerMoney money={item.overBy} />}
-                          {item.replyNoteRequired && (
-                            <p className='text-xs text-warning-ink'>{flow('ticket.replyBatchHint')}</p>
-                          )}
-                          <p className={`text-xs ${item.readyToSubmit ? 'text-success' : 'text-warning'}`}>
-                            {translate(item.readyToSubmit ? 'ready' : 'notReady')}
-                          </p>
-                        </>
-                      )}
-                      {reserveActions.map((entry) => (
-                        <ManagerButton
-                          key={entry.requestId}
-                          onClick={(event) => {
-                            event.stopPropagation()
-                            setReserving(entry)
-                          }}
-                        >
-                          {flow('confirmReserve')}
-                          {group.length > 1 ? ` · ${entry.plan?.applicationName ?? entry.softwareName ?? ''}` : ''}
-                        </ManagerButton>
-                      ))}
-                    </div>
-                  )
-                }
+                render: (group) => <ManagerSpendQueueStatus items={group} onReserve={setReserving} />
               }
             ]}
             onOpen={(group) => {
@@ -287,7 +237,9 @@ export function ManagerLiveBatch({
         />
         <ManagerActionState action={action} />
       </ManagerSection>
-      {reserving && <ManagerReserveConfirmation id={reserving.requestId} onClose={() => setReserving(null)} />}
+      {reserving && (
+        <ManagerReserveConfirmation id={reserving.requestId} amounts={reserving} onClose={() => setReserving(null)} />
+      )}
       {confirm && (
         <Dialog
           presentation='sheet'
@@ -313,6 +265,16 @@ export function ManagerLiveBatch({
               </div>
             </div>
           </div>
+          {selectedItems
+            .filter((item) => item.reserveDraw && item.reserveDrawCap)
+            .map((item) => (
+              <section key={item.requestId} className='mb-4 space-y-2'>
+                <h3 className='text-sm font-medium [overflow-wrap:anywhere]'>
+                  {item.plan?.applicationName ?? item.softwareName ?? translate('notReported')}
+                </h3>
+                <RequestReserveAmounts amounts={item} />
+              </section>
+            ))}
           {!!reserveItems.length && (
             <div className='mb-4'>
               <PolicyChecklist checklist={checklist} disabled={action.blocked} blockingNo />

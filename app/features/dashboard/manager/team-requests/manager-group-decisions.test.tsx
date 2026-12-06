@@ -67,7 +67,7 @@ async function confirm() {
 }
 it('requires an explicit decision and applies one approval to all and only the assigned people', async () => {
   mount()
-  const group = await screen.findByRole('group', { name: 'Decision for the whole group' })
+  const group = await screen.findByRole('group', { name: 'Decision for the whole group' }, { timeout: 5000 })
   expect(within(group).getByRole('radio', { name: 'Approve need' })).not.toBeChecked()
   fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()

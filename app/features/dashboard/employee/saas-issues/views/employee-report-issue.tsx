@@ -1,10 +1,14 @@
 import { useRef, useState } from 'react'
 import { ArrowLeft, Bug, MessageSquareWarning } from 'lucide-react'
+import { MobileFormActions } from '~/shared/ui/mobile-form-actions'
 import { EmployeeFormStep } from '../../shared/components/employee-layout'
 import { EmployeeSelect } from '../../shared/components/employee-select'
 import { EmployeePageHeader } from '../../shared/components/employee-page-header'
 import { useTranslation } from 'react-i18next'
-import { useSaasIssueFormOptions } from '~/shared/api/generated/operations/saas-issues/saas-issue-form-options'
+import {
+  useSaasIssueFormOptions,
+  getSaasIssueFormOptionsQueryKey
+} from '~/shared/api/generated/operations/saas-issues/saas-issue-form-options'
 import { useSaasIssueSubmit } from '~/shared/api/generated/operations/saas-issues/saas-issue-submit'
 import { getSaasIssueListQueryKey } from '~/shared/api/generated/operations/saas-issues/saas-issue-list'
 import type { SubmitSaasIssueBodyDtoCategory, SubmitSaasIssueBodyDtoImpact } from '~/shared/api/generated/model'
@@ -21,6 +25,7 @@ import {
 import { useEmployeePage } from '../../shared/hooks/use-employee-page'
 import { useEmployeeFeedback } from '../../shared/hooks/use-employee-feedback'
 import { ISSUE_CATEGORY, ISSUE_IMPACT } from '../enums/issue-status'
+import { useFormValidation } from '~/shared/hooks/use-form-validation'
 
 export function EmployeeReportIssue({ onCreated, onBack }: { onCreated: (id: string) => void; onBack: () => void }) {
   const { t: translate } = useTranslation('employee')
@@ -31,7 +36,8 @@ export function EmployeeReportIssue({ onCreated, onBack }: { onCreated: (id: str
   const submitting = useRef(false)
   const [category, setCategory] = useState<SubmitSaasIssueBodyDtoCategory>(ISSUE_CATEGORY.NO_ACCESS)
   const [impact, setImpact] = useState<SubmitSaasIssueBodyDtoImpact>(ISSUE_IMPACT.UNUSABLE)
-  const feedback = useEmployeeFeedback([getSaasIssueListQueryKey()])
+  const feedback = useEmployeeFeedback([getSaasIssueListQueryKey(), getSaasIssueFormOptionsQueryKey()])
+  const validation = useFormValidation(feedback.issues)
   const mutation = useSaasIssueSubmit({
     mutation: {
       ...feedback,
@@ -63,22 +69,26 @@ export function EmployeeReportIssue({ onCreated, onBack }: { onCreated: (id: str
       />
       <EmployeeSection title={translate('redesign.requestFields')} icon={MessageSquareWarning}>
         <form
+          noValidate
+          onChangeCapture={validation.onChangeCapture}
           className='space-y-5'
           onSubmit={(event) => {
             event.preventDefault()
-            if (
-              submitting.current ||
-              mutation.isPending ||
-              feedback.blocked ||
-              options.isFetching ||
-              options.isError ||
-              !options.data?.data?.items.some((assignment) => assignment.assignmentId === assignmentId)
-            )
+            if (submitting.current || mutation.isPending || feedback.blocked || options.isFetching || options.isError)
               return
             const fields = new FormData(event.currentTarget)
             const description = String(fields.get('description') ?? '').trim()
             const occurredAt = new Date(String(fields.get('occurredAt') ?? ''))
-            if (!description || Number.isNaN(occurredAt.getTime())) return
+            if (
+              !validation.validate(event.currentTarget, [
+                ...(occurredAt.getTime() > Date.now() ? [{ path: 'occurredAt', code: 'dateFuture' }] : []),
+                ...(assignmentId &&
+                !options.data?.data?.items.some((assignment) => assignment.assignmentId === assignmentId)
+                  ? [{ path: 'assignmentId', code: 'choiceUnavailable' }]
+                  : [])
+              ])
+            )
+              return
             submitting.current = true
             mutation.mutate({
               data: {
@@ -91,13 +101,13 @@ export function EmployeeReportIssue({ onCreated, onBack }: { onCreated: (id: str
             })
           }}
         >
-          <EmployeeFormErrors fields={feedback.invalidFields}>
+          <EmployeeFormErrors fields={feedback.invalidFields} validation={validation}>
             <fieldset disabled={mutation.isPending || feedback.blocked} className='space-y-5'>
               <EmployeeFormStep step={1} title={translate('ui.issues.softwareStep')}>
                 <EmployeeField label={translate('chooseAssignment')}>
                   <EmployeeSelect
                     required
-                    name='assignment'
+                    name='assignmentId'
                     value={assignmentId}
                     placeholder={translate('ui.placeholders.issueAssignment')}
                     loading={options.isFetching}
@@ -111,7 +121,10 @@ export function EmployeeReportIssue({ onCreated, onBack }: { onCreated: (id: str
                             description: assignment.plan.planName
                           }))
                     }
-                    onChange={setAssignmentId}
+                    onChange={(id) => {
+                      validation.clear('assignmentId')
+                      setAssignmentId(id)
+                    }}
                   />
                 </EmployeeField>
                 {(options.isError || (options.isSuccess && !options.data?.data?.items.length)) && (
@@ -136,6 +149,7 @@ export function EmployeeReportIssue({ onCreated, onBack }: { onCreated: (id: str
                   <EmployeeField label={translate('category')}>
                     <EmployeeSelect
                       required
+                      name='category'
                       value={category}
                       placeholder={translate('ui.placeholders.issueCategory')}
                       options={Object.values(ISSUE_CATEGORY).map((value) => ({
@@ -143,6 +157,7 @@ export function EmployeeReportIssue({ onCreated, onBack }: { onCreated: (id: str
                         label: translate(`statuses.${value}`)
                       }))}
                       onChange={(value) => {
+                        validation.clear('category')
                         const next = Object.values(ISSUE_CATEGORY).find((option) => option === value)
                         if (next) setCategory(next)
                       }}
@@ -151,6 +166,7 @@ export function EmployeeReportIssue({ onCreated, onBack }: { onCreated: (id: str
                   <EmployeeField label={translate('impact')}>
                     <EmployeeSelect
                       required
+                      name='impact'
                       value={impact}
                       placeholder={translate('ui.placeholders.issueImpact')}
                       options={Object.values(ISSUE_IMPACT).map((value) => ({
@@ -158,6 +174,7 @@ export function EmployeeReportIssue({ onCreated, onBack }: { onCreated: (id: str
                         label: translate(`statuses.${value}`)
                       }))}
                       onChange={(value) => {
+                        validation.clear('impact')
                         const next = Object.values(ISSUE_IMPACT).find((option) => option === value)
                         if (next) setImpact(next)
                       }}
@@ -187,7 +204,7 @@ export function EmployeeReportIssue({ onCreated, onBack }: { onCreated: (id: str
                 {translate('errors.unknownOutcome')}
               </p>
             )}
-            <div className='sticky bottom-0 flex justify-end border-t border-border/60 bg-surface pt-5 pb-[calc(1rem+env(safe-area-inset-bottom))]'>
+            <MobileFormActions>
               <EmployeeButton
                 primary
                 type='submit'
@@ -198,7 +215,7 @@ export function EmployeeReportIssue({ onCreated, onBack }: { onCreated: (id: str
                   ? translate('retryAfter', { seconds: feedback.retrySeconds })
                   : translate('reportIssue')}
               </EmployeeButton>
-            </div>
+            </MobileFormActions>
           </EmployeeFormErrors>
         </form>
       </EmployeeSection>

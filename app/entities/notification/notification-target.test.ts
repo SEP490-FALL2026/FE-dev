@@ -15,6 +15,42 @@ const notification = (target: unknown) =>
   }) as NotificationListResponseDtoDataItemsItem
 
 describe('notification target', () => {
+  it('opens answered budget requests in the manager budget workspace with their fiscal year', () => {
+    const item = {
+      ...notification({ operationId: 'budgetAdjustmentRequestList', pathParams: {} }),
+      code: 'BUDGET_ADJUSTMENT_REQUEST_ANSWERED',
+      params: { year: 2026, departmentId: id }
+    }
+    expect(notificationTarget(item, 'manager')).toEqual({
+      tab: 'annual-budget',
+      params: { budgetView: 'requests', year: '2026', departmentId: id }
+    })
+    expect(notificationTarget(item, 'spending-approver')).toBeUndefined()
+  })
+  it('opens current budget indicators for the manager and preserves an explicit null target', () => {
+    const item = { ...notification({ operationId: 'budgetReviewFiguresGet', pathParams: {} }), params: { year: 2026 } }
+    expect(notificationTarget(item, 'manager')).toEqual({
+      tab: 'annual-budget',
+      params: { budgetView: 'reviews', year: '2026' }
+    })
+    expect(notificationTarget({ ...item, target: null }, 'manager')).toBeUndefined()
+  })
+  it('opens the old plan rights when a plan-switch notification has an explicit null target', () => {
+    const item = {
+      ...notification(null),
+      code: 'PLAN_SWITCH_OLD_PLAN_REVOKING',
+      subject: { type: 'PROVISIONING_TASK', id },
+      params: { planId: id }
+    }
+    expect(notificationTarget(item, 'employee')).toEqual({
+      tab: 'my-software',
+      params: { accessList: 'software', planId: id }
+    })
+    expect(notificationTarget(item, 'manager')).toEqual({
+      tab: 'team-software',
+      params: { toolsView: 'mine', planId: id }
+    })
+  })
   it('opens an authorized invoice task in the IT task view using its target identifier', () => {
     const taskId = '3f6c2a1e-7b4d-4c8e-9a21-000000000202'
     expect(
@@ -73,14 +109,11 @@ describe('notification target', () => {
       notificationTarget(notification({ operationId: 'stockIdleTaskList', pathParams: {} }), 'employee')
     ).toBeUndefined()
   })
-  it.each(['employee', 'manager', 'finance', 'spending-approver'] as const)(
-    'opens published policies in the %s workspace',
-    (role) => {
-      expect(
-        notificationTarget(notification({ operationId: 'policyGet', pathParams: { code: 'POL-01' } }), role)
-      ).toEqual({ tab: 'policies', params: { policyCode: 'POL-01' } })
-    }
-  )
+  it.each(['finance', 'spending-approver'] as const)('opens published policies in the %s workspace', (role) => {
+    expect(
+      notificationTarget(notification({ operationId: 'policyGet', pathParams: { code: 'POL-01' } }), role)
+    ).toEqual({ tab: 'policies', params: { policyCode: 'POL-01' } })
+  })
   it('opens the authorized subscription for Finance without exposing it to request roles', () => {
     const item = notification({ operationId: 'subscriptionGet', pathParams: { id } })
     expect(notificationTarget(item, 'finance')).toEqual({ tab: 'saas-cost', params: { id: `subscription:${id}` } })
@@ -131,7 +164,7 @@ describe('notification target', () => {
   })
   it('opens a policy where an existing policy screen is available', () => {
     const item = notification({ operationId: 'policyGet', pathParams: { code: 'POL-123' } })
-    expect(notificationTarget(item, 'employee')).toEqual({ tab: 'policies', params: { policyCode: 'POL-123' } })
+    expect(notificationTarget(item, 'employee')).toBeUndefined()
     expect(notificationTarget(item, 'finance')).toEqual({ tab: 'policies', params: { policyCode: 'POL-123' } })
     expect(notificationTarget(item, 'super-admin')).toEqual({
       tab: 'policies',

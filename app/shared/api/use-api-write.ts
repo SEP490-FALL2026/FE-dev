@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { localizedErrorMessage, localizedSuccessMessage } from './localized-messages'
+import { validationIssues } from './validation-issues'
+import type { FormIssue } from '~/shared/lib/form-validation'
 
 /** Technical mutation feedback for shared domain components. Callers own API operations and error copy. */
 export function useApiWrite<Result, Variables>(options: {
@@ -18,7 +20,7 @@ export function useApiWrite<Result, Variables>(options: {
   const { t } = useTranslation('common')
   const [seconds, setSeconds] = useState(0)
   const [uncertain, setUncertain] = useState(false)
-  const [fields, setFields] = useState<string[]>([])
+  const [issues, setIssues] = useState<FormIssue[]>([])
   const lock = useRef(false)
   useEffect(() => {
     if (!seconds) return
@@ -30,7 +32,7 @@ export function useApiWrite<Result, Variables>(options: {
     mutationFn: options.mutationFn,
     retry: false,
     onSuccess: async (result) => {
-      setFields([])
+      setIssues([])
       options.onSuccess?.(result)
       await refresh()
       toast.success(localizedSuccessMessage(result) ?? options.successMessage ?? t('selfService.saved'), {
@@ -40,12 +42,7 @@ export function useApiWrite<Result, Variables>(options: {
     onError: async (error) => {
       const response = axios.isAxiosError(error) ? error.response : undefined
       const code: string = response?.data?.error?.code ?? ''
-      const issues: { path?: unknown }[] = response?.data?.error?.details?.issues ?? []
-      setFields(
-        issues
-          .map(({ path }) => (typeof path === 'string' ? path : Array.isArray(path) ? path.join('.') : ''))
-          .filter(Boolean)
-      )
+      setIssues(validationIssues(error))
       const unknown =
         (axios.isAxiosError(error) && (!response || response.status >= 500)) ||
         (error instanceof Error && error.message === 'API.WRITE_OUTCOME_UNKNOWN')
@@ -69,7 +66,8 @@ export function useApiWrite<Result, Variables>(options: {
     ...mutation,
     seconds,
     uncertain,
-    fields,
+    issues,
+    fields: issues.map((issue) => issue.path),
     blocked: mutation.isPending || seconds > 0 || uncertain,
     mutate: (variables: Variables) => {
       if (lock.current || seconds || uncertain) return

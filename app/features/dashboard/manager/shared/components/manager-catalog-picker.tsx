@@ -7,9 +7,11 @@ import { useRequestablePlanGet } from '~/shared/api/generated/operations/request
 import type { RequestablePlanResponseDtoData } from '~/shared/api/generated/model/requestable-software/requestablePlanResponseDtoData'
 import type { WorkspaceChoice } from '~/shared/ui/workspace-choice-select'
 import { ManagerQueryState } from './manager-api-ui'
-import { ManagerCatalogApplication, ManagerCatalogKind, type CatalogKind } from './manager-catalog-application'
 import { ManagerCatalogPlans } from './manager-catalog-plans'
 import { isCatalogSensitivity } from '../enums/catalog-sensitivity'
+import { useDepartmentSoftware } from '~/entities/request/use-department-software'
+import { ManagerField } from './manager-api-ui'
+import { ManagerSelect } from './manager-select'
 
 export type ManagerCatalogPlan = NonNullable<RequestablePlanResponseDtoData>
 export function ManagerCatalogPicker({
@@ -30,7 +32,7 @@ export function ManagerCatalogPicker({
   const { t: translate } = useTranslation('employee')
   const { t: managerTranslate } = useTranslation('manager')
   const [chosenApplication, setApplication] = useState<WorkspaceChoice | null>(null)
-  const [kind, setKind] = useState<CatalogKind>('')
+  const department = useDepartmentSoftware(!disabled)
   const [params] = useSearchParams()
   const [selectedId, setSelectedId] = useState(
     () => initialPlanId ?? (isResourceId(params.get('planId') ?? '') ? (params.get('planId') ?? '') : '')
@@ -40,41 +42,61 @@ export function ManagerCatalogPicker({
   const application = chosenApplication ?? (plan ? { value: plan.application.id, label: plan.application.name } : null)
   const applicationQuery = useRequestableApplicationGet(application?.value ?? '', { query: { enabled: !!application } })
   const details = !applicationQuery.isError ? applicationQuery.data?.data : null
+  const listed =
+    !!plan &&
+    !!department.data?.items.some(
+      (entry) => entry.applicationId === plan.application.id && (!entry.planId || entry.planId === plan.id)
+    )
   useEffect(() => {
     onChange(
-      plan && details && plan.application.id === application?.value
+      plan && details && listed && plan.application.id === application?.value
         ? { ...plan, canSubmit: plan.canSubmit && details.canSubmit }
         : null
     )
-  }, [plan, details, application?.value, onChange])
+  }, [plan, details, listed, application?.value, onChange])
   return (
-    <section aria-label={translate('catalog.selection')} className='space-y-4'>
-      <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
-        {heading}
-        <div className='w-full sm:ml-auto sm:w-64 sm:shrink-0'>
-          <ManagerCatalogKind value={kind} onChange={setKind} disabled={disabled} />
-        </div>
-      </div>
-      <div className='grid items-start gap-x-5 sm:grid-cols-2'>
-        <ManagerCatalogApplication
-          key={kind}
-          kind={kind}
-          hideKindFilter
-          value={application}
-          disabled={disabled}
-          onChange={(choice) => {
-            if (choice.value === application?.value) return
-            setApplication(choice)
-            setSelectedId('')
-            onChange(null)
-          }}
-        />
+    <section aria-label={translate('catalog.selection')} className={heading ? 'space-y-3' : 'space-y-4'}>
+      <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>{heading}</div>
+      <div className='grid items-start gap-x-5 gap-y-3 sm:grid-cols-2'>
+        <ManagerField label={translate('catalog.application')}>
+          <ManagerSelect
+            value={application?.value ?? ''}
+            selectedLabel={application?.label}
+            disabled={disabled || department.isError}
+            loading={department.isFetching}
+            placeholder={translate('ui.placeholders.departmentApplication')}
+            emptyText={managerTranslate('empty')}
+            options={Array.from(
+              new Map(
+                (department.data?.items ?? []).map((entry) => [
+                  entry.applicationId,
+                  { value: entry.applicationId, label: entry.applicationName }
+                ])
+              ).values()
+            )}
+            onChange={(_id, option) => {
+              if (!option) return
+              const choice = { value: option.value, label: option.label }
+              if (choice.value === application?.value) return
+              setApplication(choice)
+              setSelectedId('')
+              onChange(null)
+            }}
+          />
+        </ManagerField>
         <ManagerCatalogPlans
           key={application?.value ?? 'none'}
           applicationId={application?.value ?? ''}
           disabled={disabled || !details}
           value={value}
           invalid={invalid}
+          allowedPlanIds={
+            department.data?.items.some((entry) => entry.applicationId === application?.value && !entry.planId)
+              ? undefined
+              : (department.data?.items
+                  .filter((entry) => entry.applicationId === application?.value && entry.planId)
+                  .map((entry) => entry.planId!) ?? [])
+          }
           onChange={(row) => {
             if (row?.id === selectedId) return
             if (application && !chosenApplication) setApplication(application)
@@ -83,6 +105,7 @@ export function ManagerCatalogPicker({
           }}
         />
       </div>
+      {department.isError && <ManagerQueryState query={department} />}
       {application && (
         <ManagerQueryState query={applicationQuery} empty={!details} emptyTitle={translate('catalog.noDetails')} />
       )}

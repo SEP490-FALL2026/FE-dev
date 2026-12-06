@@ -1,4 +1,24 @@
 export const notificationMessagesW3 = {
+  BUDGET_VERSION_ISSUED: {
+    title: 'Department budget issued',
+    body: 'The department budget for {{year}} has been issued and is now effective.'
+  },
+  BUDGET_QUARTER_REVIEW_HEAD: {
+    title: 'Quarterly budget review',
+    body: 'Review the department budget and any explanation requested by Finance.'
+  },
+  BUDGET_ADJUSTMENT_TRANSFERRED: {
+    title: 'Budget transfer completed',
+    body: 'Finance has executed a transfer involving your department. Review the effective budget.'
+  },
+  BUDGET_ADJUSTMENT_REQUEST_ANSWERED: {
+    title: 'Budget request answered',
+    body: 'Finance has answered your budget transfer request. Open the request list to review the outcome.'
+  },
+  PLAN_SWITCH_OLD_PLAN_REVOKING: {
+    title: 'Old plan being revoked',
+    body: 'Your new plan has been granted. IT will revoke the old plan within 2 working days.'
+  },
   SUBSCRIPTION_SEATS_BOUGHT: {
     title: 'Additional seats purchased',
     body: 'A purchase of {{quantity}} additional seats was recorded for the subscription.'

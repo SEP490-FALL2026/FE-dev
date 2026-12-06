@@ -1,15 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import { useBudgetMineVersionList } from '~/shared/api/generated/operations/budgets/budget-mine-version-list'
 import type { MineVersionPageResponseDtoDataItemsItem } from '~/shared/api/generated/model/budgets/mineVersionPageResponseDtoDataItemsItem'
+import { ManagerBudgetVersionStatus } from './manager-budget-version-status'
+import { VERSION_STATE } from '../enums/version-state'
 import { useDashboardFormat } from '../../../dashboard-ui'
 import { useManagerPage } from '../../shared/hooks/use-manager-page'
 import { ManagerDataTable } from '../../shared/components/manager-data-table'
-import {
-  ManagerPagination,
-  ManagerQueryState,
-  ManagerSection,
-  ManagerStatus
-} from '../../shared/components/manager-api-ui'
+import { ManagerPagination, ManagerQueryState, ManagerSection } from '../../shared/components/manager-api-ui'
 
 interface Props {
   year: number
@@ -32,6 +29,9 @@ export function ManagerBudgetVersions({ year, costCenterId, onOpenVersion }: Pro
 
   return (
     <ManagerSection title={translate('versions')}>
+      {items.some((item) => item.state === VERSION_STATE.APPROVED_AWAITING_ISSUE) && (
+        <p className='text-sm text-warning-ink'>{translate('budgetReviewV2.awaitingIssueHint')}</p>
+      )}
       <ManagerQueryState
         query={query}
         empty={!items.length}
@@ -59,7 +59,9 @@ export function ManagerBudgetVersions({ year, costCenterId, onOpenVersion }: Pro
             {
               key: 'status',
               label: translate('status'),
-              render: (version: MineVersionPageResponseDtoDataItemsItem) => <ManagerStatus value={version.state} />
+              render: (version: MineVersionPageResponseDtoDataItemsItem) => (
+                <ManagerBudgetVersionStatus state={version.state} />
+              )
             },
             {
               key: 'sentAt',

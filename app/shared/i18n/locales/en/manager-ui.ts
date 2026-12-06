@@ -12,10 +12,12 @@ export const managerUi = {
   placeholders: {
     application: 'Choose software from the catalog (type a name or vendor to search)',
     kind: 'Filter by software type (type to search)',
-    plan: 'Choose a plan of the selected software (type a plan name to search)',
+    plan: 'Choose a plan for the selected software (type a plan name to search)',
     planFirst: 'Choose the software first, then a plan',
     people: 'Add people from your department (type a name or email, up to {{count}} people)',
     peopleFull: '{{count}} beneficiaries selected, the limit is reached',
+    peopleFull_one: '{{count}} beneficiary selected, the limit is reached',
+    peopleFull_other: '{{count}} beneficiaries selected, the limit is reached',
     requestType: 'Choose a request type (type to search)',
     noticeEmployee: 'Choose an employee of your department (type a name or employee code)',
     noticeKind: 'Choose the type of change (type to search)',

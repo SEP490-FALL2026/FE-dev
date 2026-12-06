@@ -32,6 +32,7 @@ import { ManagerCurrentBudget } from '../components/manager-current-budget'
 import { ManagerBudgetFiles } from '../components/manager-budget-files'
 import { ManagerBudgetVersions } from '../components/manager-budget-versions'
 import { ManagerVersionFiles } from '../components/manager-version-files'
+import { ManagerBudgetVersionStatus } from '../components/manager-budget-version-status'
 import { PROPOSAL_STATE } from '../enums/budget-status'
 import { ManagerBudgetNavigation } from '../components/manager-budget-navigation'
 import { budgetView } from '../budget-navigation'
@@ -299,7 +300,7 @@ function VersionDetail({ id, year, costCenterId }: { id: string; year: number; c
                 {formatDateTime(version.sentAt)}
               </p>
             </div>
-            <ManagerStatus value={version.state} />
+            <ManagerBudgetVersionStatus state={version.state} />
           </div>
         )}
         {version && <ManagerVersionFiles versionId={id} />}

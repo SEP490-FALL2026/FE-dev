@@ -1,5 +1,4 @@
 import { ACCESS_REQUEST_STATE } from '~/entities/request/enums/access-request-state'
-import { useState } from 'react'
 import {
   ArrowLeft,
   Boxes,
@@ -14,33 +13,25 @@ import {
 } from 'lucide-react'
 import { EmployeePageHeader } from '../../shared/components/employee-page-header'
 import { useTranslation } from 'react-i18next'
-import {
-  useAccessRequestGet,
-  getAccessRequestGetQueryKey
-} from '~/shared/api/generated/operations/access-requests/access-request-get'
-import { useAccessRequestWithdraw } from '~/shared/api/generated/operations/access-requests/access-request-withdraw'
-import { getAccessRequestTimingsGetQueryKey } from '~/shared/api/generated/operations/access-requests/access-request-timings-get'
-import { getAccessRequestLineListQueryKey } from '~/shared/api/generated/operations/group-requests/access-request-line-list'
-import { getMeAccessRequestListQueryKey } from '~/shared/api/generated/operations/me/me-access-request-list'
-import { Dialog, useDashboardFormat } from '../../../dashboard-ui'
+import { useAccessRequestGet } from '~/shared/api/generated/operations/access-requests/access-request-get'
+import { useDashboardFormat } from '../../../dashboard-ui'
 import {
   EmployeeButton,
-  EmployeeField,
-  EmployeeInput,
   EmployeeQueryState,
   EmployeeSection,
   EmployeeStatus
 } from '../../shared/components/employee-api-ui'
-import { useEmployeeFeedback } from '../../shared/hooks/use-employee-feedback'
+import { EmployeeRequestWithdrawal } from '../components/employee-request-withdrawal'
 import { canOfferWithdrawal, REQUEST_TYPE } from '../enums/request-actions'
 import { LiveRequestLines } from '../components/live-request-lines'
 import { LiveRequestTimings } from '../components/live-request-timings'
 import { EmployeeMoney } from '../../shared/components/employee-money'
 import { LiveRequestAssessment } from '../components/live-request-assessment'
-import { RequestFlowSummary } from '~/entities/request/components/request-flow-summary'
+import { EmployeeRequestSpend } from '../components/employee-request-spend'
 import { RequestHistoryDisclosure } from '~/entities/request/components/request-history-disclosure'
 import { requestTermLabel } from '~/entities/request/term-months'
 import { RequestRevision } from '~/entities/request/components/request-revision'
+import { RequestPlanSwitch } from '~/entities/request/components/request-plan-switch'
 import { RequestReply } from '~/entities/request/tickets/request-reply'
 import { EmployeeTicketRequestDetail } from '../components/employee-ticket-request-detail'
 
@@ -87,24 +78,6 @@ function EmployeeSingleRequestDetail({
   const result = !query.isError ? query.data?.data : undefined
   const request = result && 'request' in result ? result.request : undefined
   const draft = result && 'draft' in result ? result.draft : undefined
-  const [confirming, setConfirming] = useState(false)
-  const [reason, setReason] = useState('')
-  const feedback = useEmployeeFeedback([
-    getAccessRequestGetQueryKey(id),
-    getAccessRequestTimingsGetQueryKey(id),
-    getAccessRequestLineListQueryKey(id),
-    getMeAccessRequestListQueryKey()
-  ])
-  const mutation = useAccessRequestWithdraw({
-    mutation: {
-      ...feedback,
-      retry: false,
-      onSuccess: async (response) => {
-        await feedback.onSuccess(response)
-        setConfirming(false)
-      }
-    }
-  })
 
   const softwareTitle =
     request?.plan?.applicationName ?? request?.proposal?.softwareName ?? translate('redesign.requestSummary')
@@ -120,6 +93,7 @@ function EmployeeSingleRequestDetail({
       <div className='space-y-3 border-t border-border/60 pt-4'>
         {canRevise && (
           <RequestRevision
+            planSwitchRecovery
             request={request}
             departmentId={request.department.id}
             id={id}
@@ -129,47 +103,8 @@ function EmployeeSingleRequestDetail({
         )}
         {canWithdraw && (
           <div className='flex justify-end'>
-            <EmployeeButton disabled={feedback.blocked} onClick={() => setConfirming(true)}>
-              {translate('withdraw')}
-            </EmployeeButton>
+            <EmployeeRequestWithdrawal id={id} />
           </div>
-        )}
-        {confirming && (
-          <Dialog
-            presentation='sheet'
-            title={translate('withdrawConfirm')}
-            hint={translate('withdrawHint')}
-            onClose={() => {
-              if (!mutation.isPending) setConfirming(false)
-            }}
-          >
-            <form
-              onSubmit={(event) => {
-                event.preventDefault()
-                if (!mutation.isPending && !feedback.blocked)
-                  mutation.mutate({ id, data: reason.trim() ? { reason: reason.trim() } : {} })
-              }}
-            >
-              <EmployeeField label={translate('reason')}>
-                <EmployeeInput
-                  value={reason}
-                  onChange={(event) => setReason(event.target.value)}
-                  maxLength={1000}
-                  disabled={mutation.isPending}
-                />
-              </EmployeeField>
-              <div className='mt-5 flex justify-end gap-3'>
-                <EmployeeButton type='button' disabled={mutation.isPending} onClick={() => setConfirming(false)}>
-                  {translate('cancel')}
-                </EmployeeButton>
-                <EmployeeButton primary type='submit' busy={mutation.isPending} disabled={feedback.blocked}>
-                  {feedback.retrySeconds
-                    ? translate('retryAfter', { seconds: feedback.retrySeconds })
-                    : translate('withdraw')}
-                </EmployeeButton>
-              </div>
-            </form>
-          </Dialog>
         )}
       </div>
     )
@@ -273,6 +208,7 @@ function EmployeeSingleRequestDetail({
                     </div>
 
                     {/* Personnel & Placement Details */}
+                    <RequestPlanSwitch value={request.planSwitch} />
                     <dl className='grid gap-4 rounded-xl border border-border/60 bg-surface p-4 text-sm sm:grid-cols-2'>
                       <div className='border-b border-border/40 pb-3'>
                         <dt className='flex items-center gap-1.5 text-xs text-muted-foreground'>
@@ -364,11 +300,12 @@ function EmployeeSingleRequestDetail({
                 )}
 
                 {!embedded && <RequestHistoryDisclosure key={id} id={id} />}
-                <RequestFlowSummary request={request} />
+                <EmployeeRequestSpend request={request} />
                 {canRequest &&
                   request.state === ACCESS_REQUEST_STATE.AWAITING_REQUESTER_REVISION &&
                   request.requester.employeeId === employeeId && (
                     <RequestRevision
+                      planSwitchRecovery
                       request={request}
                       departmentId={request.department.id}
                       id={id}
@@ -382,9 +319,7 @@ function EmployeeSingleRequestDetail({
 
                 {request.requester.employeeId === employeeId && canOfferWithdrawal(request.state) && (
                   <div className='flex justify-end border-t border-border/60 pt-4'>
-                    <EmployeeButton disabled={feedback.blocked} onClick={() => setConfirming(true)}>
-                      {translate('withdraw')}
-                    </EmployeeButton>
+                    <EmployeeRequestWithdrawal id={id} />
                   </div>
                 )}
               </div>
@@ -393,44 +328,6 @@ function EmployeeSingleRequestDetail({
           {request?.proposal && <LiveRequestAssessment id={id} />}
         </div>
       </div>
-
-      {confirming && (
-        <Dialog
-          presentation='sheet'
-          title={translate('withdrawConfirm')}
-          hint={translate('withdrawHint')}
-          onClose={() => {
-            if (!mutation.isPending) setConfirming(false)
-          }}
-        >
-          <form
-            onSubmit={(event) => {
-              event.preventDefault()
-              if (!mutation.isPending && !feedback.blocked)
-                mutation.mutate({ id, data: reason.trim() ? { reason: reason.trim() } : {} })
-            }}
-          >
-            <EmployeeField label={translate('reason')}>
-              <EmployeeInput
-                value={reason}
-                onChange={(event) => setReason(event.target.value)}
-                maxLength={1000}
-                disabled={mutation.isPending}
-              />
-            </EmployeeField>
-            <div className='mt-5 flex justify-end gap-3'>
-              <EmployeeButton type='button' disabled={mutation.isPending} onClick={() => setConfirming(false)}>
-                {translate('cancel')}
-              </EmployeeButton>
-              <EmployeeButton primary type='submit' busy={mutation.isPending} disabled={feedback.blocked}>
-                {feedback.retrySeconds
-                  ? translate('retryAfter', { seconds: feedback.retrySeconds })
-                  : translate('withdraw')}
-              </EmployeeButton>
-            </div>
-          </form>
-        </Dialog>
-      )}
     </div>
   )
 }

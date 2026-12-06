@@ -2,21 +2,40 @@ import { useTranslation } from 'react-i18next'
 import type { AccessRequestResponseDtoDataRequestPlanSwitch } from '~/shared/api/generated/model/access-requests'
 import { formatDecimalMoney } from '~/shared/lib/format-decimal-money'
 
-export function RequestPlanSwitch({
-  request
-}: {
-  request: { plan: { planName: string } | null; planSwitch?: AccessRequestResponseDtoDataRequestPlanSwitch }
-}) {
+type Props =
+  | {
+      request: { plan: { planName: string } | null; planSwitch?: AccessRequestResponseDtoDataRequestPlanSwitch }
+      value?: never
+    }
+  | { request?: never; value: AccessRequestResponseDtoDataRequestPlanSwitch }
+
+export function RequestPlanSwitch({ request, value }: Props) {
   const { t, i18n } = useTranslation('requestFlow')
-  const change = request.planSwitch
+  const change = request?.planSwitch ?? value
   if (!change) return null
-  const targetPlan = request.plan?.planName
+  const targetPlan = request?.plan?.planName
 
   const price = change.fromMonthlyPrice && formatDecimalMoney(change.fromMonthlyPrice, i18n.language)
   const paidThrough =
     change.fromPaidThroughOn &&
     new Intl.DateTimeFormat(i18n.language, { dateStyle: 'short', timeZone: 'UTC' }).format(
       new Date(change.fromPaidThroughOn)
+    )
+
+  if (!request)
+    return (
+      <section className='min-w-0 space-y-2 border-t border-border/60 pt-4' aria-label={t('planSwitch.title')}>
+        <h3 className='font-semibold [overflow-wrap:anywhere]'>
+          {t('planSwitch.replaces', { name: change.fromPlan.name })}
+        </h3>
+        {price && (
+          <p className='text-right font-mono text-sm tabular-nums'>{t('planSwitch.monthlyPrice', { amount: price })}</p>
+        )}
+        {paidThrough && (
+          <p className='text-sm text-muted-foreground'>{t('planSwitch.paidThrough', { date: paidThrough })}</p>
+        )}
+        {change.outcome && <p className='text-sm'>{t(`planSwitch.detailOutcomes.${change.outcome}`)}</p>}
+      </section>
     )
 
   return (

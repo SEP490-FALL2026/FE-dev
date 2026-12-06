@@ -1,6 +1,13 @@
 import axios from 'axios'
 
 const errorKeys = {
+  'BUDGET_ADJUSTMENT_REQUEST.OPEN_EXISTS': 'budgetRequestOpenExists',
+  'BUDGET_ADJUSTMENT_REQUEST.NOT_HEAD': 'budgetRequestNotHead',
+  'BUDGET_ADJUSTMENT.VERSION_IN_FLIGHT': 'budgetVersionInFlight',
+  'BUDGET_ADJUSTMENT.BUDGET_IN_PREPARATION': 'budgetInPreparation',
+  'BUDGET_ADJUSTMENT.CYCLE_NOT_LOCKED': 'budgetCycleNotLocked',
+  'BUDGET.YEAR_ENDED': 'budgetYearEnded',
+  'BUDGET_ADJUSTMENT.NO_BUDGET': 'budgetNoBudget',
   'GHOST_SEAT.NOT_DECIDER': 'forbidden',
   'GHOST_SEAT.PAUSED': 'ghostChanged',
   'GHOST_SEAT.NOT_DECIDABLE': 'ghostChanged',
@@ -68,6 +75,7 @@ export function getManagerError(error: unknown, writing = false) {
   const seconds = Number(response?.headers['retry-after'] ?? response?.data?.error?.details?.retryAfterSeconds ?? 60)
   return {
     key,
+    status,
     requestId: response?.data?.error?.requestId,
     retrySeconds: Number.isFinite(seconds) ? Math.max(1, Math.ceil(seconds)) : 60,
     fields: [

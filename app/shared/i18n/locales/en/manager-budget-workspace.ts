@@ -3,6 +3,7 @@ export const managerBudgetWorkspace = {
   views: {
     annual: 'Annual budget',
     reviews: 'Budget reviews',
+    requests: 'Budget transfer requests',
     charges: 'Seat-month costs',
     adjustments: 'Adjustments',
     commitments: 'Long-term commitments'
@@ -14,7 +15,8 @@ export const managerBudgetWorkspace = {
   currentOnly:
     'In-year figures are available for the department you currently manage. Select that department to continue.',
   unavailable: 'No budget data matches the selected department and year.',
-  reviewHint: 'Review the snapshots and explain the lines requested by Finance.',
+  reviewHint:
+    'Review the March, June and September snapshots and explain the lines requested by Finance. Monthly snapshots are historical data.',
   month: 'Month',
   monthYear: '{{month}}/{{year}}',
   kind: 'Type',
@@ -70,7 +72,7 @@ export const managerBudgetWorkspace = {
   subscriptionId: 'Subscription ID',
   appliedToCommitment: 'Applied to commitment',
   adjustmentHint:
-    'Read adjustments involving your department. Finance proposes them and the spending approver decides. Only approved adjustments change the effective budget.',
+    'Read transfers involving your department. Finance executes transfers with email confirmation; there is no further spending-approver decision. Other adjustment types are historical data.',
   allStates: 'All statuses',
   from: 'Source cost center',
   to: 'Destination cost center',

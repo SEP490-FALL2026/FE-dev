@@ -1,4 +1,18 @@
 export const managerIntegration = {
+  personalSoftware: 'My software',
+  personalSoftwareViews: { current: 'Current rights', ended: 'Ended rights' },
+  personalSoftwareStates: {
+    UPCOMING: 'Upcoming',
+    PROVISIONING: 'Being provisioned',
+    ACTIVE: 'Active',
+    EXPIRED: 'Expired',
+    REVOKING: 'Being revoked',
+    ENDING: 'Ending',
+    ENDED: 'Ended'
+  },
+  switchRelatedPlan: 'Plan referenced by the notification',
+  validUntil: 'Valid until',
+  noEndDate: 'No end date',
   overview: 'Department overview',
   asOf: 'As of {{date}}',
   seeList: 'See the list',
@@ -19,6 +33,8 @@ export const managerIntegration = {
   noNeed: 'No requests awaiting your decision',
   requester: 'Requester',
   people: '{{number}} people',
+  people_one: '{{number}} person',
+  people_other: '{{number}} people',
   dueOn: 'Due date',
   sharing: 'Account sharing policy',
   sharingValues: { ALLOWED: 'Sharing allowed', NOT_ALLOWED: 'Sharing not allowed' },

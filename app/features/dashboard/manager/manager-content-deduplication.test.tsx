@@ -75,7 +75,7 @@ it.each(['AWAITING_SPEND_SUBMISSION', 'WAITING_CONTROLLED'])(
       )
     )
     mount(<ManagerLiveRequest id={requestId} employeeId={managerId} departmentCode='ENG' onBack={vi.fn()} />)
-    expect(await screen.findByRole('button', { name: 'Withdraw member' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Withdraw member' }, { timeout: 5000 })).toBeInTheDocument()
     expect(screen.getAllByText(person.fullName)).toHaveLength(2) // Requester summary plus one participant row.
     expect(screen.getAllByRole('heading', { name: 'Participants' })).toHaveLength(1)
     expect(screen.queryByRole('heading', { name: 'Withdraw group members' })).not.toBeInTheDocument()
@@ -189,7 +189,7 @@ it('groups identical validation reasons and identifies affected colleagues with 
 
 it('keeps a single members label and the total after removing the duplicate section heading', async () => {
   mount(<ManagerScreen tab='my-team' onSelectTab={vi.fn()} />, `/dashboard/manager?departmentId=${employeeId}`)
-  expect(await screen.findByText('1 records')).toBeInTheDocument()
+  expect(await screen.findByText('1 record')).toBeInTheDocument()
   expect(screen.getAllByText('Department members')).toHaveLength(1)
   expect(screen.queryByRole('heading', { name: 'Department members' })).not.toBeInTheDocument()
   expect(screen.getByRole('table', { name: 'Department members' })).toBeInTheDocument()

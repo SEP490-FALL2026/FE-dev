@@ -1,7 +1,6 @@
 import type { AssessmentResponseDtoDataAssessment } from '~/shared/api/generated/model/access-requests/assessmentResponseDtoDataAssessment'
 import type { EmployeeDashboardResponseDtoData } from '~/shared/api/generated/model/dashboards/employeeDashboardResponseDtoData'
-import { person, pricing, requestId } from './employee-api'
-import { costEstimateWithoutTaxProfile } from './cost-estimate'
+import { costEstimate, person, pricing, requestId } from './employee-api'
 
 export const employeeDashboard: NonNullable<EmployeeDashboardResponseDtoData> = {
   asOf: '2026-11-01',
@@ -58,7 +57,7 @@ export const requestAssessment: AssessmentResponseDtoDataAssessment = {
   },
   complete: true,
   pricing,
-  costEstimate: costEstimateWithoutTaxProfile(pricing.amount),
+  costEstimate,
   completedBy: person,
   completedAt: '2026-11-01T03:00:00Z',
   rejection: null

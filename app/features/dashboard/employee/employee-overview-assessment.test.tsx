@@ -5,7 +5,13 @@ import { setupServer } from 'msw/node'
 import { MemoryRouter } from 'react-router'
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import { setAppLanguage } from '~/shared/i18n/i18n'
-import { accessRequest, pageResponse, person, requestId } from '../../../../test/fixtures/employee-api'
+import {
+  accessRequest,
+  pageResponse,
+  person,
+  requestId,
+  unpricedCostEstimate
+} from '../../../../test/fixtures/employee-api'
 import { employeeDashboard, requestAssessment } from '../../../../test/fixtures/employee-overview-assessment'
 import { EmployeeDashboardSummary } from './overview/components/employee-dashboard-summary'
 import { LiveRequestAssessment } from './my-requests/components/live-request-assessment'
@@ -88,6 +94,7 @@ it('shows draft assessment fields as unrecorded and preserves the missing pricin
             memberExport: null,
             sso: null,
             quote: null,
+            costEstimate: unpricedCostEstimate,
             pricing: {
               ...requestAssessment.pricing,
               status: 'MISSING',
@@ -131,7 +138,7 @@ it('keeps restricted self-service overview from requesting Employee business met
 it('renders the IT assessment read-only and preserves large decimal quote precision', async () => {
   mount(<LiveRequestAssessment id={requestId} />)
   expect(await screen.findByText('Test vendor')).toBeInTheDocument()
-  expect(screen.getByText(/9,007,199,254,740,993\.25/)).toBeInTheDocument()
+  for (const amount of screen.getAllByText(/9,007,199,254,740,993\.25/)) expect(amount).toBeVisible()
   expect(screen.getByText('Annual commitment')).toBeInTheDocument()
   expect(screen.getAllByText('Not recorded yet').length).toBeGreaterThan(0)
   expect(screen.queryByRole('button')).not.toBeInTheDocument()

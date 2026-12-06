@@ -11,6 +11,13 @@ export function notificationTarget(
   notification: NotificationListResponseDtoDataItemsItem,
   role: UserRole
 ): NotificationTarget | undefined {
+  // This notification deliberately has no request target; the holder inspects their rights.
+  if ((role === 'employee' || role === 'manager') && notification.code === 'PLAN_SWITCH_OLD_PLAN_REVOKING') {
+    const planId = uuid(notification.params.planId) ? notification.params.planId : notification.params.newPlanId
+    if (role === 'manager')
+      return { tab: 'team-software', params: { toolsView: 'mine', ...(uuid(planId) ? { planId } : {}) } }
+    return { tab: 'my-software', params: { accessList: 'software', ...(uuid(planId) ? { planId } : {}) } }
+  }
   // Newer contracts provide an authorization-aware target. Explicit null means no destination.
   if (Object.hasOwn(notification, 'target')) {
     const target = (notification as typeof notification & { target?: unknown }).target
@@ -72,6 +79,8 @@ export function notificationTarget(
   const id = uuid(subject?.id) ? subject.id : undefined
   const manager = role === 'manager'
   if (
+    role !== 'employee' &&
+    role !== 'manager' &&
     subject?.type === SUBJECT.POLICY_VERSION &&
     typeof params.policyCode === 'string' &&
     /^POL-[A-Z0-9]+$/.test(params.policyCode)

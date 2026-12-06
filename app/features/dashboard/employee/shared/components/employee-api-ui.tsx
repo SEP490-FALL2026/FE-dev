@@ -1,10 +1,8 @@
 import { LoaderCircle } from 'lucide-react'
 import {
-  cloneElement,
   createContext,
   isValidElement,
   useContext,
-  useId,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
   type ReactNode
@@ -13,13 +11,27 @@ import { useTranslation } from 'react-i18next'
 import { getEmployeeError } from '../hooks/employee-errors'
 import { localizedErrorMessage } from '~/shared/api/localized-messages'
 import { WorkspaceEmptyState } from '~/shared/ui/workspace-empty-state'
+import { FormValidationProvider, ValidationField } from '~/shared/ui/form-validation'
+import type { useFormValidation } from '~/shared/hooks/use-form-validation'
 
 export const employeeInputClass =
   'min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-primary md:min-h-10 md:text-sm'
 
 const InvalidFieldsContext = createContext<readonly string[]>([])
-export function EmployeeFormErrors({ fields, children }: { fields: readonly string[]; children: ReactNode }) {
-  return <InvalidFieldsContext value={fields}>{children}</InvalidFieldsContext>
+export function EmployeeFormErrors({
+  fields,
+  validation,
+  children
+}: {
+  fields: readonly string[]
+  validation?: ReturnType<typeof useFormValidation>
+  children: ReactNode
+}) {
+  return (
+    <InvalidFieldsContext value={validation ? [] : fields}>
+      {validation ? <FormValidationProvider value={validation}>{children}</FormValidationProvider> : children}
+    </InvalidFieldsContext>
+  )
 }
 
 export function EmployeeButton({
@@ -44,20 +56,13 @@ export function EmployeeButton({
 
 export function EmployeeField({ label, children }: { label: string; children: ReactNode }) {
   const fields = useContext(InvalidFieldsContext)
-  const id = useId()
   const { t: translate } = useTranslation('employee')
   const input = isValidElement<InputHTMLAttributes<HTMLInputElement>>(children) ? children : null
   const invalid = !!input?.props.name && fields.includes(input.props.name)
   return (
-    <label className='grid min-w-0 content-start self-start gap-2 text-sm font-medium'>
-      {label}
-      {input
-        ? cloneElement(input, { 'aria-invalid': invalid || undefined, 'aria-describedby': invalid ? id : undefined })
-        : children}
-      <span id={id} className='min-h-5 text-xs text-danger'>
-        {invalid ? translate('errors.validation') : null}
-      </span>
-    </label>
+    <ValidationField label={label} fallbackMessage={invalid ? translate('errors.validation') : undefined}>
+      {children}
+    </ValidationField>
   )
 }
 

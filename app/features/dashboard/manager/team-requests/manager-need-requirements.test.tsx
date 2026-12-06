@@ -52,6 +52,7 @@ it('resolves direct links without removed requirement controls', async () => {
   server.use(http.get('*/api/v1/need-decisions', () => HttpResponse.json(pageResponse([matching]))))
   mount(client)
   await screen.findByRole('radio', { name: 'Approve need' })
+  expect(screen.queryByRole('button', { name: 'View decision assessment' })).not.toBeInTheDocument()
   expect(screen.queryByLabelText(/Reason for confirming a term/)).not.toBeInTheDocument()
   expect(screen.queryByRole('combobox', { name: 'Budget plan line' })).not.toBeInTheDocument()
 })

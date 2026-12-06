@@ -5,6 +5,7 @@ import { ManagerPageHeader } from '../../shared/components/manager-page-header'
 import { ManagerButton, ManagerField, managerInputClass } from '../../shared/components/manager-api-ui'
 import { budgetViews, resetBudgetDetails, type BudgetView } from '../budget-navigation'
 import { ManagerBudgetScope } from './manager-budget-scope'
+import { useSelectedItemVisibility } from '~/shared/hooks/use-selected-item-visibility'
 
 export function ManagerBudgetNavigation({
   year,
@@ -18,6 +19,7 @@ export function ManagerBudgetNavigation({
   const { t } = useTranslation('manager')
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
+  const tabsRef = useSelectedItemVisibility<HTMLElement>()
   const changeYear = (value: number) => {
     if (!Number.isInteger(value) || value < 2000 || value > 2200) return
     setParams((previous) => {
@@ -71,6 +73,7 @@ export function ManagerBudgetNavigation({
         </ManagerField>
       </div>
       <nav
+        ref={tabsRef}
         aria-label={t('budgetWorkspace.navigation')}
         className='flex gap-1 overflow-x-auto border-b border-border/60 pb-3'
       >

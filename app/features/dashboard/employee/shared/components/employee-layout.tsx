@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useSelectedItemVisibility } from '~/shared/hooks/use-selected-item-visibility'
 
 /** White rounded panel with an accented title; the Employee counterpart of WorkspaceSection. */
 export function EmployeeSection({
@@ -72,8 +73,10 @@ export function EmployeeSegmented<T extends string>({
   onChange: (value: T) => void
   disabled?: boolean
 }) {
+  const stripRef = useSelectedItemVisibility<HTMLDivElement>()
   return (
     <div
+      ref={stripRef}
       role='group'
       aria-label={label}
       className='flex max-w-full gap-1 overflow-x-auto rounded-xl border border-border/60 bg-surface p-1 shadow-sm sm:inline-flex'
@@ -88,7 +91,7 @@ export function EmployeeSegmented<T extends string>({
             aria-pressed={active}
             disabled={disabled}
             onClick={() => onChange(option.value)}
-            className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg px-3.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50 ${active ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:bg-primary-soft hover:text-primary-ink'}`}
+            className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-3.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50 md:min-h-10 ${active ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:bg-primary-soft hover:text-primary-ink'}`}
           >
             {Icon && <Icon aria-hidden strokeWidth={1.5} className='size-4' />}
             {option.label}

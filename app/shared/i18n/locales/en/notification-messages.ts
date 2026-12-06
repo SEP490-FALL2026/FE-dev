@@ -349,7 +349,7 @@ export const notificationMessages = {
   },
   USAGE_TRACKING_NOTICE: {
     title: 'Your use of {{applicationId}} will be tracked',
-    body: 'What counts as activity: {{activityDefinition}}. Data recorded: days with activity per application account; no volume, content or location. Purpose: to compare the access you hold with actual use in order to optimise software costs; it is not used to score individuals. Data is kept for {{retentionMonths}} months.'
+    body: 'What counts as activity: {{activityDefinition}}. Data recorded: {{dataKinds}} Purpose: {{purpose}} Data is kept for {{retentionMonths}} months.'
   },
   USAGE_SOURCE_STALE: {
     title: 'Usage report is out of date',
