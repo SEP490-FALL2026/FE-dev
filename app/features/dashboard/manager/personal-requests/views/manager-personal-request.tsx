@@ -155,6 +155,7 @@ export function ManagerPersonalRequest({ onOpen }: { onOpen: (id: string) => voi
       <div className='space-y-4'>
         <ManagerButton onClick={() => setProposalMode(false)}>{translate('proposalForm.back')}</ManagerButton>
         <SoftwareProposalForm
+          maxExpectedUsers={50}
           onCreated={onOpen}
           onUsePlan={(planId) => {
             setParams((previous) => {

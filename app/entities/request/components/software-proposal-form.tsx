@@ -17,11 +17,13 @@ const input = 'min-h-11 w-full rounded-md border border-border bg-background px-
 export function SoftwareProposalForm({
   onCreated,
   onUsePlan,
-  onBusyChange
+  onBusyChange,
+  maxExpectedUsers = 1000000
 }: {
   onCreated: (id: string) => void
   onUsePlan: (planId: string) => void
   onBusyChange?: (busy: boolean) => void
+  maxExpectedUsers?: number
 }) {
   const { t } = useTranslation('requestFlow')
   const { t: employee } = useTranslation('employee')
@@ -59,7 +61,7 @@ export function SoftwareProposalForm({
         required
         maxLength={type === 'number' ? undefined : maxLength}
         min={type === 'number' ? 1 : undefined}
-        max={type === 'number' ? 1000000 : undefined}
+        max={type === 'number' ? maxExpectedUsers : undefined}
         step={type === 'number' ? 1 : undefined}
         defaultValue={type === 'number' ? 1 : undefined}
         placeholder={placeholder}
