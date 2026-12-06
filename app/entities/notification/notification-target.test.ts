@@ -118,6 +118,22 @@ describe('notification target', () => {
       notificationTarget(notification({ operationId: 'purchaseInvoiceGet', pathParams: { id } }), 'finance')
     ).toEqual({ tab: 'purchase-invoices', params: { id } })
   })
+  it.each(['BUDGET_ADJUSTMENT_TO_POOL', 'BUDGET_ADJUSTMENT_FROM_POOL'])(
+    'opens the Spending adjustment list for %s',
+    (code) => {
+      const item = {
+        ...notification({ operationId: 'budgetAdjustmentList', pathParams: {} }),
+        code,
+        subject: { type: 'BUDGET_ADJUSTMENT', id },
+        params: { adjustmentId: id, year: 2026, costCenterId: id }
+      } as NotificationListResponseDtoDataItemsItem
+      expect(notificationTarget(item, 'spending-approver')).toEqual({
+        tab: 'in-year',
+        params: { id: 'section:adjustments' }
+      })
+    }
+  )
+
   it('opens Manager review details with notification year and department context', () => {
     const item = {
       ...notification({ operationId: 'budgetReviewPeriodGet', pathParams: { id } }),

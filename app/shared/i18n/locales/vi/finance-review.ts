@@ -235,7 +235,7 @@ export const financeReview: Shape<typeof en> = {
     uncertainHint: 'Chưa xác định được kết quả. Hãy kiểm tra lịch sử chuyển trước khi thử lại.',
     title: 'Chuyển ngân sách',
     detailTitle: 'Chi tiết điều chỉnh ngân sách',
-    description: 'Chuyển ngân sách giữa các trung tâm chi phí khi kỳ lập ngân sách đã khóa.',
+    description: 'Chuyển ngân sách khi kỳ lập ngân sách đã khóa.',
     create: 'Chuyển ngân sách',
     createTitle: 'Lập giao dịch chuyển ngân sách',
     createSubmit: 'Xác nhận chuyển',
@@ -259,8 +259,17 @@ export const financeReview: Shape<typeof en> = {
     kinds: {
       SUPPLEMENT: 'Bổ sung',
       TRANSFER: 'Chuyển',
+      TO_SHARED_POOL: 'Chuyển vào kho',
+      FROM_SHARED_POOL: 'Chuyển từ kho',
       RETURN: 'Hoàn lại ngân sách',
       CEILING_REDUCTION: 'Giảm trần năm'
+    },
+    sharedPool: 'Kho dùng chung',
+    direction: 'Hướng chuyển',
+    directions: {
+      TRANSFER: 'Giữa hai trung tâm chi phí',
+      TO_SHARED_POOL: 'Từ trung tâm chi phí vào kho',
+      FROM_SHARED_POOL: 'Từ kho đến trung tâm chi phí'
     },
     kindHints: {
       SUPPLEMENT: 'Bổ sung cho một trung tâm chi phí từ phần ngân sách chưa phân bổ.',
@@ -341,7 +350,7 @@ export const financeReview: Shape<typeof en> = {
     unknownSubscription: 'Thuê bao không có trong danh mục',
     filters: 'Bộ lọc',
     periodList: 'Các kỳ đã chốt',
-    adjustmentList: 'Lịch sử điều chỉnh',
+    adjustmentList: 'Lịch sử chuyển ngân sách',
     seatLines: 'Suất-tháng theo người giữ',
     companyFigures: 'Số liệu công ty lúc chốt',
     periodFacts: 'Thông tin kỳ',

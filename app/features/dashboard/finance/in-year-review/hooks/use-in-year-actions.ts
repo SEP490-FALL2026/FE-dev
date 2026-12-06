@@ -9,6 +9,7 @@ import { getBudgetAdjustmentRequestListQueryKey } from '~/shared/api/generated/o
 import { getBudgetSummaryQueryKey, getBudgetTableQueryKey } from '~/shared/api/generated/operations/budgets'
 import {
   getBudgetCycleGetQueryKey,
+  getBudgetCycleListQueryKey,
   getBudgetCyclePackageQueryKey
 } from '~/shared/api/generated/operations/budget-cycles'
 
@@ -18,6 +19,7 @@ export function useTransferFeedback(year: number, onSuccess: () => void) {
       getBudgetAdjustmentListQueryKey(),
       getBudgetAdjustmentRequestListQueryKey(),
       getBudgetCycleGetQueryKey(year),
+      getBudgetCycleListQueryKey(),
       getBudgetCyclePackageQueryKey(year),
       getBudgetReviewFiguresGetQueryKey(),
       getBudgetTableQueryKey(),

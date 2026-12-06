@@ -7,7 +7,7 @@
  */
 
 /**
- * The annual ceiling less the shared-pool reserve: what the versions may add up to.
+ * The annual ceiling less the effective shared-pool reserve: what the versions may add up to.
  */
 export type PackageResponseDtoDataAvailable = {
   amount: string

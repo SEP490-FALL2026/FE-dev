@@ -21,15 +21,15 @@ export type AdjustmentListResponseDtoDataItemsItem = {
    * @maximum 9007199254740991
    */
   year: number
-  /** Only TRANSFER (money moves from one Cost Center to another) is made; the other values are kept to read adjustments made before (SUPPLEMENT: money given from what is not allocated; RETURN: money given back; CEILING_REDUCTION: the annual ceiling lowered). */
+  /** TRANSFER moves between departments, TO_SHARED_POOL gives from a department to the pool, FROM_SHARED_POOL gives from the pool to a department; only these are made; the other values are kept to read adjustments made before (SUPPLEMENT: money given from what is not allocated; RETURN: money given back; CEILING_REDUCTION: the annual ceiling lowered). */
   kind: AdjustmentListResponseDtoDataItemsItemKind
   /**
-   * The Cost Center that gives; null for a supplement and for a reduction of the ceiling.
+   * The Cost Center that gives; null when the shared pool gives (FROM_SHARED_POOL), or for a historical supplement or ceiling reduction.
    * @nullable
    */
   from: AdjustmentListResponseDtoDataItemsItemFrom
   /**
-   * The Cost Center that receives; null for a return and for a reduction of the ceiling.
+   * The Cost Center that receives; null when the shared pool receives (TO_SHARED_POOL), or for a historical return or ceiling reduction.
    * @nullable
    */
   to: AdjustmentListResponseDtoDataItemsItemTo

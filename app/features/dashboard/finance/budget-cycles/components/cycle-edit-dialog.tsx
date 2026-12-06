@@ -3,19 +3,17 @@ import { useTranslation } from 'react-i18next'
 import type { CycleResponseDtoData } from '~/shared/api/generated/model/budget-cycles'
 import { AdminFormDialog } from '~/shared/ui/form-dialog'
 import { MoneyInput } from '~/shared/ui/money-input'
-import { isOptionalMoneyAmount, isValidMoneyAmount } from '~/shared/lib/money'
+import { isValidMoneyAmount } from '~/shared/lib/money'
 import { FinanceField, financeInputClass } from '../../shared/components/finance-ui'
 import { CYCLE_STATUS } from '../enums/cycle-status'
 import { useBudgetCycleActions } from '../hooks/use-budget-cycle-actions'
-
-type Cycle = NonNullable<CycleResponseDtoData>
+import { cycleReserveIssue } from '../budget-cycle-reserve'
 
 /** 1000.50 and 1000.5 are the same amount; compare them without the zeros after the point. */
 const sameAmount = (left: string, right: string) =>
   left.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '') === right.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '')
 
-/** Edit of a cycle that is not locked: deadlines, priorities, ceiling and shared-pool reserve (an open cycle needs a reason to move the deadline or change an amount). */
-export function CycleEditDialog({ cycle, onClose }: { cycle: Cycle; onClose: () => void }) {
+export function CycleEditDialog({ cycle, onClose }: { cycle: NonNullable<CycleResponseDtoData>; onClose: () => void }) {
   const { t: translate } = useTranslation('financeBudget')
   const initialCeiling = cycle.annualCeiling.amount
   const initialReserve = cycle.sharedPoolReserve?.amount ?? ''
@@ -26,19 +24,20 @@ export function CycleEditDialog({ cycle, onClose }: { cycle: Cycle; onClose: () 
   const [priorities, setPriorities] = useState(cycle.priorities ?? '')
   const [reason, setReason] = useState('')
   const { update } = useBudgetCycleActions(cycle.year)
+  const reserveOnly = cycle.status === CYCLE_STATUS.LOCKED
 
   const ceilingValid = isValidMoneyAmount(ceiling)
   const ceilingChanged = ceilingValid && !sameAmount(ceiling, cycle.annualCeiling.amount)
-  const reserveValid = isOptionalMoneyAmount(reserve)
-  const reserveChanged = Boolean(reserve) && reserveValid && !sameAmount(reserve, cycle.sharedPoolReserve?.amount ?? '')
+  const reserveIssue = cycleReserveIssue(reserve, ceiling, cycle.reserveShareWarning === undefined)
+  const reserveError = reserveIssue ? translate(reserveIssue) : null
+  const reserveChanged = Boolean(reserve) && !reserveIssue && !sameAmount(reserve, initialReserve)
   const deadlinesOrdered = !submissionDeadline || !decisionDeadline || submissionDeadline <= decisionDeadline
   const isOpen = cycle.status === CYCLE_STATUS.OPEN
   const deadlineMoved = submissionDeadline !== cycle.submissionDeadline
   // A draft is edited freely; once the cycle is open, moving the deadline or changing either amount needs a reason.
-  const reasonNeeded = isOpen && (ceilingChanged || reserveChanged || deadlineMoved)
+  const reasonNeeded = reserveOnly || (isOpen && (ceilingChanged || reserveChanged || deadlineMoved))
   const today = new Date().toLocaleDateString('en-CA')
   const deadlineInPast = isOpen && deadlineMoved && Boolean(submissionDeadline) && submissionDeadline < today
-  const reserveOverCeiling = ceilingValid && reserveValid && Number(reserve) * 10 > Number(ceiling) * 3
   const prioritiesChanged = priorities.trim() !== (cycle.priorities ?? '')
   const changed =
     ceilingChanged ||
@@ -48,14 +47,11 @@ export function CycleEditDialog({ cycle, onClose }: { cycle: Cycle; onClose: () 
     decisionDeadline !== cycle.decisionDeadline
   const valid =
     ceilingValid &&
-    reserveValid &&
-    Boolean(submissionDeadline) &&
-    Boolean(decisionDeadline) &&
-    deadlinesOrdered &&
-    !deadlineInPast &&
-    !reserveOverCeiling &&
+    !reserveIssue &&
     (!reasonNeeded || Boolean(reason.trim())) &&
-    changed
+    (reserveOnly
+      ? cycle.reserveEditable === true && reserveChanged
+      : Boolean(submissionDeadline && decisionDeadline && deadlinesOrdered && !deadlineInPast && changed))
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -63,14 +59,16 @@ export function CycleEditDialog({ cycle, onClose }: { cycle: Cycle; onClose: () 
     update.mutate(
       {
         year: cycle.year,
-        data: {
-          ...(submissionDeadline !== cycle.submissionDeadline ? { submissionDeadline } : {}),
-          ...(decisionDeadline !== cycle.decisionDeadline ? { decisionDeadline } : {}),
-          ...(prioritiesChanged ? { priorities: priorities.trim() || null } : {}),
-          ...(ceilingChanged ? { annualCeiling: { amount: ceiling } } : {}),
-          ...(reserveChanged ? { sharedPoolReserve: { amount: reserve } } : {}),
-          ...(reasonNeeded ? { reason: reason.trim() } : {})
-        }
+        data: reserveOnly
+          ? { sharedPoolReserve: { amount: reserve }, reason: reason.trim() }
+          : {
+              ...(submissionDeadline !== cycle.submissionDeadline ? { submissionDeadline } : {}),
+              ...(decisionDeadline !== cycle.decisionDeadline ? { decisionDeadline } : {}),
+              ...(prioritiesChanged ? { priorities: priorities.trim() || null } : {}),
+              ...(ceilingChanged ? { annualCeiling: { amount: ceiling } } : {}),
+              ...(reserveChanged ? { sharedPoolReserve: { amount: reserve } } : {}),
+              ...(reasonNeeded ? { reason: reason.trim() } : {})
+            }
       },
       { onSuccess: onClose }
     )
@@ -78,7 +76,7 @@ export function CycleEditDialog({ cycle, onClose }: { cycle: Cycle; onClose: () 
 
   return (
     <AdminFormDialog
-      title={translate('budgetCycle.editTitle', { year: cycle.year })}
+      title={translate(reserveOnly ? 'budgetCycle.editReserve' : 'budgetCycle.editTitle', { year: cycle.year })}
       pending={update.isPending}
       submitLabel={translate('budgetCycle.editSubmit')}
       submitDisabled={!valid}
@@ -91,69 +89,70 @@ export function CycleEditDialog({ cycle, onClose }: { cycle: Cycle; onClose: () 
         </FinanceField>
       </div>
       <div className='grid gap-3 sm:grid-cols-2'>
-        <FinanceField
-          label={translate('budgetCycle.annualCeiling')}
-          required
-          error={ceiling && !ceilingValid ? translate('fieldInvalid') : null}
-        >
-          <MoneyInput
-            maxLength={40}
-            aria-invalid={Boolean(ceiling) && !ceilingValid}
-            className={`${financeInputClass} font-mono tabular-nums`}
-            placeholder={translate('placeholders.amount')}
-            value={ceiling}
-            onValueChange={setCeiling}
-          />
-        </FinanceField>
+        {!reserveOnly && (
+          <FinanceField
+            label={translate('budgetCycle.annualCeiling')}
+            required
+            error={ceiling && !ceilingValid ? translate('fieldInvalid') : null}
+          >
+            <MoneyInput
+              maxLength={40}
+              aria-invalid={Boolean(ceiling) && !ceilingValid}
+              className={`${financeInputClass} font-mono tabular-nums`}
+              placeholder={translate('placeholders.amount')}
+              value={ceiling}
+              onValueChange={setCeiling}
+            />
+          </FinanceField>
+        )}
         <FinanceField
           label={translate('budgetCycle.sharedPoolReserve')}
+          hint={cycle.reserveShareWarning ? translate('budgetCycle.reserveWarning') : undefined}
           required
-          error={
-            reserve && !reserveValid
-              ? translate('fieldInvalid')
-              : reserveOverCeiling
-                ? translate('budgetCycle.reserveOverCeiling')
-                : null
-          }
+          error={reserveError}
         >
           <MoneyInput
             maxLength={40}
-            aria-invalid={(Boolean(reserve) && !reserveValid) || reserveOverCeiling}
+            validationError={reserveError}
             className={`${financeInputClass} font-mono tabular-nums`}
             placeholder={translate('placeholders.amount')}
             value={reserve}
             onValueChange={setReserve}
           />
         </FinanceField>
-        <p className='text-xs text-muted-foreground [text-wrap:pretty] sm:col-span-2'>
-          {translate('budgetCycle.ceilingHint')} {translate('budgetCycle.sharedPoolHint')}
-        </p>
-        <FinanceField
-          label={translate('budgetCycle.submissionDeadline')}
-          required
-          error={deadlineInPast ? translate('budgetCycle.deadlinePast') : null}
-        >
-          <input
-            type='date'
-            aria-invalid={deadlineInPast}
-            className={financeInputClass}
-            value={submissionDeadline}
-            onChange={(event) => setSubmissionDeadline(event.target.value)}
-          />
-        </FinanceField>
-        <FinanceField
-          label={translate('budgetCycle.decisionDeadline')}
-          required
-          error={deadlinesOrdered ? null : translate('budgetCycle.deadlineOrder')}
-        >
-          <input
-            type='date'
-            aria-invalid={!deadlinesOrdered}
-            className={financeInputClass}
-            value={decisionDeadline}
-            onChange={(event) => setDecisionDeadline(event.target.value)}
-          />
-        </FinanceField>
+        {!reserveOnly && (
+          <>
+            <p className='text-xs text-muted-foreground [text-wrap:pretty] sm:col-span-2'>
+              {translate('budgetCycle.ceilingHint')} {translate('budgetCycle.sharedPoolHint')}
+            </p>
+            <FinanceField
+              label={translate('budgetCycle.submissionDeadline')}
+              required
+              error={deadlineInPast ? translate('budgetCycle.deadlinePast') : null}
+            >
+              <input
+                type='date'
+                aria-invalid={deadlineInPast}
+                className={financeInputClass}
+                value={submissionDeadline}
+                onChange={(event) => setSubmissionDeadline(event.target.value)}
+              />
+            </FinanceField>
+            <FinanceField
+              label={translate('budgetCycle.decisionDeadline')}
+              required
+              error={deadlinesOrdered ? null : translate('budgetCycle.deadlineOrder')}
+            >
+              <input
+                type='date'
+                aria-invalid={!deadlinesOrdered}
+                className={financeInputClass}
+                value={decisionDeadline}
+                onChange={(event) => setDecisionDeadline(event.target.value)}
+              />
+            </FinanceField>
+          </>
+        )}
       </div>
       {reasonNeeded && (
         <FinanceField
@@ -172,16 +171,18 @@ export function CycleEditDialog({ cycle, onClose }: { cycle: Cycle; onClose: () 
           />
         </FinanceField>
       )}
-      <FinanceField label={translate('budgetCycle.priorities')} hint={translate('optionalHint')}>
-        <textarea
-          rows={3}
-          maxLength={2000}
-          className={`${financeInputClass} max-h-48 min-h-24 resize-y`}
-          placeholder={translate('screen.prioritiesPlaceholder')}
-          value={priorities}
-          onChange={(event) => setPriorities(event.target.value)}
-        />
-      </FinanceField>
+      {!reserveOnly && (
+        <FinanceField label={translate('budgetCycle.priorities')} hint={translate('optionalHint')}>
+          <textarea
+            rows={3}
+            maxLength={2000}
+            className={`${financeInputClass} max-h-48 min-h-24 resize-y`}
+            placeholder={translate('screen.prioritiesPlaceholder')}
+            value={priorities}
+            onChange={(event) => setPriorities(event.target.value)}
+          />
+        </FinanceField>
+      )}
     </AdminFormDialog>
   )
 }

@@ -216,7 +216,15 @@ export const approvalsBudget = {
     no: 'No',
     recordedOn: 'Recorded on',
     priorYearReleased: 'Prior-year commitment released',
-    kinds: { SUPPLEMENT: 'Supplement', TRANSFER: 'Transfer', RETURN: 'Return', CEILING_REDUCTION: 'Ceiling reduction' },
+    sharedPool: 'Shared pool',
+    kinds: {
+      SUPPLEMENT: 'Supplement',
+      TRANSFER: 'Transfer',
+      RETURN: 'Return',
+      CEILING_REDUCTION: 'Ceiling reduction',
+      TO_SHARED_POOL: 'Transfer to shared pool',
+      FROM_SHARED_POOL: 'Transfer from shared pool'
+    },
     states: { PENDING: 'No decision', APPROVED: 'Applied', REJECTED: 'Rejected' },
     transferReasons: { COST_CENTER_CHANGE: 'Cost Center change' },
     deadlineKinds: { AUTO_RENEWAL_INCIDENT: 'Automatic renewal incident', EXPIRY_MARKED: 'Marked expired' },

@@ -233,7 +233,7 @@ export const financeReview = {
     uncertainHint: 'The outcome is unclear. Check the transfer history before trying again.',
     title: 'Budget transfers',
     detailTitle: 'Budget adjustment details',
-    description: 'Transfer budget between Cost Centers after the annual budget cycle is locked.',
+    description: 'Transfer funds after the annual budget cycle is locked.',
     create: 'New transfer',
     createTitle: 'New budget transfer',
     createSubmit: 'Confirm transfer',
@@ -257,8 +257,17 @@ export const financeReview = {
     kinds: {
       SUPPLEMENT: 'Supplement',
       TRANSFER: 'Transfer',
+      TO_SHARED_POOL: 'Transfer to shared pool',
+      FROM_SHARED_POOL: 'Transfer from shared pool',
       RETURN: 'Return',
       CEILING_REDUCTION: 'Annual ceiling reduction'
+    },
+    sharedPool: 'Shared pool',
+    direction: 'Transfer direction',
+    directions: {
+      TRANSFER: 'Cost Center to Cost Center',
+      TO_SHARED_POOL: 'Cost Center to shared pool',
+      FROM_SHARED_POOL: 'Shared pool to Cost Center'
     },
     kindHints: {
       SUPPLEMENT: 'Adds budget to one Cost Center, taken from the part of the ceiling nobody has yet.',
@@ -339,7 +348,7 @@ export const financeReview = {
     unknownSubscription: 'Subscription not in the catalog list',
     filters: 'Filters',
     periodList: 'Closed periods',
-    adjustmentList: 'Adjustment history',
+    adjustmentList: 'Transfer history',
     seatLines: 'Seat-months by holder',
     companyFigures: 'Company figures at closing',
     periodFacts: 'Period',

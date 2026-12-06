@@ -5,11 +5,20 @@ import { AdminFormDialog } from '~/shared/ui/form-dialog'
 import { isValidMoneyAmount } from '~/shared/lib/money'
 import { FinanceField, financeInputClass } from '../../shared/components/finance-ui'
 import { useBudgetCycleActions } from '../hooks/use-budget-cycle-actions'
+import { cycleReserveIssue } from '../budget-cycle-reserve'
 
 const MIN_YEAR = 2000
 const MAX_YEAR = 2999
 
-export function CycleCreateDialog({ onClose, onCreated }: { onClose: () => void; onCreated: (year: number) => void }) {
+export function CycleCreateDialog({
+  onClose,
+  onCreated,
+  legacyReserveLimit = false
+}: {
+  onClose: () => void
+  onCreated: (year: number) => void
+  legacyReserveLimit?: boolean
+}) {
   const { t: translate } = useTranslation('financeBudget')
   const [year, setYear] = useState(String(new Date().getFullYear() + 1))
   const [submissionDeadline, setSubmissionDeadline] = useState('')
@@ -27,14 +36,14 @@ export function CycleCreateDialog({ onClose, onCreated }: { onClose: () => void;
   const yearValid =
     Number.isInteger(yearNumber) && yearNumber >= Math.max(MIN_YEAR, new Date().getFullYear()) && yearNumber <= MAX_YEAR
   const ceilingValid = isValidMoneyAmount(ceiling)
-  const reserveValid = isValidMoneyAmount(reserve)
-  const reserveOverCeiling = ceilingValid && reserveValid && Number(reserve) * 10 > Number(ceiling) * 3
+  const reserveIssue = cycleReserveIssue(reserve, ceiling, legacyReserveLimit)
+  const reserveError = reserveIssue ? translate(reserveIssue) : null
   const deadlinesOrdered = !submissionDeadline || !decisionDeadline || submissionDeadline <= decisionDeadline
   const valid =
     yearValid &&
     ceilingValid &&
-    reserveValid &&
-    !reserveOverCeiling &&
+    Boolean(reserve) &&
+    !reserveIssue &&
     Boolean(submissionDeadline) &&
     Boolean(decisionDeadline) &&
     deadlinesOrdered
@@ -102,17 +111,11 @@ export function CycleCreateDialog({ onClose, onCreated }: { onClose: () => void;
           label={translate('budgetCycle.sharedPoolReserve')}
           hint={translate('budgetCycle.sharedPoolHint')}
           required
-          error={
-            reserve && !reserveValid
-              ? translate('fieldInvalid')
-              : reserveOverCeiling
-                ? translate('budgetCycle.reserveOverCeiling')
-                : null
-          }
+          error={reserveError}
         >
           <MoneyInput
             maxLength={40}
-            aria-invalid={(Boolean(reserve) && !reserveValid) || reserveOverCeiling}
+            validationError={reserveError}
             className={`${financeInputClass} font-mono tabular-nums`}
             placeholder={translate('placeholders.amount')}
             value={reserve}

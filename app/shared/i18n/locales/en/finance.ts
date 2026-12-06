@@ -339,6 +339,12 @@ export const finance = {
     cycleNotDraft: 'Only a draft cycle can be deleted.',
     cycleNotLocked: 'The submission deadline has not passed. Send the version after the cycle is locked.',
     cycleReserveOverCeiling: 'The shared-pool reserve must not exceed the annual ceiling.',
+    cycleReserveOverShareCap: 'The shared-pool reserve exceeds the allowed share of the annual ceiling.',
+    reserveCapDetail: 'Maximum share is {{value}}%.',
+    cycleReserveOverAllocation: 'This reserve would leave too little budget to cover existing allocations.',
+    reserveAllocationDetail: 'Available for departments with this reserve is {{value}}.',
+    adjustmentOverPoolRemaining: 'The transfer exceeds the amount left in the shared pool.',
+    poolRemainingDetail: 'The shared pool can transfer up to {{value}}.',
     cycleDeadlinePassed:
       'The submission deadline is in the past. Move the deadline before opening or editing the cycle.',
     cycleAlreadyOpen: 'The cycle is already open.',

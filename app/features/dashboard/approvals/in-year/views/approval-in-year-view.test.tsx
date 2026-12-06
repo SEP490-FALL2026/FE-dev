@@ -108,6 +108,17 @@ it('opens a legacy pending adjustment as read-only', async () => {
   expect(onSelectTab).toHaveBeenCalledWith('in-year', { id: 'section:adjustments' })
   expect(bodies).toHaveLength(0)
 })
+it.each([undefined, `adjustment:${id}`])('shows the shared pool on a transfer in %s', async (itemId) => {
+  server.use(
+    http.get('*/api/v1/budget-adjustments', () =>
+      envelope(pageData([{ ...adjustment, kind: 'FROM_SHARED_POOL', state: 'APPROVED' }]))
+    )
+  )
+  mount(itemId)
+  expect((await screen.findAllByText('Shared pool'))[0]).toBeVisible()
+  expect((await screen.findAllByText('Transfer from shared pool'))[0]).toBeVisible()
+  expect(bodies).toHaveLength(0)
+})
 it('finds an older deep-linked adjustment beyond the first thousand records and keeps decided records read-only', async () => {
   server.use(
     http.get('*/api/v1/budget-adjustments', ({ request }) => {

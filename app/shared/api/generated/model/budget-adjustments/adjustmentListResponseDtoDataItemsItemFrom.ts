@@ -7,7 +7,7 @@
  */
 
 /**
- * The Cost Center that gives; null for a supplement and for a reduction of the ceiling.
+ * The Cost Center that gives; null when the shared pool gives (FROM_SHARED_POOL), or for a historical supplement or ceiling reduction.
  * @nullable
  */
 export type AdjustmentListResponseDtoDataItemsItemFrom = {

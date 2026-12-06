@@ -302,20 +302,22 @@ it('shows only transfers across all adjustment pages', async () => {
       const item = {
         id: String(page),
         year: 2026,
-        kind: page === 1 ? 'SUPPLEMENT' : 'TRANSFER',
+        kind: page === 1 ? 'SUPPLEMENT' : page === 2 ? 'TRANSFER' : 'TO_SHARED_POOL',
         from: { code: 'ENG', name: 'Engineering' },
-        to: { code: 'DES', name: 'Design' },
+        to: page === 3 ? null : { code: 'DES', name: 'Design' },
         amount: money('5000000'),
         state: 'APPROVED'
       }
-      return envelope({ items: [item], pagination: { page, pageSize: 100, totalItems: 2, totalPages: 2 } })
+      return envelope({ items: [item], pagination: { page, pageSize: 100, totalItems: 3, totalPages: 3 } })
     })
   )
   mount('budget-adjustments')
   const table = await screen.findByRole('table')
   expect(within(table).getByText('Transfer')).toBeInTheDocument()
+  expect(within(table).getByText('Transfer to shared pool')).toBeInTheDocument()
+  expect(within(table).getByText('ENG · Engineering → Shared pool')).toBeInTheDocument()
   expect(within(table).queryByText('Supplement')).not.toBeInTheDocument()
-  expect(screen.getByText('1 results')).toBeInTheDocument()
+  expect(screen.getByText('2 results')).toBeInTheDocument()
 })
 
 const sharedPool = {
@@ -486,6 +488,63 @@ it('uses the same transfer details for the email challenge and confirmation', as
     ])
   )
 })
+
+it.each([
+  {
+    kind: 'TO_SHARED_POOL',
+    label: 'Cost Center to shared pool',
+    field: 'From Cost Center',
+    endpoint: { fromCostCenterId: id }
+  },
+  {
+    kind: 'FROM_SHARED_POOL',
+    label: 'Shared pool to Cost Center',
+    field: 'To Cost Center',
+    endpoint: { toCostCenterId: id }
+  }
+])(
+  'sends only the Cost Center side and echoes the OTP statement for $kind',
+  async ({ kind, label, field, endpoint }) => {
+    server.use(
+      http.get('*/api/v1/budget-cycles/:year', () =>
+        envelope({ status: 'LOCKED', sharedPoolReserveEffective: '100000', reserveEditable: false })
+      ),
+      http.post('*/api/v1/budget-adjustments/confirmation-challenges', async ({ request }) => {
+        writes.push(await request.json())
+        return envelope({
+          challengeId,
+          expiresAt: new Date(Date.now() + 600_000).toISOString(),
+          resendAvailableAt: new Date(Date.now() + 60_000).toISOString(),
+          sentTo: 'f***@example.com',
+          statement: { version: 'BT-POOL-EXEC-1', text: 'Transfer statement from server' }
+        })
+      })
+    )
+    mount('budget-adjustments')
+    fireEvent.click(await screen.findByRole('button', { name: 'New transfer' }))
+    fireEvent.click(await screen.findByRole('combobox', { name: 'Transfer direction' }))
+    fireEvent.click(await screen.findByRole('option', { name: label }))
+    fireEvent.click(screen.getByRole('combobox', { name: field }))
+    fireEvent.click(await screen.findByRole('option', { name: /ENG/ }))
+    fireEvent.change(screen.getByRole('textbox', { name: 'Amount' }), { target: { value: '1234' } })
+    fireEvent.change(screen.getByRole('textbox', { name: 'Reason' }), { target: { value: 'Rebalance shared pool' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Review transfer' }))
+    await confirmTransfer()
+    const transfer = {
+      year: new Date().getFullYear(),
+      kind,
+      ...endpoint,
+      amount: { amount: '1234' },
+      reason: 'Rebalance shared pool'
+    }
+    await waitFor(() =>
+      expect(writes).toEqual([
+        transfer,
+        { ...transfer, challengeId, code: '012345', statementVersion: 'BT-POOL-EXEC-1', statementAccepted: true }
+      ])
+    )
+  }
+)
 it('blocks a second adjustment when the first response leaves its outcome uncertain', async () => {
   server.use(
     http.post('*/api/v1/budget-adjustments', async ({ request }) => {

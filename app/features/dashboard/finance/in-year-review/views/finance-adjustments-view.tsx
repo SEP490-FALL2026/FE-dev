@@ -2,6 +2,7 @@ import { CalendarClock } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { isBudgetTransfer, poolTransferSide } from '~/entities/budget/budget-transfer'
 import {
   BudgetAdjustmentListState,
   type AdjustmentListResponseDtoDataItemsItem
@@ -66,7 +67,7 @@ export function FinanceAdjustmentsView({
       while (nextPage <= totalPages) {
         const response = await budgetAdjustmentList({ ...filters, page: nextPage, pageSize: 100 }, undefined, signal)
         if (!response.data) throw new Error('Missing adjustment list')
-        transfers.push(...response.data.items.filter((item) => item.kind === 'TRANSFER'))
+        transfers.push(...response.data.items.filter((item) => isBudgetTransfer(item.kind)))
         totalPages = response.data.pagination.totalPages
         nextPage += 1
       }
@@ -220,8 +221,11 @@ export function FinanceAdjustmentsView({
                     {
                       key: 'costCenter',
                       label: translate('costCenter'),
-                      render: ({ from, to }) =>
-                        from && to ? `${costCenterLabel(from)} → ${costCenterLabel(to)}` : costCenterLabel(from ?? to)
+                      render: ({ from, to, kind }) => {
+                        const pool = poolTransferSide(kind)
+                        const poolName = translate('adjustments.sharedPool')
+                        return `${pool === 'from' ? poolName : costCenterLabel(from)} → ${pool === 'to' ? poolName : costCenterLabel(to)}`
+                      }
                     },
                     {
                       key: 'amount',
@@ -262,11 +266,18 @@ function AdjustmentDetail({
 }) {
   const { t: translate, i18n } = useTranslation('financeReview')
   const date = adjustment.createdAt.slice(0, 10)
+  const pool = poolTransferSide(adjustment.kind)
   const facts = [
     { label: translate('year'), value: adjustment.year },
     { label: translate('adjustments.kind'), value: translate(`adjustments.kinds.${adjustment.kind}`) },
-    { label: translate('adjustments.from'), value: costCenterLabel(adjustment.from) },
-    { label: translate('adjustments.to'), value: costCenterLabel(adjustment.to) },
+    {
+      label: translate('adjustments.from'),
+      value: pool === 'from' ? translate('adjustments.sharedPool') : costCenterLabel(adjustment.from)
+    },
+    {
+      label: translate('adjustments.to'),
+      value: pool === 'to' ? translate('adjustments.sharedPool') : costCenterLabel(adjustment.to)
+    },
     { label: translate('amount'), value: formatMoney(adjustment.amount, i18n.language) },
     {
       label: translate('adjustments.createdAt'),

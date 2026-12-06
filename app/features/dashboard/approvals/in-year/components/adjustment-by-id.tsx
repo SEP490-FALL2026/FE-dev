@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Scale } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { poolTransferSide } from '~/entities/budget/budget-transfer'
 import type { AdjustmentListResponseDtoDataItemsItem } from '~/shared/api/generated/model/budget-adjustments/adjustmentListResponseDtoDataItemsItem'
 import {
   budgetAdjustmentList,
@@ -43,6 +44,7 @@ export function AdjustmentById({ id, onBack }: { id: string; onBack: () => void 
     queryFn: ({ signal }) => findAdjustment(id, signal)
   })
   const adjustment = query.data
+  const pool = adjustment && poolTransferSide(adjustment.kind)
   return (
     <ApprovalsPage icon={Scale} title={translate('inYear.adjustmentTitle')}>
       <ApprovalsQueryState query={query}>
@@ -64,11 +66,11 @@ export function AdjustmentById({ id, onBack }: { id: string; onBack: () => void 
               </div>
               <div>
                 <dt className='text-muted-foreground'>{translate('inYear.from')}</dt>
-                <dd>{adjustment.from?.name ?? translate('inYear.none')}</dd>
+                <dd>{adjustment.from?.name ?? translate(pool === 'from' ? 'inYear.sharedPool' : 'inYear.none')}</dd>
               </div>
               <div>
                 <dt className='text-muted-foreground'>{translate('inYear.to')}</dt>
-                <dd>{adjustment.to?.name ?? translate('inYear.none')}</dd>
+                <dd>{adjustment.to?.name ?? translate(pool === 'to' ? 'inYear.sharedPool' : 'inYear.none')}</dd>
               </div>
               <div>
                 <dt className='text-muted-foreground'>{translate('year')}</dt>

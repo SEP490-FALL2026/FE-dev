@@ -7,7 +7,7 @@
  */
 
 /**
- * Only TRANSFER (money moves from one Cost Center to another) is made; the other values are kept to read adjustments made before (SUPPLEMENT: money given from what is not allocated; RETURN: money given back; CEILING_REDUCTION: the annual ceiling lowered).
+ * TRANSFER moves between departments, TO_SHARED_POOL gives from a department to the pool, FROM_SHARED_POOL gives from the pool to a department; only these are made; the other values are kept to read adjustments made before (SUPPLEMENT: money given from what is not allocated; RETURN: money given back; CEILING_REDUCTION: the annual ceiling lowered).
  */
 export type CreateAdjustmentBodyDtoKind = (typeof CreateAdjustmentBodyDtoKind)[keyof typeof CreateAdjustmentBodyDtoKind]
 
@@ -15,5 +15,7 @@ export const CreateAdjustmentBodyDtoKind = {
   SUPPLEMENT: 'SUPPLEMENT',
   TRANSFER: 'TRANSFER',
   RETURN: 'RETURN',
-  CEILING_REDUCTION: 'CEILING_REDUCTION'
+  CEILING_REDUCTION: 'CEILING_REDUCTION',
+  TO_SHARED_POOL: 'TO_SHARED_POOL',
+  FROM_SHARED_POOL: 'FROM_SHARED_POOL'
 } as const

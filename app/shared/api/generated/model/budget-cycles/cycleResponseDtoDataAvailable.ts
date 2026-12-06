@@ -7,7 +7,7 @@
  */
 
 /**
- * The annual ceiling less the shared-pool reserve: what the budgets of the departments may add up to (checked when a version is sent); below nothing is shown as zero.
+ * The annual ceiling less sharedPoolReserveEffective: what the budgets of the departments may add up to (checked when a version is sent); below nothing is shown as zero.
  */
 export type CycleResponseDtoDataAvailable = {
   amount: string

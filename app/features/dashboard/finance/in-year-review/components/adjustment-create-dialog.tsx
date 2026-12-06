@@ -1,10 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  TransferChallengeBodyDtoKind,
-  type TransferChallengeBodyDto
-} from '~/shared/api/generated/model/budget-adjustments'
+import { BUDGET_TRANSFER_KIND, isBudgetTransfer, type BudgetTransferKind } from '~/entities/budget/budget-transfer'
 import type { AdjustmentRequestListResponseDtoDataItemsItem } from '~/shared/api/generated/model/budget-adjustment-requests'
+import type { TransferChallengeBodyDto } from '~/shared/api/generated/model/budget-adjustments'
 import {
   budgetAdjustmentCreate,
   budgetAdjustmentTransferChallengeCreate
@@ -13,7 +11,7 @@ import { useBudgetCycleGet } from '~/shared/api/generated/operations/budget-cycl
 import { AdminFormDialog } from '~/shared/ui/form-dialog'
 import { MoneyInput } from '~/shared/ui/money-input'
 import { FinanceEmailConfirmationDialog } from '../../shared/components/finance-email-confirmation-dialog'
-import { FinanceButton, FinanceField, financeInputClass } from '../../shared/components/finance-ui'
+import { FinanceButton, FinanceField, FinanceSelect, financeInputClass } from '../../shared/components/finance-ui'
 import { formatMoney } from '../../shared/finance-money'
 import { useTransferFeedback } from '../hooks/use-in-year-actions'
 import { CostCenterPicker } from './cost-center-picker'
@@ -42,6 +40,7 @@ export function AdjustmentCreateDialog({
   const [amount, setAmount] = useState(request?.amount.amount ?? '')
   const [reason, setReason] = useState('')
   const [transfer, setTransfer] = useState<TransferChallengeBodyDto | null>(null)
+  const [direction, setDirection] = useState<BudgetTransferKind>(BUDGET_TRANSFER_KIND.TRANSFER)
   const [uncertain, setUncertain] = useState(false)
   const yearNumber = Number(year)
   const yearValid = /^\d{4}$/.test(year) && yearNumber >= MIN_YEAR && yearNumber <= MAX_YEAR
@@ -49,23 +48,41 @@ export function AdjustmentCreateDialog({
   const amountError = amount && !amountValid ? translate('adjustments.transferAmountInvalid') : null
   const cycleQuery = useBudgetCycleGet(yearNumber, { query: { enabled: yearValid, retry: false } })
   const cycle = cycleQuery.data?.data
+  const poolSupported = !request && cycle?.sharedPoolReserveEffective !== undefined
+  const kind = poolSupported ? direction : BUDGET_TRANSFER_KIND.TRANSFER
+  const fromPool = kind === BUDGET_TRANSFER_KIND.FROM_SHARED_POOL
+  const toPool = kind === BUDGET_TRANSFER_KIND.TO_SHARED_POOL
+  const poolName = translate('adjustments.sharedPool')
   const cycleOpen = cycle?.status === 'OPEN' || cycle?.status === 'DRAFT'
   const feedback = useTransferFeedback(yearNumber, onClose)
-  const sameCostCenter = Boolean(from.id) && from.id === to.id
-  const valid = yearValid && !cycleOpen && amountValid && Boolean(reason.trim() && from.id && to.id) && !sameCostCenter
+  const sameCostCenter = kind === BUDGET_TRANSFER_KIND.TRANSFER && Boolean(from.id) && from.id === to.id
+  const valid =
+    yearValid &&
+    !cycleOpen &&
+    amountValid &&
+    Boolean(reason.trim()) &&
+    Boolean(fromPool || from.id) &&
+    Boolean(toPool || to.id) &&
+    !sameCostCenter
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!valid) return
-    setTransfer({
-      kind: TransferChallengeBodyDtoKind.TRANSFER,
+    const fields = {
       year: yearNumber,
-      fromCostCenterId: from.id,
-      toCostCenterId: to.id,
       amount: { amount },
-      reason: reason.trim(),
-      ...(request ? { adjustmentRequestId: request.id } : {})
-    })
+      reason: reason.trim()
+    }
+    if (fromPool) setTransfer({ ...fields, kind, toCostCenterId: to.id })
+    else if (toPool) setTransfer({ ...fields, kind, fromCostCenterId: from.id })
+    else
+      setTransfer({
+        ...fields,
+        kind,
+        fromCostCenterId: from.id,
+        toCostCenterId: to.id,
+        ...(request && { adjustmentRequestId: request.id })
+      })
   }
 
   if (transfer) {
@@ -86,11 +103,11 @@ export function AdjustmentCreateDialog({
         <dl className='grid gap-3 text-sm sm:grid-cols-2'>
           <div>
             <dt className='text-muted-foreground'>{translate('adjustments.from')}</dt>
-            <dd>{from.name || from.id}</dd>
+            <dd>{transfer.kind === BUDGET_TRANSFER_KIND.FROM_SHARED_POOL ? poolName : from.name || from.id}</dd>
           </div>
           <div>
             <dt className='text-muted-foreground'>{translate('adjustments.to')}</dt>
-            <dd>{to.name || to.id}</dd>
+            <dd>{transfer.kind === BUDGET_TRANSFER_KIND.TO_SHARED_POOL ? poolName : to.name || to.id}</dd>
           </div>
           <div>
             <dt className='text-muted-foreground'>{translate('year')}</dt>
@@ -152,12 +169,33 @@ export function AdjustmentCreateDialog({
           className={financeInputClass}
           value={year}
           readOnly={Boolean(request)}
-          onChange={(event) => setYear(event.target.value)}
+          onChange={(event) => {
+            setYear(event.target.value)
+            setDirection(BUDGET_TRANSFER_KIND.TRANSFER)
+          }}
         />
       </FinanceField>
+      {poolSupported && (
+        <FinanceField label={translate('adjustments.direction')}>
+          <FinanceSelect
+            value={kind}
+            onChange={(event) => {
+              if (isBudgetTransfer(event.target.value)) setDirection(event.target.value)
+            }}
+          >
+            {Object.values(BUDGET_TRANSFER_KIND).map((value) => (
+              <option key={value} value={value}>
+                {translate(`adjustments.directions.${value}`)}
+              </option>
+            ))}
+          </FinanceSelect>
+        </FinanceField>
+      )}
       <div className='grid min-w-0 gap-4'>
-        <FinanceField label={translate('adjustments.from')} required>
-          {request?.direction === 'GIVE' ? (
+        <FinanceField label={translate('adjustments.from')} required={!fromPool}>
+          {fromPool ? (
+            <p className='rounded-md bg-surface-subtle p-2.5'>{poolName}</p>
+          ) : request?.direction === 'GIVE' ? (
             <p className='rounded-md bg-surface-subtle p-2.5'>{from.name}</p>
           ) : (
             <CostCenterPicker
@@ -171,10 +209,12 @@ export function AdjustmentCreateDialog({
         </FinanceField>
         <FinanceField
           label={translate('adjustments.to')}
-          required
+          required={!toPool}
           error={sameCostCenter ? translate('adjustments.sameCostCenter') : null}
         >
-          {request?.direction === 'ASK' ? (
+          {toPool ? (
+            <p className='rounded-md bg-surface-subtle p-2.5'>{poolName}</p>
+          ) : request?.direction === 'ASK' ? (
             <p className='rounded-md bg-surface-subtle p-2.5'>{to.name}</p>
           ) : (
             <CostCenterPicker

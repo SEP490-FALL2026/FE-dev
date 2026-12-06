@@ -217,9 +217,12 @@ export const approvalsBudget = {
     no: 'Không',
     recordedOn: 'Ngày ghi nhận',
     priorYearReleased: 'Cam kết năm trước đã giải phóng',
+    sharedPool: 'Kho dùng chung',
     kinds: {
       SUPPLEMENT: 'Bổ sung',
       TRANSFER: 'Chuyển',
+      TO_SHARED_POOL: 'Chuyển vào kho',
+      FROM_SHARED_POOL: 'Chuyển từ kho',
       RETURN: 'Hoàn lại ngân sách',
       CEILING_REDUCTION: 'Giảm trần năm'
     },
