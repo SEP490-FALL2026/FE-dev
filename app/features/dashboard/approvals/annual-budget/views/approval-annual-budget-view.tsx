@@ -37,7 +37,7 @@ function ApprovalBudgetLists({ onSelectTab }: ApprovalBudgetViewProps) {
   const { t: translate } = useTranslation('approvalsBudget')
   const [section, setSection] = useState<'versions' | 'proposals' | 'cycles'>('versions')
   return (
-    <ApprovalsPage icon={Landmark} title={translate('title')} description={translate('pageDescription')}>
+    <ApprovalsPage icon={Landmark} title={translate('title')}>
       <ApprovalsSegmented
         label={translate('title')}
         value={section}
@@ -66,7 +66,7 @@ function VersionList({ onOpen }: { onOpen: (id: string) => void }) {
   const [filters, setFilters] = useState<{ state?: VersionState; year?: number }>({ state: versionState.SENT })
   const query = useBudgetVersionList({ ...filters, page, pageSize: 20 })
   return (
-    <ApprovalsSection title={translate('versions')} description={translate('layout.versionsDescription')}>
+    <ApprovalsSection title={translate('versions')}>
       <ApprovalAnnualBudgetFilters
         states={Object.values(versionState)}
         state={filters.state}

@@ -68,7 +68,11 @@ export function ReviewPeriodDetail({ id, onBack }: { id: string; onBack: () => v
       <FinancePage
         title={
           period
-            ? translate('periods.detailTitle', { month: period.month, year: period.year })
+            ? translate(period.kind === 'QUARTER' ? 'periods.detailQuarterTitle' : 'periods.detailTitle', {
+                quarter: period.month / 3,
+                month: period.month,
+                year: period.year
+              })
             : translate('periods.title')
         }
         actions={
@@ -164,8 +168,9 @@ export function ReviewPeriodDetail({ id, onBack }: { id: string; onBack: () => v
             <FinancePagination pagination={result?.pagination} onPageChange={setPage} />
           </FinanceSection>
         </FinanceQueryState>
-        {signing && period && (
+        {signing && period && signable && (
           <ReviewSignDialog
+            key={id}
             periodId={id}
             kind={period.kind}
             unexplained={pending}

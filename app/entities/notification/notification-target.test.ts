@@ -160,6 +160,15 @@ describe('notification target', () => {
       notificationTarget(notification({ operationId: 'budgetAdjustmentList', pathParams: {} }), 'finance')
     ).toEqual({ tab: 'budget-adjustments', params: {} })
     expect(
+      notificationTarget(notification({ operationId: 'budgetAdjustmentRequestList', pathParams: {} }), 'finance')
+    ).toEqual({ tab: 'budget-adjustments', params: { id: 'requests' } })
+    expect(
+      notificationTarget(
+        notification({ operationId: 'budgetAdjustmentRequestList', pathParams: {} }),
+        'spending-approver'
+      )
+    ).toBeUndefined()
+    expect(
       notificationTarget(notification({ operationId: 'subscriptionRenewalGet', pathParams: { id } }), 'finance')
     ).toBeUndefined()
     expect(
@@ -175,6 +184,22 @@ describe('notification target', () => {
       notificationTarget(notification({ operationId: 'purchaseInvoiceGet', pathParams: { id } }), 'finance')
     ).toEqual({ tab: 'purchase-invoices', params: { id } })
   })
+  it.each(['BUDGET_ADJUSTMENT_TO_POOL', 'BUDGET_ADJUSTMENT_FROM_POOL'])(
+    'opens the Spending adjustment list for %s',
+    (code) => {
+      const item = {
+        ...notification({ operationId: 'budgetAdjustmentList', pathParams: {} }),
+        code,
+        subject: { type: 'BUDGET_ADJUSTMENT', id },
+        params: { adjustmentId: id, year: 2026, costCenterId: id }
+      } as NotificationListResponseDtoDataItemsItem
+      expect(notificationTarget(item, 'spending-approver')).toEqual({
+        tab: 'in-year',
+        params: { id: 'section:adjustments' }
+      })
+    }
+  )
+
   it('opens Manager review details with notification year and department context', () => {
     const item = {
       ...notification({ operationId: 'budgetReviewPeriodGet', pathParams: { id } }),
@@ -245,8 +270,12 @@ describe('notification target', () => {
       params: {}
     })
     expect(notificationTarget(notification({ operationId: 'licenseLotGet', pathParams: { id } }), 'finance')).toEqual({
-      tab: 'saas-cost',
-      params: {}
+      tab: 'stock-review',
+      params: { id: `lot:${id}` }
+    })
+    expect(notificationTarget(notification({ operationId: 'stockIdleTaskList', pathParams: {} }), 'finance')).toEqual({
+      tab: 'stock-review',
+      params: { id: 'tasks' }
     })
     expect(
       notificationTarget(notification({ operationId: 'deviceReturnTaskList', pathParams: {} }), 'it-admin')

@@ -21,7 +21,7 @@ import { FinanceUnavailable } from './shared/components/finance-unavailable'
 import { FinanceAdjustmentsView } from './in-year-review/views/finance-adjustments-view'
 import { FinanceSeatChargesView } from './in-year-review/views/finance-seat-charges-view'
 import { FinanceOutOfProcessView } from './reconciliation/views/finance-out-of-process-view'
-import { FinanceBudgetParametersView } from './budget-parameters/views/finance-budget-parameters-view'
+import { FinanceStockView } from './stock/finance-stock-view'
 
 interface FinanceScreenProps {
   formatCurrency?: (value: number) => string
@@ -73,20 +73,41 @@ export function FinanceScreen({ itemId, onSelectTab, tab }: FinanceScreenProps) 
     case 'period-close':
       return <FinanceReviewPeriodsView {...details} />
     case 'budget-adjustments':
-      return <FinanceAdjustmentsView />
+      return <FinanceAdjustmentsView {...details} />
     case 'seat-charges':
       return <FinanceSeatChargesView />
+    case 'stock-review':
+      return <FinanceStockView {...details} />
     case 'out-of-process':
       return <FinanceOutOfProcessView />
-    case 'budget-parameters':
-      return <FinanceBudgetParametersView />
     case 'policies':
       return <PolicyLibrary />
-    case 'saas-cost':
+    case 'saas-cost': {
+      const sourceInvoiceId = params
+        .get('sourceInvoiceId')
+        ?.match(/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i)?.[0]
       return (
         <FinanceCatalogView
           itemId={itemId}
-          onClose={() => onSelectTab('saas-cost')}
+          fromInvoice={Boolean(sourceInvoiceId)}
+          onClose={() => {
+            if (sourceInvoiceId) {
+              onSelectTab('purchase-invoices', { id: sourceInvoiceId })
+              return
+            }
+            setParams((previous) => {
+              const next = new URLSearchParams(previous)
+              next.delete('id')
+              return next
+            })
+          }}
+          onOpenSubscription={(id) =>
+            setParams((previous) => {
+              const next = new URLSearchParams(previous)
+              next.set('id', `subscription:${id}`)
+              return next
+            })
+          }
           view={(['applications', 'contracts', 'workspaces', 'renewals'] as const).find(
             (value) => params.get('catalogView') === value
           )}
@@ -100,6 +121,7 @@ export function FinanceScreen({ itemId, onSelectTab, tab }: FinanceScreenProps) 
           }
         />
       )
+    }
     default:
       return <FinanceUnavailable onSelectTab={onSelectTab} />
   }

@@ -1,5 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import axios from 'axios'
+import { MemoryRouter } from 'react-router'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { customAxios } from '~/shared/api/mutator/custom-axios'
 import { setAppLanguage } from '~/shared/i18n/i18n'
@@ -8,6 +10,7 @@ import { CatalogWorkspaces } from './components/catalog-workspaces'
 import { CatalogSubscriptionLines } from './components/catalog-subscription-lines'
 import { CatalogMissedAdjustment } from './components/catalog-missed-adjustment'
 import { FinanceCatalogView } from './views/finance-catalog-view'
+import { FinanceScreen } from '../finance-screen'
 
 vi.mock('~/shared/api/mutator/custom-axios', () => ({ customAxios: vi.fn() }))
 const request = vi.mocked(customAxios)
@@ -51,19 +54,101 @@ it('opens a subscription directly from a Finance notification and keeps the deta
             status: 'DRAFT',
             missing: [],
             lines: [line],
-            seats: null
+            seats: null,
+            purchasedQuantity: 8,
+            originalPrice: { amount: '375000', currency: 'VND' },
+            monthlyUnitPrice: { amount: '350000', currency: 'VND' }
           }
         }
       : { data: { kpi: null } }
   )
   mount(<FinanceCatalogView itemId={`subscription:${id}`} onClose={onClose} />)
-  expect(await screen.findByRole('heading', { name: /Notified subscription/ })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { level: 1, name: /Notified subscription/ })).toBeInTheDocument()
+  expect(screen.getByText('Current purchased seats').parentElement).toHaveTextContent('8')
+  expect(screen.getByText('Original subscription unit price').parentElement).toHaveTextContent('375,000 VND')
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   expect(screen.queryByPlaceholderText('Search applications')).not.toBeInTheDocument()
   expect(request.mock.calls.some(([config]) => config.url?.endsWith(`/subscriptions/${id}`))).toBe(true)
   expect(request.mock.calls.some(([config]) => config.url?.endsWith('/applications'))).toBe(false)
   expect(request.mock.calls.every(([config]) => config.method === 'GET')).toBe(true)
-  fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+  expect(screen.queryByText('Design Pro')).not.toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Seats' }))
+  expect((await screen.findAllByText('Design Pro')).length).toBeGreaterThan(0)
+  fireEvent.click(screen.getByRole('button', { name: 'Back to list' }))
   expect(onClose).toHaveBeenCalledOnce()
+})
+
+it.each([1, 2])('opens the invoice-linked Seats tab for %i subscription lines', async (lineCount) => {
+  const subscriptionId = '3f6c2a1e-7b4d-4c8e-9a21-000000000101'
+  const invoiceId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+  const onSelectTab = vi.fn()
+  request.mockImplementation(async (config) =>
+    config.url?.endsWith(`/subscriptions/${subscriptionId}`)
+      ? {
+          data: {
+            id: subscriptionId,
+            planName: 'Professional',
+            status: 'DRAFT',
+            missing: [],
+            lines: lineCount === 1 ? [line] : [line, { ...line, id: 'line-2' }]
+          }
+        }
+      : { data: { items: [], pagination } }
+  )
+  mount(
+    <MemoryRouter initialEntries={[`/dashboard/finance?sourceInvoiceId=${invoiceId}`]}>
+      <FinanceScreen tab='saas-cost' itemId={`subscription:${subscriptionId}`} onSelectTab={onSelectTab} />
+    </MemoryRouter>
+  )
+  expect(await screen.findByRole('button', { name: 'Seats', pressed: true })).toBeVisible()
+  if (lineCount === 1) {
+    expect(await screen.findByRole('region', { name: /^Seat ledger/ })).toBeVisible()
+    expect(request.mock.calls.some(([config]) => config.url?.endsWith('/subscription-lines/line-1/seat-changes'))).toBe(
+      true
+    )
+  } else {
+    expect((await screen.findAllByText('Design Pro')).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('region', { name: /^Seat ledger/ })).not.toBeInTheDocument()
+    expect(request.mock.calls.some(([config]) => config.url?.endsWith('/seat-changes'))).toBe(false)
+  }
+  fireEvent.click(screen.getAllByRole('button', { name: 'View details' })[0])
+  const ledger = await screen.findByRole('region', { name: /^Seat ledger/ })
+  expect(ledger.parentElement).toHaveFocus()
+  fireEvent.click(screen.getByRole('button', { name: 'Back to invoice' }))
+  expect(onSelectTab).toHaveBeenCalledExactlyOnceWith('purchase-invoices', { id: invoiceId })
+})
+
+it.each([
+  ['NO_PROFILE', 'The vendor has no tax profile. Estimated tax is zero.'],
+  ['NO_PRICE', 'Price not recorded']
+])('shows the meaning of a %s subscription estimate', async (basis, message) => {
+  const id = '3f6c2a1e-7b4d-4c8e-9a21-000000000101'
+  request.mockImplementation(async (config) =>
+    config.url?.endsWith(`/subscriptions/${id}`)
+      ? {
+          data: {
+            id,
+            planName: 'Test subscription',
+            kind: 'TERM',
+            status: 'DRAFT',
+            missing: [],
+            lines: [],
+            monthlyUnitPrice: basis === 'NO_PRICE' ? null : { amount: '1000', currency: 'VND' },
+            taxEstimate: {
+              basis,
+              estimatedCost: basis === 'NO_PRICE' ? '0' : '1000',
+              taxAmount: '0',
+              deductibleTaxAmount: '0',
+              nonDeductibleTaxAmount: '0'
+            }
+          }
+        }
+      : { data: { kpi: null } }
+  )
+  mount(<FinanceCatalogView itemId={`subscription:${id}`} onClose={vi.fn()} />)
+  const estimate = await screen.findByRole('region', { name: /estimate/i })
+  expect(estimate).toHaveTextContent(message)
+  if (basis === 'NO_PRICE') expect(estimate).not.toHaveTextContent('0 VND')
 })
 
 it('reads workspace list and details without exposing technical accounts or offering write actions', async () => {
@@ -131,6 +216,8 @@ it('opens only the selected line ledger and preserves decimal prices and purchas
   fireEvent.click(screen.getAllByRole('button', { name: 'View details' })[0])
   expect((await screen.findAllByText('MUA-000123')).length).toBeGreaterThan(0)
   expect(screen.getAllByText('REQ-001').length).toBeGreaterThan(0)
+  const ledger = screen.getByRole('region', { name: /^Seat ledger/ })
+  expect(ledger.querySelector('table')).toBeNull()
   expect(screen.getAllByText('Seat beneficiary').length).toBeGreaterThan(0)
   expect(screen.getAllByText('Ledger recorder').length).toBeGreaterThan(0)
   expect(request.mock.calls[0][0]).toMatchObject({ method: 'GET', params: { page: 1, pageSize: 10 } })
@@ -160,7 +247,9 @@ it('requests KPI-4 by calendar month and shows the server totals and per-line am
   expect((await screen.findAllByText(/1,234\.50/)).length).toBeGreaterThan(0)
   fireEvent.change(screen.getByLabelText('Month'), { target: { value: '2027-02' } })
   await waitFor(() =>
-    expect(request.mock.calls.some(([config]) => config.params?.months?.[0] === '2027-02-01')).toBe(true)
+    expect(
+      request.mock.calls.map(([config, options]) => axios.getUri(axios.mergeConfig(config, options ?? {})))
+    ).toEqual(expect.arrayContaining([expect.stringMatching(/\?months=2027-02-01$/)]))
   )
   expect((await screen.findAllByText('Design Pro')).length).toBeGreaterThan(0)
 })

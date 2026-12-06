@@ -31,6 +31,7 @@ type PurchaseErrorKey =
   | 'oopRevokeEvidenceMissing'
   | 'oopSpendRecorded'
   | 'oopAmountInvalid'
+  | 'oopOwnDiscrepancy'
 
 const purchaseErrorKeys: Partial<Record<string, PurchaseErrorKey>> = {
   'PURCHASE_INVOICE.LOT_ALREADY_INVOICED': 'lotAlreadyInvoiced',
@@ -57,7 +58,8 @@ const purchaseErrorKeys: Partial<Record<string, PurchaseErrorKey>> = {
   'OUT_OF_PROCESS_CASE.REVOKE_NOT_ALLOWED': 'oopRevokeNotAllowed',
   'OUT_OF_PROCESS_CASE.REVOKE_EVIDENCE_MISSING': 'oopRevokeEvidenceMissing',
   'OUT_OF_PROCESS_CASE.SPEND_RECORDED': 'oopSpendRecorded',
-  'OUT_OF_PROCESS_CASE.AMOUNT_INVALID': 'oopAmountInvalid'
+  'OUT_OF_PROCESS_CASE.AMOUNT_INVALID': 'oopAmountInvalid',
+  'VENDOR_ACCOUNT_REVIEW.OWN_DISCREPANCY': 'oopOwnDiscrepancy'
 }
 
 /** The message key of a purchase or reconciliation error code, or undefined when it has none. */

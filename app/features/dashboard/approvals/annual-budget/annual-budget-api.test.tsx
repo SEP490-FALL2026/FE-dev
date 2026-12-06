@@ -84,7 +84,7 @@ describe('Spending Approver annual budget API', () => {
   let decided: boolean
   let rejectWrite: boolean
   let ownVersion: boolean
-  let ownVersionResponse: boolean
+  let decisionDenial: 'BUDGET.OWN_VERSION' | 'BUDGET.CONFLICT_OF_INTEREST' | null
   let versionStatus: string
   let deferDecision: boolean
   let releaseDecision: (() => void) | undefined
@@ -93,7 +93,7 @@ describe('Spending Approver annual budget API', () => {
     decided = false
     rejectWrite = false
     ownVersion = false
-    ownVersionResponse = false
+    decisionDenial = null
     versionStatus = 'SENT'
     deferDecision = false
     releaseDecision = undefined
@@ -128,8 +128,7 @@ describe('Spending Approver annual budget API', () => {
           ],
           config.params?.page
         )
-      if (path === '/budget-versions/version-1')
-        data = { version: { ...version, state: decided ? 'APPROVED' : versionStatus } }
+      if (path === '/budget-versions/version-1') data = { version: { ...version, state: versionStatus } }
       if (path === '/budget-versions/version-1/history')
         data = page([
           {
@@ -149,13 +148,13 @@ describe('Spending Approver annual budget API', () => {
           await new Promise<void>((resolve) => {
             releaseDecision = resolve
           })
-        if (ownVersionResponse)
+        if (decisionDenial)
           throw new AxiosError('forbidden', 'ERR_BAD_REQUEST', config, undefined, {
             config,
             status: 403,
             statusText: 'Forbidden',
             headers: new AxiosHeaders(),
-            data: { success: false, error: { code: 'BUDGET.OWN_VERSION', message: 'technical forbidden message' } }
+            data: { success: false, error: { code: decisionDenial, message: 'technical forbidden message' } }
           })
         if (rejectWrite)
           throw new AxiosError('conflict', 'ERR_BAD_REQUEST', config, undefined, {
@@ -166,7 +165,8 @@ describe('Spending Approver annual budget API', () => {
             data: { success: false, error: { code: 'BUDGET.VERSION_NOT_SENT', message: 'technical message' } }
           })
         decided = true
-        data = { version: { ...version, state: 'APPROVED' } }
+        versionStatus = JSON.parse(config.data).decision === 'APPROVE' ? 'APPROVED_AWAITING_ISSUE' : 'CHANGES_REQUESTED'
+        data = { version: { ...version, state: versionStatus } }
       }
       if (path === '/budget-versions/version-1/attachments' || path === '/budget-proposals/proposal-1/attachments')
         data = {
@@ -257,6 +257,8 @@ describe('Spending Approver annual budget API', () => {
     await waitFor(() => expect(decided).toBe(true))
     const write = requests.find((request) => request.url?.endsWith('/decision'))
     expect(JSON.parse(write?.data)).toEqual({ decision: 'APPROVE', checklist: checklistYesBody })
+    expect(await screen.findByText('Approved, awaiting issuance')).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument()
     expect(requests.filter((request) => request.url?.endsWith('/budget-versions/version-1')).length).toBeGreaterThan(1)
   })
 
@@ -321,17 +323,28 @@ describe('Spending Approver annual budget API', () => {
     })
   })
 
-  it('blocks another write after a server own-version denial', async () => {
-    ownVersionResponse = true
-    mount('version-1')
-    await agreeAllChecklist()
-    const approveBtn = screen.getByRole('button', { name: 'Approve' })
-    fireEvent.click(approveBtn)
-    await waitFor(() => expect(requests.some((request) => request.url?.endsWith('/decision'))).toBe(true))
-    await waitFor(() => expect(approveBtn).toBeDisabled())
-    expect(screen.queryByText('technical forbidden message')).not.toBeInTheDocument()
-    expect(decided).toBe(false)
-  })
+  it.each(['BUDGET.OWN_VERSION', 'BUDGET.CONFLICT_OF_INTEREST'] as const)(
+    'keeps the decision closed after %s and a background refresh',
+    async (code) => {
+      decisionDenial = code
+      mount('version-1')
+      await agreeAllChecklist()
+      fireEvent.click(screen.getByRole('button', { name: 'Approve' }))
+      await waitFor(() =>
+        expect(
+          requests.filter((request) => request.url?.endsWith('/budget-versions/version-1')).length
+        ).toBeGreaterThan(1)
+      )
+      const message =
+        code === 'BUDGET.OWN_VERSION' ? /version you created or sent/i : /you sent the original budget proposal/i
+      expect(await screen.findByText(message)).toBeVisible()
+      expect(screen.queryByRole('button', { name: 'Review decision' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument()
+      expect(requests.filter((request) => request.url?.endsWith('/decision'))).toHaveLength(1)
+      expect(screen.queryByText('technical forbidden message')).not.toBeInTheDocument()
+      expect(decided).toBe(false)
+    }
+  )
 
   it('loads version summary figures on the server', async () => {
     mount('version-1')

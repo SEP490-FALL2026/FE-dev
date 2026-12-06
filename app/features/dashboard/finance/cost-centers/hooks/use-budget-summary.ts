@@ -64,7 +64,8 @@ export function useBudgetSummary(year: number | undefined) {
           sharedPoolUnallocated: summary.sharedPoolUnallocated ?? null,
           sharedPoolOverReserve: summary.sharedPoolOverReserve ?? null,
           seatMonthsWithoutCostCenter: summary.seatMonthsWithoutCostCenter ?? null,
-          companySpent: summary.companySpent ?? null
+          companySpent: summary.companySpent ?? null,
+          spendTimingDifference: summary.spendTimingDifference ?? null
         }
       : null
   }

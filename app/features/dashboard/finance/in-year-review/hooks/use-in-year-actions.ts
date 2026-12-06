@@ -1,45 +1,44 @@
 import {
-  getBudgetReviewPeriodGetQueryKey,
   getBudgetReviewPeriodListQueryKey,
-  useBudgetReviewPeriodClose,
-  useBudgetReviewPeriodSign
+  useBudgetReviewPeriodClose
 } from '~/shared/api/generated/operations/budget-review-periods'
+import { getBudgetReviewFiguresGetQueryKey } from '~/shared/api/generated/operations/budget-review-figures'
 import { useFinanceFeedback } from '../../shared/hooks/use-finance-feedback'
-import {
-  getBudgetAdjustmentListQueryKey,
-  useBudgetAdjustmentCreate
-} from '~/shared/api/generated/operations/budget-adjustments'
+import { getBudgetAdjustmentListQueryKey } from '~/shared/api/generated/operations/budget-adjustments'
+import { getBudgetAdjustmentRequestListQueryKey } from '~/shared/api/generated/operations/budget-adjustment-requests'
+import { getBudgetSummaryQueryKey, getBudgetTableQueryKey } from '~/shared/api/generated/operations/budgets'
 import {
   getBudgetCycleGetQueryKey,
+  getBudgetCycleListQueryKey,
   getBudgetCyclePackageQueryKey
 } from '~/shared/api/generated/operations/budget-cycles'
 
-export function useAdjustmentActions(year: number, onSuccess?: () => void) {
-  const feedback = useFinanceFeedback(
-    [getBudgetAdjustmentListQueryKey(), getBudgetCycleGetQueryKey(year), getBudgetCyclePackageQueryKey(year)],
+export function useTransferFeedback(year: number, onSuccess: () => void) {
+  return useFinanceFeedback(
+    [
+      getBudgetAdjustmentListQueryKey(),
+      getBudgetAdjustmentRequestListQueryKey(),
+      getBudgetCycleGetQueryKey(year),
+      getBudgetCycleListQueryKey(),
+      getBudgetCyclePackageQueryKey(year),
+      getBudgetReviewFiguresGetQueryKey(),
+      getBudgetTableQueryKey(),
+      getBudgetSummaryQueryKey()
+    ],
     onSuccess
   )
-  return { create: useBudgetAdjustmentCreate({ mutation: feedback }) }
 }
 
-/** Closing and signing a review period refresh the list and the opened period after BE confirms. */
-export function useReviewPeriodActions(periodId?: string, onClosed?: (periodId: string) => void) {
-  const listFeedback = useFinanceFeedback([getBudgetReviewPeriodListQueryKey()])
-  const feedback = useFinanceFeedback([
-    getBudgetReviewPeriodListQueryKey(),
-    ...(periodId ? [getBudgetReviewPeriodGetQueryKey(periodId)] : [])
-  ])
-  return {
-    close: useBudgetReviewPeriodClose({
-      mutation: {
-        onSuccess: async (response) => {
-          await listFeedback.onSuccess(response)
-          const id = response.data?.id
-          if (id) onClosed?.(id)
-        },
-        onError: listFeedback.onError
+export function useCloseReviewPeriod(onClosed: (periodId: string) => void) {
+  const feedback = useFinanceFeedback([getBudgetReviewPeriodListQueryKey(), getBudgetReviewFiguresGetQueryKey()])
+  return useBudgetReviewPeriodClose({
+    mutation: {
+      ...feedback,
+      onSuccess: async (response) => {
+        await feedback.onSuccess(response)
+        const id = response.data?.id
+        if (id) onClosed(id)
       }
-    }),
-    sign: useBudgetReviewPeriodSign({ mutation: feedback })
-  }
+    }
+  })
 }

@@ -8,6 +8,7 @@ import {
   useBudgetCycleUpdate
 } from '~/shared/api/generated/operations/budget-cycles'
 import { useBudgetVersionCreate } from '~/shared/api/generated/operations/budget-versions/budget-version-create'
+import { getBudgetSummaryQueryKey, getBudgetTableQueryKey } from '~/shared/api/generated/operations/budgets'
 import { useFinanceFeedback } from '../../shared/hooks/use-finance-feedback'
 
 /** Mutations of budget cycles; each refreshes the list, the cycle and its package after BE confirms. */
@@ -28,7 +29,9 @@ export function useBudgetCycleActions(year: number | undefined, onCreated?: (cre
         onError: listFeedback.onError
       }
     }),
-    update: useBudgetCycleUpdate({ mutation: feedback }),
+    update: useBudgetCycleUpdate({
+      mutation: useFinanceFeedback([...cycleKeys, getBudgetSummaryQueryKey(), getBudgetTableQueryKey()])
+    }),
     open: useBudgetCycleOpen({ mutation: feedback }),
     /** First version of a department that sent no proposal, built from the baseline (`source = BASELINE`). */
     buildFromBaseline: useBudgetVersionCreate({ mutation: feedback }),

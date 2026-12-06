@@ -13,12 +13,16 @@ export function CostCenterPicker({
   onChange,
   placeholder,
   allLabel,
+  selectedLabel,
+  activeOnly,
   required,
   invalid
 }: {
   value: string
-  onChange: (value: string) => void
+  onChange: (value: string, label?: string) => void
   placeholder: string
+  selectedLabel?: string
+  activeOnly?: boolean
   /** Adds a first "all" choice with the empty value (filters). */
   allLabel?: string
   required?: boolean
@@ -28,7 +32,11 @@ export function CostCenterPicker({
   const debouncedSearch = useDebouncedValue(search, 300)
   // Keeps the name of the picked Cost Center while a later search no longer returns it.
   const [pickedLabel, setPickedLabel] = useState<string>()
-  const query = useCostCenterList({ pageSize: 50, ...(debouncedSearch ? { search: debouncedSearch } : {}) })
+  const query = useCostCenterList({
+    pageSize: 50,
+    ...(activeOnly ? { status: 'ACTIVE' } : {}),
+    ...(debouncedSearch ? { search: debouncedSearch } : {})
+  })
   const options: SearchableOption[] = [
     ...(allLabel ? [{ value: '', label: allLabel }] : []),
     ...(query.data?.data?.items ?? []).map((costCenter) => ({
@@ -45,11 +53,11 @@ export function CostCenterPicker({
       required={required}
       invalid={invalid}
       loading={query.isFetching}
-      selectedLabel={pickedLabel}
+      selectedLabel={selectedLabel || pickedLabel}
       onSearchChange={setSearch}
       onValueChange={(next, option) => {
         setPickedLabel(option?.label)
-        onChange(next)
+        onChange(next, option?.label)
       }}
     />
   )

@@ -9,6 +9,8 @@ import { formatDecimalMoney } from '~/shared/lib/format-decimal-money'
 import { useRequestTermText } from '../../shared/hooks/use-request-term-text'
 import { requestTerm } from '~/entities/request/request-term'
 import { RequestProgressPanel } from '~/entities/request/components/request-progress-panel'
+import { RequestPlanSwitch } from '~/entities/request/components/request-plan-switch'
+import { RequestReserveDraw } from '~/entities/request/components/request-reserve-draw'
 import { RequestHistoryDisclosure } from '~/entities/request/components/request-history-disclosure'
 import { useBudgetCostCenterLabel } from '~/entities/budget/hooks/use-budget-cost-center-label'
 import { ApprovalsQueryState } from '../../shared/components/approvals-query-state'
@@ -50,7 +52,8 @@ function MonitorDetailContent({ requestId }: { requestId: string }) {
   const query = useAccessRequestGet(requestId)
   // The result of the budget check says whether the request is within the base or uses the reserve; a request not yet submitted has none.
   const budgetCheck = useBudgetCheckGet(requestId, { query: { retry: false } })
-  const checkOutcome = budgetCheck.data?.data?.budgetCheck?.outcome
+  const check = budgetCheck.data?.data?.budgetCheck
+  const checkOutcome = check?.outcome
   const data = query.data?.data
   const request = data && 'request' in data ? data.request : undefined
   const costCenter = useBudgetCostCenterLabel(request?.costCenter, request?.budgetYear)
@@ -69,6 +72,7 @@ function MonitorDetailContent({ requestId }: { requestId: string }) {
     <ApprovalsQueryState query={query}>
       {request && (
         <div className='space-y-6'>
+          <RequestPlanSwitch request={request} />
           <TicketReference reference={request.ticketRef} />
           <RequestReply reply={request.latestReply} />
           <RequestProgressPanel id={requestId} state={request.state} />
@@ -86,6 +90,7 @@ function MonitorDetailContent({ requestId }: { requestId: string }) {
             <ApprovalsStat label={translate('budgetYear')} value={request.budgetYear ?? translate('unavailable')} />
             <ApprovalsStat label={translate('monitor.submittedAt')} value={formatDate(request.submittedAt)} />
           </ApprovalsStatGrid>
+          <RequestReserveDraw draw={check?.reserveDraw} cap={check?.reserveDrawCap} />
           {request.vendorChargeUntilRenewal && (
             <ApprovalsSection title={translate('vendorChargeTitle')}>
               <ApprovalsStatGrid>

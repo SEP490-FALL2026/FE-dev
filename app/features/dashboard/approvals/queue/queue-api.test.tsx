@@ -172,16 +172,18 @@ it.each([
   {
     language: 'en',
     title: 'Spend approval queue',
-    description: 'Review and decide each request waiting for spend approval.'
+    previousDescription: 'Review and decide each request waiting for spend approval.',
+    filterHint: 'This filter applies to the current page. Use pagination to see other requests.'
   },
   {
     language: 'vi',
-    title: 'Hàng đợi duyệt chi',
-    description: 'Xem xét và quyết định chi cho từng yêu cầu đang chờ duyệt.'
+    title: 'Hàng chờ duyệt chi',
+    previousDescription: 'Xem xét và quyết định chi cho từng yêu cầu đang chờ duyệt.',
+    filterHint: 'Chỉ lọc trên trang này. Chuyển trang để xem yêu cầu khác.'
   }
 ] as const)(
   'keeps only the request queue in $language, including old queue links',
-  async ({ language, title, description }) => {
+  async ({ language, title, previousDescription, filterHint }) => {
     await setAppLanguage(language, false)
     setup(
       async (config) => {
@@ -199,7 +201,8 @@ it.each([
     )
     expect((await screen.findAllByText('Live application')).length).toBeGreaterThan(0)
     expect(screen.getByRole('heading', { name: title })).toBeInTheDocument()
-    expect(screen.getByText(description)).toBeInTheDocument()
+    expect(screen.queryByText(previousDescription)).not.toBeInTheDocument()
+    expect(screen.getByText(filterHint)).toBeInTheDocument()
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
     expect(screen.queryByRole('tab')).not.toBeInTheDocument()
     expect(screen.queryByText(/^(By batch|Theo đợt|By request|Theo yêu cầu)$/)).not.toBeInTheDocument()

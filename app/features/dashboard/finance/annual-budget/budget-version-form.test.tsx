@@ -12,16 +12,13 @@ describe('BudgetVersionForm validation', () => {
     await setAppLanguage('en', false)
   })
 
-  const mount = (
-    editing = true,
-    figures: { base: { amount: string }; reserve?: { amount: string }; reserveReason?: string } = initial
-  ) => {
+  const mount = (askBaseReason = true) => {
     const onSubmit = vi.fn()
     renderBudget(
       <BudgetVersionForm
-        initial={figures}
+        initial={initial}
         currency='VND'
-        editing={editing}
+        askBaseReason={askBaseReason}
         pending={false}
         onClose={() => undefined}
         onSubmit={onSubmit}
@@ -38,6 +35,55 @@ describe('BudgetVersionForm validation', () => {
     expect(onSubmit).toHaveBeenCalledWith({ base: { amount: '1000' } })
   })
 
+  it('groups the reserve amount while submitting its unformatted value', async () => {
+    await setAppLanguage('vi', false)
+    const onSubmit = vi.fn()
+    renderBudget(
+      <BudgetVersionForm
+        initial={initial}
+        currency='VND'
+        pending={false}
+        onClose={() => undefined}
+        onSubmit={onSubmit}
+      />
+    )
+    const input = screen.getByLabelText(/^Ngân sách dự phòng/)
+    fireEvent.change(input, { target: { value: '10000000' } })
+    expect(input).toHaveValue('10.000.000')
+    fireEvent.click(screen.getAllByRole('button', { name: /Lưu/ }).at(-1) as HTMLElement)
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ reserve: { amount: '10000000' } }))
+  })
+
+  it('lets Finance clear an existing reserve and note without sending a percentage', () => {
+    const onSubmit = vi.fn()
+    renderBudget(
+      <BudgetVersionForm
+        initial={{ ...initial, reserveReason: 'Old note' }}
+        currency='VND'
+        askBaseReason
+        pending={false}
+        onClose={() => undefined}
+        onSubmit={onSubmit}
+      />
+    )
+    expect(screen.queryByRole('combobox', { name: /reserve/i })).not.toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText(/^Reserve amount/), { target: { value: '' } })
+    fireEvent.change(screen.getByLabelText(/Reserve note/), { target: { value: '' } })
+    save()
+    expect(onSubmit).toHaveBeenCalledExactlyOnceWith({
+      base: { amount: '1000' },
+      reserve: { amount: '0' },
+      reserveReason: null
+    })
+  })
+
+  it('accepts a reserve in dong without a note in a new draft', () => {
+    const onSubmit = mount(false)
+    fireEvent.change(screen.getByLabelText(/^Reserve amount/), { target: { value: '75' } })
+    save()
+    expect(onSubmit).toHaveBeenCalledExactlyOnceWith({ base: { amount: '1000' }, reserve: { amount: '75' } })
+  })
+
   it('requires a reason when the base of an existing version changes', async () => {
     const onSubmit = mount()
     fireEvent.change(screen.getAllByLabelText(/^Base amount/)[0], { target: { value: '2000' } })
@@ -50,27 +96,14 @@ describe('BudgetVersionForm validation', () => {
     expect(onSubmit).toHaveBeenCalled()
   })
 
-  it('creates a reserve from an amount without requiring a note', () => {
-    const onSubmit = mount(false, { base: { amount: '1000' } })
-    const reserve = screen.getByLabelText(/^Reserve amount/)
-    fireEvent.change(reserve, { target: { value: '25.50' } })
-    save()
-    expect(onSubmit).toHaveBeenCalledWith({ base: { amount: '1000' }, reserve: { amount: '25.50' } })
-  })
-
-  it('sets a zero reserve and clears an optional note in an existing version', () => {
-    const onSubmit = mount(true, { ...initial, reserveReason: 'Old note' })
-    const reserve = screen.getByLabelText(/^Reserve amount/)
-    fireEvent.change(reserve, { target: { value: '0' } })
-    fireEvent.change(screen.getByDisplayValue('Old note'), { target: { value: '  ' } })
-    save()
-    expect(onSubmit).toHaveBeenCalledWith({ base: { amount: '1000' }, reserve: { amount: '0' }, reserveReason: null })
-  })
-
-  it('rejects negatives and the exclusive ceiling, then permits zero under the updated money rule', async () => {
-    const onSubmit = mount(false, { base: { amount: '1000' } })
+  it('blocks negative amounts and the excluded VND ceiling, then accepts zero', async () => {
+    const onSubmit = mount(false)
     const base = screen.getByLabelText(/^Base amount/)
     fireEvent.change(base, { target: { value: '-1' } })
+    save()
+    expect(onSubmit).not.toHaveBeenCalled()
+    await Promise.resolve()
+    fireEvent.change(base, { target: { value: '1000000000001' } })
     save()
     expect(onSubmit).not.toHaveBeenCalled()
     await Promise.resolve()
@@ -80,7 +113,7 @@ describe('BudgetVersionForm validation', () => {
     await Promise.resolve()
     fireEvent.change(base, { target: { value: '0' } })
     save()
-    expect(onSubmit).toHaveBeenCalledWith({ base: { amount: '0' } })
+    expect(onSubmit).toHaveBeenCalledWith({ base: { amount: '0' }, reserve: { amount: '100' } })
   })
 
   it('keeps the original foreign currency amount populated and shows the shared VND suffix', () => {
@@ -89,6 +122,7 @@ describe('BudgetVersionForm validation', () => {
       <BudgetVersionForm
         initial={{ base: { amount: '2500' } }}
         currency='USD'
+        askBaseReason={false}
         pending={false}
         onClose={() => undefined}
         onSubmit={onSubmit}
@@ -97,7 +131,7 @@ describe('BudgetVersionForm validation', () => {
     const base = screen.getByLabelText(/^Base amount/) as HTMLInputElement
     expect(base.value).toBe('2,500')
     expect(screen.getByText('USD')).toBeVisible()
-    expect(screen.getAllByText('VND')).toHaveLength(2)
+    expect(screen.getByText('VND')).toBeVisible()
     save()
     expect(onSubmit).toHaveBeenCalledWith({ base: { amount: '2500' } })
   })
@@ -108,7 +142,7 @@ describe('BudgetVersionForm validation', () => {
       <BudgetVersionForm
         initial={{ base: { amount: '2500' } }}
         currency='USD'
-        editing
+        askBaseReason
         pending={false}
         onClose={() => undefined}
         onSubmit={onSubmit}

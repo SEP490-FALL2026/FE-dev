@@ -19,19 +19,28 @@ import { versionDecision } from '../enums/version-decision'
 /** Where the page scrolls to when the decision is asked for from the top of the version. */
 export const VERSION_DECISION_ANCHOR = 'version-decision'
 
+export type BudgetVersionDecisionDenial = 'ownVersion' | 'conflictOfInterest' | 'forbidden'
+
 /**
  * The decision on a budget version, at the bottom of the page like the spend decision: the checklist starts folded,
  * two boxes confirm the review, and the buttons are the decision. Approve needs every answer Yes; Return needs a
  * criterion answered No as its ground and asks for the reason in its own dialog.
  */
-export function ApprovalAnnualBudgetDecision({ itemId, disabled }: { itemId: string; disabled: boolean }) {
+export function ApprovalAnnualBudgetDecision({
+  itemId,
+  disabled,
+  onDecisionDenied
+}: {
+  itemId: string
+  disabled: boolean
+  onDecisionDenied: (reason: BudgetVersionDecisionDenial) => void
+}) {
   const { t: translate } = useTranslation('approvalsBudget')
   const { t: translateChecklist } = useTranslation('approvals')
   const queryClient = useQueryClient()
   const submissionLocked = useRef(false)
   const [confirmed, setConfirmed] = useState(false)
   const [returning, setReturning] = useState(false)
-  const [permissionBlocked, setPermissionBlocked] = useState(false)
   const retrySeconds = useApprovalsRetry()
   const retryMessage = retrySeconds > 0 ? translateChecklist('retryAfter', { seconds: retrySeconds }) : undefined
   const feedback = useApprovalsFeedback([
@@ -63,14 +72,17 @@ export function ApprovalAnnualBudgetDecision({ itemId, disabled }: { itemId: str
       },
       onError: async (error) => {
         checklist.handleError(error)
-        if (['ownVersion', 'forbidden'].includes(getApprovalsError(error).key)) setPermissionBlocked(true)
-        if (getApprovalsError(error).key !== 'rateLimit') await invalidateSpend()
+        const reason = getApprovalsError(error).key
+        if (reason === 'ownVersion' || reason === 'conflictOfInterest' || reason === 'forbidden') {
+          onDecisionDenied(reason)
+        }
+        if (reason !== 'rateLimit') await invalidateSpend()
         await feedback.onError(error)
       }
     }
   })
 
-  const open = !disabled && !permissionBlocked && !mutation.isPending
+  const open = !disabled && !mutation.isPending
   const answered = open && retrySeconds === 0 && confirmed && checklist.complete
   const canApprove = answered && !checklist.hasNo
   const canReturn = answered

@@ -17,11 +17,17 @@ import { FinanceTable } from '../../shared/components/finance-table'
 import { formatMoney } from '../../shared/finance-money'
 import { formatDay } from '../../shared/finance-date'
 import { CatalogEnumFilter } from './catalog-enum-filter'
-import { CatalogSubscriptionDetail } from './catalog-subscription-detail'
 import { usePlanGet } from '~/shared/api/generated/operations/plans'
 import { CatalogLicenseLots } from './catalog-license-lots'
 
-export function FinanceCatalogSubscriptions({ applicationId, planId }: { applicationId: string; planId?: string }) {
+interface CatalogSubscriptionsProps {
+  applicationId: string
+  planId?: string
+  onOpenSubscription: (id: string) => void
+}
+
+export function FinanceCatalogSubscriptions(props: CatalogSubscriptionsProps) {
+  const { planId } = props
   const { t: translate } = useTranslation('financeSettings')
   const plan = usePlanGet(planId ?? '', { query: { enabled: !!planId } })
   if (planId)
@@ -32,21 +38,20 @@ export function FinanceCatalogSubscriptions({ applicationId, planId }: { applica
         ) : plan.data?.data?.provisioningType === 'K4' ? (
           <CatalogLicenseLots planId={planId} />
         ) : (
-          plan.data?.data && <CatalogSubscriptionList applicationId={applicationId} planId={planId} />
+          plan.data?.data && <CatalogSubscriptionList {...props} />
         )}
       </FinanceQueryState>
     )
-  return <CatalogSubscriptionList applicationId={applicationId} />
+  return <CatalogSubscriptionList {...props} />
 }
 
-function CatalogSubscriptionList({ applicationId, planId }: { applicationId: string; planId?: string }) {
+function CatalogSubscriptionList({ applicationId, planId, onOpenSubscription }: CatalogSubscriptionsProps) {
   const { t: translate, i18n } = useTranslation('financeSettings')
   const [status, setStatus] = useState<SubscriptionListStatus | ''>('')
   const [kind, setKind] = useState<SubscriptionListKind | ''>('')
   const [warning, setWarning] = useState<SubscriptionListWarning | ''>('')
   const [expiry, setExpiry] = useState<SubscriptionListExpiry | ''>('')
   const [page, setPage] = useState(1)
-  const [opened, setOpened] = useState<{ id: string; planName: string } | null>(null)
   const subscriptions = useSubscriptionList({
     applicationId,
     planId,
@@ -105,7 +110,7 @@ function CatalogSubscriptionList({ applicationId, planId }: { applicationId: str
         <FinanceTable
           items={subscriptions.data?.data?.items ?? []}
           rowKey={(item) => item.id}
-          onOpen={(item) => setOpened({ id: item.id, planName: item.planName })}
+          onOpen={(item) => onOpenSubscription(item.id)}
           columns={[
             { key: 'plan', label: translate('plan'), render: (item) => item.planName },
             {
@@ -172,13 +177,6 @@ function CatalogSubscriptionList({ applicationId, planId }: { applicationId: str
         />
         <FinancePagination pagination={subscriptions.data?.data?.pagination} onPageChange={setPage} />
       </FinanceQueryState>
-      {opened && (
-        <CatalogSubscriptionDetail
-          subscriptionId={opened.id}
-          planName={opened.planName}
-          onClose={() => setOpened(null)}
-        />
-      )}
     </FinanceSection>
   )
 }

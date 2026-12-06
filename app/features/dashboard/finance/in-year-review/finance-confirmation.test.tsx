@@ -65,9 +65,9 @@ it('signs a review only with the exact statement and six-digit code from its cha
   fireEvent.click(screen.getByRole('button', { name: 'Send code' }))
   expect(await screen.findByText(statement)).toBeVisible()
   expect(screen.getByRole('button', { name: 'Sign' })).toBeDisabled()
-  fireEvent.change(screen.getByLabelText('Verification code'), { target: { value: '012345' } })
+  fireEvent.change(screen.getByLabelText(/Email code/), { target: { value: '012345' } })
   expect(screen.getByRole('button', { name: 'Sign' })).toBeDisabled()
-  fireEvent.click(screen.getByRole('checkbox', { name: 'I accept the statement' }))
+  fireEvent.click(screen.getByRole('checkbox', { name: statement }))
   fireEvent.click(screen.getByRole('button', { name: 'Sign' }))
   await waitFor(() => expect(onClose).toHaveBeenCalledOnce())
   expect(requests).toEqual(['', { note: 'Reviewed', ...otpBody('BR-SIGN-1') }])
@@ -96,7 +96,7 @@ it('creates only a transfer and sends the same transfer details with the accepte
       return envelope({ state: 'APPROVED' }, 201)
     })
   )
-  mount(<AdjustmentCreateDialog onClose={onClose} />)
+  mount(<AdjustmentCreateDialog initialYear={2026} onClose={onClose} />)
   const year = await screen.findByRole('spinbutton', { name: 'Year' })
   fireEvent.change(year, { target: { value: '2026' } })
   const [from, to] = screen.getAllByRole('combobox')
@@ -106,12 +106,13 @@ it('creates only a transfer and sends the same transfer details with the accepte
   fireEvent.click(await screen.findByRole('option', { name: /Destination/ }))
   fireEvent.change(screen.getByRole('textbox', { name: 'Amount' }), { target: { value: '20000' } })
   fireEvent.change(screen.getByRole('textbox', { name: 'Reason' }), { target: { value: 'Transfer this budget' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Review transfer' }))
+  expect(screen.queryByRole('textbox', { name: 'Amount' })).not.toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: 'Send code' }))
   expect(await screen.findByText(statement)).toBeVisible()
-  expect(screen.getByRole('textbox', { name: 'Amount' })).toBeDisabled()
-  fireEvent.change(screen.getByLabelText('Verification code'), { target: { value: '012345' } })
-  fireEvent.click(screen.getByRole('checkbox', { name: 'I accept the statement' }))
-  fireEvent.click(screen.getByRole('button', { name: 'Execute transfer' }))
+  fireEvent.change(screen.getByLabelText(/Email code/), { target: { value: '012345' } })
+  fireEvent.click(screen.getByRole('checkbox', { name: statement }))
+  fireEvent.click(screen.getByRole('button', { name: 'Confirm transfer' }))
   await waitFor(() => expect(onClose).toHaveBeenCalledOnce())
   const details = {
     year: 2026,
@@ -122,4 +123,23 @@ it('creates only a transfer and sends the same transfer details with the accepte
     reason: 'Transfer this budget'
   }
   expect(requests).toEqual([details, { ...details, ...otpBody('BT-EXEC-1') }])
+})
+
+it('blocks another signature when the result of the previous signature is uncertain', async () => {
+  let signatures = 0
+  server.use(
+    http.post(`*/api/v1/budget-review-periods/${periodId}/confirmation-challenges`, () => challenge('BR-SIGN-1')),
+    http.post(`*/api/v1/budget-review-periods/${periodId}/signature`, () => {
+      signatures += 1
+      return HttpResponse.error()
+    })
+  )
+  mount(<ReviewSignDialog periodId={periodId} kind='QUARTER' unexplained={0} moreLines={false} onClose={() => {}} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Send code' }))
+  expect(await screen.findByText(statement)).toBeVisible()
+  fireEvent.change(screen.getByLabelText(/Email code/), { target: { value: '012345' } })
+  fireEvent.click(screen.getByRole('checkbox', { name: statement }))
+  fireEvent.click(screen.getByRole('button', { name: 'Sign' }))
+  expect(await screen.findByRole('button', { name: 'Check the review period first' })).toBeDisabled()
+  expect(signatures).toBe(1)
 })

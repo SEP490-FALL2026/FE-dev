@@ -1,183 +1,253 @@
-import { isAxiosError } from 'axios'
-import { useRef, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { BUDGET_TRANSFER_KIND, isBudgetTransfer, type BudgetTransferKind } from '~/entities/budget/budget-transfer'
+import type { AdjustmentRequestListResponseDtoDataItemsItem } from '~/shared/api/generated/model/budget-adjustment-requests'
 import type { TransferChallengeBodyDto } from '~/shared/api/generated/model/budget-adjustments'
-import { budgetAdjustmentTransferChallengeCreate } from '~/shared/api/generated/operations/budget-adjustments/budget-adjustment-transfer-challenge-create'
+import {
+  budgetAdjustmentCreate,
+  budgetAdjustmentTransferChallengeCreate
+} from '~/shared/api/generated/operations/budget-adjustments'
 import { useBudgetCycleGet } from '~/shared/api/generated/operations/budget-cycles'
 import { AdminFormDialog } from '~/shared/ui/form-dialog'
 import { MoneyInput } from '~/shared/ui/money-input'
-import { isValidMoneyAmount } from '~/shared/lib/money'
-import { FinanceField, financeInputClass } from '../../shared/components/finance-ui'
-import { FinanceConfirmation, useFinanceConfirmation } from '../../shared/components/finance-confirmation'
-import { useAdjustmentActions } from '../hooks/use-in-year-actions'
+import { FinanceEmailConfirmationDialog } from '../../shared/components/finance-email-confirmation-dialog'
+import { FinanceButton, FinanceField, FinanceSelect, financeInputClass } from '../../shared/components/finance-ui'
+import { formatMoney } from '../../shared/finance-money'
+import { useTransferFeedback } from '../hooks/use-in-year-actions'
 import { CostCenterPicker } from './cost-center-picker'
 import { getFinanceError } from '../../shared/finance-errors'
 
+type Center = { id: string; name: string }
+const emptyCenter: Center = { id: '', name: '' }
 const MIN_YEAR = 2000
 const MAX_YEAR = 2999
 
-/** The submission deadline BE reports with 409 BUDGET_ADJUSTMENT.CYCLE_NOT_LOCKED, when it sends one. */
-export function cycleNotLockedDeadline(error: unknown): string | null {
-  if (!isAxiosError<{ error?: { code?: string; details?: { submissionDeadline?: unknown } } }>(error)) return null
-  const body = error.response?.data
-  if (body?.error?.code !== 'BUDGET_ADJUSTMENT.CYCLE_NOT_LOCKED') return null
-  const deadline = body.error.details?.submissionDeadline
-  return typeof deadline === 'string' ? deadline : null
-}
-
-export function AdjustmentCreateDialog({ onClose }: { onClose: () => void }) {
-  const { t: translate } = useTranslation('financeReview')
-  const submissionLocked = useRef(false)
-  const [uncertain, setUncertain] = useState(false)
-  const [year, setYear] = useState(String(new Date().getFullYear()))
-  const [fromId, setFromId] = useState('')
-  const [toId, setToId] = useState('')
-  const [amount, setAmount] = useState('')
-  const [reason, setReason] = useState('')
-  const [costChange, setCostChange] = useState(false)
-  const [deadline, setDeadline] = useState<string | null>(null)
-  const yearNumber = Number(year)
-  const yearValid = Number.isInteger(yearNumber) && yearNumber >= MIN_YEAR && yearNumber <= MAX_YEAR
-  const cycleQuery = useBudgetCycleGet(yearNumber, { query: { enabled: yearValid, retry: false } })
-  const { create } = useAdjustmentActions(yearNumber, onClose)
-  const confirmation = useFinanceConfirmation(
-    (input: TransferChallengeBodyDto) => budgetAdjustmentTransferChallengeCreate(input),
-    (error) => setDeadline(cycleNotLockedDeadline(error))
+export function AdjustmentCreateDialog({
+  initialYear,
+  request,
+  onClose
+}: {
+  initialYear: number
+  request?: AdjustmentRequestListResponseDtoDataItemsItem
+  onClose: () => void
+}) {
+  const { t: translate, i18n } = useTranslation('financeReview')
+  const [year, setYear] = useState(String(request?.year ?? initialYear))
+  const [from, setFrom] = useState(request?.direction === 'GIVE' ? request.costCenter : emptyCenter)
+  const [to, setTo] = useState(
+    request?.direction === 'ASK' ? request.costCenter : (request?.counterpartCostCenter ?? emptyCenter)
   )
-  const pending = create.isPending || confirmation.pending
-  const amountValid = isValidMoneyAmount(amount)
-  const sameCostCenter = Boolean(fromId) && fromId === toId
+  const [amount, setAmount] = useState(request?.amount.amount ?? '')
+  const [reason, setReason] = useState('')
+  const [transfer, setTransfer] = useState<TransferChallengeBodyDto | null>(null)
+  const [direction, setDirection] = useState<BudgetTransferKind>(BUDGET_TRANSFER_KIND.TRANSFER)
+  const [uncertain, setUncertain] = useState(false)
+  const yearNumber = Number(year)
+  const yearValid = /^\d{4}$/.test(year) && yearNumber >= MIN_YEAR && yearNumber <= MAX_YEAR
+  const amountValid = /^\d{1,16}$/.test(amount) && /[1-9]/.test(amount)
+  const amountError = amount && !amountValid ? translate('adjustments.transferAmountInvalid') : null
+  const cycleQuery = useBudgetCycleGet(yearNumber, { query: { enabled: yearValid, retry: false } })
   const cycle = cycleQuery.data?.data
-  const cycleOpen = cycle?.status === 'DRAFT' || cycle?.status === 'OPEN'
-  const valid = yearValid && !cycleOpen && amountValid && Boolean(reason.trim() && fromId && toId) && !sameCostCenter
+  const poolSupported = !request && cycle?.sharedPoolReserveEffective !== undefined
+  const kind = poolSupported ? direction : BUDGET_TRANSFER_KIND.TRANSFER
+  const fromPool = kind === BUDGET_TRANSFER_KIND.FROM_SHARED_POOL
+  const toPool = kind === BUDGET_TRANSFER_KIND.TO_SHARED_POOL
+  const poolName = translate('adjustments.sharedPool')
+  const cycleOpen = cycle?.status === 'OPEN' || cycle?.status === 'DRAFT'
+  const feedback = useTransferFeedback(yearNumber, onClose)
+  const sameCostCenter = kind === BUDGET_TRANSFER_KIND.TRANSFER && Boolean(from.id) && from.id === to.id
+  const valid =
+    yearValid &&
+    !cycleOpen &&
+    amountValid &&
+    Boolean(reason.trim()) &&
+    Boolean(fromPool || from.id) &&
+    Boolean(toPool || to.id) &&
+    !sameCostCenter
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (!valid || pending || submissionLocked.current || uncertain) return
-    setDeadline(null)
-    if (!confirmation.sent) {
-      confirmation.send({
-        year: yearNumber,
-        kind: 'TRANSFER',
-        fromCostCenterId: fromId,
-        toCostCenterId: toId,
-        amount: { amount },
-        reason: reason.trim(),
-        ...(costChange && { transferReason: 'COST_CENTER_CHANGE' })
-      })
-      return
+    if (!valid) return
+    const fields = {
+      year: yearNumber,
+      amount: { amount },
+      reason: reason.trim()
     }
-    if (!confirmation.proof) return
-
-    submissionLocked.current = true
-    create.mutate(
-      { data: { ...confirmation.sent.subject, ...confirmation.proof } },
-      {
-        onError: (error) => {
-          confirmation.verificationFailed(error)
-          setDeadline(cycleNotLockedDeadline(error))
-          setUncertain(getFinanceError(error).ambiguous === true)
-        },
-        onSettled: () => {
-          submissionLocked.current = false
-        }
-      }
-    )
+    if (fromPool) setTransfer({ ...fields, kind, toCostCenterId: to.id })
+    else if (toPool) setTransfer({ ...fields, kind, fromCostCenterId: from.id })
+    else
+      setTransfer({
+        ...fields,
+        kind,
+        fromCostCenterId: from.id,
+        toCostCenterId: to.id,
+        ...(request && { adjustmentRequestId: request.id })
+      })
   }
 
-  function costCenterSelect(label: string, value: string, onChange: (next: string) => void, error = false) {
+  if (transfer) {
     return (
-      <FinanceField label={label} required error={error ? translate('adjustments.sameCostCenter') : null}>
-        <CostCenterPicker
-          value={value}
-          required
-          invalid={error}
-          placeholder={translate('ui.costCenterPlaceholder')}
-          onChange={onChange}
-        />
-      </FinanceField>
+      <FinanceEmailConfirmationDialog
+        title={translate('adjustments.confirmTitle')}
+        submitLabel={translate(uncertain ? 'adjustments.verificationRequired' : 'adjustments.createSubmit')}
+        requestCode={() => budgetAdjustmentTransferChallengeCreate(transfer)}
+        confirm={(data) => budgetAdjustmentCreate({ ...transfer, ...data })}
+        onSuccess={feedback.onSuccess}
+        onError={(error, stage) => {
+          if (stage === 'confirm' && getFinanceError(error).ambiguous) setUncertain(true)
+          return feedback.onError(error)
+        }}
+        blocked={uncertain}
+        onClose={onClose}
+      >
+        <dl className='grid gap-3 text-sm sm:grid-cols-2'>
+          <div>
+            <dt className='text-muted-foreground'>{translate('adjustments.from')}</dt>
+            <dd>{transfer.kind === BUDGET_TRANSFER_KIND.FROM_SHARED_POOL ? poolName : from.name || from.id}</dd>
+          </div>
+          <div>
+            <dt className='text-muted-foreground'>{translate('adjustments.to')}</dt>
+            <dd>{transfer.kind === BUDGET_TRANSFER_KIND.TO_SHARED_POOL ? poolName : to.name || to.id}</dd>
+          </div>
+          <div>
+            <dt className='text-muted-foreground'>{translate('year')}</dt>
+            <dd>{transfer.year}</dd>
+          </div>
+          <div>
+            <dt className='text-muted-foreground'>{translate('amount')}</dt>
+            <dd>{formatMoney({ ...transfer.amount, currency: 'VND' }, i18n.language)}</dd>
+          </div>
+          <div className='sm:col-span-2'>
+            <dt className='text-muted-foreground'>{translate('reason')}</dt>
+            <dd className='whitespace-pre-wrap break-words'>{transfer.reason}</dd>
+          </div>
+        </dl>
+        {uncertain ? (
+          <p role='status' className='text-sm text-warning-ink'>
+            {translate('adjustments.uncertainHint')}
+          </p>
+        ) : (
+          <FinanceButton className='justify-self-start' variant='ghost' onClick={() => setTransfer(null)}>
+            {translate('adjustments.editTransfer')}
+          </FinanceButton>
+        )}
+      </FinanceEmailConfirmationDialog>
     )
   }
 
   return (
     <AdminFormDialog
       title={translate('adjustments.createTitle')}
-      pending={pending}
-      submitLabel={translate(
-        uncertain
-          ? 'adjustments.verificationRequired'
-          : confirmation.sent
-            ? 'confirmation.executeTransfer'
-            : 'confirmation.send'
-      )}
-      submitDisabled={!valid || uncertain || (confirmation.sent ? !confirmation.proof : confirmation.requestBlocked)}
+      pending={false}
+      submitLabel={translate('adjustments.reviewTransfer')}
+      submitDisabled={!valid}
       onClose={onClose}
       onSubmit={submit}
     >
-      <fieldset disabled={pending || uncertain || Boolean(confirmation.sent)} className='grid min-w-0 gap-3'>
-        <p className='text-sm text-muted-foreground'>{translate('adjustments.kindHints.TRANSFER')}</p>
-        <div className='grid gap-3 sm:grid-cols-2'>
-          <FinanceField
-            label={translate('year')}
-            required
-            error={yearValid ? null : translate('confirmation.transferYearInvalid', { min: MIN_YEAR, max: MAX_YEAR })}
-          >
-            <input
-              type='number'
-              inputMode='numeric'
-              min={MIN_YEAR}
-              max={MAX_YEAR}
-              aria-invalid={!yearValid || undefined}
-              placeholder={translate('ui.yearPlaceholder', { year: new Date().getFullYear() })}
-              className={`${financeInputClass} font-mono tabular-nums`}
-              value={year}
-              onChange={(event) => setYear(event.target.value)}
-            />
-          </FinanceField>
-          <FinanceField
-            label={translate('amount')}
-            required
-            error={amount && !amountValid ? translate('adjustments.amountInvalid') : null}
-          >
-            <MoneyInput
-              maxLength={40}
-              placeholder={translate('ui.amountPlaceholder')}
-              aria-invalid={Boolean(amount) && !amountValid}
-              className={`${financeInputClass} font-mono tabular-nums`}
-              value={amount}
-              onValueChange={setAmount}
-            />
-          </FinanceField>
-          {costCenterSelect(translate('adjustments.from'), fromId, setFromId)}
-          {costCenterSelect(translate('adjustments.to'), toId, setToId, sameCostCenter)}
-        </div>
-        <label className='soft-panel flex min-h-11 cursor-pointer items-center gap-2.5 px-3 text-sm'>
-          <input
-            type='checkbox'
-            className='size-4 accent-[var(--theme-primary)]'
-            checked={costChange}
-            onChange={(event) => setCostChange(event.target.checked)}
-          />
-          {translate('adjustments.transferReason')}
-        </label>
-        <FinanceField label={translate('reason')} required>
-          <textarea
-            required
-            rows={3}
-            maxLength={1000}
-            placeholder={translate('ui.reasonPlaceholder')}
-            className={`${financeInputClass} max-h-48 min-h-24 resize-y`}
-            value={reason}
-            onChange={(event) => setReason(event.target.value)}
-          />
-        </FinanceField>
-      </fieldset>
-      {(deadline || (cycleOpen && cycle)) && (
+      {cycleOpen && (
         <p role='status' className='text-sm text-warning-ink'>
-          {translate('adjustments.cycleNotLockedOn', { date: deadline ?? cycle?.submissionDeadline })}
+          {translate('adjustments.cycleNotLockedOn', { date: cycle.submissionDeadline })}
         </p>
       )}
-      <FinanceConfirmation confirmation={confirmation} disabled={pending || uncertain} onEdit={confirmation.reset} />
+      {request && (
+        <div className='soft-panel space-y-1 p-3 text-sm'>
+          <p className='font-medium'>
+            {translate(`adjustments.requests.directions.${request.direction}`)} · {request.costCenter.name}
+          </p>
+          <p className='whitespace-pre-wrap break-words text-muted-foreground'>{request.reason}</p>
+        </div>
+      )}
+      <FinanceField
+        label={translate('year')}
+        required
+        error={yearValid ? null : translate('adjustments.transferYearInvalid')}
+      >
+        <input
+          type='number'
+          min={MIN_YEAR}
+          max={MAX_YEAR}
+          className={financeInputClass}
+          value={year}
+          readOnly={Boolean(request)}
+          onChange={(event) => {
+            setYear(event.target.value)
+            setDirection(BUDGET_TRANSFER_KIND.TRANSFER)
+          }}
+        />
+      </FinanceField>
+      {poolSupported && (
+        <FinanceField label={translate('adjustments.direction')}>
+          <FinanceSelect
+            value={kind}
+            onChange={(event) => {
+              if (isBudgetTransfer(event.target.value)) setDirection(event.target.value)
+            }}
+          >
+            {Object.values(BUDGET_TRANSFER_KIND).map((value) => (
+              <option key={value} value={value}>
+                {translate(`adjustments.directions.${value}`)}
+              </option>
+            ))}
+          </FinanceSelect>
+        </FinanceField>
+      )}
+      <div className='grid min-w-0 gap-4'>
+        <FinanceField label={translate('adjustments.from')} required={!fromPool}>
+          {fromPool ? (
+            <p className='rounded-md bg-surface-subtle p-2.5'>{poolName}</p>
+          ) : request?.direction === 'GIVE' ? (
+            <p className='rounded-md bg-surface-subtle p-2.5'>{from.name}</p>
+          ) : (
+            <CostCenterPicker
+              value={from.id}
+              selectedLabel={from.name}
+              required
+              placeholder={translate('ui.costCenterPlaceholder')}
+              onChange={(id, name) => setFrom({ id, name: name ?? '' })}
+            />
+          )}
+        </FinanceField>
+        <FinanceField
+          label={translate('adjustments.to')}
+          required={!toPool}
+          error={sameCostCenter ? translate('adjustments.sameCostCenter') : null}
+        >
+          {toPool ? (
+            <p className='rounded-md bg-surface-subtle p-2.5'>{poolName}</p>
+          ) : request?.direction === 'ASK' ? (
+            <p className='rounded-md bg-surface-subtle p-2.5'>{to.name}</p>
+          ) : (
+            <CostCenterPicker
+              value={to.id}
+              selectedLabel={to.name}
+              required
+              activeOnly
+              invalid={sameCostCenter}
+              placeholder={translate('ui.costCenterPlaceholder')}
+              onChange={(id, name) => setTo({ id, name: name ?? '' })}
+            />
+          )}
+        </FinanceField>
+      </div>
+      <FinanceField label={translate('amount')} required error={amountError}>
+        <MoneyInput
+          inputMode='numeric'
+          value={amount}
+          validationError={amountError}
+          className={financeInputClass}
+          onValueChange={setAmount}
+        />
+      </FinanceField>
+      <FinanceField label={translate('reason')} required>
+        <textarea
+          rows={3}
+          maxLength={1000}
+          required
+          value={reason}
+          className={financeInputClass}
+          onChange={(event) => setReason(event.target.value)}
+        />
+      </FinanceField>
     </AdminFormDialog>
   )
 }

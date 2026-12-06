@@ -3,6 +3,7 @@ import { requestPlanSwitch } from './request-plan-switch'
 import { requestTickets } from './request-tickets'
 import { requestProgress } from './request-progress'
 export const requestFlow = {
+  reserveDraw: 'Draw from reserve: {{amount}} · 20% cap: {{ceiling}}',
   planSwitch: requestPlanSwitch,
   ticket: requestTickets,
   baselinePurchased: 'Purchased seats',

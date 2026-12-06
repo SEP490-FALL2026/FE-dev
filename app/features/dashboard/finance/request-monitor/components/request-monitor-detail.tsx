@@ -4,6 +4,7 @@ import { RequestReply } from '~/entities/request/tickets/request-reply'
 import { useTranslation } from 'react-i18next'
 import { requestTerm } from '~/entities/request/request-term'
 import { RequestProgressPanel } from '~/entities/request/components/request-progress-panel'
+import { RequestPlanSwitch } from '~/entities/request/components/request-plan-switch'
 import { RequestHistoryDisclosure } from '~/entities/request/components/request-history-disclosure'
 import { useBudgetCostCenterLabel } from '~/entities/budget/hooks/use-budget-cost-center-label'
 import { useAccessRequestGet } from '~/shared/api/generated/operations/access-requests/access-request-get'
@@ -26,6 +27,14 @@ export function RequestMonitorDetail({ id, onBack }: { id: string; onBack: () =>
   const query = useAccessRequestGet(id)
   const data = query.data?.data
   const request = data && 'request' in data ? data.request : undefined
+  const pricing = request?.pricing
+  const billingCycle = pricing?.kind === 'RECURRING' ? pricing.billingCycle : null
+  const annualCost = request?.cost?.currentYear
+  const unitPrice = pricing?.unitPrice ? formatMoney(pricing.unitPrice, i18n.language) : null
+  const unitPriceText =
+    unitPrice && billingCycle && billingCycle !== 'OTHER'
+      ? translate(`detail.pricePerCycle.${billingCycle}`, { price: unitPrice })
+      : (unitPrice ?? translate('detail.noUnitPrice'))
   const costCenter = useBudgetCostCenterLabel(request?.costCenter, request?.budgetYear)
   const term = requestTerm(request?.termMonths, request?.cost ? request.cost.nextYear !== null : undefined)
   const termText =
@@ -60,6 +69,7 @@ export function RequestMonitorDetail({ id, onBack }: { id: string; onBack: () =>
       <FinanceQueryState query={query} skeleton='detail'>
         {request ? (
           <>
+            <RequestPlanSwitch request={request} />
             <TicketReference reference={request.ticketRef} />
             <RequestReply reply={request.latestReply} />
             <RequestProgressPanel id={id} state={request.state} />
@@ -83,6 +93,21 @@ export function RequestMonitorDetail({ id, onBack }: { id: string; onBack: () =>
                 value={new Date(request.submittedAt).toLocaleDateString(i18n.language)}
               />
             </FinanceStatGrid>
+            <FinanceSection title={translate('detail.pricing')}>
+              <FinanceStatGrid columns={annualCost ? 3 : 2}>
+                <FinanceStat
+                  label={translate('detail.requestQuantity')}
+                  value={new Intl.NumberFormat(i18n.language).format(request.lineCount)}
+                />
+                <FinanceStat label={translate('detail.unitPrice')} value={unitPriceText} />
+                {annualCost && (
+                  <FinanceStat
+                    label={translate('detail.annualPreTaxCost', { year: annualCost.year })}
+                    value={formatMoney(annualCost.amount, i18n.language)}
+                  />
+                )}
+              </FinanceStatGrid>
+            </FinanceSection>
             <FinanceSection title={translate('detail.info')}>
               <dl className='grid gap-4 rounded-xl border border-border/70 bg-surface p-4 shadow-[0_1px_2px_0_rgba(0,0,0,0.04)] sm:grid-cols-2 sm:p-5 lg:grid-cols-3'>
                 {row(translate('requester'), request.requester.fullName)}

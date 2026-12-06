@@ -55,6 +55,7 @@ export function SpendAnalysisQueue() {
               label={translate('decisionAnalysis.filterLevel')}
               value={level}
               options={levelOptions}
+              inlineOptions
               onChange={(next) => {
                 setLevel(next as LevelFilter)
                 setPage(1)
@@ -69,7 +70,9 @@ export function SpendAnalysisQueue() {
               {items.length ? (
                 <ul className='divide-y divide-border/60'>
                   {items.map((item) => {
-                    const key = item.ticketRef ? `ticket:${item.ticketRef}` : `${item.requestId}-${item.employeeId ?? ''}`
+                    const key = item.ticketRef
+                      ? `ticket:${item.ticketRef}`
+                      : `${item.requestId}-${item.employeeId ?? ''}`
                     return (
                       <li key={key} className='space-y-3 py-4 first:pt-0'>
                         <div className='flex flex-wrap items-center justify-between gap-2'>
@@ -85,9 +88,7 @@ export function SpendAnalysisQueue() {
                             )}
                           </p>
                         </div>
-                        {item.mainFinding && (
-                          <p className='text-sm text-muted-foreground'>{item.mainFinding.label}</p>
-                        )}
+                        {item.mainFinding && <p className='text-sm text-muted-foreground'>{item.mainFinding.label}</p>}
                         <SpendDecisionAnalysis
                           id={item.ticketRef ?? item.requestId}
                           employeeId={item.employeeId ?? undefined}

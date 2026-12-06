@@ -12,6 +12,7 @@ describe('Budget cycle edit', () => {
   const previousAdapter = apiClient.defaults.adapter
   let requests: InternalAxiosRequestConfig[] = []
   let status = 'OPEN'
+  let reserveEditable: boolean | undefined
 
   const reply = (config: InternalAxiosRequestConfig, data: unknown) => ({
     config,
@@ -29,12 +30,21 @@ describe('Budget cycle edit', () => {
     available: vnd('450000000'),
     priorities: null,
     status,
+    ...(reserveEditable === undefined
+      ? {}
+      : {
+          reserveEditable,
+          sharedPoolReserveEffective: '60000000',
+          sharedPoolTransferred: '+10000000',
+          reserveShareWarning: true
+        }),
     openedAt: status === 'DRAFT' ? null : '2026-10-01T00:00:00Z'
   })
 
   beforeEach(async () => {
     requests = []
     status = 'OPEN'
+    reserveEditable = undefined
     await setAppLanguage('en', false)
     apiClient.defaults.adapter = async (config) => {
       requests.push(config)
@@ -122,5 +132,22 @@ describe('Budget cycle edit', () => {
     expect(await screen.findByRole('button', { name: 'Open cycle' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Delete draft' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Edit cycle' })).toBeTruthy()
+  })
+
+  it('sends only reserve and reason when the API allows reserve edits after lock', async () => {
+    status = 'LOCKED'
+    reserveEditable = true
+    mount()
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit shared-pool reserve' }))
+    expect(screen.queryByDisplayValue('500,000,000')).toBeNull()
+    fireEvent.change(screen.getByDisplayValue('50,000,000'), { target: { value: '0' } })
+    expect(screen.getByRole('button', { name: 'Save changes' })).toBeDisabled()
+    fireEvent.change(screen.getByLabelText(/Reason for the new amount/), { target: { value: 'Updated allocation' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+    await waitFor(() => expect(requests.some((request) => request.method === 'patch')).toBe(true))
+    expect(JSON.parse(requests.find((request) => request.method === 'patch')?.data)).toEqual({
+      sharedPoolReserve: { amount: '0' },
+      reason: 'Updated allocation'
+    })
   })
 })

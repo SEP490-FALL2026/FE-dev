@@ -134,4 +134,24 @@ describe('MoneyInput', () => {
     expect(input).toHaveValue('10.000.000.000.001')
     expect(input).toBeInvalid()
   })
+
+  it('uses Finance validation rules while preserving shared error presentation', () => {
+    const { rerender } = render(
+      <MoneyInput data-testid='finance-amount' value='1000000000000' validationError={null} onValueChange={() => {}} />
+    )
+    const input = screen.getByTestId('finance-amount') as HTMLInputElement
+    expect(input).toBeValid()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    rerender(
+      <MoneyInput
+        data-testid='finance-amount'
+        value='-1'
+        validationError='Invalid transfer amount'
+        onValueChange={() => {}}
+      />
+    )
+    expect(input).toBeInvalid()
+    expect(input.validationMessage).toBe('Invalid transfer amount')
+    expect(screen.getByRole('alert')).toHaveTextContent('Invalid transfer amount')
+  })
 })

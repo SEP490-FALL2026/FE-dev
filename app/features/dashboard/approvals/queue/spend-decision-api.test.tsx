@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { apiClient } from '~/shared/api/axios-client'
 import { setAppLanguage } from '~/shared/i18n/i18n'
+import type { SpendApproval } from './components/spend-request-facts'
 import { ApprovalRequestView } from './views/spend-request-view'
 
 const requestId = '83c00000-0000-4000-8000-000000000001'
@@ -21,10 +22,15 @@ const checklistNoBody = {
   policyVersionId: 'policy-1',
   answers: [{ itemCode: 'review', answer: 'NO' }]
 }
-const initialApproval = () => ({
+const initialApproval = (
+  cost: unknown = null,
+  budgetSnapshot: SpendApproval['budgetSnapshot'] = null,
+  termCost: SpendApproval['termCost'] = null
+) => ({
   requestId,
   routing: { mode: 'VIA_HEAD', oneStepReason: null },
-  budgetSnapshot: null,
+  budgetSnapshot,
+  termCost,
   annualVendorAmount: null,
   step: {
     id: 'step-1',
@@ -51,7 +57,7 @@ const initialApproval = () => ({
     planLineAttached: true
   },
   need: { decidedBy: requester, decidedAt: '2026-10-31T00:00:00Z', reason: null },
-  cost: null,
+  cost,
   assessment: null,
   decision: null
 })
@@ -82,6 +88,10 @@ let groupPages: Record<number, unknown[]> = {}
 let linesFail = false
 let checkRoute = 'SPEND_APPROVAL'
 let checkOutcome = 'WITHIN_BASE'
+let checkOverBaseBy: typeof money | null
+let requestDetails: unknown
+let reserveDraw: typeof money | null
+let reserveDrawCap: typeof money | null
 
 beforeEach(async () => {
   approval = initialApproval()
@@ -95,6 +105,10 @@ beforeEach(async () => {
   linesFail = false
   checkRoute = 'SPEND_APPROVAL'
   checkOutcome = 'WITHIN_BASE'
+  checkOverBaseBy = null
+  requestDetails = undefined
+  reserveDraw = null
+  reserveDrawCap = null
   await setAppLanguage('en', false)
   apiClient.defaults.adapter = async (config) => {
     const response = (data: unknown) => ({
@@ -170,6 +184,9 @@ beforeEach(async () => {
       readCount++
       return response({ spendApproval: approval })
     }
+    if (requestDetails && config.url?.endsWith(`/access-requests/${requestId}`)) {
+      return response({ request: requestDetails })
+    }
     if (config.url?.endsWith('/budgets')) {
       const budgetPage = config.params?.page ?? 1
       return response({
@@ -195,7 +212,9 @@ beforeEach(async () => {
           primaryCode: years[0].code,
           outcome: checkOutcome,
           blockedReasons: [],
-          overBaseBy: null,
+          reserveDraw,
+          reserveDrawCap,
+          overBaseBy: checkOverBaseBy,
           overBy: null,
           bindingTotal: money,
           yearCount: years.length,
@@ -241,6 +260,157 @@ function mount(initialUrl = '/', onSelectTab = vi.fn()) {
   )
   return client
 }
+
+it('labels the billed year and distinguishes counted months from the requested term', async () => {
+  await setAppLanguage('vi', false)
+  const thisYear = { amount: '625000', currency: 'VND' }
+  const nextYear = { amount: '7500000', currency: 'VND' }
+  const zero = { amount: '0', currency: 'VND' }
+  approval = initialApproval(
+    {
+      basis: 'NO_PROFILE',
+      label: 'NO_PROFILE',
+      taxGroup: null,
+      preTax: thisYear,
+      tax: zero,
+      deductibleTax: zero,
+      nonDeductibleTax: zero,
+      estimatedCost: thisYear,
+      totalPayable: thisYear
+    },
+    null,
+    {
+      currentYear: { year: 2026, amount: thisYear, months: 1 },
+      nextYear: { from: '2027-01-01', amount: nextYear, months: 12, estimate: true },
+      months: 12,
+      termCutAt: null
+    }
+  )
+  mount()
+  const currentMonths = await screen.findByText('Số tháng tính phí năm 2026', { selector: 'dt' })
+  const totalMonths = screen.getByText('Số tháng sử dụng', { selector: 'dt' })
+  const payable = screen.getAllByText('Phải trả năm 2026 (gồm thuế ước tính)', { selector: 'dt' })
+  expect(currentMonths.nextElementSibling).toHaveTextContent('1')
+  expect(totalMonths.nextElementSibling).toHaveTextContent('12')
+  expect(payable).toHaveLength(2)
+  expect(payable[0].nextElementSibling).toHaveTextContent('625.000 VND')
+  expect(screen.getByText('7.500.000 VND')).toBeVisible()
+  expect(screen.getByText('Số tháng tính phí theo năm có thể khác số tháng sử dụng.')).toBeVisible()
+})
+
+it('shows backend reserve amounts and the previous and requested plans on the spend detail', async () => {
+  reserveDraw = { amount: '9000000', currency: 'VND' }
+  reserveDrawCap = { amount: '10000000', currency: 'VND' }
+  requestDetails = {
+    plan: { planName: 'Notion Plus' },
+    planSwitch: {
+      fromPlan: { name: 'Notion Basic' },
+      fromMonthlyPrice: { amount: '200000', currency: 'VND' },
+      fromPaidThroughOn: null,
+      outcome: null
+    },
+    ticketRef: null,
+    latestReply: null
+  }
+  mount()
+  expect(await screen.findByText('Notion Basic')).toBeInTheDocument()
+  expect(screen.getByText('Notion Plus')).toBeInTheDocument()
+  expect(screen.getByText(/200,000/)).toBeInTheDocument()
+  expect(await screen.findByText(/9,000,000.*10,000,000/)).toBeInTheDocument()
+  expect(screen.queryByText(/paid through/i)).not.toBeInTheDocument()
+  expect(posted).toHaveLength(0)
+})
+
+it.each([
+  ['WITHIN_BASE', 'BUDGET_OK', null, 'Không vượt', 'Không vượt'],
+  ['USES_RESERVE', 'BUDGET_OK', { amount: '25', currency: 'VND' }, '25 VND', 'Không vượt'],
+  ['BLOCKED', 'NO_ACTIVE_BUDGET', null, 'Chưa có ngân sách hiện hành', 'Chưa có ngân sách hiện hành']
+])(
+  'explains both excess amounts in the %s budget check',
+  async (outcome, code, overBaseBy, expectedBase, expectedReserve) => {
+    await setAppLanguage('vi', false)
+    checkOutcome = outcome
+    checkOverBaseBy = overBaseBy
+    years = [year(code)]
+    mount()
+    const heading = await screen.findByRole('heading', { name: 'Kiểm tra ngân sách' })
+    const section = heading.closest('section')
+    if (!section) throw new Error('The budget check section is missing')
+    const base = within(section).getByText('Vượt ngân sách cơ sở', { selector: 'dt' })
+    const reserve = within(section).getByText('Vượt cả dự phòng', { selector: 'dt' })
+    expect(base.nextElementSibling).toHaveTextContent(expectedBase)
+    expect(reserve.nextElementSibling).toHaveTextContent(expectedReserve)
+  }
+)
+
+it.each([
+  { label: 'within budget', remaining: money, over: null, expected: 'Không vượt' },
+  { label: 'missing comparison figures', remaining: null, over: null, expected: 'Chưa có thông tin' },
+  { label: 'over budget', remaining: money, over: { amount: '25', currency: 'VND' }, expected: '25 VND' }
+])('shows the budget excess for $label', async ({ remaining, over, expected }) => {
+  await setAppLanguage('vi', false)
+  approval = initialApproval(null, {
+    year: 2026,
+    base: money,
+    reserve: money,
+    spent: money,
+    committed: money,
+    pending: money,
+    remainingBase: remaining,
+    remainingWithReserve: remaining,
+    overBaseBy: over,
+    overBy: over,
+    outcome: over || !remaining ? 'BLOCKED' : 'WITHIN_BASE',
+    blockedReasons: [],
+    reserveConfirmation: null,
+    reserveDraw: null,
+    reserveDrawCap: null,
+    computedAt: '2026-11-01T00:00:00Z',
+    decisionSnapshotCheckId: null
+  })
+  mount()
+  const heading = await screen.findByRole('heading', { name: 'Ngân sách trung tâm chi phí năm 2026' })
+  const section = heading.closest('section')
+  if (!section) throw new Error('The budget snapshot section is missing')
+  for (const label of ['Vượt ngân sách cơ sở', 'Vượt cả dự phòng']) {
+    const cell = within(section).getByText(label, { selector: 'dt' })
+    expect(cell.nextElementSibling).toHaveTextContent(expected)
+  }
+})
+
+it.each([
+  ['NO_PROFILE', 'NO_PROFILE', null, 'The vendor has no tax profile. Estimated tax is zero.', true],
+  ['NO_PRICE', 'NO_PRICE', null, 'A price is required to estimate costs.', false],
+  ['NOT_APPLICABLE', 'NOT_APPLICABLE', null, 'Tax estimates do not apply to this request.', false],
+  [
+    'DEFAULT_NO_PROFILE',
+    'ESTIMATE_NO_PROFILE',
+    'T2',
+    'The vendor has no tax profile, so the default tax of group T2 is used.',
+    true
+  ],
+  ['PROFILE', 'ESTIMATE', 'T1', 'Estimated from the vendor tax profile, group T1.', true]
+])('explains the %s estimate basis', async (basis, label, taxGroup, message, showsAmounts) => {
+  const zero = { amount: '0', currency: 'VND' }
+  approval = initialApproval({
+    basis,
+    label,
+    taxGroup,
+    preTax: zero,
+    tax: zero,
+    deductibleTax: zero,
+    nonDeductibleTax: zero,
+    estimatedCost: zero,
+    totalPayable: zero
+  })
+  mount()
+  const hint = await screen.findByText(message)
+  expect(hint).toBeVisible()
+  const section = hint.closest('section')
+  if (!section) throw new Error('The cost estimate section is missing')
+  const figures = within(section).queryAllByText('0 VND')
+  expect(figures).toHaveLength(showsAmounts ? 6 : 0)
+})
 async function chooseLine(value: 'Approve' | 'Reject' | 'Return', index = 0) {
   await waitFor(() => expect(screen.getAllByRole('combobox', { name: 'Decision' })[index]).toBeEnabled())
   fireEvent.click(screen.getAllByRole('combobox', { name: 'Decision' })[index])
@@ -303,7 +473,10 @@ it('blocks repeated decisions while the server has not confirmed the write', asy
   await agreeAllAndReady()
   const submit = screen.getByRole('button', { name: 'Approve' })
   fireEvent.click(submit)
-  fireEvent.click(submit)
+  expect(posted).toHaveLength(0)
+  const confirm = within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirm approval' })
+  fireEvent.click(confirm)
+  fireEvent.click(confirm)
   await waitFor(() => expect(posted).toHaveLength(1))
   expect(submit).toBeDisabled()
   finish()
@@ -401,6 +574,7 @@ it('lets the approver decide a request that uses the department reserve', async 
   mount()
   await agreeAllAndReady()
   fireEvent.click(screen.getByRole('button', { name: 'Approve' }))
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirm approval' }))
   await waitFor(() => expect(posted).toHaveLength(1))
   expect(posted[0].body).toEqual({ decision: 'APPROVE', checklist: checklistBody })
 })
@@ -418,6 +592,7 @@ it('treats a request without beneficiary and without group lines as one decision
   mount()
   await agreeAllAndReady()
   fireEvent.click(screen.getByRole('button', { name: 'Approve' }))
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirm approval' }))
   await waitFor(() => expect(posted).toHaveLength(1))
   expect(posted[0].url).toMatch(/spend-approval$/)
 })
@@ -427,6 +602,7 @@ it('refreshes the active request once after a confirmed decision', async () => {
   await agreeAllAndReady()
   const submit = screen.getByRole('button', { name: 'Approve' })
   fireEvent.click(submit)
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirm approval' }))
   await waitFor(() => expect(readCount).toBeGreaterThan(1))
   await waitFor(() => expect(submit).not.toHaveAttribute('aria-busy', 'true'))
   expect(readCount).toBe(2)
@@ -449,6 +625,7 @@ it('decides a named-beneficiary request at once even when accessRequestGet is un
   mount()
   await agreeAllAndReady()
   fireEvent.click(screen.getByRole('button', { name: 'Approve' }))
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirm approval' }))
   await waitFor(() => expect(posted).toHaveLength(1))
   expect(posted[0].url).toMatch(/spend-approval$/)
   expect(screen.queryByText(/outside your access/i)).not.toBeInTheDocument()
@@ -470,7 +647,9 @@ it('opens the 1.7-08 cross-check dialog on 422 POLICY.CROSS_CHECK_UNCONFIRMED an
   await screen.findByText('Consider')
   await agreeAllAndReady()
   fireEvent.click(screen.getByRole('button', { name: 'Approve' }))
-  const dialog = await screen.findByRole('dialog')
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirm approval' }))
+  await screen.findByText(/1\.7-08/)
+  const dialog = screen.getByRole('dialog')
   expect(within(dialog).getByText(/1\.7-08/)).toBeInTheDocument()
   expect(within(dialog).getByText(/Figma Pro/)).toBeInTheDocument()
   const confirmBtn = within(dialog).getByRole('button', { name: 'Confirm and submit' })

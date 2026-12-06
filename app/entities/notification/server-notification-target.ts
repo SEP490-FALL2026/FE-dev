@@ -111,7 +111,7 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
         case 'workspaceGet':
           return id ? { tab: 'saas-cost', params: { catalogView: 'workspaces' } } : undefined
         case 'licenseLotGet':
-          return id ? { tab: 'saas-cost', params: {} } : undefined
+          return id ? { tab: 'stock-review', params: { id: `lot:${id}` } } : undefined
         case 'accessRequestGet':
           return detail('request-monitor')
         case 'budgetProposalGet':
@@ -130,8 +130,12 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
           return { tab: 'period-close', params: {} }
         case 'budgetAdjustmentList':
           return { tab: 'budget-adjustments', params: {} }
+        case 'budgetAdjustmentRequestList':
+          return { tab: 'budget-adjustments', params: { id: 'requests' } }
         case 'seatMonthChargeList':
           return { tab: 'seat-charges', params: {} }
+        case 'stockIdleTaskList':
+          return { tab: 'stock-review', params: { id: 'tasks' } }
         case 'outOfProcessCaseList':
           return { tab: 'out-of-process', params: {} }
         case 'operatingParameterList':

@@ -48,6 +48,7 @@ export function BudgetProposalDetail({ itemId, onSelectTab }: BudgetViewProps & 
           base: { amount: (proposal.requestedAmount ?? proposal.total).amount }
         }}
         currency={proposal.total.currency}
+        budgetYear={proposal.year}
         pending={createMutation.isPending}
         disabled={query.isError || query.isFetching || proposal.state !== proposalState.SUBMITTED}
         onClose={() => setDialog(undefined)}

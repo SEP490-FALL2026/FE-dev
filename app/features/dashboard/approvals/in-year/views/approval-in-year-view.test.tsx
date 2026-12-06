@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import { http, HttpResponse, delay } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import type { AdjustmentListResponseDtoDataItemsItem } from '~/shared/api/generated/model/budget-adjustments'
@@ -54,8 +54,7 @@ const server = setupServer(
   }),
   http.post('*/api/v1/budget-adjustments/:id/decision', async ({ request }) => {
     bodies.push(await request.json())
-    await delay(40)
-    return envelope({ ...adjustment, state: 'APPROVED' })
+    return HttpResponse.json({ error: { code: 'BUDGET_ADJUSTMENT.DECISION_RETIRED' } }, { status: 409 })
   })
 )
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
@@ -82,10 +81,10 @@ function mount(itemId?: string) {
   )
   return { onSelectTab }
 }
-it('opens the pending adjustment queue by default and requests server filters without deciding on read', async () => {
+it('opens the adjustment history by default without filtering to a decision queue', async () => {
   const { onSelectTab } = mount()
   await screen.findAllByText('Engineering')
-  expect(calls[0].searchParams.get('state')).toBe('PENDING')
+  expect(calls[0].searchParams.has('state')).toBe(false)
   expect(bodies).toHaveLength(0)
   fireEvent.click(screen.getByRole('button', { name: 'Review periods' }))
   expect(onSelectTab).toHaveBeenCalledWith('in-year', { id: 'section:periods' })
@@ -101,37 +100,24 @@ it.each([
   expect(calls.some((url) => url.pathname.endsWith('/budget-adjustments'))).toBe(false)
   expect(bodies).toHaveLength(0)
 })
-it('approves exactly once and returns to the adjustment list after server confirmation', async () => {
+it('opens a legacy pending adjustment as read-only', async () => {
   const { onSelectTab } = mount(`adjustment:${id}`)
-  const confirm = await screen.findByRole('button', { name: 'Confirm decision' })
-  fireEvent.click(confirm)
-  fireEvent.click(confirm)
-  await waitFor(() => expect(bodies).toEqual([{ decision: 'APPROVE' }]))
-  await waitFor(() => expect(onSelectTab).toHaveBeenCalledWith('in-year', { id: 'section:adjustments' }))
+  expect(await screen.findByText(adjustment.reason)).toBeVisible()
+  expect(screen.queryByRole('button', { name: 'Confirm decision' })).not.toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Back to adjustments' }))
+  expect(onSelectTab).toHaveBeenCalledWith('in-year', { id: 'section:adjustments' })
+  expect(bodies).toHaveLength(0)
 })
-it('requires a reason to reject and retains the draft when the backend refuses the decision', async () => {
+it.each([undefined, `adjustment:${id}`])('shows the shared pool on a transfer in %s', async (itemId) => {
   server.use(
-    http.post('*/api/v1/budget-adjustments/:id/decision', async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json(
-        { success: false, error: { code: 'BUDGET_ADJUSTMENT.NOT_PENDING', message: 'Conflict', requestId: id } },
-        { status: 409 }
-      )
-    })
+    http.get('*/api/v1/budget-adjustments', () =>
+      envelope(pageData([{ ...adjustment, kind: 'FROM_SHARED_POOL', state: 'APPROVED' }]))
+    )
   )
-  const { onSelectTab } = mount(`adjustment:${id}`)
-  fireEvent.click(await screen.findByRole('combobox', { name: 'Decision' }))
-  fireEvent.click(await screen.findByRole('option', { name: 'Reject' }))
-  const confirm = screen.getByRole('button', { name: 'Confirm decision' })
-  expect(confirm).toBeDisabled()
-  fireEvent.change(screen.getByRole('textbox', { name: /Decision reason/ }), {
-    target: { value: '  Not supported by the forecast  ' }
-  })
-  fireEvent.click(confirm)
-  await waitFor(() => expect(bodies).toEqual([{ decision: 'REJECT', reason: 'Not supported by the forecast' }]))
-  await waitFor(() => expect(confirm).not.toBeDisabled())
-  expect(screen.getByRole('textbox', { name: /Decision reason/ })).toHaveValue('  Not supported by the forecast  ')
-  expect(onSelectTab).not.toHaveBeenCalled()
+  mount(itemId)
+  expect((await screen.findAllByText('Shared pool'))[0]).toBeVisible()
+  expect((await screen.findAllByText('Transfer from shared pool'))[0]).toBeVisible()
+  expect(bodies).toHaveLength(0)
 })
 it('finds an older deep-linked adjustment beyond the first thousand records and keeps decided records read-only', async () => {
   server.use(
@@ -146,7 +132,7 @@ it('finds an older deep-linked adjustment beyond the first thousand records and 
     })
   )
   mount(`adjustment:${id}`)
-  expect(await screen.findByText('Adjustment already decided: Approved')).toBeVisible()
+  expect(await screen.findByText('Status: Applied')).toBeVisible()
   expect(calls.some((url) => url.searchParams.get('page') === '11')).toBe(true)
   expect(screen.queryByRole('button', { name: 'Confirm decision' })).not.toBeInTheDocument()
 })

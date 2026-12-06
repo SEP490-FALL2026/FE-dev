@@ -10,6 +10,7 @@ import { ApprovalsQueryState } from '../../shared/components/approvals-query-sta
 import { ApprovalsButton, ApprovalsEmpty, ApprovalsPage } from '../../shared/components/approvals-ui'
 import { useSpendYears } from '../hooks/use-spend-years'
 import { SpendRequestFacts } from '../components/spend-request-facts'
+import { SpendRequestContext } from '../components/spend-request-context'
 import { SpendBudgetPanel } from '../components/spend-budget-panel'
 import { SpendDecisionForm } from '../components/spend-decision-form'
 import { SpendDecisionAnalysis } from '../components/spend-decision-analysis'
@@ -131,8 +132,8 @@ function SpendRequestContent({
               </nav>
             )}
           </div>
+          <SpendRequestContext requestId={requestId} />
           <SpendRequestFacts approval={approval} isGroup={isGroup} />
-          <RequestTicketContext requestId={requestId} />
           {requestKind.failure && <ApprovalsQueryState query={requestKind.failure}>{null}</ApprovalsQueryState>}
           <ApprovalsQueryState query={checkQuery}>
             <ApprovalsQueryState query={yearsQuery}>
@@ -168,4 +169,3 @@ function SpendRequestContent({
     </ApprovalsQueryState>
   )
 }
-import { RequestTicketContext } from '~/entities/request/tickets/request-ticket-context'

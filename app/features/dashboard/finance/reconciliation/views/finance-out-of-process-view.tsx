@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { OutOfProcessCaseListState } from '~/shared/api/generated/model/out-of-process-cases'
 import type { OutOfProcessListResponseDtoDataItemsItem } from '~/shared/api/generated/model/out-of-process-cases'
-import { useCostCenterList } from '~/shared/api/generated/operations/cost-centers'
 import { useOutOfProcessCaseList } from '~/shared/api/generated/operations/out-of-process-cases'
 import {
   FinanceButton,
@@ -19,6 +18,7 @@ import {
 import { FinanceTable } from '../../shared/components/finance-table'
 import { formatMoney } from '../../shared/finance-money'
 import { useFinanceList } from '../../shared/hooks/use-finance-list'
+import { useAllCostCenters } from '../../shared/hooks/use-finance-departments'
 import { OutOfProcessCloseDialog } from '../components/out-of-process-close-dialog'
 
 type CaseItem = OutOfProcessListResponseDtoDataItemsItem
@@ -29,11 +29,11 @@ export function FinanceOutOfProcessView() {
   const [state, setState] = useState<OutOfProcessCaseListState | ''>(OutOfProcessCaseListState.OPEN)
   const [closing, setClosing] = useState<CaseItem | null>(null)
   const query = useOutOfProcessCaseList({ page, pageSize, ...(state ? { state } : {}) })
-  const costCenters = useCostCenterList({ pageSize: 100 })
+  const costCenters = useAllCostCenters()
   const costCenterName = (item: CaseItem) => {
     if (!item.amount) return translate('none')
     if (!item.costCenterId) return translate('outOfProcess.unallocated')
-    const found = costCenters.data?.data?.items.find((costCenter) => costCenter.id === item.costCenterId)
+    const found = costCenters.data?.find((costCenter) => costCenter.id === item.costCenterId)
     return found ? `${found.code} · ${found.name}` : translate('none')
   }
   const result = query.data?.data

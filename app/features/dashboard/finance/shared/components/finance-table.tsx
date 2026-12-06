@@ -47,24 +47,27 @@ export function FinanceTable<Item>({
   items,
   columns,
   rowKey,
-  onOpen
+  onOpen,
+  layout = 'responsive'
 }: {
   items: Item[]
   columns: FinanceColumn<Item>[]
   rowKey: (item: Item) => string
   onOpen?: (item: Item) => void
+  layout?: 'responsive' | 'wide-table' | 'cards'
 }) {
   const { t: translate } = useTranslation('finance')
   if (!items.length) return <FinanceEmpty />
-  return (
+  const wideTable = layout === 'wide-table'
+  const content = (
     <>
-      <div className='space-y-3 md:hidden'>
+      <div className={`space-y-3 ${wideTable ? '@min-[48rem]:hidden' : layout === 'responsive' ? 'md:hidden' : ''}`}>
         {items.map((item) => (
           <article
             key={rowKey(item)}
             className='space-y-3 rounded-xl border border-border/70 bg-surface p-4 shadow-[0_1px_2px_0_rgba(0,0,0,0.04)]'
           >
-            <dl className='space-y-2'>
+            <dl className={layout === 'cards' ? 'grid gap-3 lg:grid-cols-2 lg:gap-x-8' : 'space-y-2'}>
               {columns.map((column) => (
                 <div
                   key={column.key}
@@ -92,62 +95,67 @@ export function FinanceTable<Item>({
           </article>
         ))}
       </div>
-      <div className='hidden overflow-x-auto rounded-xl border border-border/70 bg-surface shadow-[0_1px_3px_0_rgba(0,0,0,0.05),0_1px_2px_-1px_rgba(0,0,0,0.05)] md:block'>
-        <table className='w-full text-sm'>
-          <thead className='border-b border-border/70 bg-surface-subtle/60'>
-            <tr>
-              {columns.map((column) => (
-                <th
-                  key={column.key}
-                  scope='col'
-                  className={`px-3 py-2.5 align-bottom text-[11px] leading-snug font-semibold tracking-wider text-muted-foreground uppercase ${alignClass(column)} ${column.actions ? 'sticky right-0 z-10 bg-surface-subtle' : ''} ${column.width ?? ''}`}
-                >
-                  {column.label}
-                </th>
-              ))}
-              {onOpen && (
-                <th scope='col' className='sticky right-0 z-10 bg-surface-subtle px-4 py-2.5 text-right'>
-                  <span className='sr-only'>{translate('actions')}</span>
-                </th>
-              )}
-            </tr>
-          </thead>
-          <tbody className='divide-y divide-border/40'>
-            {items.map((item) => (
-              <tr
-                key={rowKey(item)}
-                className={`group transition-colors duration-150 hover:bg-surface-subtle/60 ${onOpen ? 'cursor-pointer' : ''}`}
-                onClick={onOpen ? () => onOpen(item) : undefined}
-              >
+      {layout !== 'cards' && (
+        <div
+          className={`hidden overflow-x-auto rounded-xl border border-border/70 bg-surface shadow-[0_1px_3px_0_rgba(0,0,0,0.05),0_1px_2px_-1px_rgba(0,0,0,0.05)] ${wideTable ? '@min-[48rem]:block' : 'md:block'}`}
+        >
+          <table className='w-full text-sm'>
+            <thead className='border-b border-border/70 bg-surface-subtle/60'>
+              <tr>
                 {columns.map((column) => (
-                  <td key={column.key} className={`px-3 py-3 align-middle ${cellClass(column)}`}>
-                    {column.actions ? (
-                      column.render(item)
-                    ) : (
-                      <CellContent numeric={column.numeric}>{column.render(item)}</CellContent>
-                    )}
-                  </td>
+                  <th
+                    key={column.key}
+                    scope='col'
+                    className={`px-3 py-2.5 align-bottom text-[11px] leading-snug font-semibold tracking-wider text-muted-foreground uppercase ${alignClass(column)} ${column.actions ? 'sticky right-0 z-10 bg-surface-subtle' : ''} ${column.width ?? ''}`}
+                  >
+                    {column.label}
+                  </th>
                 ))}
                 {onOpen && (
-                  <td className='sticky right-0 bg-surface px-4 py-2 text-right transition-colors duration-150 group-hover:bg-surface-subtle'>
-                    <button
-                      type='button'
-                      className={`inline-flex min-h-8 items-center gap-1 rounded-md px-2.5 text-sm font-medium whitespace-nowrap text-primary-ink transition-colors duration-150 hover:bg-primary-soft active:bg-primary-soft ${openButtonFocus}`}
-                      onClick={(event) => {
-                        event.stopPropagation()
-                        onOpen(item)
-                      }}
-                    >
-                      {translate('open')}
-                      <ChevronRight aria-hidden className='size-4' strokeWidth={1.5} />
-                    </button>
-                  </td>
+                  <th scope='col' className='sticky right-0 z-10 bg-surface-subtle px-4 py-2.5 text-right'>
+                    <span className='sr-only'>{translate('actions')}</span>
+                  </th>
                 )}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody className='divide-y divide-border/40'>
+              {items.map((item) => (
+                <tr
+                  key={rowKey(item)}
+                  className={`group transition-colors duration-150 hover:bg-surface-subtle/60 ${onOpen ? 'cursor-pointer' : ''}`}
+                  onClick={onOpen ? () => onOpen(item) : undefined}
+                >
+                  {columns.map((column) => (
+                    <td key={column.key} className={`px-3 py-3 align-middle ${cellClass(column)}`}>
+                      {column.actions ? (
+                        column.render(item)
+                      ) : (
+                        <CellContent numeric={column.numeric}>{column.render(item)}</CellContent>
+                      )}
+                    </td>
+                  ))}
+                  {onOpen && (
+                    <td className='sticky right-0 bg-surface px-4 py-2 text-right transition-colors duration-150 group-hover:bg-surface-subtle'>
+                      <button
+                        type='button'
+                        className={`inline-flex min-h-8 items-center gap-1 rounded-md px-2.5 text-sm font-medium whitespace-nowrap text-primary-ink transition-colors duration-150 hover:bg-primary-soft active:bg-primary-soft ${openButtonFocus}`}
+                        onClick={(event) => {
+                          event.stopPropagation()
+                          onOpen(item)
+                        }}
+                      >
+                        {translate('open')}
+                        <ChevronRight aria-hidden className='size-4' strokeWidth={1.5} />
+                      </button>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </>
   )
+  return wideTable ? <div className='@container'>{content}</div> : content
 }

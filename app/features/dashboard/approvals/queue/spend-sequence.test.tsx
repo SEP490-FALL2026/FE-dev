@@ -40,7 +40,7 @@ vi.mock('../shared/components/approvals-query-state', () => ({
 }))
 vi.mock('./components/spend-request-facts', () => ({ SpendRequestFacts: () => null }))
 vi.mock('./components/spend-budget-panel', () => ({ SpendBudgetPanel: () => null }))
-vi.mock('~/entities/request/tickets/request-ticket-context', () => ({ RequestTicketContext: () => null }))
+vi.mock('./components/spend-request-context', () => ({ SpendRequestContext: () => null }))
 vi.mock('./components/spend-decision-form', () => ({
   SpendDecisionForm: ({ onSingleSuccess }: { onSingleSuccess: () => void }) => (
     <button onClick={onSingleSuccess}>{mocks.label}</button>

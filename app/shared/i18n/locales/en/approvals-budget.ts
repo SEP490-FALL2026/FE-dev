@@ -1,6 +1,5 @@
 export const approvalsBudget = {
   title: 'Annual budget approvals',
-  pageDescription: 'Review budget versions sent by Finance and the department proposals behind them.',
   versionTitle: 'Budget version',
   versionSubtitle: '{{code}} · Fiscal year {{year}} · Version {{number}}',
   versionInfo: 'Version details',
@@ -48,7 +47,8 @@ export const approvalsBudget = {
   returnConfirm: 'Confirm return',
   returnToFinance: 'Return to Finance',
   requestedAmount: 'Requested amount',
-  approvalHint: 'Approval makes this version the current budget for its Cost Center and year.',
+  approvalHint: 'After approval, Finance must issue this version before the budget takes effect.',
+  awaitingIssueNotice: 'This version is approved and waiting for Finance to issue it.',
   reasonPlaceholder: 'E.g. Q4 licence costs exceed last year by 30% without a quote',
   ownVersion: 'The person who prepared or submitted a version cannot decide it.',
   reasonRequired: 'A reason is required when you return the version to Finance.',
@@ -119,7 +119,7 @@ export const approvalsBudget = {
   noProposalNotice: 'The department submitted no request: Finance built this version from the baseline.',
   detachedNotice:
     'This draft was cut off from its request because the request was withdrawn or returned; it can no longer be edited or sent.',
-  neverCurrentNotice: 'The year ended before this version was approved: it is never the budget used for checks.',
+  neverCurrentNotice: 'The fiscal year ended before this version was issued.',
   carriedOverNextYear: 'Commitments running into this year',
   reservePercent: 'Reserve share',
   expiredAt: 'Expired at',
@@ -185,12 +185,12 @@ export const approvalsBudget = {
   },
   inYear: {
     adjustments: 'Adjustments',
-    adjustmentsNote: 'Decide the adjustments proposed by Finance. Approved adjustments change the effective budget.',
+    adjustmentsNote: 'View the budget transfers Finance has made and earlier adjustments.',
     status: 'Status',
     allStates: 'All statuses',
     proposedAt: 'Proposed on',
     adjustmentTitle: 'Budget adjustment',
-    adjustmentAlreadyDecided: 'Adjustment already decided: {{state}}',
+    adjustmentStatus: 'Status: {{state}}',
     backToAdjustments: 'Back to adjustments',
     adjustmentNotFound: 'Adjustment not found.',
     decisionTitle: 'Decide budget adjustment',
@@ -216,12 +216,19 @@ export const approvalsBudget = {
     no: 'No',
     recordedOn: 'Recorded on',
     priorYearReleased: 'Prior-year commitment released',
-    kinds: { SUPPLEMENT: 'Supplement', TRANSFER: 'Transfer', RETURN: 'Return', CEILING_REDUCTION: 'Ceiling reduction' },
-    states: { PENDING: 'Pending decision', APPROVED: 'Approved', REJECTED: 'Rejected' },
+    sharedPool: 'Shared pool',
+    kinds: {
+      SUPPLEMENT: 'Supplement',
+      TRANSFER: 'Transfer',
+      RETURN: 'Return',
+      CEILING_REDUCTION: 'Ceiling reduction',
+      TO_SHARED_POOL: 'Transfer to shared pool',
+      FROM_SHARED_POOL: 'Transfer from shared pool'
+    },
+    states: { PENDING: 'No decision', APPROVED: 'Applied', REJECTED: 'Rejected' },
     transferReasons: { COST_CENTER_CHANGE: 'Cost Center change' },
     deadlineKinds: { AUTO_RENEWAL_INCIDENT: 'Automatic renewal incident', EXPIRY_MARKED: 'Marked expired' },
     title: 'In-year budget',
-    description: 'Decide budget adjustments and review budget periods and renewal incidents.',
     periods: 'Review periods',
     periodsNote: 'Finance closes each month and signs the quarterly review. This view is read-only.',
     periodDescription:
@@ -283,8 +290,6 @@ export const approvalsBudget = {
   },
   layout: {
     yearPlaceholder: 'Choose a budget year, type to search',
-    versionsDescription:
-      'Versions Finance built for each Cost Center. Open a version sent for approval to decide on it.',
     versionsEmpty: 'No budget version matches the filters',
     historyEntries: 'Recorded changes',
     decisionReasonPlaceholder: 'For example: the receiving Cost Center has enough budget until the end of the quarter',

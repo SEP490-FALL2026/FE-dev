@@ -13,7 +13,7 @@ Cả hai vai mở thư viện chính sách qua `tab=policies`.
 | Chi tiết Request (`request`)     | Xem kết quả kiểm tra ngân sách, checklist và thẻ đánh giá. Quyết theo Request bằng `spendApprovalDecide`, hoặc theo người trong Request nhóm bằng `spendApprovalLineDecide`. Khi đối chiếu chính sách yêu cầu xác nhận lần hai, người duyệt xử lý trước khi gửi quyết định. |
 | Chi tiết lô (`batch`)            | Trưởng phòng trình lô. Người duyệt chi có thể quyết từng yêu cầu hoặc dùng một checklist để quyết các mục đã chọn qua `spendBatchDecide`. Hệ thống trả kết quả theo từng mục.                                                                                               |
 | Chi tiết phiếu (`ticketId=<id>`) | Các mục `ONE_STEP` của cùng phiếu dùng một checklist và có thể quyết cùng lúc qua `requestTicketSpendDecide`. Mục `VIA_HEAD` do trưởng phòng trình lô và có thể được quyết từ chi tiết yêu cầu hoặc từ đợt đề nghị chi.                                                     |
-| Ngân sách năm (`annual-budget`)  | Chọn phiên bản, xem đề xuất và số tiền rồi duyệt, yêu cầu sửa hoặc từ chối qua `budgetVersionDecide`. Lịch sử mở ở `version-history`.                                                                                                                                       |
+| Ngân sách năm (`annual-budget`)  | Chọn phiên bản, xem đề xuất và số tiền rồi chọn Duyệt hoặc Trả về sửa qua `budgetVersionDecide`. Lịch sử mở ở `version-history`.                                                                                                                                            |
 | Ngân sách trong năm (`in-year`)  | **Điều chỉnh** mở chi tiết `id=adjustment:<id>` để duyệt hoặc từ chối qua `budgetAdjustmentDecide`. **Kỳ rà soát** mở `id=period:<id>` để đọc kỳ Finance đã chốt. Mục sự kiện hạn thuê bao dùng để xem sự cố.                                                               |
 | Theo dõi chi (`monitor`)         | Xem Request và lịch sử quyết định.                                                                                                                                                                                                                                          |
 
@@ -33,7 +33,9 @@ Cả hai vai mở thư viện chính sách qua `tab=policies`.
 | Rà soát ngân sách (`period-close`)                                                 | Chốt số tháng, mở chi tiết kỳ để đọc số liệu và giải trình, rồi ký. Spending Approver nhận thông báo tóm tắt và xem kỳ trong `in-year`.                                                        |
 | Điều chỉnh ngân sách (`budget-adjustments`)                                        | Finance lập Bổ sung, Chuyển, Trả lại hoặc Giảm Trần năm, kèm lý do. Kỳ lập ngân sách phải đã khóa. Người duyệt chi quyết ở mục **Điều chỉnh** của `in-year`.                                   |
 | Chi phí theo suất (`seat-charges`), Tham số (`budget-parameters`)                  | Xem dòng chi phí seat-tháng và quản lý tỷ lệ dự phòng mặc định.                                                                                                                                |
-| Danh mục (`saas-cost`), Thuế nhà cung cấp (`vendor-tax`)                           | Đọc ứng dụng, gói, thuê bao và hợp đồng. Quản lý hồ sơ thuế nhà cung cấp ở màn thuế.                                                                                                           |
+| Danh mục (`saas-cost`)                                                             | Đọc ứng dụng, gói, thuê bao và hợp đồng. Chi tiết thuê bao hiển thị ước tính thuế khi có dữ liệu.                                                                                              |
+
+Trong Danh mục, chọn một thuê bao để mở trang chi tiết với ba mục **Tổng quan**, **Suất** và **Gia hạn và điều chỉnh**. Link trực tiếp dùng `?tab=saas-cost&id=subscription:<id>`. Khi mở từ một ứng dụng, nút quay lại giữ bộ lọc gói.
 
 ## C. Demo ngân sách v5b
 

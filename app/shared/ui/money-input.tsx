@@ -52,6 +52,8 @@ type Props = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 
   allowZero?: boolean
   /** The containing field already renders its validation description. */
   hasExternalErrorDescription?: boolean
+  /** Pass null for a valid value when the form uses its own amount rules. */
+  validationError?: string | null
 }
 
 const isDigit = (char: string) => char >= '0' && char <= '9'
@@ -66,6 +68,7 @@ export function MoneyInput({
   onKeyDown,
   allowZero = true,
   hasExternalErrorDescription = false,
+  validationError,
   ...props
 }: Props) {
   const { t, i18n } = useTranslation('common')
@@ -77,20 +80,22 @@ export function MoneyInput({
   const caret = useRef<number | null>(null)
   const display = formatMoneyInput(value, locale)
   const minimum = allowZero ? MIN_MONEY_AMOUNT : 1
-  const invalid = !isOptionalMoneyAmount(value, minimum) || (maxLength !== undefined && value.length > maxLength)
-  const error = invalid
-    ? t(allowZero ? 'moneyInput.rangeIncludingZero' : 'moneyInput.range')
-    : nativeError?.value === display
-      ? t(`moneyInput.${nativeError.kind}`)
-      : undefined
+  const amountError =
+    validationError === undefined
+      ? !isOptionalMoneyAmount(value, minimum) || (maxLength !== undefined && value.length > maxLength)
+        ? t(allowZero ? 'moneyInput.rangeIncludingZero' : 'moneyInput.range')
+        : ''
+      : (validationError ?? '')
+  const invalid = Boolean(amountError)
+  const error = invalid ? amountError : nativeError?.value === display ? t(`moneyInput.${nativeError.kind}`) : undefined
   const hasError = Boolean(error) || props['aria-invalid'] === true || props['aria-invalid'] === 'true'
   const visibleError = hasExternalErrorDescription ? undefined : error
   const describedBy =
     [props['aria-describedby'], visibleError ? errorId : undefined].filter(Boolean).join(' ') || undefined
 
   useLayoutEffect(() => {
-    ref.current?.setCustomValidity(invalid ? t(allowZero ? 'moneyInput.rangeIncludingZero' : 'moneyInput.range') : '')
-  }, [allowZero, invalid, t])
+    ref.current?.setCustomValidity(amountError)
+  }, [amountError])
 
   useLayoutEffect(() => {
     const input = ref.current
