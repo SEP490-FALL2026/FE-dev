@@ -8,7 +8,7 @@ import { useState, type ReactNode } from 'react'
 import { MemoryRouter } from 'react-router'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setAppLanguage } from '~/shared/i18n/i18n'
-import { employeeId, planId, requestId, groupCheck } from '../../../../../test/fixtures/employee-api'
+import { employeeId, planId, requestId, groupCheck, pageResponse } from '../../../../../test/fixtures/employee-api'
 import { managerRequest } from '../../../../../test/fixtures/manager-api'
 import { ManagerPeoplePicker } from '../shared/components/manager-people-picker'
 import type { ManagerChoice } from '../shared/components/manager-choice-select'
@@ -47,6 +47,24 @@ function candidatePage(items: (typeof first)[], current = 1, pages = 1) {
 }
 
 describe('Manager request dropdowns', () => {
+  it('shows no catalog software when the department list is empty', async () => {
+    const catalog = vi.fn()
+    server.use(
+      http.get('*/api/v1/me/department-software-list', () =>
+        HttpResponse.json({ ...pageResponse(), data: { ...pageResponse().data, departmentId: employeeId } })
+      ),
+      http.get('*/api/v1/requestable-applications', () => {
+        catalog()
+        return candidatePage([])
+      }),
+      http.get('*/api/v1/group-request-candidates', () => candidatePage([]))
+    )
+    mount(<ManagerLiveCreate onOpen={vi.fn()} />)
+    fireEvent.click(screen.getByRole('combobox', { name: 'Software' }))
+    expect(await screen.findByText('No records')).toBeVisible()
+    expect(screen.queryByRole('option', { name: /Test Software/ })).not.toBeInTheDocument()
+    expect(catalog).not.toHaveBeenCalled()
+  })
   it('keeps selected people across server searches and pages, identifies duplicate names by email and allows removal', async () => {
     const reads: string[] = []
     server.use(
@@ -129,7 +147,7 @@ describe('Manager request dropdowns', () => {
     expect(screen.queryByLabelText('Project label (optional)')).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Plan ID')).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Beneficiary employee IDs (one per line)')).not.toBeInTheDocument()
-    expect(screen.getAllByRole('combobox')).toHaveLength(4)
+    expect(screen.getAllByRole('combobox')).toHaveLength(3)
     expect(screen.getByRole('combobox', { name: 'Software plan' })).toBeDisabled()
     await chooseCatalogPlan()
     await screen.findByText('Sharing not allowed')

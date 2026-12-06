@@ -30,6 +30,7 @@ import { useWorkspaceFormat } from '~/shared/hooks/use-workspace-format'
 import { termRule } from '~/entities/request/term-months'
 import { EmployeeAdditionalSoftware, type AdditionalSoftware } from './employee-additional-software'
 import { useFormValidation } from '~/shared/hooks/use-form-validation'
+import { MobileFormActions } from '~/shared/ui/mobile-form-actions'
 
 export function LiveCreateForm({
   mode,
@@ -308,7 +309,7 @@ export function LiveCreateForm({
               {translate('errors.unknownOutcome')}
             </p>
           )}
-          <div className='flex flex-wrap justify-end gap-3 border-t border-border/60 pt-5'>
+          <MobileFormActions>
             {needsPreview && softwareRows.length === 0 && (
               <EmployeeButton
                 type='button'
@@ -353,7 +354,7 @@ export function LiveCreateForm({
                   : translate('submit')}
               </EmployeeButton>
             )}
-          </div>
+          </MobileFormActions>
         </EmployeeFormErrors>
       </form>
     </EmployeeSection>

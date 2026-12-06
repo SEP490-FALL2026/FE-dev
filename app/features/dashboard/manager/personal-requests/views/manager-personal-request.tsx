@@ -1,5 +1,6 @@
 import { Link, useSearchParams } from 'react-router'
 import { isResourceId } from '../../shared/manager-identifiers'
+import { MobileFormActions } from '~/shared/ui/mobile-form-actions'
 import { SoftwareProposalForm } from '~/entities/request/components/software-proposal-form'
 import { TicketForm } from '~/entities/request/tickets/ticket-form'
 import { RequestCostEstimate } from '~/entities/request/components/request-cost-estimate'
@@ -292,7 +293,7 @@ export function ManagerPersonalRequest({ onOpen }: { onOpen: (id: string) => voi
             )}
             <ManagerActionState action={action} />
             <PlanSwitchRecovery error={action.error} context='submit' requestTab='request-approval' />
-            <div className='flex flex-wrap justify-end gap-3 border-t border-border/60 pt-4'>
+            <MobileFormActions>
               {checked?.canSubmit ? (
                 <ManagerButton
                   primary
@@ -314,7 +315,7 @@ export function ManagerPersonalRequest({ onOpen }: { onOpen: (id: string) => voi
                   {translate('departmentSoftware.preview')}
                 </ManagerButton>
               )}
-            </div>
+            </MobileFormActions>
           </form>
         </ManagerFormErrors>
       </ManagerSection>

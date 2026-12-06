@@ -1,5 +1,6 @@
 ﻿import { useCallback, useRef, useState } from 'react'
 import { FilePlus2 } from 'lucide-react'
+import { MobileFormActions } from '~/shared/ui/mobile-form-actions'
 import { useTranslation } from 'react-i18next'
 import type { GroupBodyDto } from '~/shared/api/generated/model/group-requests/groupBodyDto'
 import { termMonthsPayload } from '~/entities/request/term-months'
@@ -120,11 +121,11 @@ export function ManagerLiveCreate({ onOpen }: { onOpen: (id: string) => void }) 
               </div>
             </fieldset>
             <ManagerActionState action={action} />
-            <div className='flex justify-end border-t border-border/60 pt-4'>
+            <MobileFormActions>
               <ManagerButton primary type='submit' disabled={locked || !ready} busy={action.isPending}>
                 {action.retrySeconds ? translate('retryAfter', { seconds: action.retrySeconds }) : translate('submit')}
               </ManagerButton>
-            </div>
+            </MobileFormActions>
           </form>
         </ManagerFormErrors>
       </ManagerSection>

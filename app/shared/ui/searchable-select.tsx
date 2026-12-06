@@ -53,7 +53,7 @@ export interface SearchableSelectProps {
 }
 
 const inputClass =
-  'min-h-11 w-full rounded-md border bg-background py-2 pr-16 pl-9 text-base text-foreground outline-none transition-colors duration-150 placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 md:min-h-10 md:text-sm'
+  'min-h-11 w-full rounded-md border bg-background py-2 pl-9 text-base text-foreground outline-none transition-colors duration-150 placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 md:min-h-10 md:pr-16 md:text-sm'
 
 /** Lower-cases and strips Vietnamese diacritics so "phong ky thuat" finds "Phòng Kỹ thuật". */
 export function normalizeSearchText(text: string) {
@@ -230,7 +230,7 @@ export function SearchableSelect({
         aria-invalid={invalid || ariaInvalid || undefined}
         aria-required={required || undefined}
         disabled={disabled}
-        className={`${inputClass} ${
+        className={`${inputClass} ${clearable && value && !disabled ? 'pr-28' : 'pr-16'} ${
           invalid
             ? 'border-danger focus-visible:ring-2 focus-visible:ring-danger/25'
             : 'border-border hover:border-primary/40 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/25'
@@ -246,7 +246,7 @@ export function SearchableSelect({
         onFocus={openList}
         onKeyDown={onKeyDown}
       />
-      <span className='absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-0.5'>
+      <span className='absolute top-1/2 right-0.5 flex -translate-y-1/2 items-center md:right-2 md:gap-0.5'>
         {loading && (
           <LoaderCircle aria-hidden='true' strokeWidth={1.5} className='size-4 animate-spin text-muted-foreground' />
         )}
@@ -254,7 +254,7 @@ export function SearchableSelect({
           <button
             type='button'
             aria-label={translate('searchSelect.clear')}
-            className='grid size-7 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-surface-subtle hover:text-foreground'
+            className='grid size-11 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-surface-subtle hover:text-foreground md:size-7'
             onClick={() => {
               onChange('', null)
               input.current?.focus()
@@ -268,7 +268,7 @@ export function SearchableSelect({
           tabIndex={-1}
           aria-label={translate('searchSelect.toggle')}
           disabled={disabled}
-          className='grid size-7 place-items-center rounded-md text-muted-foreground transition-colors hover:text-foreground'
+          className='grid size-11 place-items-center rounded-md text-muted-foreground transition-colors hover:text-foreground md:size-7'
           onClick={() => {
             if (open) closeList()
             else {
@@ -302,12 +302,16 @@ export function SearchableSelect({
                 role='option'
                 aria-selected={selected}
                 aria-disabled={option.disabled || undefined}
-                className={`flex cursor-pointer items-start gap-2 rounded-md px-2.5 py-2 text-sm transition-colors duration-100 ${
+                className={`flex min-h-11 cursor-pointer items-start gap-2 rounded-md px-2.5 py-2 text-sm transition-colors duration-100 md:min-h-9 ${
                   index === safeActive ? 'bg-primary-soft/70 text-foreground' : 'text-foreground'
                 } ${option.disabled ? 'cursor-not-allowed opacity-50' : ''}`}
                 onPointerDown={(event) => event.preventDefault()}
                 onPointerMove={() => setActiveIndex(index)}
-                onClick={() => choose(option)}
+                onClick={(event) => {
+                  // A field's wrapping label would otherwise click the input again and reopen the list.
+                  event.preventDefault()
+                  choose(option)
+                }}
               >
                 <Check
                   aria-hidden='true'
@@ -336,7 +340,7 @@ export function SearchableSelect({
             <button
               type='button'
               disabled={loading}
-              className='mt-1 flex min-h-9 w-full items-center justify-center gap-2 rounded-md border-t border-border/60 text-sm font-medium text-primary-ink transition-colors hover:bg-surface-subtle disabled:opacity-60'
+              className='mt-1 flex min-h-11 w-full items-center justify-center gap-2 rounded-md border-t border-border/60 text-sm font-medium text-primary-ink transition-colors hover:bg-surface-subtle disabled:opacity-60 md:min-h-9'
               onPointerDown={(event) => event.preventDefault()}
               onClick={onLoadMore}
             >

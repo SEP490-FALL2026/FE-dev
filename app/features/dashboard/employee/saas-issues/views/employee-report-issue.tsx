@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { ArrowLeft, Bug, MessageSquareWarning } from 'lucide-react'
+import { MobileFormActions } from '~/shared/ui/mobile-form-actions'
 import { EmployeeFormStep } from '../../shared/components/employee-layout'
 import { EmployeeSelect } from '../../shared/components/employee-select'
 import { EmployeePageHeader } from '../../shared/components/employee-page-header'
@@ -203,7 +204,7 @@ export function EmployeeReportIssue({ onCreated, onBack }: { onCreated: (id: str
                 {translate('errors.unknownOutcome')}
               </p>
             )}
-            <div className='flex justify-end border-t border-border/60 pt-5'>
+            <MobileFormActions>
               <EmployeeButton
                 primary
                 type='submit'
@@ -214,7 +215,7 @@ export function EmployeeReportIssue({ onCreated, onBack }: { onCreated: (id: str
                   ? translate('retryAfter', { seconds: feedback.retrySeconds })
                   : translate('reportIssue')}
               </EmployeeButton>
-            </div>
+            </MobileFormActions>
           </EmployeeFormErrors>
         </form>
       </EmployeeSection>

@@ -16,7 +16,8 @@ export function EmployeeCatalogPlans({
   onChange,
   disabled,
   invalid,
-  allowDraft = true
+  allowDraft = true,
+  allowedPlanIds
 }: {
   applicationId: string
   value: CatalogPlan | null
@@ -24,6 +25,7 @@ export function EmployeeCatalogPlans({
   disabled: boolean
   invalid?: boolean
   allowDraft?: boolean
+  allowedPlanIds?: string[]
 }) {
   const { t: translate } = useTranslation('employee')
   const [draft, setDraft] = useState('')
@@ -54,8 +56,15 @@ export function EmployeeCatalogPlans({
           hasMore={plans.hasMore}
           onLoadMore={plans.loadMore}
           emptyText={translate('catalog.noPlans')}
-          options={plans.items.map((plan) => ({ value: plan.id, label: plan.name, description: priceLabel(plan) }))}
-          onChange={(planId) => onChange(plans.items.find((plan) => plan.id === planId) ?? null)}
+          options={plans.items
+            .filter((plan) => !allowedPlanIds || allowedPlanIds.includes(plan.id))
+            .map((plan) => ({ value: plan.id, label: plan.name, description: priceLabel(plan) }))}
+          onChange={(planId) =>
+            onChange(
+              plans.items.find((plan) => plan.id === planId && (!allowedPlanIds || allowedPlanIds.includes(plan.id))) ??
+                null
+            )
+          }
         />
       </EmployeeField>
       <p className='text-xs leading-relaxed text-muted-foreground'>{translate('catalog.planHint')}</p>

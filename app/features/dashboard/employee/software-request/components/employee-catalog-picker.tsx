@@ -7,6 +7,7 @@ import { EmployeeCatalogPlans, type CatalogPlan } from './employee-catalog-plans
 import { isCatalogSensitivity } from '../enums/catalog-sensitivity'
 import { EmployeeDepartmentApplication } from './employee-department-application'
 import type { MyDepartmentSoftwareListResponseDtoDataItemsItem } from '~/shared/api/generated/model/department-software-list/myDepartmentSoftwareListResponseDtoDataItemsItem'
+import { useDepartmentSoftware } from '~/entities/request/use-department-software'
 
 export function EmployeeCatalogPicker({
   value,
@@ -26,6 +27,7 @@ export function EmployeeCatalogPicker({
   const { t: translate } = useTranslation('employee')
   const [chosenApplication, setApplication] = useState<WorkspaceChoice | null>(null)
   const [departmentEntry, setDepartmentEntry] = useState<MyDepartmentSoftwareListResponseDtoDataItemsItem | null>(null)
+  const department = useDepartmentSoftware(!disabled)
   const application =
     chosenApplication ?? (value ? { value: value.application.id, label: value.application.name } : null)
   const query = useRequestableApplicationGet(application?.value ?? '', { query: { enabled: !!application } })
@@ -51,6 +53,13 @@ export function EmployeeCatalogPicker({
           value={value}
           invalid={invalid}
           allowDraft={allowDraft}
+          allowedPlanIds={
+            department.data?.items.some((entry) => entry.applicationId === application?.value && !entry.planId)
+              ? undefined
+              : (department.data?.items
+                  .filter((entry) => entry.applicationId === application?.value && entry.planId)
+                  .map((entry) => entry.planId!) ?? [])
+          }
           onChange={(plan) =>
             onChange(plan && details ? { ...plan, canSubmit: plan.canSubmit && details.canSubmit } : null)
           }
