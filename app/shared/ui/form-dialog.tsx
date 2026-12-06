@@ -89,6 +89,7 @@ export function AdminFormDialog({
   submitDisabled = false,
   page = false,
   wide = false,
+  size = 'default',
   danger = false
 }: {
   title: string
@@ -100,6 +101,7 @@ export function AdminFormDialog({
   submitDisabled?: boolean
   page?: boolean
   wide?: boolean
+  size?: 'default' | 'large'
   danger?: boolean
 }) {
   const { t: translate } = useTranslation('admin')
@@ -129,7 +131,7 @@ export function AdminFormDialog({
           className={
             page
               ? 'flex w-full flex-col rounded-lg border border-border bg-surface outline-none'
-              : `flex max-h-[95dvh] min-h-0 w-full flex-col overflow-hidden border border-border bg-surface shadow-xl outline-none ${wide ? 'h-dvh md:max-w-[640px]' : 'rounded-t-lg md:max-w-lg md:rounded-lg'}`
+              : `flex max-h-[95dvh] min-h-0 w-full flex-col overflow-hidden border border-border bg-surface shadow-xl outline-none ${wide ? 'h-dvh md:max-w-[640px]' : `rounded-t-lg md:rounded-lg ${size === 'large' ? 'md:max-w-3xl' : 'md:max-w-lg'}`}`
           }
           onKeyDown={(event) => {
             if (page) return
