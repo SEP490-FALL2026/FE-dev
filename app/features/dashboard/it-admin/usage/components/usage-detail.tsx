@@ -55,6 +55,19 @@ export function UsageDetail({
                 </div>
               </dl>
             )}
+            {data.activeWindows?.length > 0 && (
+              <section className='space-y-1'>
+                <h2 className='font-medium'>{t('usage.activityWindows')}</h2>
+                <p className='text-sm text-muted-foreground'>{t('usage.activityWindowsHint')}</p>
+                <ul className='text-sm'>
+                  {data.activeWindows.map((window) => (
+                    <li key={`${window.from}-${window.to}`}>
+                      {formatDate(window.from)} – {formatDate(window.to)}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
             <h2 className='section-accent text-lg font-semibold tracking-tight'>{t('usage.sources')}</h2>
             {data.vendorSources.map((source) => (
               <article key={source.sourceId} className='space-y-3 rounded-lg border border-border bg-surface p-5'>
@@ -69,10 +82,17 @@ export function UsageDetail({
                     <p>
                       {t('usage.active')}: {source.activeDays} · {t('usage.covered')}: {source.coveredDays}
                     </p>
-                    <p className='text-sm text-muted-foreground'>{t('usage.vendorDatesHint')}</p>
-                    <p className='text-sm'>
-                      {source.activeDates?.map((date) => formatDate(date)).join(' · ') || t('usage.noActivityObserved')}
-                    </p>
+                    {source.rowMeaning === 'ACTIVE_IN_WINDOW' ? (
+                      <p className='text-sm text-muted-foreground'>{t('usage.windowSourceHint')}</p>
+                    ) : (
+                      <>
+                        <p className='text-sm text-muted-foreground'>{t('usage.vendorDatesHint')}</p>
+                        <p className='text-sm'>
+                          {source.activeDates?.map((date) => formatDate(date)).join(' · ') ||
+                            t('usage.noActivityObserved')}
+                        </p>
+                      </>
+                    )}
                   </>
                 )}
                 {source.updatedAt && (

@@ -16,6 +16,9 @@ export const itDepartmentWork = {
     vendorDatesHint:
       'Đây là các ngày có hoạt động được ghi nhận. Ngày không có trong danh sách không chứng minh không sử dụng.',
     noActivityObserved: 'Chưa ghi nhận hoạt động trong dữ liệu hiện có',
+    activityWindows: 'Các khoảng có hoạt động',
+    activityWindowsHint: 'Báo cáo ghi nhận có sử dụng trong khoảng, không xác định ngày cụ thể.',
+    windowSourceHint: 'Nguồn này ghi nhận hoạt động theo khoảng; xem các khoảng có hoạt động ở trên.',
     responses: 'Câu trả lời',
     totalTokens: 'Lượng token',
     COVERED: 'Có dữ liệu',

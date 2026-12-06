@@ -66,7 +66,7 @@ export const itAdmin = {
     optimize: 'Optimization and assessment',
     deptCatalog: 'Software catalog',
     provisioning: 'Grant / revocation tasks',
-    usageImport: 'Usage data',
+    usageImport: 'Usage monitoring',
     deviceCollectors: 'Device collectors',
     licenseOptimization: 'License optimization',
     shadowIt: 'External software assessment',

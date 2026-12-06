@@ -1,4 +1,15 @@
 export const itOptimization = {
+  viewRevocationTask: 'View revocation task',
+  viewOffboarding: 'Open offboarding case',
+  offboardingRouteHint: 'Open the offboarding case to select rights to revoke and follow the required steps.',
+  noOffboardingCase: 'No offboarding case was found within your scope. Ask Super Admin to check this employee’s case.',
+  reopenRevocation: 'Reopen revocation',
+  reopenHint:
+    'Create a replacement task using the head’s existing reclaim decision and grace period. This step does not revoke the right.',
+  reopenUnavailable:
+    'No G3/G4 decision allows reopening from this task. For departure revocations, check the rights in the offboarding case.',
+  evidenceSources: 'Evidence sources',
+  evidenceCoverage: 'Coverage period',
   optimization: {
     title: 'License optimization',
     reclaim: 'Start reclaim',
@@ -32,6 +43,20 @@ export const itOptimization = {
   escalateHint:
     'Only open monitoring recommendations can be sent. Answer every question before submitting. This sends a review request; it does not revoke access.',
   select: 'Select {{employee}} · {{application}}',
+  selectButton: 'Select',
+  selectedButton: 'Selected',
+  selectedLabel: 'Selected {{employee}} · {{application}}',
+  selectedCount: '{{count}} recommendations selected',
+  selectionPrompt: 'Select recommendations to send to the department head',
+  clearSelection: 'Clear selection',
+  policyTitle: 'Review policy',
+  policyVersion: '{{code}} · Version {{version}}',
+  policyUnavailable: 'No applicable policy is available. Please try again later.',
+  systemCheck: 'Checked by the system',
+  answerAllYes: 'I have read the policy and selected Yes for all',
+  selectedRecommendations: 'Selected recommendations',
+  confirmSend: 'Confirm and send',
+  close: 'Close',
   note: 'Internal note',
   noteHint: 'Optional, up to 500 characters. The department head cannot read this note.',
   yes: 'Yes',
