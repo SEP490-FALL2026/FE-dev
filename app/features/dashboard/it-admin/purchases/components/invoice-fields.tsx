@@ -22,7 +22,7 @@ export function InvoiceFields({
   const { t: translatePlaceholder } = useTranslation('itPlaceholders')
   const currencies = useCurrencyList()
   return (
-    <div className='grid gap-4 sm:grid-cols-2 [&>.it-form-field]:row-span-3 [&>.it-form-field]:grid-rows-subgrid'>
+    <div className='grid gap-4 sm:grid-cols-2 [&>.it-form-field]:row-span-3 [&>.it-form-field]:grid-rows-subgrid [&>label]:row-span-3 [&>label]:grid-rows-subgrid'>
       {(
         [
           'number',

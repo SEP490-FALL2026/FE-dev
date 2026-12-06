@@ -51,7 +51,7 @@ export function ItRequestDetail({
             <TicketReference reference={request.ticketRef} />
             <RequestReply reply={request.latestReply} />
             <RequestFlowSummary request={request} />
-            <ItEvidenceFiles key={request.id} ownerKind='ACCESS_REQUEST' ownerId={request.id} />
+            {!personal && <ItEvidenceFiles key={request.id} ownerKind='ACCESS_REQUEST' ownerId={request.id} />}
             <PlanSwitchSummary
               change={request.planSwitch}
               onOpenRevocation={(taskId) => {

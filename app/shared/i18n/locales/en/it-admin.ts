@@ -45,26 +45,6 @@ export const itAdmin = {
       transferRevocationFailed: 'Failed transfer revocations',
       workspacesBelowVendorAdminMinimum: 'Workspaces below admin minimum',
       plansBelowVendorAdminMinimum: 'Plans below admin minimum'
-    },
-    calendarTitle: 'Upcoming 10-working-day schedule',
-    calendarRange: '{{from}} to {{to}}',
-    calendarOffboarding: 'View upcoming departures',
-    calendarTransfers: 'View transfers in grace',
-    substitutes: {
-      title: 'IT Admin substitute assignments',
-      hint: 'Active and ended substitute assignments visible in your scope.',
-      empty: 'No substitute assignments recorded.',
-      active: 'Active',
-      ended: 'Ended',
-      department: 'Department',
-      substitute: 'Substitute IT Admin',
-      replaced: 'Covering for',
-      reason: 'Reason',
-      appointedAt: 'Appointed',
-      endedAt: 'Ended at',
-      all: 'All',
-      activeOnly: 'Active only',
-      endedOnly: 'Ended only'
     }
   },
   retryIn: 'Try again in {{count}} seconds',

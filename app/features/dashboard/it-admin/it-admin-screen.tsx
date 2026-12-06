@@ -110,7 +110,6 @@ function ItAdminContent({
           initialQueue={
             params.get('queue') === 'tasks' ? 'tasks' : params.get('queue') === 'expiry' ? 'expiry' : 'grants'
           }
-          onSelectTab={onSelectTab}
         />
       )
     case 'shared-stock':

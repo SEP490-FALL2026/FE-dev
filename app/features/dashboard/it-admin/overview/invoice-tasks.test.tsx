@@ -120,3 +120,9 @@ it('keeps invoice task counts unavailable when an older dashboard response omits
   expect(within(open).getByText('Not available')).toBeVisible()
   expect(within(overdue).getByText('Not available')).toBeVisible()
 })
+it('does not show the schedule or substitute assignments on the overview', async () => {
+  renderOverview({})
+  await screen.findByRole('region', { name: 'Operations at a glance' })
+  expect(screen.queryByText('Upcoming 10-working-day schedule')).not.toBeInTheDocument()
+  expect(screen.queryByText('IT Admin substitute assignments')).not.toBeInTheDocument()
+})

@@ -4,16 +4,19 @@ import type { useItEvidenceUpload } from '../hooks/use-it-evidence-upload'
 
 export function ItEvidenceUpload({
   upload,
-  disabled
+  disabled,
+  required = false
 }: {
   upload: ReturnType<typeof useItEvidenceUpload>
   disabled?: boolean
+  required?: boolean
 }) {
   const { t } = useTranslation('itEvidence')
   return (
     <section className='min-w-0 space-y-3'>
       <ItField
         label={t('title')}
+        required={required}
         hint={t(upload.purpose === 'PURCHASE_DOCUMENT' ? 'purchaseHint' : 'hint', { maxFiles: upload.maxFiles })}
         error={
           upload.validation ? t(upload.errorKey, { maxFiles: upload.maxFiles, maxSizeMb: upload.maxSizeMb }) : undefined
@@ -21,6 +24,7 @@ export function ItEvidenceUpload({
       >
         <input
           type='file'
+          aria-required={required || undefined}
           multiple
           accept={
             upload.purpose === 'PURCHASE_DOCUMENT'

@@ -85,13 +85,11 @@ describe('PR #157 SaaS issue evidence', () => {
       data: { to: 'RESOLVED', evidenceDocumentIds: ['completed-proof'] }
     })
   })
-  it('omits evidence for other transitions and still requires a message when waiting for reporter', () => {
+  it('hides message input and waiting-for-reporter when updating status', () => {
     state.ready = true
     mount()
-    expect(screen.queryByTestId('evidence-upload')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'save' }))
-    expect(state.transition).not.toHaveBeenCalled()
-    fireEvent.change(screen.getByLabelText('state'), { target: { value: 'WAITING_PROVIDER' } })
+    expect(screen.queryByLabelText('message')).not.toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: 'states.WAITING_REPORTER' })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'save' }))
     expect(state.transition).toHaveBeenCalledWith({ id: 'issue', data: { to: 'WAITING_PROVIDER' } })
   })

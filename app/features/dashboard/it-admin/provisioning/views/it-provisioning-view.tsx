@@ -14,7 +14,6 @@ import {
 import { useMeGet } from '~/shared/api/generated/operations/me/me-get'
 import { useAccessRequestGet } from '~/shared/api/generated/operations/access-requests/access-request-get'
 import type { ProvisioningTaskListParams } from '~/shared/api/generated/model'
-import type { ItAdminTabKey } from '../../it-admin-nav'
 import { ItQueryState, ItEmpty } from '../../shared/components/it-query-state'
 import { ItPagination } from '../../shared/components/it-pagination'
 import { itButtonClass } from '../../shared/components/it-form'
@@ -22,7 +21,6 @@ import { ProvisioningActionDialog } from '../components/provisioning-action-dial
 import { canOperateTask, taskActions, type TaskAction } from '../task-actions'
 import { SubscriptionExpiry } from '../components/subscription-expiry'
 import { ProvisioningDirectory } from '../components/provisioning-directory'
-import { ProvisioningInvoiceAction } from '../components/provisioning-invoice-action'
 import { TaskStatus } from '../enums/task-status'
 import { TaskChannel } from '../enums/task-channel'
 import { TaskScope } from '../enums/task-scope'
@@ -33,13 +31,11 @@ import { RequestReply } from '~/entities/request/tickets/request-reply'
 export function ItProvisioningView({
   initialTaskId,
   initialScope = TaskScope.MINE,
-  initialQueue = 'grants',
-  onSelectTab
+  initialQueue = 'grants'
 }: {
   initialTaskId?: string
   initialScope?: TaskScope
   initialQueue?: 'tasks' | 'grants' | 'expiry'
-  onSelectTab?: (tab: ItAdminTabKey, params?: Record<string, string>) => void
 }) {
   const { t: translate } = useTranslation('itProvisioning')
   const { formatDate } = useDashboardFormat()
@@ -197,15 +193,6 @@ export function ItProvisioningView({
                   <h3 className='font-medium'>{translate('reason')}</h3>
                   <p className='whitespace-pre-wrap break-words text-sm'>{task.failureReason}</p>
                 </div>
-              )}
-              {task.kind === 'GRANT' && task.requestId && onSelectTab && (
-                <ProvisioningInvoiceAction
-                  requestId={task.requestId}
-                  subscriptionId={task.subscriptionId}
-                  provisioningType={task.plan?.provisioningType}
-                  planId={task.plan?.planId}
-                  onSelectTab={onSelectTab}
-                />
               )}
               {task.revocation?.paidThroughOn && (
                 <p className='text-sm'>

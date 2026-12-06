@@ -41,7 +41,6 @@ export const itProvisioning = {
     accessEvidence: 'Mô tả cách đã kiểm tra quyền truy cập tại nhà cung cấp.',
     accessCutOn: 'Nhập ngày thực tế đã ngắt quyền truy cập tại nhà cung cấp.'
   },
-  submitInvoice: 'Nộp hóa đơn mua phần mềm',
   executionFilter: 'Tiến độ cấp quyền',
   viewExecution: 'Xem kết quả thực hiện',
   overlapRevocationHint: 'Có một quyền sử dụng trùng lặp đang chờ thu hồi trước khi có thể cấp quyền này.',
@@ -136,7 +135,6 @@ export const itProvisioning = {
   serviceAccountRequired: 'Nhập tên tài khoản dịch vụ.',
   accountHint: 'Nhập tên tài khoản nếu đã biết.',
   accountEmail: 'Email tài khoản',
-  viewInvoice: 'Xem hóa đơn mua phần mềm',
   accountEmailHint: 'Dùng email công ty. Để trống để sử dụng email công việc của người thụ hưởng.',
   missingWorkEmail: 'Hồ sơ nhân viên chưa có email công việc. Nhờ quản trị viên hệ thống bổ sung trước khi cấp quyền.',
   workEmail: 'Email công việc người thụ hưởng',

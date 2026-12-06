@@ -52,6 +52,7 @@ it('explains the reserve cap refusal in the IT request detail without exposing r
       </MemoryRouter>
     </QueryClientProvider>
   )
-  expect(await screen.findByText('This request would draw more than 20% of the department reserve.')).toBeVisible()
+  expect(await screen.findByText('The reserve draw exceeds 20% of the department reserve')).toBeVisible()
   expect(screen.getByText('Blocked')).toBeVisible()
+  expect(screen.queryByRole('region', { name: 'Evidence files' })).not.toBeInTheDocument()
 })
