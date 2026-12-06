@@ -1,4 +1,15 @@
 export const itOptimization = {
+  viewRevocationTask: 'View revocation task',
+  viewOffboarding: 'Open offboarding case',
+  offboardingRouteHint: 'Open the offboarding case to select rights to revoke and follow the required steps.',
+  noOffboardingCase: 'No offboarding case was found within your scope. Ask Super Admin to check this employee’s case.',
+  reopenRevocation: 'Reopen revocation',
+  reopenHint:
+    'Create a replacement task using the head’s existing reclaim decision and grace period. This step does not revoke the right.',
+  reopenUnavailable:
+    'No G3/G4 decision allows reopening from this task. For departure revocations, check the rights in the offboarding case.',
+  evidenceSources: 'Evidence sources',
+  evidenceCoverage: 'Coverage period',
   optimization: {
     title: 'License optimization',
     reclaim: 'Start reclaim',

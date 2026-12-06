@@ -15,17 +15,20 @@ import {
   useGhostSeatRecommendationGet,
   getGhostSeatRecommendationGetQueryKey
 } from '~/shared/api/generated/operations/ghost-seats/ghost-seat-recommendation-get'
-import { ghostSeatRecommendationReclaim } from '~/shared/api/generated/operations/ghost-seats/ghost-seat-recommendation-reclaim'
+import { Link } from 'react-router'
+import { ItOffboardingLinks } from '../shared/components/it-offboarding-links'
 import { ghostSeatRecommendationReturn } from '~/shared/api/generated/operations/ghost-seats/ghost-seat-recommendation-return'
 import { ItQueryState, ItEmpty } from '../shared/components/it-query-state'
 import { ItPagination } from '../shared/components/it-pagination'
 import { ItField, ItFormDialog, itButtonClass, itInputClass } from '../shared/components/it-form'
 import { useItMutationFeedback } from '../shared/hooks/use-it-mutation-feedback'
 import { useRecommendationAccess } from './hooks/use-recommendation-access'
+import { useItFormat } from '../shared/hooks/use-it-format'
 
 export function ItOptimizationView() {
   const { t } = useTranslation('itOptimization')
   const { t: translatePlaceholder } = useTranslation('itPlaceholders')
+  const { formatDate } = useItFormat()
   const [params, setParams] = useSearchParams()
   const update = (key: string, value: string) =>
     setParams((previous) => {
@@ -46,25 +49,18 @@ export function ItOptimizationView() {
   const tier = Object.values(GhostSeatRecommendationListTier).find(
     (value) => value === params.get('recommendationTier')
   )
-  const [confirmReclaim, setConfirmReclaim] = useState(false)
   const [returnOpen, setReturnOpen] = useState(false)
   const [reason, setReason] = useState('')
   const query = useGhostSeatRecommendationList({ page, pageSize: 20, state, tier })
   const detail = useGhostSeatRecommendationGet(selectedId, { query: { enabled: !!selectedId } })
   const selected = detail.data?.data?.recommendation
   const access = useRecommendationAccess(selected?.holder?.employeeId)
-  const canReclaim = access.canAct && !detail.isError && !detail.isFetching && selected?.canReclaim === true
   const canReturn =
     access.canAct &&
     !detail.isError &&
     !detail.isFetching &&
     (selected?.group === 'G3' || selected?.group === 'G4') &&
     selected.state === 'RECLAIM_DECIDED'
-  const feedback = useItMutationFeedback(
-    [getGhostSeatRecommendationListQueryKey(), getGhostSeatRecommendationGetQueryKey(selectedId)],
-    () => setConfirmReclaim(false)
-  )
-  const reclaim = useMutation({ mutationFn: () => ghostSeatRecommendationReclaim(selectedId), ...feedback })
   const returnFeedback = useItMutationFeedback(
     [getGhostSeatRecommendationListQueryKey(), getGhostSeatRecommendationGetQueryKey(selectedId)],
     () => {
@@ -124,34 +120,52 @@ export function ItOptimizationView() {
                   </div>
                 )}
               </dl>
-              {canReclaim && (
-                <button type='button' className={itButtonClass} onClick={() => setConfirmReclaim(true)}>
-                  {t('optimization.reclaim')}
-                </button>
+              {Array.isArray(selected.evidence.sources) && selected.evidence.sources.length > 0 && (
+                <section className='space-y-3 rounded-lg border border-border bg-surface p-5'>
+                  <h2 className='font-semibold'>{t('evidenceSources')}</h2>
+                  {selected.evidence.sources.map((source: unknown, index: number) => {
+                    if (!source || typeof source !== 'object') return null
+                    const item = source as Record<string, unknown>
+                    const name = typeof item.name === 'string' ? item.name : t('unavailable')
+                    const from = typeof item.coverageFrom === 'string' ? formatDate(item.coverageFrom) : ''
+                    const to = typeof item.coverageTo === 'string' ? formatDate(item.coverageTo) : ''
+                    return (
+                      <article key={typeof item.sourceId === 'string' ? item.sourceId : `${name}-${index}`}>
+                        <h3 className='font-medium'>{name}</h3>
+                        {from && to && (
+                          <p className='text-sm'>
+                            {t('evidenceCoverage')}: {from} – {to}
+                          </p>
+                        )}
+                        {typeof item.activityDefinition === 'string' && (
+                          <p className='text-sm text-muted-foreground'>{item.activityDefinition}</p>
+                        )}
+                      </article>
+                    )
+                  })}
+                </section>
               )}
-              {canReturn && (
-                <button type='button' className={itButtonClass} onClick={() => setReturnOpen(true)}>
-                  {t('optimization.return')}
-                </button>
-              )}
+              <div className='flex flex-wrap items-start gap-3'>
+                {selected.revocationTaskId && (
+                  <Link
+                    className={itButtonClass}
+                    to={`?tab=provisioning&queue=tasks&id=${encodeURIComponent(selected.revocationTaskId)}`}
+                  >
+                    {t('viewRevocationTask')}
+                  </Link>
+                )}
+                {selected.group === 'G2' && !selected.revocationTaskId && selected.holder && (
+                  <ItOffboardingLinks key={selected.holder.employeeId} employeeId={selected.holder.employeeId} />
+                )}
+                {canReturn && (
+                  <button type='button' className={itButtonClass} onClick={() => setReturnOpen(true)}>
+                    {t('optimization.return')}
+                  </button>
+                )}
+              </div>
             </>
           )}
         </ItQueryState>
-        {confirmReclaim && (
-          <ItFormDialog
-            title={t('optimization.reclaim')}
-            onClose={() => setConfirmReclaim(false)}
-            pending={reclaim.isPending}
-            submitLabel={t('confirm')}
-            submitDisabled={!canReclaim}
-            onSubmit={(event) => {
-              event.preventDefault()
-              if (canReclaim && !reclaim.isPending) reclaim.mutate()
-            }}
-          >
-            <p>{t('optimization.reclaimHint')}</p>
-          </ItFormDialog>
-        )}
         {returnOpen && (
           <ItFormDialog
             title={t('optimization.return')}

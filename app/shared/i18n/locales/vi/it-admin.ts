@@ -120,7 +120,7 @@ export const itAdmin = {
     optimize: 'Tối ưu và thẩm định',
     deptCatalog: 'Danh mục phần mềm',
     provisioning: 'Cấp phát và thu hồi quyền',
-    usageImport: 'Nhập dữ liệu sử dụng',
+    usageImport: 'Theo dõi sử dụng',
     deviceCollectors: 'Thiết bị và công cụ thu thập',
     licenseOptimization: 'Tối ưu bản quyền',
     shadowIt: 'Thẩm định phần mềm ngoài danh mục',

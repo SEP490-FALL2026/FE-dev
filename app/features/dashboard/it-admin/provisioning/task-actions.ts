@@ -5,7 +5,7 @@ import { TaskDecision } from './enums/task-decision'
 import type { TaskResponseDtoDataTask } from '~/shared/api/generated/model'
 
 export type TaskAction =
-  'claim' | 'complete' | 'failure' | 'retry' | 'handOff' | 'closeFailed' | 'cancel' | 'revocation' | 'accessCut'
+  'claim' | 'complete' | 'failure' | 'retry' | 'closeFailed' | 'cancel' | 'revocation' | 'accessCut'
 export function canOperateTask(task: TaskResponseDtoDataTask, actorEmployeeId: string | undefined): boolean {
   return (
     !!actorEmployeeId &&
@@ -36,7 +36,6 @@ export function taskActions(
   }
   if (task.status === TaskStatus.FAILED) {
     if (task.availableDecisions.includes(TaskDecision.RETRY)) actions.push('retry')
-    if (task.availableDecisions.includes(TaskDecision.HAND_OFF)) actions.push('handOff')
     if (task.availableDecisions.includes(TaskDecision.CLOSE_FAILED)) actions.push('closeFailed')
   }
   if (task.kind === TaskKind.REVOKE && task.status === TaskStatus.COMPLETED && task.revocation?.terminating)

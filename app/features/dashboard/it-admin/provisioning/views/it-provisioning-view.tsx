@@ -2,6 +2,7 @@ import { ItChoiceSelect } from '../../shared/components/it-choice-select'
 import { KeyRound } from 'lucide-react'
 import { ItPageHeader } from '../../shared/components/it-page-header'
 import { useState } from 'react'
+import { useNavigate } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { useItFormat as useDashboardFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
@@ -22,11 +23,14 @@ import { canOperateTask, taskActions, type TaskAction } from '../task-actions'
 import { SubscriptionExpiry } from '../components/subscription-expiry'
 import { ProvisioningDirectory } from '../components/provisioning-directory'
 import { TaskStatus } from '../enums/task-status'
-import { TaskChannel } from '../enums/task-channel'
 import { TaskScope } from '../enums/task-scope'
 import { ProvisioningEvidenceFiles } from '../components/provisioning-evidence-files'
+import { GhostRevocationRecovery } from '../components/ghost-revocation-recovery'
+import { ItOffboardingLinks } from '../../shared/components/it-offboarding-links'
 import { TicketReference } from '~/entities/request/tickets/ticket-reference'
 import { RequestReply } from '~/entities/request/tickets/request-reply'
+
+type TaskFilters = Omit<ProvisioningTaskListParams, 'channel'>
 
 export function ItProvisioningView({
   initialTaskId,
@@ -38,13 +42,14 @@ export function ItProvisioningView({
   initialQueue?: 'tasks' | 'grants' | 'expiry'
 }) {
   const { t: translate } = useTranslation('itProvisioning')
+  const navigate = useNavigate()
   const { formatDate } = useDashboardFormat()
   const me = useMeGet({ query: { staleTime: 60000 } })
   const authorized = !me.isError && me.data?.data?.roles.includes('IT_ADMIN') === true
   const actorIds = [me.data?.data?.appUserId ?? '', me.data?.data?.employee.id ?? '']
   const [selectedTask, setSelectedTask] = useState(initialTaskId ?? '')
   const [queue, setQueue] = useState<'tasks' | 'grants' | 'expiry'>(initialQueue)
-  const [params, setParams] = useState<ProvisioningTaskListParams>({ page: 1, pageSize: 20, scope: initialScope })
+  const [params, setParams] = useState<TaskFilters>({ page: 1, pageSize: 20, scope: initialScope })
   const [action, setAction] = useState<TaskAction | null>(null)
   const list = useQuery({
     queryKey: getProvisioningTaskListQueryKey(params),
@@ -71,7 +76,7 @@ export function ItProvisioningView({
       )
     : []
   const page = list.data?.data
-  function filter(key: keyof ProvisioningTaskListParams, value: string) {
+  function filter(key: keyof TaskFilters, value: string) {
     setParams((previous) => ({ ...previous, [key]: value || undefined, page: 1 }))
   }
   if (!authorized)
@@ -115,8 +120,12 @@ export function ItProvisioningView({
               <dl className='grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-3'>
                 <div>
                   <dt className='text-muted-foreground'>{translate('beneficiary')}</dt>
-                  <dd className='truncate' title={task.beneficiary?.fullName}>
-                    {task.beneficiary?.fullName ?? translate('unavailable')}
+                  <dd
+                    className='truncate'
+                    title={[task.beneficiary?.employeeCode, task.beneficiary?.fullName].filter(Boolean).join(' · ')}
+                  >
+                    {[task.beneficiary?.employeeCode, task.beneficiary?.fullName].filter(Boolean).join(' · ') ||
+                      translate('unavailable')}
                   </dd>
                 </div>
                 <div>
@@ -135,14 +144,16 @@ export function ItProvisioningView({
                   <dt className='text-muted-foreground'>{translate('kind')}</dt>
                   <dd>{translate(`values.${task.kind}`, { defaultValue: translate('unavailable') })}</dd>
                 </div>
-                {task.dueOn && (
-                  <div className='text-right'>
-                    <dt className='text-muted-foreground'>{translate('sla.dueOn')}</dt>
-                    <dd className='font-mono tabular-nums'>
+                <div className='text-right'>
+                  <dt className='text-muted-foreground'>{translate('sla.dueOn')}</dt>
+                  <dd className='font-mono tabular-nums'>
+                    {task.dueOn ? (
                       <time dateTime={task.dueOn}>{formatDate(task.dueOn)}</time>
-                    </dd>
-                  </div>
-                )}
+                    ) : (
+                      translate('sla.noDueDate')
+                    )}
+                  </dd>
+                </div>
                 {task.revocation?.source === 'PLAN_SWITCH' && (
                   <div>
                     <dt className='text-muted-foreground'>{translate('sla.source')}</dt>
@@ -206,6 +217,22 @@ export function ItProvisioningView({
                   </button>
                 ))}
               </div>
+              {task.kind === 'REVOKE' && ['CLOSED_FAILED', 'CANCELLED'].includes(task.status) && (
+                <>
+                  <GhostRevocationRecovery
+                    key={task.id}
+                    task={task}
+                    actorEmployeeId={me.data?.data?.employee.id}
+                    onOpened={(id) => {
+                      setSelectedTask(id)
+                      navigate(`?tab=provisioning&queue=tasks&id=${encodeURIComponent(id)}`)
+                    }}
+                  />
+                  {task.beneficiary && ['DEPARTURE', 'ABRUPT_DEPARTURE'].includes(task.revocation?.source ?? '') && (
+                    <ItOffboardingLinks key={task.beneficiary.employeeId} employeeId={task.beneficiary.employeeId} />
+                  )}
+                </>
+              )}
               {!canOperateTask(task, me.data?.data?.employee.id) && (
                 <p role='status' className='text-sm text-muted-foreground'>
                   {translate(task.awaitingItAdmin ? 'awaitingAssignment' : 'readOnlyTask')}
@@ -233,7 +260,7 @@ export function ItProvisioningView({
             <SubscriptionExpiry />
           ) : queue === 'grants' ? null : (
             <>
-              <div className='grid gap-3 sm:grid-cols-3'>
+              <div className='grid gap-3 sm:grid-cols-2'>
                 <ItChoiceSelect
                   label={translate('scope')}
                   value={params.scope ?? TaskScope.MINE}
@@ -245,18 +272,11 @@ export function ItProvisioningView({
                   value={params.status ?? ''}
                   options={[
                     { value: '', label: translate('allStatuses') },
-                    ...Object.values(TaskStatus).map((value) => ({ value, label: translate(`values.${value}`) }))
+                    ...Object.values(TaskStatus)
+                      .filter((value) => value !== TaskStatus.RETRY_SCHEDULED)
+                      .map((value) => ({ value, label: translate(`values.${value}`) }))
                   ]}
                   onChange={(value) => filter('status', value)}
-                />
-                <ItChoiceSelect
-                  label={translate('channel')}
-                  value={params.channel ?? ''}
-                  options={[
-                    { value: '', label: translate('allChannels') },
-                    ...Object.values(TaskChannel).map((value) => ({ value, label: translate(`values.${value}`) }))
-                  ]}
-                  onChange={(value) => filter('channel', value)}
                 />
               </div>
               <label className='flex min-h-11 items-center gap-2 text-sm'>
@@ -288,9 +308,15 @@ export function ItProvisioningView({
                           >
                             {item.plan?.applicationName} {item.plan?.planName}
                           </h2>
-                          <p className='truncate text-sm text-muted-foreground' title={item.beneficiary?.fullName}>
-                            {item.beneficiary?.fullName} ·{' '}
-                            {translate(`values.${item.kind}`, { defaultValue: translate('unavailable') })} ·{' '}
+                          <p
+                            className='truncate text-sm text-muted-foreground'
+                            title={[item.beneficiary?.employeeCode, item.beneficiary?.fullName]
+                              .filter(Boolean)
+                              .join(' · ')}
+                          >
+                            {[item.beneficiary?.employeeCode, item.beneficiary?.fullName].filter(Boolean).join(' · ') ||
+                              translate('unavailable')}{' '}
+                            · {translate(`values.${item.kind}`, { defaultValue: translate('unavailable') })} ·{' '}
                             {translate(`values.${item.status}`, { defaultValue: translate('unavailable') })}
                           </p>
                           {(item.beneficiary?.workEmail || item.accountIdentifier) && (
@@ -301,11 +327,14 @@ export function ItProvisioningView({
                           <p className='mt-1 font-mono text-xs tabular-nums text-muted-foreground'>
                             {translate('waitSeconds', { count: item.elapsedSeconds })}
                           </p>
-                          {item.dueOn && (
-                            <p className='mt-1 text-right font-mono text-xs tabular-nums text-muted-foreground'>
-                              {translate('sla.dueOn')}: <time dateTime={item.dueOn}>{formatDate(item.dueOn)}</time>
-                            </p>
-                          )}
+                          <p className='mt-1 text-right font-mono text-xs tabular-nums text-muted-foreground'>
+                            {translate('sla.dueOn')}:{' '}
+                            {item.dueOn ? (
+                              <time dateTime={item.dueOn}>{formatDate(item.dueOn)}</time>
+                            ) : (
+                              translate('sla.noDueDate')
+                            )}
+                          </p>
                         </div>
                         <button className={itButtonClass} onClick={() => setSelectedTask(item.id)}>
                           {translate('details')}

@@ -1,4 +1,16 @@
 export const itOptimization = {
+  viewRevocationTask: 'Xem tác vụ thu hồi',
+  viewOffboarding: 'Mở hồ sơ nghỉ việc',
+  offboardingRouteHint: 'Mở hồ sơ nghỉ việc để chọn quyền cần thu hồi và theo dõi các bước xử lý.',
+  noOffboardingCase:
+    'Chưa tìm thấy hồ sơ nghỉ việc trong phạm vi được xem. Cần Super Admin kiểm tra hồ sơ của nhân viên này.',
+  reopenRevocation: 'Mở lại thu hồi',
+  reopenHint:
+    'Tạo lại tác vụ theo quyết định thu hồi đã có của trưởng phòng. Quyết định và thời gian ân hạn được giữ nguyên; quyền chưa được thu hồi ở bước này.',
+  reopenUnavailable:
+    'Không có quyết định G3/G4 còn cho phép mở lại từ tác vụ này. Với thu hồi do nghỉ việc, kiểm tra danh sách quyền trong hồ sơ nghỉ việc.',
+  evidenceSources: 'Nguồn bằng chứng',
+  evidenceCoverage: 'Khoảng dữ liệu',
   optimization: {
     title: 'Tối ưu bản quyền',
     reclaim: 'Bắt đầu thu hồi',

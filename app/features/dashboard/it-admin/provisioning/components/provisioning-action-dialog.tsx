@@ -142,8 +142,6 @@ export function ProvisioningActionDialog({
           return api.provisioningTaskReportFailure(id, { reason: reason.trim() })
         case 'retry':
           return api.provisioningTaskRetry(id)
-        case 'handOff':
-          return api.provisioningTaskHandOff(id, {})
         case 'closeFailed':
           return api.provisioningTaskCloseFailed(id, { reason: reason.trim() })
         case 'cancel':
