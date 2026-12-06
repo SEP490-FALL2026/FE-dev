@@ -1,11 +1,10 @@
-import type {
-  OnboardingChecklistResponseDtoDataStepsItem,
-  OnboardingChecklistResponseDtoDataStepsItemWarningsItem
-} from '~/shared/api/generated/model/onboarding'
+import type { OnboardingChecklistResponseDtoDataStepsItem } from '~/shared/api/generated/model/onboarding'
 import { SETUP_STATUS } from './enums/setup-status'
+import type { SetupWarning } from './enums/setup-warning'
+
+export type { SetupWarning } from './enums/setup-warning'
 
 export type SetupStep = OnboardingChecklistResponseDtoDataStepsItem
-export type SetupWarning = OnboardingChecklistResponseDtoDataStepsItemWarningsItem
 export interface DepartmentIssue {
   code: string
   name: string
@@ -14,7 +13,7 @@ export interface DepartmentIssue {
 
 export function groupDepartmentIssues(steps: SetupStep[]): DepartmentIssue[] {
   const departments = new Map<string, DepartmentIssue>()
-  for (const warning of steps.flatMap((step) => step.warnings ?? [])) {
+  for (const warning of steps.flatMap((step) => ('warnings' in step ? (step.warnings ?? []) : []))) {
     const department = departments.get(warning.departmentCode) ?? {
       code: warning.departmentCode,
       name: warning.departmentName,
@@ -42,6 +41,7 @@ export function setupProgress(steps: SetupStep[]) {
 }
 
 export function organizationFacts(steps: SetupStep[]) {
-  const facts = steps.find((step) => step.step === 1)?.facts
+  const organization = steps.find((step) => step.step === 1)
+  const facts = organization && 'facts' in organization ? organization.facts : undefined
   return facts && 'activeDepartments' in facts ? facts : undefined
 }

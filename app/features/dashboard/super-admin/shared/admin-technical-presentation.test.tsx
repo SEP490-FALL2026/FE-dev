@@ -25,7 +25,7 @@ it.each([
   await setAppLanguage(language, false)
   const { container } = render(
     <SetupChecklist
-      steps={[{ step: 6, key: 'FUTURE_INTERNAL_STAGE', status: 'NOT_AVAILABLE', reasons: [] }]}
+      steps={[{ step: 6, key: 'FUTURE_INTERNAL_STAGE', status: 'BLOCKED', reasons: [] }]}
       onSelectTab={vi.fn()}
     />
   )

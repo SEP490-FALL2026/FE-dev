@@ -15,9 +15,9 @@ function SetupStage({ step, onSelectTab }: { step: SetupStep; onSelectTab: Super
   const sectionId = useId()
   const triggerId = useId()
   const done = step.status === SETUP_STATUS.DONE
-  const unavailable = step.status === SETUP_STATUS.NOT_AVAILABLE
+  const unavailable = !Object.values(SETUP_STATUS).includes(step.status)
   const Icon = done ? Check : unavailable ? Minus : step.status === SETUP_STATUS.BLOCKED ? LockKeyhole : CircleDashed
-  const facts = step.facts
+  const facts = 'facts' in step ? step.facts : undefined
   const stats: Array<[string, number]> = []
   if (facts && 'applications' in facts) stats.push([translate('overview.redesign.applications'), facts.applications])
   if (facts && 'plans' in facts)
