@@ -1,5 +1,9 @@
 export const itDepartmentSoftware = {
   title: 'Department software suggestions',
+  tabs: {
+    configuration: 'Software configuration',
+    proposals: 'Manager proposals'
+  },
   readOnly: 'You can view this list. Only the administrator responsible for the department can change it.',
   description:
     'Choose software to suggest when members request access. Other software in the catalogue can still be requested.',

@@ -31,7 +31,10 @@ export type PurchaseInvoicePreviewResponseDtoData = {
    */
   periodCount: number | null
   matchResult: PurchaseInvoicePreviewResponseDtoDataMatchResult
-  /** @maxItems 3 */
+  /**
+   * Non-blocking warning flags: OVER_APPROVED, OUTSIDE_TERM (request month outside grant term, or subscription period month outside subscription term; never set on SEAT_PURCHASE), NO_EXPECTED_AMOUNT.
+   * @maxItems 3
+   */
   flags: PurchaseInvoicePreviewResponseDtoDataFlagsItem[]
   /** @nullable */
   chargedCostCenter: PurchaseInvoicePreviewResponseDtoDataChargedCostCenter

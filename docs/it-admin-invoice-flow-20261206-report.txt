@@ -1,0 +1,140 @@
+BÁO CÁO HOÀN THIỆN LUỒNG HÓA ĐƠN — IT ADMIN
+Ngày: 06/12/2026
+Repository: C:\fe_capstone\FE-dev-main
+
+BỔ SUNG KIỂM THỬ THẬT SAU BÁO CÁO NÀY:
+Xem docs/it-admin-invoice-live-test-20261206-report.txt. Đã upload/đọc AI thật,
+phát hiện và sửa lỗi nút AI kẹt trong StrictMode; kiểm thử sau sửa là 118/118.
+Còn vấn đề đọc số hóa đơn/tiền ở BE. PDF tổng 0đ bị chặn đúng luật >0,
+chưa hoàn tất giao dịch nộp/ký thật. Nội dung dưới đây ghi nhận đợt kiểm tra trước.
+
+1. KẾT LUẬN
+
+Đã triển khai các hạng mục FE còn thiếu trong phạm vi được yêu cầu theo gói
+BE 47b999637: tác vụ hóa đơn từng kỳ, thông báo/dashboard, chi tiết hóa đơn,
+điều hướng bản nộp lại và làm mới dữ liệu sau khi nộp.
+
+117/117 test liên quan đã đạt. TypeScript, lint toàn dự án, production build,
+kiểm tra format các file sửa và git diff --check đều đạt. Không còn lỗi đã biết
+trong các tình huống hóa đơn được kiểm chứng bên dưới.
+
+Chưa thể xác nhận “100% toàn hệ thống, không còn lỗi”: pnpm check chưa đạt,
+bộ test toàn dự án có lỗi ngoài nhóm kiểm thử hóa đơn, và chưa kiểm thử giao dịch
+thật xuyên IT Admin → Finance → OTP → BE. Các giới hạn này không được tính là
+đã đạt chỉ vì test dùng dữ liệu mô phỏng thành công.
+
+2. CĂN CỨ VÀ PHẠM VI
+
+- Đọc flow purchase-invoice, reference purchases-reconciliation, notifications,
+  dashboards và bản thay đổi 2026-12-05-main-47b99963-invoice-tasks-tool-vendor
+  trong C:\fe_capstone\docs\Figma UI-UX\API-Integration.
+- pnpm api:validate và api:generate đã chạy với Swagger đang triển khai,
+  https://wdp.novaproj.site/api/docs-json, 505 operation.
+- Dùng link lồng theo contract Swagger cho submit/preview; không làm theo đoạn
+  văn mô tả link phẳng mâu thuẫn với schema.
+- Giữ bản sinh mới của các tag liên quan hóa đơn; khôi phục chính xác bản sao
+  trước tác vụ của những tag không liên quan để tránh đổi các luồng khác.
+  Không sửa tay nội dung API sinh tự động.
+- Phạm vi IT Admin, trong mục Hóa đơn hiện có. Không triển khai lại trang đối soát
+  độc lập, tài khoản nhà cung cấp/hồ sơ ngoài quy trình hay Shadow IT.
+  Không sửa luồng MF-5, không đổi nghiệp vụ Finance, không commit/deploy.
+
+3. NHỮNG GÌ ĐÃ HOÀN THIỆN
+
+3.1. Hóa đơn cần nộp
+- Thêm mục trong Hóa đơn; mặc định OPEN; lọc trạng thái, quá hạn, nguồn;
+  phân trang phía server và giữ bộ lọc trên URL.
+- Đọc chi tiết trực tiếp theo invoiceTaskId, kể cả khi không thuộc trang hiện tại.
+- Hiển thị nguồn, ứng dụng/gói, kỳ dịch vụ, ngày thanh toán, hạn nộp,
+  người phụ trách hiện tại, trạng thái, thời điểm và lý do đóng.
+- Chỉ cho nộp khi tác vụ OPEN, người dùng là IT Admin được giao hiện tại,
+  submitHint có đúng một nguồn và trỏ đúng subject của tác vụ.
+- Dùng submitHint.link/servicePeriodMonth mở form hóa đơn sẵn có cho cả
+  SUBSCRIPTION, REQUEST và LICENSE_LOT. Hủy quay về tác vụ.
+- DONE/INVOICED và DONE/ENDED chỉ đọc; BE quyết định đóng/mở lại.
+  FE không tự tạo thao tác đóng tác vụ.
+- Quay về tác vụ sẽ đọc lại BE để cập nhật tình trạng được mở lại/đóng.
+
+3.2. Thông báo và dashboard
+- invoiceTaskGet/invoiceTaskList mở đúng tác vụ hoặc danh sách của IT Admin.
+- Có xử lý thông báo cũ theo subject; tôn trọng target=null và vai trò.
+- Thẻ số tác vụ đang mở/quá hạn dẫn đến đúng bộ lọc; không giả số 0 khi BE
+  không trả số liệu.
+
+3.3. Chi tiết hóa đơn và bản nộp lại
+- Bổ sung giá gốc/tiền tệ, thuế, nhãn và kỳ dịch vụ, Cost Center ID,
+  số tiền kỳ vọng/chênh lệch từ dữ liệu pool khi có.
+- Mở nguồn Request, lô mua hoặc thông tin thuê bao trong phạm vi được phép.
+- Điều hướng bản nộp trước/sau; chuyển hóa đơn sẽ tạo lại trạng thái chi tiết.
+- Preview hiển thị mã phân bổ Cost Center/commitment có thật trong contract;
+  không tự suy diễn tên khi API chỉ trả ID.
+
+3.4. Làm mới dữ liệu và kết quả ghi chưa xác định
+- Nộp/nộp lại làm mới danh sách, chi tiết tác vụ và dashboard liên quan.
+- Trường hợp HTTP thành công nhưng data/id thiếu: đọc lại, làm mới cache,
+  báo chưa xác định được kết quả và khóa lần gửi tiếp; không báo thành công giả.
+- Review độc lập phát hiện nhánh data=null thiếu làm mới cache; đã viết test
+  tái hiện lỗi trước, sửa và xác nhận test đạt sau.
+
+4. KIỂM CHỨNG CUỐI CÙNG
+
+- Vitest phạm vi liên quan: 13 file, 117 test đạt, exit code 0.
+  Bao gồm task filter/page/direct link, OPEN/DONE/ENDED, lỗi tải và retry,
+  người phụ trách, submitHint sai, ba loại nguồn, dữ liệu được mở lại,
+  cache/kết quả ghi thiếu ID, thông báo/dashboard, chi tiết/bản nộp lại,
+  kiểm thử hóa đơn hiện có, Finance discrepancy và nạp bản dịch.
+- pnpm typecheck: đạt, exit code 0.
+- pnpm lint toàn dự án: đạt, exit code 0.
+- pnpm build: đạt, exit code 0; bundle budget đạt, 266 chunks,
+  chunk lớn nhất 433.05 kB.
+- node --test scripts/*.test.mjs eslint-rules/*.test.cjs: 5/5 đạt.
+- Prettier các file sửa và git diff --check: đạt.
+- Browser smoke bằng Playwright trên localhost với API bị chặn/mô phỏng:
+  danh sách → chi tiết → form nộp (điền sẵn kỳ) → hủy quay về;
+  bộ lọc quá hạn, tiếng Việt/Anh, desktop/mobile, sáng/tối.
+  Không ghi dữ liệu lên BE. Không thấy pageerror mới trong luồng đã chạy.
+  Mobile 390 px có document width bằng viewport sau khi ổn định bố cục.
+
+5. CÒN LỖI/GIỚI HẠN GÌ?
+
+- pnpm check thất bại ngay tại bước prettier: 39 file ngoài phạm vi hóa đơn
+  chưa đúng format (Employee/Manager/Super Admin, approvals, lockfile và
+  các file QA khác). Không format hàng loạt các thay đổi của người khác.
+- pnpm test toàn dự án: exit code 1; 238 file, trong đó 212 đạt/26 lỗi;
+  1.339 test, trong đó 1.254 đạt/85 lỗi. Không có file test hóa đơn, task,
+  notification-target hoặc invoice dashboard trong danh sách thất bại.
+  Các nhóm lỗi nằm ở Employee, Manager, dashboard shell/routes, IT catalog
+  và hai test Finance supplement. Có lỗi thiếu MSW handler, thiếu nội dung/role
+  phần tử mà test đang chờ, và validation số tiền. Ví dụ:
+  * employee-notification-bell: 14/18 test lỗi, không tìm thấy “Request submitted”.
+  * manager-request-pickers: 4/4 test lỗi, không tìm thấy option người thụ hưởng.
+  * IT catalog-flow: 1/14 test lỗi ở mở thuê bao kho/quay về stock-review.
+  * finance-role-workflows: 2/13 test lỗi ở supplement, không phải hóa đơn.
+  Danh sách đủ 26 file nằm trong full-suite-failures.txt ở thư mục bằng chứng.
+- Workspace có nhiều thay đổi từ trước và từ các hạng mục khác; chưa có baseline
+  sạch để khẳng định nguồn gốc từng lỗi ngoài phạm vi. Không quy kết tất cả là
+  lỗi cũ chỉ dựa vào vị trí file.
+- Chưa kiểm chứng trên BE thật: email/OTP, Finance xác nhận/trả lại hóa đơn,
+  job quét và hạn ngày làm việc, tác vụ đổi người phụ trách và chu kỳ dữ liệu thật.
+  Test MSW kiểm chứng cách FE phản ứng, không chứng minh job/giao dịch BE đúng.
+- Mã/tên Cost Center: API hiện cung cấp ID cho các trường được trình bày;
+  hiển thị tên cần nguồn dữ liệu được cấp quyền phù hợp.
+
+6. TÁI HIỆN VÀ BẰNG CHỨNG
+
+Lệnh kiểm thử phạm vi cuối cùng:
+pnpm vitest run --maxWorkers=2 app/features/dashboard/it-admin/purchases app/features/dashboard/it-admin/overview/invoice-tasks.test.tsx app/entities/notification/notification-target.test.ts app/shared/i18n/resources.test.ts app/shared/i18n/resource-backend.test.ts app/shared/i18n/role-contract-loading.test.ts app/features/dashboard/finance/purchase-invoices/purchase-invoice-reconciliation.test.tsx
+
+Thư mục bằng chứng: C:\fe_capstone\scratch\invoice-flow-20261206
+- scoped-tests-verified.log: kết quả phạm vi cuối cùng, thay thế lần chạy trước
+  bị timeout khi nhiều kiểm tra nặng chạy đồng thời. Đã tách test dài thành hai
+  hành vi độc lập, không tăng timeout để che lỗi.
+- typecheck-final.log, lint-all.log, build-final.log, node-tests.log.
+- check.log, full-tests-final.log, full-suite-failures.txt: các kiểm tra toàn
+  dự án chưa đạt và danh sách file test thất bại.
+- tasks-desktop.png, tasks-vietnamese.png, task-mobile-settled.png,
+  task-vietnamese-mobile-dark.png: ảnh browser đã kiểm tra.
+- generated-before.tar, generated-live-all.tar: bản sao API trước/sau sinh.
+
+Đánh giá cuối: các hạng mục FE đã yêu cầu được triển khai và kiểm chứng trong
+phạm vi trên. Chưa đủ bằng chứng để cam kết toàn hệ thống hoàn thiện 100%.

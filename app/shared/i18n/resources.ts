@@ -1,6 +1,12 @@
 import { requestFlow as enRequestFlow } from './locales/en/request-flow'
+import { itInvoiceTasks as enItInvoiceTasks } from './locales/en/it-invoice-tasks'
+import { itInvoiceTasks as viItInvoiceTasks } from './locales/vi/it-invoice-tasks'
 import { requestFlow as viRequestFlow } from './locales/vi/request-flow'
 import { policy as enPolicy } from './locales/en/policy'
+import { itStock as enItStock } from './locales/en/it-stock'
+import { itStock as viItStock } from './locales/vi/it-stock'
+import { itEvidence as enItEvidence } from './locales/en/it-evidence'
+import { itEvidence as viItEvidence } from './locales/vi/it-evidence'
 import { policy as viPolicy } from './locales/vi/policy'
 import { auth as enAuth } from './locales/en/auth'
 import { approvals as enApprovals } from './locales/en/approvals'
@@ -81,8 +87,6 @@ import { itInvoices as enItInvoices } from './locales/en/it-invoices'
 import { itInvoices as viItInvoices } from './locales/vi/it-invoices'
 import { itOptimization as enItOptimization } from './locales/en/it-optimization'
 import { itOptimization as viItOptimization } from './locales/vi/it-optimization'
-import { itReconciliation as enItReconciliation } from './locales/en/it-reconciliation'
-import { itReconciliation as viItReconciliation } from './locales/vi/it-reconciliation'
 import { itPlaceholders as enItPlaceholders } from './locales/en/it-placeholders'
 import { itPlaceholders as viItPlaceholders } from './locales/vi/it-placeholders'
 
@@ -90,8 +94,10 @@ export { defaultNS } from './resource-config'
 
 export const resources = {
   en: {
+    itInvoiceTasks: enItInvoiceTasks,
+    itStock: enItStock,
+    itEvidence: enItEvidence,
     itInventory: enItInventory,
-    itReconciliation: enItReconciliation,
     itPlaceholders: enItPlaceholders,
     itOptimization: enItOptimization,
     itInvoices: enItInvoices,
@@ -136,8 +142,10 @@ export const resources = {
     theme: enTheme
   },
   vi: {
+    itInvoiceTasks: viItInvoiceTasks,
+    itStock: viItStock,
+    itEvidence: viItEvidence,
     itInventory: viItInventory,
-    itReconciliation: viItReconciliation,
     itPlaceholders: viItPlaceholders,
     itOptimization: viItOptimization,
     itInvoices: viItInvoices,

@@ -1,0 +1,72 @@
+HÓA ĐƠN IT ADMIN — TIỀN KHÔNG ÂM VÀ HIỂN THỊ VALIDATION
+Ngày: 06/12/2026
+
+PHẠM VI ĐƯỢC XÁC NHẬN
+Người dùng xác nhận chỉ sửa phần hóa đơn IT Admin, không đổi các form tiền
+khác của FE. Dùng lại phạm vi test giao diện và dữ liệu thật đã được cho phép.
+
+ĐÃ SỬA
+- Đơn giá gốc, tiền hàng VND, thuế và tiền hàng gốc ngoại tệ chấp nhận 0,
+  vẫn chặn số âm. Quy đổi tiền gốc 0 cho kết quả VND 0.
+- Giữ giới hạn trên/định dạng tiền, yêu cầu nhập các ô bắt buộc; số lượng và
+  tỷ giá vẫn theo quy tắc riêng, không coi chúng là số tiền.
+- Ô tiền bắt buộc bị xóa trắng hiện lỗi; native validation hiện lỗi khi blur.
+- Dùng aria-invalid để tô viền đỏ; mô tả liên kết với ô nhập qua aria-describedby
+  có màu đỏ. Hiện lỗi tại ô, không chỉ báo toast hoặc khóa nút.
+- Nhận lỗi BE theo details.path, details.field và từng issues[].path dạng
+  chuỗi/mảng; ánh xạ về đúng ô. Không hiển thị thông điệp BE thô trong UI.
+- Sửa ô nào thì xóa lỗi của ô đó; sửa số hóa đơn không làm mất lỗi tiền hàng.
+- Cập nhật mô tả lỗi VI/EN cho khoảng tiền từ 0 đến dưới 1.000.000.000.000.
+- Chỉ sửa purchases slice và bản dịch it-invoices. Không đổi MoneyInput dùng
+  chung, generated API, BE hay ba tài liệu quy tắc được bảo vệ.
+
+KIỂM CHỨNG
+- Test hồi quy trước sửa: 6 test thất bại đúng các tình huống cần sửa;
+  bổ sung test rời ô bắt buộc lần đầu cũng thất bại trước bản sửa tương ứng.
+- Sau sửa: 13 file/124 test liên quan đạt; log invoice-tests-verified.log.
+- pnpm typecheck trên bản cuối đạt, exit 0; log typecheck-verified.log.
+- ESLint các file sửa và Prettier đạt; git diff --check đạt.
+- pnpm check vẫn dừng tại Prettier: 37 file ngoài phạm vi này chưa đúng format.
+  Không format các thay đổi khác. Chưa chạy lại build/toàn bộ test dự án ở lần này.
+- Browser thật tại http://localhost:5173, BE https://wdp.novaproj.site:
+  * -1 VND: aria-invalid=true, border rgb(214,58,64), mô tả class text-danger.
+  * Sửa thành 0: hết lỗi FE, viền trở về rgb(226,229,239).
+  * Ngoại tệ: đơn giá và tiền gốc -0.01 bị đánh lỗi, 0.00 không lỗi FE.
+  * Số lượng 0: native validation có mô tả lỗi đúng ô; sửa về 5 thì hết lỗi.
+  * Đã xem mô tả âm và mô tả lỗi BE bằng tiếng Việt và tiếng Anh.
+  Trong lúc thay đổi cấu trúc hook, dev HMR cần reload; đã reload và kiểm tra
+  lại giao diện trên bản code cuối. Không tính trạng thái HMR cũ là test đạt.
+
+KẾT QUẢ BE THẬT — CÒN CHẶN HÓA ĐƠN 0Đ
+FE đã gửi được preview với dữ liệu đúng PDF gốc:
+  vendorInvoiceNumber: FF3VTYG0-0001
+  issuedOn: 2026-11-26; servicePeriodMonth: 2026-11; quantity: 5
+  unitPriceOriginal: 649000 VND; netAmount: 0 VND; hai loại thuế: 0
+  subscriptionId: a4d2342d-c3c3-4d60-ad3f-1d6a0b536cc6
+
+POST /api/v1/purchase-invoices/preview trả 422:
+  code: MONEY_OUT_OF_RANGE
+  details: { path: "netAmount" }
+  requestId lần tiếng Anh: 629142bd-796b-41be-b978-ce0331913b6f
+  requestId lần tiếng Việt: 482d6ba3-1d01-44af-bf14-5bacfb0fafe8
+
+UI đã đánh đỏ đúng ô tiền hàng và hiện:
+“Số tiền nằm ngoài khoảng được phép của ô hóa đơn này. Kiểm tra giá trị trước
+khi xem trước lại.” Sửa ô số hóa đơn vẫn giữ lỗi này. Không tạo hóa đơn mới,
+không nộp/nộp lại/ký hay đổi trạng thái tài chính để che phản hồi BE.
+
+Muốn lưu được hóa đơn 0đ thì BE cũng cần chấp nhận giá trị này ở preview,
+submit/resubmit và các bước nghiệp vụ liên quan. Sửa FE không thay được luật BE.
+
+BẰNG CHỨNG
+C:\fe_capstone\scratch\invoice-zero-validation-20261206
+- browser-evidence.json: request/response, trường tiền, kiểm tra màu/mô tả.
+- negative-field.png, negative-field-vi.png: lỗi số âm.
+- be-zero-refusal.png, be-zero-refusal-vi.png: lỗi BE gắn đúng field.
+- red.log, required-blur-red.log, green.log, invoice-tests-verified.log,
+  typecheck-verified.log, eslint-final.log, check.log; purchases-before và
+  hai bản dịch trước sửa.
+- Tệp upload thử trong lần này: 539c4c96-aaaa-496f-95ec-707e82156eb5 và
+  650cc23f-d999-4b4d-819d-c57508fccf01, đều chưa gắn vào hóa đơn mới.
+  Các bản đọc AI đã hoàn tất.
+- Không lưu mật khẩu, token hoặc URL upload có chữ ký trong bằng chứng này.

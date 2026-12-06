@@ -99,7 +99,10 @@ describe('budget version API operations', () => {
     fireEvent.change(screen.getByLabelText(/Reason for changing the base/), { target: { value: 'Leadership change' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save version' }))
     await waitFor(() => expect(write('/budget-versions/version-1')).toBeDefined())
-    expect(JSON.parse(write('/budget-versions/version-1')?.data).base.amount).toBe('999999999999.99')
+    expect(JSON.parse(write('/budget-versions/version-1')?.data)).toEqual({
+      base: { amount: '999999999999.99' },
+      baseReason: 'Leadership change'
+    })
     await waitFor(() =>
       expect(
         requests.filter((request) => request.method === 'get' && request.url?.endsWith('/budget-versions/version-1'))

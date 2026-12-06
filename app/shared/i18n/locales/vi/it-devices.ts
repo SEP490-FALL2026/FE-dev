@@ -1,4 +1,7 @@
 export const itDevices = {
+  noteOptional: 'Ghi chú (không bắt buộc)',
+  conditionNoteOptional: 'Ghi chú tình trạng (không bắt buộc)',
+  voidReasonOptional: 'Lý do hủy (không bắt buộc)',
   custody: 'Tình trạng quản lý',
   condition: 'Tình trạng thiết bị',
   custodyStates: {

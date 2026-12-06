@@ -1,3 +1,5 @@
+import { useItEvidenceUpload } from '../../shared/hooks/use-it-evidence-upload'
+import { ItEvidenceUpload } from '../../shared/components/it-evidence-upload'
 import { ItDateInput } from '~/features/dashboard/it-admin/shared/components/it-date-input'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -20,6 +22,8 @@ export function SeatCorrectionDialog({
   canEdit: boolean
   onClose: () => void
 }) {
+  const upload = useItEvidenceUpload('SEAT_CHANGE_EVIDENCE')
+  const { t: evidenceText } = useTranslation('itEvidence')
   const { t: translate } = useTranslation('itInventory')
   const [version, setVersion] = useState(line.updatedAt)
   const [delta, setDelta] = useState('')
@@ -27,7 +31,16 @@ export function SeatCorrectionDialog({
   const [note, setNote] = useState('')
   const changed = version !== line.updatedAt
   const feedback = useSubscriptionLineFeedback(subscription.id, line.id, onClose)
-  const mutation = useSubscriptionLineSeatCorrection({ mutation: { ...feedback, retry: false } })
+  const mutation = useSubscriptionLineSeatCorrection({
+    mutation: {
+      ...feedback,
+      retry: false,
+      onError: async (error) => {
+        upload.reject(error)
+        await feedback.onError(error)
+      }
+    }
+  })
 
   const parsedDelta = Number(delta.trim())
   const deltaValid =
@@ -38,7 +51,7 @@ export function SeatCorrectionDialog({
     parsedDelta <= 10_000
   const dateValid = /^\d{4}-\d{2}-\d{2}$/.test(effectiveOn)
   const noteTrimmed = note.trim()
-  const noteValid = noteTrimmed.length >= 1 && noteTrimmed.length <= 500
+  const noteValid = noteTrimmed.length <= 500
   const valid =
     canEdit &&
     !changed &&
@@ -52,15 +65,16 @@ export function SeatCorrectionDialog({
   return (
     <ItFormDialog
       title={translate('correction')}
-      pending={mutation.isPending}
-      submitDisabled={!valid}
+      pending={mutation.isPending || upload.pending}
+      submitDisabled={!valid || !upload.ready}
       onClose={onClose}
       onSubmit={(event) => {
         event.preventDefault()
-        if (!valid || mutation.isPending) return
+        if (!valid || !upload.ready || mutation.isPending) return
         mutation.mutate({
           id: line.id,
           data: {
+            evidenceDocumentIds: upload.ids,
             delta: parsedDelta,
             effectiveOn,
             note: noteTrimmed,
@@ -70,6 +84,7 @@ export function SeatCorrectionDialog({
       }}
     >
       <p className='text-sm text-muted-foreground'>{line.plan.name}</p>
+      <p className='text-sm text-muted-foreground'>{translate('correctionHint')}</p>
       {changed && (
         <div role='status' className='space-y-2 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm'>
           <p>{translate('remoteChanged')}</p>
@@ -101,10 +116,9 @@ export function SeatCorrectionDialog({
           className={itInputClass}
         />
       </ItField>
-      <ItField label={translate('note')} required>
+      <ItField label={evidenceText('note')}>
         <textarea
           name='correctionNote'
-          required
           rows={3}
           maxLength={500}
           placeholder={translate('placeholders.correctionNote')}
@@ -113,6 +127,7 @@ export function SeatCorrectionDialog({
           className={itInputClass}
         />
       </ItField>
+      <ItEvidenceUpload upload={upload} disabled={mutation.isPending} />
     </ItFormDialog>
   )
 }

@@ -25,7 +25,7 @@ import { buildK1Checklist, K1ChecklistFields, k1ChecklistProblem, type K1Checkli
 import { useProvisioningRequestLots } from '../hooks/use-provisioning-request-lots'
 import { ProvisioningLotPurchase } from './provisioning-lot-purchase'
 import { useProvisioningEvidenceUpload } from '../hooks/use-provisioning-evidence-upload'
-import { ProvisioningEvidenceUpload } from './provisioning-evidence-upload'
+import { ItEvidenceUpload } from '../../shared/components/it-evidence-upload'
 import { EvidencePurpose } from '../enums/evidence-stage'
 import { getItError } from '../../shared/hooks/it-errors'
 
@@ -39,6 +39,8 @@ export function ProvisioningActionDialog({
   onClose: () => void
 }) {
   const { t: translate } = useTranslation('itProvisioning')
+  const { t: evidenceText } = useTranslation('itEvidence')
+  const requiresFiles = ['complete', 'revocation', 'accessCut'].includes(action)
   const { t: inventory } = useTranslation('itInventory')
   const { t: translatePlaceholder } = useTranslation('itPlaceholders')
   const departureRevocation =
@@ -187,6 +189,7 @@ export function ProvisioningActionDialog({
       await feedback.onSuccess()
     },
     onError: async (error) => {
+      files.reject(error)
       if (getItError(error).code === 'PROVISIONING_TASK.EVIDENCE_FILE_INVALID') setFileRejected(true)
       if (getItError(error).key === 'unknownOutcome') {
         setUncertain(true)
@@ -226,11 +229,10 @@ export function ProvisioningActionDialog({
         event.preventDefault()
         if (
           canAct &&
-          files.ready &&
+          (!requiresFiles || files.ready) &&
           !uncertain &&
           !fileRejected &&
           !writeLock.current &&
-          (!needsEvidence || !!evidence.trim()) &&
           !mutation.isPending &&
           !(completesK1 && (card.isFetching || card.isError || !k1Template || k1Problem))
         ) {
@@ -242,24 +244,22 @@ export function ProvisioningActionDialog({
       submitLabel={translate('confirm')}
       submitDisabled={
         !canAct ||
-        !files.ready ||
+        (requiresFiles && !files.ready) ||
         uncertain ||
         fileRejected ||
-        (needsEvidence && !evidence.trim()) ||
         (needsKey && (!hasLot || !availableKeys.some((key) => key.id === keyId) || keys.isError || keys.isFetching)) ||
         (['failure', 'closeFailed'].includes(action) && !reason.trim()) ||
         (action === 'revocation' &&
           completion === 'KEY_DEACTIVATED' &&
           keyDisposition === 'WITHDRAW' &&
           !withdrawalReason.trim()) ||
-        (action === 'revocation' && completion === 'ALREADY_GONE' && !note.trim()) ||
         (completesK1 && (card.isFetching || card.isError || !k1Template || Boolean(k1Problem)))
       }
     >
       <ItQueryState query={me}>{null}</ItQueryState>
       <ItQueryState query={card}>{null}</ItQueryState>
       {['complete', 'revocation', 'accessCut'].includes(action) && (
-        <ProvisioningEvidenceUpload
+        <ItEvidenceUpload
           upload={{
             ...files,
             remove: (key) => {
@@ -397,15 +397,11 @@ export function ProvisioningActionDialog({
         </>
       )}
       {needsEvidence && (
-        <ItField
-          label={translate('evidence')}
-          hint={translate(departureRevocation ? 'departureEvidenceHint' : 'fieldHints.evidence')}
-        >
+        <ItField label={evidenceText('note')}>
           {departureRevocation ? (
             <input
-              type='url'
+              type='text'
               className={itInputClass}
-              required
               maxLength={2000}
               placeholder={translate('departureEvidencePlaceholder')}
               value={evidence}
@@ -414,7 +410,6 @@ export function ProvisioningActionDialog({
           ) : (
             <textarea
               className={itInputClass}
-              required
               maxLength={2000}
               placeholder={translate('placeholders.evidence')}
               value={evidence}
@@ -436,9 +431,8 @@ export function ProvisioningActionDialog({
         </ItField>
       )}
       {action === 'revocation' && completion === 'ALREADY_GONE' && (
-        <ItField label={translate('note')} hint={translate('fieldHints.note')}>
+        <ItField label={evidenceText('note')}>
           <textarea
-            required
             className={itInputClass}
             maxLength={1000}
             placeholder={translate('placeholders.note')}

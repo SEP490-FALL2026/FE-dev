@@ -45,7 +45,9 @@ it('revises a returned request using only the shorter term and reason, then allo
             stage: 'RETURNED_TO_REQUESTER',
             blockedReasons: [],
             overBy: null,
-            refusalReason: null
+            refusalReason: null,
+            reserveDraw: null,
+            reserveDrawCap: null
           }
         }}
       />
@@ -100,7 +102,9 @@ it('does not offer shortening an annual K1 request during supplementation', asyn
             stage: 'RETURNED_TO_REQUESTER',
             blockedReasons: [],
             overBy: null,
-            refusalReason: null
+            refusalReason: null,
+            reserveDraw: null,
+            reserveDrawCap: null
           }
         }}
       />
@@ -122,7 +126,9 @@ it('shows spending blocking reasons without exposing budget balances to the requ
           stage: 'RETURNED_TO_REQUESTER',
           blockedReasons: ['OVER_RESERVE'],
           overBy: { amount: '123456789', currency: 'USD' },
-          refusalReason: null
+          refusalReason: null,
+          reserveDraw: null,
+          reserveDrawCap: null
         }
       }}
     />

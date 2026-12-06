@@ -1,4 +1,7 @@
 export const itInventory = {
+  workspaceSubscriptions: 'Các thuê bao trong không gian làm việc',
+  noSubscriptions: 'Không gian làm việc này chưa có thuê bao.',
+  subscriptionPeriod: '{{start}} → {{end}}',
   minimumTotal: 'Suất sử dụng tối thiểu trên toàn không gian làm việc',
   invalidTerms: 'Thanh toán theo năm cần cam kết 12 tháng.',
   invalidCounting: 'Đếm theo thành viên cần cam kết một tháng.',
@@ -13,7 +16,12 @@ export const itInventory = {
   save: 'Lưu',
   all: 'Tất cả',
   details: 'Chi tiết',
+  detailActions: 'Thao tác chi tiết',
+  correctionHint:
+    'Ghi chênh lệch giữa số seat thực tế ở nhà cung cấp và sổ trong hệ thống: số dương để tăng, số âm để giảm. Cần kèm bằng chứng từ nhà cung cấp; thao tác này không tự mua seat.',
   responsible: 'Quản trị viên phụ trách',
+  workspaceResponsible: 'Quản trị viên phụ trách không gian làm việc',
+  subscriptionResponsible: 'Quản trị viên phụ trách thuê bao',
   readOnly: 'Chỉ quản trị viên phụ trách mới có thể sửa bản ghi này.',
   flag: 'Cảnh báo không gian làm việc',
   flags: {
@@ -35,6 +43,7 @@ export const itInventory = {
   createSubscription: 'Tạo kỳ thuê bao',
   openSubscription: 'Mở kỳ thuê bao',
   lines: 'Dòng thuê bao',
+  lineNumber: 'Dòng {{count}}',
   addLine: 'Thêm dòng',
   removeLine: 'Bỏ dòng',
   plan: 'Gói',
@@ -69,6 +78,14 @@ export const itInventory = {
   buySeats: 'Ghi nhận đợt mua suất sử dụng',
   purchasedOn: 'Ngày mua',
   pendingPeople: 'Nhân sự đang chờ suất sử dụng',
+  purchaseSelectionHints: {
+    STANDARD: 'Chọn từ 1 đến 50 người. Số seat mua thêm bằng số người được chọn.',
+    TIER: 'Chỉ chọn 1 người làm phát sinh nhu cầu. Số seat mua thêm là số seat của bậc đã nhập ở trên.',
+    REPLACE: 'Chỉ chọn 1 người cần gói đích. Giao dịch tăng 1 seat ở dòng này và giảm 1 seat ở dòng nguồn.'
+  },
+  purchaseSelectedPeople: 'Đã chọn: {{count}} / {{maximum}} người',
+  purchaseSeatQuantity: 'Số seat mua thêm: {{count}}',
+  purchaseSelectionReset: 'Kiểu mua này chỉ cho chọn 1 người. Vui lòng chọn lại người cần cấp.',
   purchaseMode: 'Kiểu mua',
   modes: { STANDARD: 'Mua thông thường', TIER: 'Mua theo gói bậc nhà cung cấp', REPLACE: 'Đổi loại suất sử dụng' },
   tier: 'Số suất sử dụng của bậc',

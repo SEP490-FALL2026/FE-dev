@@ -4,6 +4,7 @@ import type { PlanPageResponseDtoDataItemsItem } from '~/shared/api/generated/mo
 import { MoneyInput } from '~/shared/ui/money-input'
 import { ItField, itInputClass, itButtonClass } from '../../shared/components/it-form'
 import { ItChoiceSelect } from '../../shared/components/it-choice-select'
+import { MAX_SUBSCRIPTION_LINE_SEATS } from '../subscription-line-limits'
 
 export function SubscriptionLineInputs({
   plans,
@@ -20,7 +21,7 @@ export function SubscriptionLineInputs({
     <section className='space-y-3'>
       {rows.map((row, index) => (
         <fieldset key={row.key} className='grid gap-3 rounded-md border border-border p-3 sm:grid-cols-2'>
-          <legend>{t('plan', { count: index + 1 })}</legend>
+          <legend>{t('lineNumber', { count: index + 1 })}</legend>
           <ItChoiceSelect
             label={t('plan')}
             name='linePlanId'
@@ -57,14 +58,21 @@ export function SubscriptionLineInputs({
                 required
                 type='number'
                 min={0}
-                max={1000000000}
+                max={MAX_SUBSCRIPTION_LINE_SEATS}
                 step={1}
                 className={itInputClass}
               />
             </ItField>
           )}
           <ItField label={t('minimum')}>
-            <input name='lineMinimum' type='number' min={1} max={1000000000} step={1} className={itInputClass} />
+            <input
+              name='lineMinimum'
+              type='number'
+              min={1}
+              max={MAX_SUBSCRIPTION_LINE_SEATS}
+              step={1}
+              className={itInputClass}
+            />
           </ItField>
           {multiple && rows.length > 1 && (
             <button

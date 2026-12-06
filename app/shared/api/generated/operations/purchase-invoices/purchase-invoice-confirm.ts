@@ -9,23 +9,30 @@ import type { SecondParameter } from './purchase-invoices.helpers'
 import { useMutation } from '@tanstack/react-query'
 import type { MutationFunction, QueryClient, UseMutationOptions, UseMutationResult } from '@tanstack/react-query'
 
-import type { ErrorEnvelopeDto, PurchaseInvoiceConfirm201 } from '../../model'
+import type { ErrorEnvelopeDto, PurchaseInvoiceConfirm201, PurchaseInvoiceConfirmBodyDto } from '../../model'
 
 import { env } from '~/shared/config/env'
 
 import { customAxios } from '../../../mutator/custom-axios'
-import type { ErrorType } from '../../../mutator/custom-axios'
+import type { ErrorType, BodyType } from '../../../mutator/custom-axios'
 
 /**
  * @summary Sign the money out for a purchase invoice
  */
 export const purchaseInvoiceConfirm = (
   id: string,
+  purchaseInvoiceConfirmBodyDto?: BodyType<PurchaseInvoiceConfirmBodyDto>,
   options?: SecondParameter<typeof customAxios>,
   signal?: AbortSignal
 ) => {
   return customAxios<PurchaseInvoiceConfirm201>(
-    { url: `${env.API_BASE_URL}/api/v1/purchase-invoices/${id}/confirmation`, method: 'POST', signal },
+    {
+      url: `${env.API_BASE_URL}/api/v1/purchase-invoices/${id}/confirmation`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: purchaseInvoiceConfirmBodyDto,
+      signal
+    },
     options
   )
 }
@@ -34,9 +41,19 @@ export const getPurchaseInvoiceConfirmMutationOptions = <
   TError = ErrorType<ErrorEnvelopeDto>,
   TContext = unknown
 >(options?: {
-  mutation?: UseMutationOptions<Awaited<ReturnType<typeof purchaseInvoiceConfirm>>, TError, { id: string }, TContext>
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof purchaseInvoiceConfirm>>,
+    TError,
+    { id: string; data?: BodyType<PurchaseInvoiceConfirmBodyDto> },
+    TContext
+  >
   request?: SecondParameter<typeof customAxios>
-}): UseMutationOptions<Awaited<ReturnType<typeof purchaseInvoiceConfirm>>, TError, { id: string }, TContext> => {
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof purchaseInvoiceConfirm>>,
+  TError,
+  { id: string; data?: BodyType<PurchaseInvoiceConfirmBodyDto> },
+  TContext
+> => {
   const mutationKey = ['purchaseInvoiceConfirm']
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
@@ -44,17 +61,20 @@ export const getPurchaseInvoiceConfirmMutationOptions = <
       : { ...options, mutation: { ...options.mutation, mutationKey } }
     : { mutation: { mutationKey }, request: undefined }
 
-  const mutationFn: MutationFunction<Awaited<ReturnType<typeof purchaseInvoiceConfirm>>, { id: string }> = (props) => {
-    const { id } = props ?? {}
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof purchaseInvoiceConfirm>>,
+    { id: string; data?: BodyType<PurchaseInvoiceConfirmBodyDto> }
+  > = (props) => {
+    const { id, data } = props ?? {}
 
-    return purchaseInvoiceConfirm(id, requestOptions)
+    return purchaseInvoiceConfirm(id, data, requestOptions)
   }
 
   return { mutationFn, ...mutationOptions }
 }
 
 export type PurchaseInvoiceConfirmMutationResult = NonNullable<Awaited<ReturnType<typeof purchaseInvoiceConfirm>>>
-
+export type PurchaseInvoiceConfirmMutationBody = BodyType<PurchaseInvoiceConfirmBodyDto> | undefined
 export type PurchaseInvoiceConfirmMutationError = ErrorType<ErrorEnvelopeDto>
 
 /**
@@ -62,10 +82,20 @@ export type PurchaseInvoiceConfirmMutationError = ErrorType<ErrorEnvelopeDto>
  */
 export const usePurchaseInvoiceConfirm = <TError = ErrorType<ErrorEnvelopeDto>, TContext = unknown>(
   options?: {
-    mutation?: UseMutationOptions<Awaited<ReturnType<typeof purchaseInvoiceConfirm>>, TError, { id: string }, TContext>
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof purchaseInvoiceConfirm>>,
+      TError,
+      { id: string; data?: BodyType<PurchaseInvoiceConfirmBodyDto> },
+      TContext
+    >
     request?: SecondParameter<typeof customAxios>
   },
   queryClient?: QueryClient
-): UseMutationResult<Awaited<ReturnType<typeof purchaseInvoiceConfirm>>, TError, { id: string }, TContext> => {
+): UseMutationResult<
+  Awaited<ReturnType<typeof purchaseInvoiceConfirm>>,
+  TError,
+  { id: string; data?: BodyType<PurchaseInvoiceConfirmBodyDto> },
+  TContext
+> => {
   return useMutation(getPurchaseInvoiceConfirmMutationOptions(options), queryClient)
 }

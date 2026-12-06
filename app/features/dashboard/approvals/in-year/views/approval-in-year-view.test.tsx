@@ -13,6 +13,7 @@ vi.mock('../../shared/hooks/use-budget-year-options', () => ({
 }))
 const id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 const adjustment: AdjustmentListResponseDtoDataItemsItem = {
+  adjustmentRequestId: null,
   id,
   year: 2026,
   kind: 'SUPPLEMENT',

@@ -1,4 +1,12 @@
 export const itTransfers = {
+  cancellation: {
+    title: 'Yêu cầu còn mở của phòng cũ',
+    hint: 'Chỉ đóng yêu cầu hoặc dòng của nhân viên đã chuyển phòng. Cần lý do quyết định; nếu đang cấp thì phải kèm tệp chứng minh đã dừng việc tại nhà cung cấp.',
+    closeRequest: 'Đóng yêu cầu do chuyển phòng',
+    closeLine: 'Đóng dòng nhân viên do chuyển phòng',
+    reason: 'Lý do đóng (bắt buộc)',
+    confirm: 'Xác nhận đóng'
+  },
   title: 'Điều chuyển phòng ban',
   listTitle: 'Danh sách điều chuyển',
   listCount: '{{count}} điều chuyển',
@@ -29,7 +37,8 @@ export const itTransfers = {
   cancelledAt: 'Đã hủy lúc {{at}}',
   viewRevocationTask: 'Xem tác vụ thu hồi',
   reopenRevocations: 'Mở lại thu hồi thất bại',
-  reopenRevocationsHint: 'Chỉ quản trị viên IT đang phụ trách phòng ban mới mới có thể mở lại các tác vụ thu hồi bị lỗi hoặc bỏ sót.',
+  reopenRevocationsHint:
+    'Chỉ quản trị viên IT đang phụ trách phòng ban mới mới có thể mở lại các tác vụ thu hồi bị lỗi hoặc bỏ sót.',
   accessMethods: {
     K1: 'Tài khoản cá nhân',
     K2: 'Suất sử dụng trong không gian làm việc',

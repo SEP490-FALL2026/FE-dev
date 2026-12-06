@@ -23,6 +23,9 @@ export function useItMutationFeedback(queryKeys: readonly QueryKey[], onSuccess?
   const changesCatalog = queryKeys.some((key) =>
     key.some((part) => typeof part === 'string' && /\/api\/v1\/(subscriptions|applications|plans)(\/|$)/.test(part))
   )
+  const changesInvoices = queryKeys.some((key) =>
+    key.some((part) => typeof part === 'string' && /\/api\/v1\/purchase-invoices(\/|$)/.test(part))
+  )
   const changesAssignments = queryKeys.some((queryKey) =>
     queryKey.some(
       (part) =>
@@ -42,17 +45,20 @@ export function useItMutationFeedback(queryKeys: readonly QueryKey[], onSuccess?
             matchQuery({ queryKey }, query)
           )) ||
         queryKeys.some((queryKey) => matchQuery({ queryKey }, query)) ||
+        (changesInvoices &&
+          query.queryKey.some((part) => typeof part === 'string' && /\/api\/v1\/invoice-tasks(\/|$)/.test(part))) ||
         // A grant or revocation changes both seat availability and departure prerequisites.
         ((changesAssignments || changesRenewals) &&
           query.queryKey.some(
             (part) =>
               typeof part === 'string' &&
-              /\/api\/v1\/(offboarding-cases|department-transfers|stock-summary|license-assignments|subscriptions|provisioning-tasks|grant-queue|assignment-expiry-queue|service-account-duties|handover-duties|seat-baseline-imports)(\/|$)/.test(
+              /\/api\/v1\/(offboarding-cases|department-transfers|stock-summary|license-assignments|subscriptions|provisioning-tasks|grant-queue|assignment-expiry-queue|service-account-duties|handover-duties)(\/|$)/.test(
                 part
               )
           ))
     })
   return {
+    refresh: invalidate,
     onSuccess: async (result?: unknown) => {
       await invalidate()
       toast.success(localizedSuccessMessage(result) ?? translate('saved'), { id: 'it-admin-write' })

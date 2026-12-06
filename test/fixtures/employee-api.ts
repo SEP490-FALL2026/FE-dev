@@ -6,6 +6,8 @@ import type {
   SaasIssueResponseDtoData
 } from '~/shared/api/generated/model'
 
+import { costEstimateWithoutTaxProfile } from './cost-estimate'
+
 export const employeeId = '11111111-1111-4111-8111-111111111111'
 export const planId = '22222222-2222-4222-8222-222222222222'
 export const requestId = '33333333-3333-4333-8333-333333333333'
@@ -53,6 +55,7 @@ export const groupCheck: NonNullable<GroupCheckResponseDtoData> = {
   amountPerPerson: null
 }
 export const accessRequest: AccessRequestResponseDtoDataRequest = {
+  planSwitch: null,
   ticketRef: null,
   latestReply: null,
   limitExemption: null,
@@ -95,6 +98,7 @@ export const accessRequest: AccessRequestResponseDtoDataRequest = {
   cost: null
 }
 export const requestPreview: PreviewResponseDtoDataPreview = {
+  otherPlansHeld: [],
   priceSource: null,
   limitExemption: null,
   termMonths: 6,
@@ -116,7 +120,7 @@ export const requestPreview: PreviewResponseDtoDataPreview = {
   canSubmit: true,
   budgetYear: null,
   pricing,
-  costEstimate: null,
+  costEstimate: costEstimateWithoutTaxProfile(pricing.amount),
   spendSubmission: 'ALLOWED',
   chain: [],
   totalExpectedWorkingDays: 3,

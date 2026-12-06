@@ -1,4 +1,7 @@
 export const itDevices = {
+  noteOptional: 'Note (optional)',
+  conditionNoteOptional: 'Condition note (optional)',
+  voidReasonOptional: 'Void reason (optional)',
   custody: 'Custody',
   condition: 'Condition',
   custodyStates: {

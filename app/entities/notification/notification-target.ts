@@ -45,6 +45,8 @@ export function notificationTarget(
     return budgetNextYearMissingTarget(params, role)
   }
   if (role === 'it-admin') {
+    if (subject?.type === SUBJECT.INVOICE_TASK && uuid(subject.id))
+      return { tab: 'purchase-invoices', params: { view: 'tasks', invoiceTaskId: subject.id } }
     if (subject?.type === 'PURCHASE_INVOICE' && uuid(subject.id))
       return { tab: 'purchase-invoices', params: { invoiceId: subject.id } }
     if (
@@ -115,10 +117,7 @@ export function notificationTarget(
     return { tab: manager ? 'request-approval' : 'request-detail', params: { id: params.requestId } }
 }
 
-function budgetNextYearMissingTarget(
-  params: Record<string, unknown>,
-  role: UserRole
-): NotificationTarget | undefined {
+function budgetNextYearMissingTarget(params: Record<string, unknown>, role: UserRole): NotificationTarget | undefined {
   const year = params.year
   const validYear = typeof year === 'number' && Number.isInteger(year) && year >= 2000 && year <= 2200
   if (role === 'manager') {

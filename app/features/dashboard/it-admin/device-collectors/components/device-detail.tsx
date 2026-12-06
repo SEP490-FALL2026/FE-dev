@@ -16,6 +16,7 @@ import { useDeviceFeedback } from '../hooks/use-device-feedback'
 import { DeviceSection } from '../enums/device-section'
 import { DevicePage } from './device-page'
 import { RegistrationHistory } from './registration-history'
+import { ItEvidenceFiles } from '../../shared/components/it-evidence-files'
 
 export function DeviceDetail({
   id,
@@ -87,6 +88,7 @@ export function DeviceDetail({
         {device ? (
           <div className='space-y-5'>
             <DeviceHistory device={device} />
+            <ItEvidenceFiles ownerKind='MANAGED_DEVICE' ownerId={id} />
             <ItQueryState query={access.me}>{null}</ItQueryState>
             {access.authorized && device.custody === 'ASSIGNED' && !access.unplaced && (
               <ItQueryState query={access.departments}>{null}</ItQueryState>

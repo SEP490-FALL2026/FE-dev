@@ -1,0 +1,243 @@
+BÁO CÁO LỖI BE — LIVE-01
+stock-summary không khớp sổ seat sau khi ghi tăng theo nhà cung cấp
+
+Trạng thái: OPEN — đã tái hiện trên UI và response API thật, chưa sửa BE.
+Mức độ: HIGH — dữ liệu tồn kho tổng hợp sai so với dữ liệu thuê bao/sổ.
+Ngày kiểm thử: 06/12/2026, múi giờ Asia/Bangkok (UTC+07:00).
+
+1. TÓM TẮT
+
+Tạo thuê bao K2 ACTIVE với 3 seat, rồi ghi một seat correction +2 có
+bằng chứng, hiệu lực trong ngày. BE nhận ghi thành công (201).
+
+Sau đó:
+- GET chi tiết thuê bao: purchasedQuantity = 5, line.seatsToday = 5,
+  line.assignedToday = 0, line.freeToday = 5.
+- GET sổ biến động dòng: INITIAL +3 và TOP_UP/VENDOR_RECORD +2.
+- GET stock-summary: vẫn purchased = 3, assigned = 0, free = 3.
+
+Tải mới toàn bộ trang và gọi lại stock-summary vẫn nhận 3. Đây là sai lệch
+ngay giữa các response BE; FE đang hiển thị số 3 mà stock-summary trả về.
+Chưa kiểm tra source BE để kết luận nguyên nhân bên trong service/query.
+
+2. MÔI TRƯỜNG
+
+Frontend: http://localhost:5173
+Backend proxy target cấu hình trong FE: https://wdp.novaproj.site
+Prefix /backend trên FE được proxy bỏ đi trước khi chuyển sang BE.
+API tương ứng phía BE: https://wdp.novaproj.site/api/v1/...
+
+Tài khoản kiểm thử: quan.ly@saoviet.example
+Vai: IT_ADMIN
+Nhân viên: Lý Minh Quân, NV-ITA1
+employeeId: c36da261-02ae-4f56-8568-6b7d92a8383a
+
+Mọi thao tác ghi được thực hiện bằng form UI, không mock hoặc sửa DB.
+Dữ liệu có tiền tố QA, còn giữ lại để BE kiểm tra. Không có giao dịch mua
+seat thật trên nhà cung cấp. Chứng từ upload là ảnh kiểm thử được ghi rõ
+là mô phỏng QA. Báo cáo không chứa mật khẩu, token hoặc URL tải có chữ ký.
+
+3. ID DỮ LIỆU CÓ THỂ TRA CỨU NGAY
+
+Application: QA 20261206-1134 Collaboration
+applicationId: 0c6be1d4-53e5-4bf0-94e9-ef4c9a472d5c
+Vendor: QA Nova Collaboration 20261206
+vendorId: 06ce2065-f473-45df-a50c-42ea4324f1a4
+Workspace: QA 20261206-1134 Workspace
+workspaceId: 01a249a3-c1f3-7117-9a0a-12cf4d9bf1c3
+subscriptionId: 9e9907bd-0c71-4313-95c3-a54668ecc6be
+
+Plan gây sai lệch: Team Standard (K2)
+planId: bf437bb0-53aa-4671-8ec7-eb0d0683a11b
+subscriptionLineId: 01a249a5-0a9f-75bb-b9d6-e0d8e037dbd7
+Correction seat-change id: 01a249a6-c738-711a-bd2e-d5ad4edee64b
+Evidence documentId: deb4a096-e0df-42e5-940f-6d20620c6a53
+
+Thuê bao hiện có thêm một dòng Team Premium, số seat = 0:
+planId: 8a491f73-bc3b-4fde-be9e-0e8d52127f88
+lineId: 01a249a9-dc03-735c-bc27-8f88099a2cc9
+Dòng Premium được thêm SAU khi đã quan sát sai lệch +2; không phải điều
+kiện bắt buộc để phát sinh lỗi. Khi đối chiếu, lọc đúng plan Team Standard.
+
+4. CÁC BƯỚC TÁI HIỆN
+
+4.1. Đăng nhập IT Admin, tạo ứng dụng SAAS, gói K2 và workspace cùng vendor.
+Ghi hai admin của workspace: Lý Minh Quân OWNER, Mai Thị Rạng ADMIN;
+primary owner là Lý Minh Quân. Người phụ trách workspace/thuê bao là
+Lý Minh Quân.
+
+4.2. Trong workspace, tạo kỳ thuê bao:
+POST /api/v1/subscriptions -> HTTP 201, SUBSCRIPTION.CREATED, ACTIVE.
+Request thực tế (06/12/2026 11:38:02 +07:00):
+
+{
+  "lines": [{
+    "planId": "bf437bb0-53aa-4671-8ec7-eb0d0683a11b",
+    "monthlyUnitPrice": { "amount": "190000", "currency": "VND" },
+    "quantity": 3,
+    "minimumSeats": 1
+  }],
+  "kind": "TERM",
+  "startDate": "2026-12-06",
+  "billingCycle": "MONTHLY",
+  "commitmentTermMonths": 12,
+  "workspaceId": "01a249a3-c1f3-7117-9a0a-12cf4d9bf1c3",
+  "seatCounting": "FIXED",
+  "renewalDate": "2027-12-06"
+}
+
+Kết quả lúc tạo: purchasedQuantity = 3; dòng Standard có seatsToday = 3,
+assignedToday = 0, freeToday = 3. Sổ có INITIAL +3, hiệu lực 2026-12-06.
+
+4.3. Mở Thao tác chi tiết -> Ghi suất sử dụng theo nhà cung cấp.
+Upload tệp QA-20261206-seat-correction-test.png, complete tài liệu thành công.
+POST /api/v1/subscription-lines/01a249a5-0a9f-75bb-b9d6-e0d8e037dbd7/seat-corrections
+Request thực tế (06/12/2026 11:39:56 +07:00):
+
+{
+  "evidenceDocumentIds": ["deb4a096-e0df-42e5-940f-6d20620c6a53"],
+  "delta": 2,
+  "effectiveOn": "2026-12-06",
+  "note": "QA E2E trên dữ liệu test: mô phỏng đối chiếu tăng từ 3 lên 5 seat. Ảnh giao diện là bằng chứng kiểm thử, không phải chứng từ mua thật.",
+  "expectedUpdatedAt": "2026-12-06T04:38:02.626Z"
+}
+
+HTTP 201. Response thực tế, trích các field liên quan:
+{
+  "success": true,
+  "message": "SEAT_CORRECTION.RECORDED",
+  "data": {
+    "id": "01a249a6-c738-711a-bd2e-d5ad4edee64b",
+    "subscriptionLineId": "01a249a5-0a9f-75bb-b9d6-e0d8e037dbd7",
+    "effectiveOn": "2026-12-06",
+    "delta": 2,
+    "reason": "TOP_UP",
+    "source": "VENDOR_RECORD",
+    "basis": "NONE",
+    "outOfProcess": true,
+    "recordedByEmployeeId": "c36da261-02ae-4f56-8568-6b7d92a8383a",
+    "recordedAt": "2026-12-06T04:39:56.472Z"
+  }
+}
+
+Lưu ý: payload trên là bằng chứng lịch sử. KHÔNG gửi lại trên bản ghi QA
+hiện có vì sẽ tăng thêm 2 seat. Muốn tái hiện từ đầu, tạo bộ dữ liệu mới,
+upload bằng chứng mới và lấy expectedUpdatedAt hiện hành.
+
+4.4. Đọc lại thuê bao/sổ rồi vào Kho dùng chung. So sánh các response dưới đây.
+
+5. RESPONSE ĐỐI CHIẾU
+
+5.1. GET /api/v1/subscriptions/9e9907bd-0c71-4313-95c3-a54668ecc6be
+HTTP 200. Trích field đã quan sát lại sau tải mới trang:
+
+{
+  "data": {
+    "id": "9e9907bd-0c71-4313-95c3-a54668ecc6be",
+    "status": "ACTIVE",
+    "purchasedQuantity": 5,
+    "lines": [{
+      "id": "01a249a5-0a9f-75bb-b9d6-e0d8e037dbd7",
+      "plan": { "id": "bf437bb0-53aa-4671-8ec7-eb0d0683a11b", "name": "Team Standard" },
+      "seatsToday": 5,
+      "assignedToday": 0,
+      "freeToday": 5,
+      "closedOn": null,
+      "updatedAt": "2026-12-06T04:39:56.452Z"
+    }]
+  }
+}
+
+Đây là fragment của response, chỉ giữ dòng Standard. Response hiện tại có
+thêm dòng Premium 0 seat, nên tổng thuê bao vẫn là 5.
+
+5.2. GET /api/v1/subscription-lines/01a249a5-0a9f-75bb-b9d6-e0d8e037dbd7/seat-changes?page=1&pageSize=20
+HTTP 200. Có 2 bản ghi, mới nhất trước:
+- delta +2, reason TOP_UP, source VENDOR_RECORD, effectiveOn 2026-12-06.
+- delta +3, reason INITIAL, source ADJUSTMENT, effectiveOn 2026-12-06.
+Tổng delta hiệu lực tới ngày kiểm thử = 5.
+
+5.3. GET /api/v1/stock-summary?page=1&pageSize=100
+HTTP 200, STOCK_SUMMARY.LISTED.
+Đã gọi lại sau reload toàn trang lúc 06/12/2026 11:47:36 +07:00;
+sai lệch còn tồn tại hơn 7 phút sau khi correction đã được ghi.
+Trích đúng item của Standard từ response thực tế:
+
+{
+  "plan": {
+    "planId": "bf437bb0-53aa-4671-8ec7-eb0d0683a11b",
+    "planName": "Team Standard",
+    "provisioningType": "K2",
+    "applicationId": "0c6be1d4-53e5-4bf0-94e9-ef4c9a472d5c",
+    "applicationName": "QA 20261206-1134 Collaboration",
+    "logoUrl": null
+  },
+  "stock": {
+    "kind": "SEATS",
+    "purchased": 3,
+    "assigned": 0,
+    "free": 3,
+    "revoking": 0
+  }
+}
+
+6. EXPECTED / ACTUAL / PHẠM VI ĐÃ XÁC MINH
+
+                    Expected       Actual stock-summary
+purchased           5              3
+assigned            0              0
+free                5              3
+revoking            0              0
+
+Plan QA này chỉ có một dòng/kỳ sống trong một workspace; không có người
+được cấp hoặc đang thu hồi. Vì vậy không có tình huống nhiều kỳ/phòng cần
+diễn giải để dẫn tới số 3. Hai biến động đều hiệu lực đúng ngày kiểm thử.
+
+Kết luận đã xác minh: dữ liệu trả về từ stock-summary không đồng nhất với
+subscriptionGet và sổ seat. FE thẻ kho đọc trực tiếp purchased/assigned/free
+trong response trên, không tự tính ra số 3. Reload vẫn tái hiện.
+
+Phạm vi chưa xác minh: source BE, truy vấn DB/cache/read model bên trong,
+ảnh hưởng tới thuật toán cấp phát hay các API tổng hợp khác. Không khẳng
+định các nơi đó cũng sai khi chưa có bằng chứng.
+
+7. GỢI Ý ĐIỀU TRA CHO BE (GIẢ THUYẾT, CHƯA CHỐT NGUYÊN NHÂN)
+
+- Kiểm tra query/service xây stock-summary cho K2 có dùng số lượng khai
+  ban đầu hoặc dữ liệu tổng hợp chưa cập nhật, thay vì sổ của các dòng.
+- Kiểm tra nhánh ghi VENDOR_RECORD có cập nhật/invalidate đúng read model
+  hoặc server cache mà stock-summary sử dụng.
+- Đối chiếu cùng ngày hiệu lực và cùng điều kiện dòng/kỳ đang sống giữa
+  stock-summary, subscriptionGet và các nơi đọc tồn kho.
+- Giữ logic cộng theo Plan trên mọi dòng hợp lệ của các workspace;
+  không lấy tổng của cả thuê bao gán riêng cho một Plan trong kỳ nhiều dòng.
+
+8. TIÊU CHÍ XÁC NHẬN SAU KHI FIX
+
+- Với bộ dữ liệu QA hiện có: GET stock-summary trả Standard purchased=5,
+  assigned=0, free=5; khớp GET thuê bao và ledger.
+- Tải mới UI: thẻ tổng kho và danh sách thuê bao bên trong cùng hiện 5.
+- Regression: INITIAL 3 -> correction +2 hiệu lực hôm nay -> tổng 5.
+- Regression: correction âm hợp lệ và giảm seat cũng phản ánh đúng tổng.
+- Regression: biến động tương lai chưa được tính trước ngày hiệu lực;
+  biến động tới ngày hiện hành được tính theo cùng lịch tổ chức.
+- Regression: nhiều dòng, nhiều workspace cùng Plan được cộng đúng; Plan
+  khác không bị cộng lẫn; tôn trọng số đang giữ/chờ thu hồi theo contract.
+
+9. BẰNG CHỨNG / LINK UI
+
+UI chi tiết thuê bao (cần đăng nhập IT Admin):
+http://localhost:5173/dashboard/it-admin?tab=workspaces&id=01a249a3-c1f3-7117-9a0a-12cf4d9bf1c3&subscriptionId=9e9907bd-0c71-4313-95c3-a54668ecc6be
+
+Ảnh chi tiết thuê bao 5 seat:
+C:/fe_capstone/scratch/qa-20261206-final-subscription.png
+Ảnh sổ INITIAL +3 và VENDOR_RECORD +2:
+C:/fe_capstone/scratch/qa-20261206-seat-ledger.png
+Ảnh thẻ tổng kho vẫn 3 seat sau reload:
+C:/fe_capstone/scratch/qa-20261206-stock-summary-mismatch.png
+
+Log kiểm thử có request/response đã bỏ thông tin nhạy cảm:
+C:/fe_capstone/scratch/it-admin-catalog-live-test-20261206-1134.json
+
+Không cần tái tạo hoặc ghi tăng seat lần nữa để kiểm tra lỗi hiện có;
+BE có thể bắt đầu bằng ba GET ở mục 5 và các ID tại mục 3.

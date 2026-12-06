@@ -1,0 +1,71 @@
+BE REPRO — ĐỌC HÓA ĐƠN PDF THẬT CHƯA CHÍNH XÁC
+Thời điểm: 06/12/2026; BE https://wdp.novaproj.site
+Chỉ ghi nhận/tái hiện, chưa sửa BE.
+
+TỆP VÀ NGỮ CẢNH
+- File gốc người dùng cung cấp: Invoice-FF3VTYG0-0001.pdf, 37.421 byte, 1 trang.
+- IT Admin NV-ITA1; source SUBSCRIPTION:
+  a4d2342d-c3c3-4d60-ad3f-1d6a0b536cc6 (ChatGPT Team).
+- documentId trước sửa FE: 5fecb228-4760-40a9-9cbb-0ad06cf2528f.
+- documentId sau sửa FE: d3045a1b-18c9-4256-b0b6-0e12681fddf3.
+- readingId: 97ed85ac-0acc-4aeb-a2d6-da72647b21a1 và
+  e143dae4-7851-445e-832c-ab96fa9d0a22.
+- Cả hai COMPLETED, simulated=false, textSource=PDF_TEXT, cho cùng vấn đề.
+
+CÁCH TÁI HIỆN
+1. Đăng nhập IT Admin, Hóa đơn → nộp mới cho thuê bao ChatGPT Team.
+2. Upload file gốc qua documentCreate → storage PUT → documentComplete.
+3. POST /purchase-invoice-readings:
+   { documentId: <ID vừa upload>, kind: "SUBSCRIPTION",
+     subscriptionId: "a4d2342d-c3c3-4d60-ad3f-1d6a0b536cc6" }.
+4. GET /purchase-invoice-readings/<readingId> tới COMPLETED.
+   Các bước trên đã thực hiện bằng UI, BE trả 202 rồi polling 200.
+
+VẤN ĐỀ 1 — SỐ HÓA ĐƠN SAI NHƯNG VERIFIED/OK
+Thực tế: FF3VTYG0-0001.
+result.fields.vendorInvoiceNumber: { status: "VERIFIED", value: "FF3VTYG00001" }.
+prefill.body.vendorInvoiceNumber: "FF3VTYG00001".
+prefill.cells.vendorInvoiceNumber: { origin: "READ", review: "OK", reasons: [] }.
+
+Đối chiếu độc lập: stream PDF có ActualText FEFF002D cho dấu '-'. Đọc glyph
+map đơn thuần có thể lấy ký tự khác/null nếu không xử lý ActualText. Đây là
+dấu hiệu cần điều tra tại bước trích text/kiểm verbatim, chưa khẳng định nguyên
+nhân nội bộ vì chưa đọc/chạy mã BE của pipeline này.
+Rủi ro: số chứng từ lưu khác bản gốc; chặn trùng không còn dựa đúng số thật.
+FE chỉ nhận prefill và cho sửa tay; không nên tự chèn '-' theo mẫu một vendor.
+
+VẤN ĐỀ 2 — KHÔNG ĐỌC ĐƯỢC ĐỦ TIỀN VÀ KỲ
+PDF ghi: 5 × 649.000 VND = 3.245.000 VND; kỳ 26/11–26/12/2026;
+giảm giá "5 Standard seats free for 1 month" = -3.245.000 VND;
+Total = 0 và Amount due = 0.
+
+BE trả:
+- currency VERIFIED VND; total VERIFIED "0".
+- subtotal và netAmount NEEDS_CHECK/null, reason NOT_VERBATIM.
+- Dòng chính: quantity VERIFIED "5", unitPrice/amount NOT_VERBATIM/null,
+  period AMBIGUOUS/null.
+- Dòng giảm giá: amount NOT_VERBATIM/null; prefill phân loại PLAN.
+- prefill.layout=["D2"], missing=["quantity","unitPriceOriginal","netAmount"].
+- servicePeriodMonth="2026-11", DERIVED/CHECK/FROM_ISSUE_DATE.
+- netAmount origin NONE/CHECK/CREDIT_NOTE; đây là hóa đơn có giảm giá toàn bộ,
+  chưa đủ bằng chứng gọi nó là credit note.
+- prefill không có unitPriceOriginal/currency, FE để người dùng chọn lại.
+
+KỲ VỌNG KIỂM TRA
+- Giữ nguyên số hóa đơn và dấu '-' thực có trong PDF; không đánh OK nếu sai.
+- Kiểm tra xử lý ký hiệu ₫, dấu phân cách hàng nghìn, ActualText '-'/'–',
+  phân loại dòng giảm giá và tổng sau giảm giá.
+- Không dùng subtotal 3.245.000 làm netAmount thực trả cho hóa đơn có tổng 0.
+- Giữ trạng thái CHECK khi chưa xác định; FE đang hiện yêu cầu kiểm tra/nhập tay.
+- Cần quyết định nghiệp vụ riêng nếu muốn nộp chứng từ 0đ; API hiện yêu cầu >0.
+
+TRẠNG THÁI FE
+Một lỗi riêng ở nút chờ do auto-mutation trong StrictMode đã tái hiện bằng test
+và sửa bằng microtask có cleanup. Sau sửa, upload/AI thật hoàn tất, nút trở lại
+sẵn sàng và đọc lại trả cùng readingId; chỉnh tay số hóa đơn được giữ nguyên.
+Không sửa dữ liệu response để che lỗi đọc của BE, không tạo hóa đơn tiền giả.
+
+Bằng chứng: C:\fe_capstone\scratch\invoice-flow-20261206\live-browser-evidence.json
+và các ảnh live-ai-autofill.png, live-ai-after-strictmode-fix.png,
+live-zero-invoice-blocked.png trong cùng thư mục.
+Không chứa mật khẩu/token; không tự gửi báo cáo này ra ngoài.

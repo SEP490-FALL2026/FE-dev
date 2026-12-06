@@ -1,6 +1,4 @@
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router'
-import { CatalogSubscriptionEditor } from '../components/catalog-subscription-editor'
 import { LibraryBig } from 'lucide-react'
 import { ItPageHeader, ItSegmented } from '../../shared/components/it-page-header'
 import { useTranslation } from 'react-i18next'
@@ -19,20 +17,19 @@ import { CatalogPlanSetup, type SetupPlan } from '../components/catalog-plan-set
 import { CatalogPurchaseForm } from '../components/catalog-purchase-form'
 import { CatalogApplicationEdit } from '../components/catalog-application-edit'
 export function ItDeptCatalogView({
+  onSelectTab,
   initialView = 'applications',
   departmentId,
   departmentName,
   onBackToDepartments
 }: {
-  onSelectTab?: (tab: ItAdminTabKey) => void
+  onSelectTab: (tab: ItAdminTabKey, extraParams?: Record<string, string>) => void
   initialView?: 'applications' | 'terms' | 'groups'
   departmentId?: string
   departmentName?: string
   onBackToDepartments?: () => void
 }) {
   const { t: translate } = useTranslation('itCatalog')
-  const [params, setParams] = useSearchParams()
-  const linkedSubscriptionId = params.get('subscriptionId') ?? ''
   const [search, setSearch] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
   useEffect(() => {
@@ -48,21 +45,8 @@ export function ItDeptCatalogView({
   const [setup, setSetup] = useState<{ plan: SetupPlan; kind: string }>()
   const query = useApplicationList(
     { search: debouncedSearch || undefined, page, pageSize: 20 },
-    { query: { enabled: view === 'applications' && !termsPlan && !linkedSubscriptionId } }
+    { query: { enabled: view === 'applications' && !termsPlan } }
   )
-  if (/^[0-9a-f-]{36}$/i.test(linkedSubscriptionId))
-    return (
-      <CatalogSubscriptionEditor
-        id={linkedSubscriptionId}
-        onClose={() =>
-          setParams((previous) => {
-            const next = new URLSearchParams(previous)
-            next.delete('subscriptionId')
-            return next
-          })
-        }
-      />
-    )
   if (departmentId)
     return (
       <DepartmentSoftware
@@ -74,7 +58,14 @@ export function ItDeptCatalogView({
     )
   if (termsPlan) return <CatalogPlanTerms planId={termsPlan} onBack={() => setTermsPlan(undefined)} />
   if (setup)
-    return <CatalogPlanSetup plan={setup.plan} applicationKind={setup.kind} onBack={() => setSetup(undefined)} />
+    return (
+      <CatalogPlanSetup
+        plan={setup.plan}
+        applicationKind={setup.kind}
+        onBack={() => setSetup(undefined)}
+        onOpenWorkspaces={() => onSelectTab('workspaces')}
+      />
+    )
   return (
     <section className='space-y-6'>
       <ItPageHeader

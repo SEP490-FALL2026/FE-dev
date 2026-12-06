@@ -1,6 +1,7 @@
 import { itCatalogTerms } from './it-catalog-terms'
 import { itCatalogHelp } from './it-catalog-help'
 export const itCatalog = {
+  linePricesHint: 'Each plan has its own monthly price. Edit it in the subscription lines.',
   monthlyUnitAmount: 'Monthly unit price (VND)',
   ledgerSeatHint: 'Seat counts are recorded through the seat ledger.',
   lineVersionMissing: 'Line prices cannot be edited until the latest line version is available.',
@@ -44,6 +45,8 @@ export const itCatalog = {
     workspace: 'Vendor workspace',
     workspaceHint: 'Name two different active IT administrators. Passwords are not stored here.',
     openWorkspace: 'Set up workspace',
+    manageSubscriptions: 'Go to workspaces',
+    manageSubscriptionsHint: 'Open the full list of workspaces and subscriptions.',
     workspaceExists: 'A workspace profile already exists. This setup cannot replace it.',
     primaryOwner: 'Primary owner',
     secondAdmin: 'Second administrator',
@@ -220,9 +223,6 @@ export const itCatalog = {
   retire: 'Retire application permanently',
   retirementHint: 'Retirement requires no blocking assignments or subscriptions.',
   departmentUnavailable: 'The API does not provide department requestability rules.',
-  baseline: 'Seat baseline',
-  baselineOpen: 'Open',
-  baselineClosed: 'Closed',
   addPlan: 'Add plan',
   planName: 'Plan name',
   provisioning: 'Provisioning type',
@@ -232,6 +232,7 @@ export const itCatalog = {
   quantity: 'Purchased seats',
   plan: 'Plan',
   keys: {
+    row: 'Row {{number}}',
     lotLimit: 'Up to 200 keys per import.',
     confirmReveal: 'Confirm reveal',
     revealConfirm: 'Show this license key on screen. This access is recorded in the audit history.',
@@ -262,36 +263,6 @@ export const itCatalog = {
     KEY_COUNT_DIFFERS: 'Usable keys differ from the purchased quantity.',
     QUANTITY_UNKNOWN: 'Purchased quantity is unknown.'
   },
-  import: {
-    unknownColumn: 'Other column',
-    unknownError: 'This row cannot be imported. Check its values.',
-    internalPlan: 'Internal plan',
-    another: 'Import another file',
-    subscription: 'Baseline subscription',
-    file: 'CSV file',
-    fileInvalid: 'Select a nonempty CSV file no larger than 2 MiB.',
-    fileHint: 'CSV, at most 2 MiB. The server validates columns and each row before confirmation.',
-    upload: 'Upload preview',
-    uploading: 'Uploading preview…',
-    confirm: 'Confirm valid rows',
-    confirming: 'Confirming…',
-    cancel: 'Cancel import',
-    cancelling: 'Cancelling…',
-    totalRows: 'Total rows',
-    valid: 'Valid rows',
-    errors: 'Errors',
-    row: 'Row {{number}}',
-    result: 'Created: {{count}} · Errors: {{errors}}',
-    confirmHint: 'Confirmation creates assignments for valid rows only. Rows with errors create nothing.',
-    occupiedBefore: 'Occupied before',
-    freeBefore: 'Free before',
-    freeAfter: 'Free after',
-    close: 'Close baseline permanently',
-    closeHint:
-      'This closes the baseline for the entire organization. It cannot be reopened. Confirm only after every baseline has been reviewed and imported.'
-  },
-  importStates: { PREVIEW: 'Preview', COMPLETED: 'Completed', CANCELLED: 'Cancelled' },
-  importOutcomes: { VALID: 'Valid', ERROR: 'Error' },
   editPlan: 'Edit plan',
   legacyK3ReadOnly: 'Historical K3 plans are read-only and cannot be edited or linked to new subscriptions.',
   editSubscription: 'Edit subscription',
@@ -319,18 +290,6 @@ export const itCatalog = {
     UNIT_PRICE: 'Unit price',
     EXCHANGE_RATE: 'Exchange rate for the price date'
   },
-  importColumns: {
-    employee_code: 'Employee code',
-    employeeCode: 'Employee code',
-    account_identifier: 'Account identifier',
-    accountIdentifier: 'Account identifier',
-    kind: 'Assignment kind',
-    granted_on: 'Granted on',
-    expected_end_date: 'Expected end date',
-    reason: 'Reason',
-    cost_center_code: 'Cost center code'
-  },
-  importErrors: { EMPLOYEE_NOT_FOUND: 'Employee not found', 'EMPLOYEE.NOT_FOUND': 'Employee not found' },
   enums: {
     MONTHLY: 'Monthly',
     QUARTERLY: 'Quarterly',

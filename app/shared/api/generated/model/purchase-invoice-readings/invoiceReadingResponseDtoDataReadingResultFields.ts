@@ -13,6 +13,9 @@ import type { InvoiceReadingResponseDtoDataReadingResultFieldsNonDeductibleTax }
 import type { InvoiceReadingResponseDtoDataReadingResultFieldsPaymentSource } from './invoiceReadingResponseDtoDataReadingResultFieldsPaymentSource'
 import type { InvoiceReadingResponseDtoDataReadingResultFieldsQuantity } from './invoiceReadingResponseDtoDataReadingResultFieldsQuantity'
 import type { InvoiceReadingResponseDtoDataReadingResultFieldsServicePeriodMonth } from './invoiceReadingResponseDtoDataReadingResultFieldsServicePeriodMonth'
+import type { InvoiceReadingResponseDtoDataReadingResultFieldsSubtotal } from './invoiceReadingResponseDtoDataReadingResultFieldsSubtotal'
+import type { InvoiceReadingResponseDtoDataReadingResultFieldsTaxTotal } from './invoiceReadingResponseDtoDataReadingResultFieldsTaxTotal'
+import type { InvoiceReadingResponseDtoDataReadingResultFieldsTotal } from './invoiceReadingResponseDtoDataReadingResultFieldsTotal'
 import type { InvoiceReadingResponseDtoDataReadingResultFieldsUnitPriceOriginal } from './invoiceReadingResponseDtoDataReadingResultFieldsUnitPriceOriginal'
 import type { InvoiceReadingResponseDtoDataReadingResultFieldsVendorInvoiceNumber } from './invoiceReadingResponseDtoDataReadingResultFieldsVendorInvoiceNumber'
 
@@ -23,7 +26,10 @@ export type InvoiceReadingResponseDtoDataReadingResultFields = {
   quantity: InvoiceReadingResponseDtoDataReadingResultFieldsQuantity
   unitPriceOriginal: InvoiceReadingResponseDtoDataReadingResultFieldsUnitPriceOriginal
   currency: InvoiceReadingResponseDtoDataReadingResultFieldsCurrency
+  subtotal?: InvoiceReadingResponseDtoDataReadingResultFieldsSubtotal
+  total?: InvoiceReadingResponseDtoDataReadingResultFieldsTotal
   netAmount: InvoiceReadingResponseDtoDataReadingResultFieldsNetAmount
+  taxTotal?: InvoiceReadingResponseDtoDataReadingResultFieldsTaxTotal
   deductibleTax: InvoiceReadingResponseDtoDataReadingResultFieldsDeductibleTax
   nonDeductibleTax: InvoiceReadingResponseDtoDataReadingResultFieldsNonDeductibleTax
   paymentSource: InvoiceReadingResponseDtoDataReadingResultFieldsPaymentSource

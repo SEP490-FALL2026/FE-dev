@@ -342,7 +342,6 @@ export const finance = {
     cycleReasonRequired: 'Kỳ đang mở: dời hạn nộp, đổi Trần năm hoặc Dự phòng kho đều phải nhập lý do.',
     cycleNotFound: 'Năm này chưa có kỳ lập ngân sách.',
     baseReasonRequired: 'Đổi số cơ sở của phiên bản phải nhập lý do.',
-    reserveReasonRequired: 'Dự phòng khác mức mặc định của tổ chức nên phải nhập lý do.',
     baselineNotAllowed: 'Chưa lập được phiên bản từ số liệu nền cho phòng này (kỳ chưa khóa hoặc phòng đã có đề xuất).',
     cycleCurrencyMismatch: 'Tiền tệ của phiên bản không khớp kỳ ngân sách.',
     invoiceDuplicate: 'Số hóa đơn này đã tồn tại cho nhà cung cấp này.',

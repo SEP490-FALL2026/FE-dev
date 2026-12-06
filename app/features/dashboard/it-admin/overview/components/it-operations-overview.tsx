@@ -24,7 +24,8 @@ type KpiCardConfig = {
     | 'workspacesBelowVendorAdminMinimum'
     | 'plansBelowVendorAdminMinimum'
     | 'missingInvoicePeriods'
-    | 'outOfProcessRevocationsDue'
+    | 'invoiceTasksOpen'
+    | 'invoiceTasksOverdue'
     | 'grantTasks'
     | 'revocationTasks'
     | 'saasIssues'
@@ -84,16 +85,23 @@ export function ItOperationsOverview({
           alert: true
         },
         {
+          key: 'invoiceTasksOpen',
+          section: data.sections.invoiceTasksOpen ?? { state: 'NOT_AVAILABLE', count: null },
+          tab: 'purchase-invoices',
+          params: { view: 'tasks', taskState: 'OPEN' }
+        },
+        {
+          key: 'invoiceTasksOverdue',
+          section: data.sections.invoiceTasksOverdue ?? { state: 'NOT_AVAILABLE', count: null },
+          tab: 'purchase-invoices',
+          params: { view: 'tasks', taskState: 'OPEN', taskOverdue: 'true' },
+          alert: true
+        },
+        {
           key: 'missingInvoicePeriods',
           section: data.sections.missingInvoicePeriods,
           tab: 'purchase-invoices',
           params: { view: 'missing' },
-          alert: true
-        },
-        {
-          key: 'outOfProcessRevocationsDue',
-          section: data.sections.outOfProcessRevocationsDue,
-          tab: 'reconciliation',
           alert: true
         },
         {
@@ -128,9 +136,7 @@ export function ItOperationsOverview({
     <section ref={pageRef} tabIndex={-1} className='space-y-6 outline-none'>
       <header className='flex flex-wrap items-start justify-between gap-3'>
         <div>
-          <h1 className='text-xl font-semibold tracking-tight [text-wrap:balance] sm:text-2xl'>
-            {translate('title')}
-          </h1>
+          <h1 className='text-xl font-semibold tracking-tight [text-wrap:balance] sm:text-2xl'>{translate('title')}</h1>
           {data?.asOf && (
             <p className='mt-1 text-sm text-muted-foreground'>
               {translate('overview.asOf', { date: formatDate(data.asOf) })}

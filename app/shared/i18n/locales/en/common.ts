@@ -2,7 +2,10 @@ import { notificationMessages } from './notification-messages'
 import { budgetCostLabels } from './role-contract-updates'
 export const common = {
   moneyInput: {
-    range: 'Enter an amount from 1 to 1,000,000,000,000 VND.'
+    range: 'Enter an amount from 1 to less than 1,000,000,000,000 VND.',
+    rangeIncludingZero: 'Enter an amount from 0 to less than 1,000,000,000,000 VND. Negative amounts are not allowed.',
+    required: 'Enter an amount.',
+    format: 'Enter an amount in the required numeric format.'
   },
   budgetCosts: {
     ...budgetCostLabels,

@@ -345,7 +345,6 @@ export const finance = {
       'The cycle is open: moving the submission deadline or changing the annual ceiling or shared-pool reserve needs a reason.',
     cycleNotFound: 'This year has no budget cycle yet.',
     baseReasonRequired: 'Changing the base of a version needs a reason.',
-    reserveReasonRequired: 'A reserve different from the organization default needs a reason.',
     baselineNotAllowed:
       'This department cannot start a version from the baseline yet (the cycle is not locked or it already has a proposal).',
     cycleCurrencyMismatch: 'The currency of the version does not match the budget cycle.',

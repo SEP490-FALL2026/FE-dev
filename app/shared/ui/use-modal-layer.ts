@@ -28,12 +28,17 @@ function synchronizeLayers() {
 }
 
 /** Modal roots must be portaled directly into document.body. */
-export function useModalLayer(layerRef: RefObject<HTMLElement | null>, enabled = true) {
+export function useModalLayer(
+  layerRef: RefObject<HTMLElement | null>,
+  enabled = true,
+  returnFocusRef?: RefObject<HTMLElement | null>
+) {
   const depth = useContext(ModalLayerDepth)
   useEffect(() => {
     const element = layerRef.current
     if (!enabled || !element) return
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const previousFocus =
+      returnFocusRef?.current ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null)
     if (!layers.size) originalOverflow = document.body.style.overflow
     const layer = { element, depth, order: order++ }
     layers.add(layer)
@@ -48,6 +53,6 @@ export function useModalLayer(layerRef: RefObject<HTMLElement | null>, enabled =
       if (previousFocus?.isConnected && !previousFocus.closest('[inert]')) previousFocus.focus()
       else topLayer()?.element.querySelector<HTMLElement>('[role="dialog"]')?.focus()
     }
-  }, [depth, enabled, layerRef])
+  }, [depth, enabled, layerRef, returnFocusRef])
   return depth
 }

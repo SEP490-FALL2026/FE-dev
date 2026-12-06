@@ -1,7 +1,9 @@
 import { requestPersonnel } from './request-personnel'
+import { requestPlanSwitch } from './request-plan-switch'
 import { requestTickets } from './request-tickets'
 import { requestProgress } from './request-progress'
 export const requestFlow = {
+  planSwitch: requestPlanSwitch,
   ticket: requestTickets,
   baselinePurchased: 'Seat đã mua',
   baselineAssigned: 'Seat đã gán',
@@ -98,6 +100,9 @@ export const requestFlow = {
   stepNotPending: 'Bước duyệt nhu cầu của yêu cầu này đã được xử lý.',
   limits: '{{open}} / {{max}} yêu cầu cấp mới trong tuần · tính lại từ {{date}}',
   HAS_OPEN_REQUEST: 'Bạn đã có yêu cầu đang mở cho gói này.',
+  HOLDS_OTHER_PLAN: 'Bạn đang giữ gói khác của ứng dụng này. Chọn gói cần thay thế.',
+  OTHER_PLAN_REQUEST_OPEN: 'Còn yêu cầu đang mở cho gói khác của ứng dụng này.',
+  RESERVE_DRAW_OVER_CAP: 'Phần lấy từ dự phòng vượt 20% dự phòng của phòng.',
   OPEN_LIMIT_REACHED: 'Đã đủ số yêu cầu cấp mới trong tuần. Vui lòng gửi lại từ thứ Hai tuần sau.',
   existingAccess: 'Bạn đã có quyền sử dụng gói này.',
   openRequest: 'Xem yêu cầu đang mở',

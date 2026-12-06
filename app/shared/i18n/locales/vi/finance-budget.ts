@@ -38,11 +38,10 @@ export const financeBudget = {
     total: 'Tổng ngân sách',
     base: 'Ngân sách cơ sở',
     reserve: 'Ngân sách dự phòng',
-    reserveMode: 'Nhập dự phòng theo',
     reservePercent: 'Dự phòng (% số cơ sở)',
     carriedOver: 'Chạy sang năm sau',
     shortfall: 'Phần thiếu',
-    reserveReason: 'Lý do điều chỉnh dự phòng',
+    reserveReason: 'Ghi chú dự phòng',
     baseReason: 'Lý do đổi số cơ sở',
     lineType: 'Loại dòng',
     priorityRank: 'Thứ hạng ưu tiên',
@@ -215,12 +214,7 @@ export const financeBudget = {
     download: 'Tải file mẫu đề nghị ngân sách',
     failed: 'Không tải được file mẫu.'
   },
-  reserveMode: {
-    percent: 'Tỷ lệ % số cơ sở',
-    amount: 'Số tiền'
-  },
-  reservePercentHint:
-    'Số nguyên 0–100. Để trống thì dùng mức mặc định của tổ chức ({{percent}} %); tỷ lệ khác cần có lý do.',
+  reserveAmountHint: 'Để trống nếu phòng không có dự phòng.',
   detail: {
     submittedBy: 'Người nộp',
     submittedAt: 'Nộp lúc',
@@ -239,8 +233,7 @@ export const financeBudget = {
     sentAt: 'Gửi lúc',
     expiredAt: 'Hết hạn lúc',
     baseReason: 'Lý do đổi số cơ sở',
-    reserveReason: 'Lý do dự phòng khác mặc định',
-    defaultReserve: 'Dự phòng theo mặc định hiện hành',
+    reserveReason: 'Ghi chú dự phòng',
     decisionBy: 'Người quyết',
     decisionAt: 'Quyết lúc',
     decisionResult: 'Quyết định gần nhất',
@@ -261,7 +254,6 @@ export const financeBudget = {
       'Cơ sở cộng dự phòng thấp hơn phần trung tâm chi phí này đang mang sang năm. Chỉ cảnh báo, không chặn gửi hay duyệt.',
     noProposalSubmitted: 'Lập từ số liệu nền vì phòng không nộp đề xuất. Người duyệt chi sẽ thấy cờ này.'
   },
-  reserveReasonHint: 'Dự phòng khác mức mặc định nên cần lý do khi gửi duyệt.',
   yearRange: 'Năm gồm 4 chữ số, từ 2000 đến 2200.',
   fieldInvalid: 'Giá trị chưa hợp lệ.',
   optionalHint: 'Không bắt buộc.',
@@ -278,12 +270,10 @@ export const financeBudget = {
     proposalList: 'Danh sách đề xuất',
     versionList: 'Danh sách phiên bản',
     statePlaceholder: 'Chọn trạng thái (gõ để tìm)',
-    reserveModePlaceholder: 'Chọn cách nhập dự phòng',
     yearPlaceholder: 'Ví dụ: 2027',
     prioritiesPlaceholder: 'Ví dụ: Ưu tiên gia hạn công cụ bảo mật, cắt thuê bao ít dùng',
     ceilingReasonPlaceholder: 'Ví dụ: Ban giám đốc nâng Trần năm sau khi điều chỉnh kế hoạch quý 1',
     baseReasonPlaceholder: 'Ví dụ: Giảm theo số suất thực dùng sau rà soát quý 3',
-    percentPlaceholder: 'Ví dụ: {{percent}} (mức mặc định)',
     cycleInfo: 'Thông tin kỳ',
     cycleNotes: 'Mốc và định hướng',
     submissionShort: 'Hạn nộp',
@@ -315,7 +305,7 @@ export const financeBudget = {
     note: 'Ghi chú cho Người duyệt chi (không bắt buộc)',
     financeComment: 'Nhận xét của Tài chính về dòng này',
     adjustmentReason: 'Vì sao điều chỉnh số tiền hoặc thời gian của dòng',
-    versionReason: 'Tóm tắt lý do lập hoặc sửa phiên bản',
+    reserveNote: 'Mô tả khoản chi dùng dự phòng',
     windowReason: 'Ví dụ: Nhà cung cấp lùi lịch báo giá sang quý 3',
     returnReason: 'Nêu rõ phần cần trưởng phòng bổ sung hoặc điều chỉnh'
   },

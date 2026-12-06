@@ -1,4 +1,4 @@
-import { useId, useRef, type ReactNode } from 'react'
+import { useId, useRef, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { X } from 'lucide-react'
@@ -7,17 +7,19 @@ import { ModalLayerDepth, useModalLayer } from '~/shared/ui/use-modal-layer'
 export function ItDetailDialog({
   title,
   onClose,
+  returnFocusRef,
   children
 }: {
   title: string
   onClose: () => void
+  returnFocusRef?: RefObject<HTMLElement | null>
   children: ReactNode
 }) {
   const { t } = useTranslation('admin')
   const titleId = useId()
   const layer = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLDivElement>(null)
-  const depth = useModalLayer(layer)
+  const depth = useModalLayer(layer, true, returnFocusRef)
   if (typeof document === 'undefined') return null
   return createPortal(
     <ModalLayerDepth value={depth + 1}>

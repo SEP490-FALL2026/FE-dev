@@ -1,3 +1,4 @@
+import { ItEvidenceFiles } from '../../shared/components/it-evidence-files'
 import { OffboardingRightContext } from './offboarding-right-context'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -85,6 +86,7 @@ export function OffboardingDetails({
               onLock={() => setAction({ kind: 'lock', caseId: id })}
               onMailboxLock={() => setAction({ kind: 'mailbox', caseId: id })}
             />
+            <ItEvidenceFiles ownerKind='OFFBOARDING_CASE' ownerId={id} />
             {item.itHandover && <ItHandoverPanel handover={item.itHandover} />}
             <section className='space-y-3'>
               <div className='flex flex-wrap items-center justify-between gap-2'>

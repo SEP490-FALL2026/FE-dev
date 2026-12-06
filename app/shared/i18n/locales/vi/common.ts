@@ -2,7 +2,10 @@ import { notificationMessages } from './notification-messages'
 import { budgetCostLabels } from './role-contract-updates'
 export const common = {
   moneyInput: {
-    range: 'Nhập số tiền từ 1 đến 1.000.000.000.000 VND.'
+    range: 'Nhập số tiền từ 1 đến dưới 1.000.000.000.000 VND.',
+    rangeIncludingZero: 'Nhập số tiền từ 0 đến dưới 1.000.000.000.000 VND. Không được nhập số âm.',
+    required: 'Vui lòng nhập số tiền.',
+    format: 'Nhập số tiền đúng định dạng số được yêu cầu.'
   },
   budgetCosts: {
     ...budgetCostLabels,

@@ -17,7 +17,7 @@ import { customAxios } from '../../../mutator/custom-axios'
 import type { ErrorType, BodyType } from '../../../mutator/custom-axios'
 
 /**
- * @summary Sign a month that was closed
+ * @summary Sign a period that was closed with the code
  */
 export const budgetReviewPeriodSign = (
   id: string,
@@ -78,7 +78,7 @@ export type BudgetReviewPeriodSignMutationBody = BodyType<SignReviewPeriodBodyDt
 export type BudgetReviewPeriodSignMutationError = ErrorType<ErrorEnvelopeDto>
 
 /**
- * @summary Sign a month that was closed
+ * @summary Sign a period that was closed with the code
  */
 export const useBudgetReviewPeriodSign = <TError = ErrorType<ErrorEnvelopeDto>, TContext = unknown>(
   options?: {

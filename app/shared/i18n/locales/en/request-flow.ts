@@ -1,7 +1,9 @@
 import { requestPersonnel } from './request-personnel'
+import { requestPlanSwitch } from './request-plan-switch'
 import { requestTickets } from './request-tickets'
 import { requestProgress } from './request-progress'
 export const requestFlow = {
+  planSwitch: requestPlanSwitch,
   ticket: requestTickets,
   baselinePurchased: 'Purchased seats',
   baselineAssigned: 'Assigned seats',
@@ -103,6 +105,9 @@ export const requestFlow = {
   stepNotPending: 'The need review of this request has already been handled.',
   limits: '{{open}} / {{max}} new requests this week · resets on {{date}}',
   HAS_OPEN_REQUEST: 'You already have an open request for this plan.',
+  HOLDS_OTHER_PLAN: 'Another plan for this application is already held. Select the plan to replace.',
+  OTHER_PLAN_REQUEST_OPEN: 'Another request for a different plan of this application is still open.',
+  RESERVE_DRAW_OVER_CAP: 'This request would draw more than 20% of the department reserve.',
   OPEN_LIMIT_REACHED: 'The weekly limit of new requests has been reached. Try again from next Monday.',
   existingAccess: 'You already hold access to this plan.',
   openRequest: 'Open existing request',

@@ -1,3 +1,5 @@
+import { useItEvidenceUpload } from '../../shared/hooks/use-it-evidence-upload'
+import { ItEvidenceUpload } from '../../shared/components/it-evidence-upload'
 import { ItDateInput } from '~/features/dashboard/it-admin/shared/components/it-date-input'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -23,6 +25,8 @@ export function SeatReductionDialog({
   canEdit: boolean
   onClose: () => void
 }) {
+  const upload = useItEvidenceUpload('SEAT_CHANGE_EVIDENCE')
+  const { t: evidenceText } = useTranslation('itEvidence')
   const { t: translate } = useTranslation('itInventory')
   const { formatDate, formatNumber } = useWorkspaceFormat()
   const [version, setVersion] = useState(line.updatedAt)
@@ -33,7 +37,16 @@ export function SeatReductionDialog({
   const changed = version !== line.updatedAt
   const ledgerQuery = useSeatReductionLedger(line.id)
   const feedback = useSubscriptionLineFeedback(subscription.id, line.id, onClose)
-  const mutation = useSubscriptionLineSeatReduction({ mutation: { ...feedback, retry: false } })
+  const mutation = useSubscriptionLineSeatReduction({
+    mutation: {
+      ...feedback,
+      retry: false,
+      onError: async (error) => {
+        upload.reject(error)
+        await feedback.onError(error)
+      }
+    }
+  })
 
   const ledgerReady = ledgerQuery.isSuccess && !ledgerQuery.isFetching
   const eligibleEntries = (ledgerQuery.data ?? []).filter((item) => item.delta > 0)
@@ -41,7 +54,7 @@ export function SeatReductionDialog({
   const qtyValid = quantity.trim() !== '' && Number.isInteger(parsedQty) && parsedQty >= 1 && parsedQty <= 10_000
   const dateValid = /^\d{4}-\d{2}-\d{2}$/.test(effectiveOn)
   const noteTrimmed = note.trim()
-  const noteValid = noteTrimmed.length >= 1 && noteTrimmed.length <= 500
+  const noteValid = noteTrimmed.length <= 500
   const valid =
     canEdit &&
     !changed &&
@@ -57,15 +70,16 @@ export function SeatReductionDialog({
   return (
     <ItFormDialog
       title={translate('reduction')}
-      pending={mutation.isPending}
-      submitDisabled={!valid}
+      pending={mutation.isPending || upload.pending}
+      submitDisabled={!valid || !upload.ready}
       onClose={onClose}
       onSubmit={(event) => {
         event.preventDefault()
-        if (!valid || mutation.isPending) return
+        if (!valid || !upload.ready || mutation.isPending) return
         mutation.mutate({
           id: line.id,
           data: {
+            evidenceDocumentIds: upload.ids,
             refundedSeatChangeId,
             quantity: parsedQty,
             effectiveOn,
@@ -132,10 +146,9 @@ export function SeatReductionDialog({
           className={itInputClass}
         />
       </ItField>
-      <ItField label={translate('note')} required>
+      <ItField label={evidenceText('note')}>
         <textarea
           name='reductionNote'
-          required
           rows={3}
           maxLength={500}
           placeholder={translate('placeholders.reductionNote')}
@@ -144,6 +157,7 @@ export function SeatReductionDialog({
           className={itInputClass}
         />
       </ItField>
+      <ItEvidenceUpload upload={upload} disabled={mutation.isPending} />
     </ItFormDialog>
   )
 }

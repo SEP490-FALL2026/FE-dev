@@ -23,6 +23,8 @@ import { ItQueryState } from '../../shared/components/it-query-state'
 import { getItError } from '../../shared/hooks/it-errors'
 import { useDeviceAccess } from '../hooks/use-device-access'
 import { useDeviceFeedback } from '../hooks/use-device-feedback'
+import { useItEvidenceUpload } from '../../shared/hooks/use-it-evidence-upload'
+import { ItEvidenceUpload } from '../../shared/components/it-evidence-upload'
 
 export type DeviceLifecycleAction = 'edit' | 'return' | 'condition' | 'replace' | 'void'
 
@@ -36,6 +38,7 @@ export function DeviceLifecycleDialog({
   onClose: () => void
 }) {
   const { t: translate } = useTranslation('itDevices')
+  const upload = useItEvidenceUpload('DEVICE_EVIDENCE')
   const detail = useDeviceGet(device.id, { query: { staleTime: 0, refetchOnMount: 'always', retry: false } })
   const current = detail.data?.data ?? device
   const access = useDeviceAccess(current)
@@ -92,13 +95,19 @@ export function DeviceLifecycleDialog({
       }
       if (action === 'condition') {
         return deviceConditionChange(device.id, {
+          evidenceDocumentIds: upload.ids,
           condition,
           ...(note.trim() ? { note: note.trim() } : {})
         })
       }
-      if (action === 'void') return deviceVoid(device.id, { reason: note.trim() })
+      if (action === 'void')
+        return deviceVoid(device.id, {
+          evidenceDocumentIds: upload.ids,
+          ...(note.trim() ? { reason: note.trim() } : {})
+        })
       if (action === 'return') {
         return deviceReturn(device.id, {
+          evidenceDocumentIds: upload.ids,
           condition: condition as DeviceReturnBodyDtoCondition,
           ...(note.trim() ? { conditionNote: note.trim() } : {}),
           softwareRemoval: {
@@ -108,6 +117,7 @@ export function DeviceLifecycleDialog({
         })
       }
       return deviceReplace(device.id, {
+        evidenceDocumentIds: upload.ids,
         replacementDeviceId: replacementId,
         condition,
         ...(note.trim() ? { conditionNote: note.trim() } : {}),
@@ -128,18 +138,20 @@ export function DeviceLifecycleDialog({
     },
     onSuccess: baseFeedback.onSuccess,
     onError: (error) => {
+      upload.reject(error)
       if (getItError(error).code === 'DEVICE.STALE') setStale(true)
       baseFeedback.onError(error)
     }
   })
 
-  const removalValid = !!removal && (removal !== 'NOT_REMOVABLE' || !!removalNote.trim())
+  const removalValid = !!removal
   const allowed =
+    (action === 'edit' || upload.ready) &&
     !detail.isFetching &&
     !detail.isError &&
     ((action === 'edit' && access.canEdit && !stale && !remoteChanged && !!hostname.trim() && !!os.trim()) ||
       (action === 'condition' && access.canChangeCondition && condition !== current.condition) ||
-      (action === 'void' && access.canVoid && !!note.trim()) ||
+      (action === 'void' && access.canVoid) ||
       (action === 'return' && access.canReturn && removalValid) ||
       (action === 'replace' &&
         access.canReplace &&
@@ -165,7 +177,7 @@ export function DeviceLifecycleDialog({
       wide
       title={translate(titleKey)}
       onClose={onClose}
-      pending={mutation.isPending}
+      pending={mutation.isPending || upload.pending}
       danger={action === 'void'}
       submitLabel={translate(action === 'edit' ? 'saveChanges' : titleKey)}
       submitDisabled={!allowed}
@@ -251,10 +263,9 @@ export function DeviceLifecycleDialog({
       {action === 'void' && (
         <>
           <p className='text-sm text-muted-foreground'>{translate('voidWarning')}</p>
-          <ItField label={translate('voidReason')}>
+          <ItField label={translate('voidReasonOptional')}>
             <textarea
               className={itInputClass}
-              required
               maxLength={1000}
               value={note}
               onChange={(e) => setNote(e.target.value)}
@@ -299,7 +310,7 @@ export function DeviceLifecycleDialog({
               ))}
             </select>
           </ItField>
-          <ItField label={translate('conditionNote')}>
+          <ItField label={translate('conditionNoteOptional')}>
             <textarea
               className={itInputClass}
               maxLength={1000}
@@ -345,11 +356,10 @@ export function DeviceLifecycleDialog({
               ))}
             </select>
           </ItField>
-          <ItField label={translate('reason')}>
+          <ItField label={translate('noteOptional')}>
             <textarea
               className={itInputClass}
               maxLength={1000}
-              required={removal === 'NOT_REMOVABLE'}
               value={removalNote}
               onChange={(e) => setRemovalNote(e.target.value)}
             />
@@ -397,6 +407,7 @@ export function DeviceLifecycleDialog({
           </ItQueryState>
         </>
       )}
+      {action !== 'edit' && <ItEvidenceUpload upload={upload} disabled={mutation.isPending} />}
     </ItFormDialog>
   )
 }

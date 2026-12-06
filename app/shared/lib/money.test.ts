@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { formatCurrencyParts, formatMoney, isOptionalMoneyAmount, isValidMoneyAmount } from './money'
 
 describe('entered VND amounts', () => {
-  it.each(['1', 1, '1000000000000', 1000000000000, '1234.5'])('accepts %s within the inclusive range', (amount) => {
-    expect(isValidMoneyAmount(amount)).toBe(true)
-  })
+  it.each(['0', 0, '0.99', '1', 1, '999999999999.999', '1234.5'])(
+    'accepts %s from zero below the exclusive ceiling',
+    (amount) => {
+      expect(isValidMoneyAmount(amount)).toBe(true)
+    }
+  )
 
   it.each([
     '',
@@ -12,10 +15,9 @@ describe('entered VND amounts', () => {
     null,
     undefined,
     true,
-    0,
-    '0',
+    '1000000000000',
+    1000000000000,
     '-1',
-    '0.99',
     '1000000000001',
     '1000000000000.00000001',
     '1e3',
@@ -28,9 +30,10 @@ describe('entered VND amounts', () => {
     expect(isValidMoneyAmount(amount)).toBe(false)
   })
 
-  it('keeps optional empty amounts distinct from entered zero', () => {
+  it('allows optional blanks and entered zero while rejecting negative values and the ceiling', () => {
     for (const value of ['', null, undefined]) expect(isOptionalMoneyAmount(value)).toBe(true)
-    for (const value of ['0', ' ', '1000000000001']) expect(isOptionalMoneyAmount(value)).toBe(false)
+    for (const value of [' ', '-1', '1000000000000', '1000000000001']) expect(isOptionalMoneyAmount(value)).toBe(false)
+    expect(isOptionalMoneyAmount('0')).toBe(true)
     expect(isOptionalMoneyAmount('1')).toBe(true)
   })
 })

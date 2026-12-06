@@ -8,6 +8,7 @@ import { RenewalOutcomeDialog } from './renewal-outcome-dialog'
 import { RenewalState } from '../enums/renewal-state'
 import { RenewalSeatRanking } from './renewal-seat-ranking'
 import { ItDetailDialog } from '../../shared/components/it-detail-dialog'
+import { ItEvidenceFiles } from '../../shared/components/it-evidence-files'
 
 export function RenewalDetail({ id, onBack }: { id: string; onBack: () => void }) {
   const { t: translate } = useTranslation('itRenewals')
@@ -148,6 +149,7 @@ export function RenewalDetail({ id, onBack }: { id: string; onBack: () => void }
                 )}
               </section>
             )}
+            <ItEvidenceFiles ownerKind='SUBSCRIPTION_RENEWAL' ownerId={id} />
           </>
         ) : (
           <ItEmpty />

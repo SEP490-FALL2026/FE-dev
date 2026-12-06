@@ -31,7 +31,10 @@ export type PurchaseInvoiceListResponseDtoDataItemsItem = {
    */
   periodCount: number | null
   matchResult: PurchaseInvoiceListResponseDtoDataItemsItemMatchResult
-  /** @maxItems 3 */
+  /**
+   * Non-blocking warning flags: OVER_APPROVED, OUTSIDE_TERM (request month outside grant term, or subscription period month outside subscription term; never set on SEAT_PURCHASE), NO_EXPECTED_AMOUNT.
+   * @maxItems 3
+   */
   flags: PurchaseInvoiceListResponseDtoDataItemsItemFlagsItem[]
   id: string
   state: PurchaseInvoiceListResponseDtoDataItemsItemState
@@ -55,4 +58,10 @@ export type PurchaseInvoiceListResponseDtoDataItemsItem = {
   submittedAt: string
   /** @nullable */
   decidedAt: string | null
+  /**
+   * A calendar date as YYYY-MM-DD.
+   * @nullable
+   */
+  confirmDueOn: string | null
+  confirmOverdue: boolean
 }

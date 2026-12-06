@@ -1,3 +1,5 @@
+import { useItEvidenceUpload } from '../../shared/hooks/use-it-evidence-upload'
+import { ItEvidenceUpload } from '../../shared/components/it-evidence-upload'
 import { ItDateInput } from '~/features/dashboard/it-admin/shared/components/it-date-input'
 import { ItChoiceSelect } from '../../shared/components/it-choice-select'
 import { useRef, useState } from 'react'
@@ -13,11 +15,11 @@ import { useSubscriptionLineSeatPurchase } from '~/shared/api/generated/operatio
 import type { SubscriptionResponseDtoData } from '~/shared/api/generated/model/subscriptions'
 import type { SeatPurchaseResponseDtoData } from '~/shared/api/generated/model/subscription-lines'
 import { ItField, ItFormDialog, itInputClass } from '../../shared/components/it-form'
-import { ItQueryState, ItEmpty } from '../../shared/components/it-query-state'
-import { ItPagination } from '../../shared/components/it-pagination'
 import { useSubscriptionLineFeedback } from '../hooks/use-subscription-line-feedback'
 import { useItFormat as useWorkspaceFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 import { InvoiceSourceLink } from '../../shared/components/invoice-source-link'
+import { SeatPurchasePeople } from './seat-purchase-people'
+import { SEAT_PURCHASE_MODE, type SeatPurchaseMode } from '../enums/seat-purchase-mode'
 
 export function SeatPurchaseDialog({
   subscription,
@@ -28,14 +30,16 @@ export function SeatPurchaseDialog({
   lineId: string
   onClose: () => void
 }) {
+  const upload = useItEvidenceUpload('SEAT_CHANGE_EVIDENCE')
   const { t } = useTranslation('itInventory')
   const { formatDate } = useWorkspaceFormat()
   const me = useMeGet()
   const actor = me.data?.data?.employee.id
   const line = subscription.lines.find((item) => item.id === lineId)
   const [selected, setSelected] = useState<string[]>([])
-  const [page, setPage] = useState(1)
-  const [mode, setMode] = useState('STANDARD')
+  const [mode, setMode] = useState<SeatPurchaseMode>(SEAT_PURCHASE_MODE.STANDARD)
+  const [selectionReset, setSelectionReset] = useState(false)
+  const [tierSeats, setTierSeats] = useState('')
   const [sourceLine, setSourceLine] = useState('')
   const [result, setResult] = useState<SeatPurchaseResponseDtoData>()
   const submitting = useRef(false)
@@ -71,6 +75,10 @@ export function SeatPurchaseDialog({
   const mutation = useSubscriptionLineSeatPurchase({
     mutation: {
       ...feedback,
+      onError: async (error) => {
+        upload.reject(error)
+        await feedback.onError(error)
+      },
       retry: false,
       onSuccess: async (response) => {
         setResult(response.data)
@@ -78,6 +86,8 @@ export function SeatPurchaseDialog({
       }
     }
   })
+  const tierValid = /^\d+$/.test(tierSeats.trim()) && Number(tierSeats) >= 1 && Number(tierSeats) <= 10000
+  const sourceValid = subscription.lines.some((item) => item.id === sourceLine && item.id !== lineId && !item.closedOn)
   const valid =
     !result &&
     me.isSuccess &&
@@ -90,7 +100,9 @@ export function SeatPurchaseDialog({
     selected.every((key) =>
       candidates.data.some((item) => `${item.requestId}:${item.beneficiary.employeeId}` === key)
     ) &&
-    (mode === 'STANDARD' || selected.length === 1) &&
+    (mode === SEAT_PURCHASE_MODE.STANDARD || selected.length === 1) &&
+    (mode !== SEAT_PURCHASE_MODE.TIER || tierValid) &&
+    (mode !== SEAT_PURCHASE_MODE.REPLACE || sourceValid) &&
     subscription.status === 'ACTIVE' &&
     subscription.seatCounting === 'FIXED' &&
     !!line &&
@@ -100,11 +112,11 @@ export function SeatPurchaseDialog({
       wide
       title={t('buySeats')}
       onClose={onClose}
-      pending={checking || mutation.isPending}
-      submitDisabled={!valid}
+      pending={checking || mutation.isPending || upload.pending}
+      submitDisabled={!valid || !upload.ready}
       onSubmit={async (event) => {
         event.preventDefault()
-        if (!valid || submitting.current || mutation.isPending) return
+        if (!valid || !upload.ready || submitting.current || mutation.isPending) return
         const form = new FormData(event.currentTarget)
         submitting.current = true
         setChecking(true)
@@ -131,8 +143,9 @@ export function SeatPurchaseDialog({
           if (
             !items.length ||
             !purchasedOn ||
-            (mode === 'TIER' && (!Number.isInteger(tierStepSeats) || tierStepSeats < 1)) ||
-            (mode === 'REPLACE' &&
+            (mode === SEAT_PURCHASE_MODE.TIER &&
+              (!Number.isInteger(tierStepSeats) || tierStepSeats < 1 || tierStepSeats > 10000)) ||
+            (mode === SEAT_PURCHASE_MODE.REPLACE &&
               !subscription.lines.some(
                 (item) => item.id === replacesFromLineId && item.id !== lineId && !item.closedOn
               ))
@@ -142,10 +155,11 @@ export function SeatPurchaseDialog({
             .mutateAsync({
               id: lineId,
               data: {
+                evidenceDocumentIds: upload.ids,
                 items,
                 purchasedOn,
-                ...(mode === 'TIER' ? { tierStepSeats } : {}),
-                ...(mode === 'REPLACE' ? { replacesFromLineId } : {})
+                ...(mode === SEAT_PURCHASE_MODE.TIER ? { tierStepSeats } : {}),
+                ...(mode === SEAT_PURCHASE_MODE.REPLACE ? { replacesFromLineId } : {})
               }
             })
             .catch(() => undefined)
@@ -166,43 +180,35 @@ export function SeatPurchaseDialog({
       ) : (
         <>
           <p className='text-sm text-muted-foreground'>{t('purchaseHint')}</p>
-          <ItQueryState query={candidates}>
-            <fieldset className='space-y-2'>
-              <legend>{t('pendingPeople')}</legend>
-              {candidates.data?.slice((page - 1) * 20, page * 20).map((item) => {
-                const key = `${item.requestId}:${item.beneficiary.employeeId}`
-                return (
-                  <label key={key} className='flex min-h-11 items-center gap-2 text-sm'>
-                    <input
-                      type='checkbox'
-                      checked={selected.includes(key)}
-                      onChange={(e) =>
-                        setSelected((previous) =>
-                          e.target.checked ? [...previous, key] : previous.filter((value) => value !== key)
-                        )
-                      }
-                    />
-                    {item.beneficiary.fullName} · {item.beneficiary.workEmail} · {item.requestId}
-                  </label>
-                )
-              })}
-              {candidates.data?.length === 0 && <ItEmpty />}
-            </fieldset>
-          </ItQueryState>
-          <ItPagination page={page} pageSize={20} total={candidates.data?.length ?? 0} onChange={setPage} />
+          <ItEvidenceUpload upload={upload} disabled={checking || mutation.isPending} />
           <ItField label={t('purchasedOn')}>
-            <ItDateInput name='purchasedOn' required min={subscription.startDate ?? undefined} className={itInputClass} />
+            <ItDateInput
+              name='purchasedOn'
+              required
+              min={subscription.startDate ?? undefined}
+              className={itInputClass}
+            />
           </ItField>
           <ItChoiceSelect
             label={t('purchaseMode')}
             value={mode}
-            options={(['STANDARD', 'TIER', 'REPLACE'] as const).map((value) => ({ value, label: t(`modes.${value}`) }))}
-            onChange={setMode}
+            options={Object.values(SEAT_PURCHASE_MODE).map((value) => ({ value, label: t(`modes.${value}`) }))}
+            onChange={(value) => {
+              const next = Object.values(SEAT_PURCHASE_MODE).find((item) => item === value)
+              if (!next || next === mode) return
+              if (next !== SEAT_PURCHASE_MODE.STANDARD && selected.length > 1) {
+                setSelected([])
+                setSelectionReset(true)
+              } else setSelectionReset(false)
+              setMode(next)
+            }}
           />
-          {mode === 'TIER' && (
+          {mode === SEAT_PURCHASE_MODE.TIER && (
             <ItField label={t('tier')}>
               <input
                 name='tierStepSeats'
+                value={tierSeats}
+                onChange={(event) => setTierSeats(event.target.value)}
                 type='number'
                 min={1}
                 max={10000}
@@ -212,7 +218,7 @@ export function SeatPurchaseDialog({
               />
             </ItField>
           )}
-          {mode === 'REPLACE' && (
+          {mode === SEAT_PURCHASE_MODE.REPLACE && (
             <ItChoiceSelect
               label={t('sourceLine')}
               name='replacesFromLineId'
@@ -224,6 +230,16 @@ export function SeatPurchaseDialog({
               onChange={setSourceLine}
             />
           )}
+          <SeatPurchasePeople
+            query={candidates}
+            mode={mode}
+            selected={selected}
+            selectionReset={selectionReset}
+            onSelect={(keys) => {
+              setSelected(keys)
+              setSelectionReset(false)
+            }}
+          />
         </>
       )}
     </ItFormDialog>

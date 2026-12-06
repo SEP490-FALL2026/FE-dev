@@ -18,6 +18,8 @@ import { useDeviceFeedback } from '../hooks/use-device-feedback'
 import { useDeviceAccess } from '../hooks/use-device-access'
 import { RETIREMENT_ACTIVATION_DECISION_LIMIT, useRetirementActivations } from '../hooks/use-retirement-activations'
 import { ItQueryState } from '../../shared/components/it-query-state'
+import { useItEvidenceUpload } from '../../shared/hooks/use-it-evidence-upload'
+import { ItEvidenceUpload } from '../../shared/components/it-evidence-upload'
 
 export function DeviceCreateDialog({ onClose }: { onClose: () => void }) {
   const { t: translate } = useTranslation('itDevices')
@@ -178,6 +180,7 @@ export function DeviceActionDialog({
   onClose: () => void
 }) {
   const { t: translate } = useTranslation('itDevices')
+  const upload = useItEvidenceUpload('DEVICE_EVIDENCE')
   const { t: translatePlaceholder } = useTranslation('itPlaceholders')
   const [value, setValue] = useState('')
   const [departmentId, setDepartmentId] = useState('')
@@ -196,7 +199,8 @@ export function DeviceActionDialog({
     keyedActivations.length <= RETIREMENT_ACTIVATION_DECISION_LIMIT &&
     keyedActivations.every((item) => !!decisions[item.id])
   const blocked =
-    !value ||
+    !upload.ready ||
+    (action === 'holder' && !value) ||
     !detail.data?.data ||
     detail.isError ||
     detail.isFetching ||
@@ -205,12 +209,13 @@ export function DeviceActionDialog({
       : !access.canChangeHolder ||
         (!needsRemoval && !access.managedDepartments.some((item) => item.id === departmentId)) ||
         value === detail.data.data.holder?.id ||
-        (needsRemoval && (!removal || (removal === 'NOT_REMOVABLE' && !removalNote.trim()))))
+        (needsRemoval && !removal))
   const feedback = useDeviceFeedback(device.id, device.registrationId, onClose)
   const mutation = useMutation({
     mutationFn: async () =>
       action === 'holder'
         ? deviceHolderChange(device.id, {
+            evidenceDocumentIds: upload.ids,
             holderEmployeeId: value,
             collectorInstalled,
             ...(needsRemoval && removal
@@ -218,7 +223,8 @@ export function DeviceActionDialog({
               : {})
           })
         : deviceRetire(device.id, {
-            reason: value,
+            evidenceDocumentIds: upload.ids,
+            ...(value.trim() ? { reason: value.trim() } : {}),
             ...(retirementKind ? { retirementKind } : {}),
             ...(keyedActivations.length
               ? {
@@ -230,19 +236,23 @@ export function DeviceActionDialog({
               : {})
           }),
     retry: false,
-    ...feedback
+    ...feedback,
+    onError: (error) => {
+      upload.reject(error)
+      return feedback.onError(error)
+    }
   })
   return (
     <ItFormDialog
       title={translate(action)}
       onClose={onClose}
-      pending={mutation.isPending}
+      pending={mutation.isPending || upload.pending}
       danger={action === 'retire'}
       submitLabel={translate(action)}
       submitDisabled={blocked}
       onSubmit={(event) => {
         event.preventDefault()
-        if (value && !blocked && !mutation.isPending) mutation.mutate()
+        if (!blocked && !mutation.isPending) mutation.mutate()
       }}
     >
       <ItQueryState query={detail}>{null}</ItQueryState>
@@ -288,11 +298,10 @@ export function DeviceActionDialog({
                   ))}
                 </select>
               </ItField>
-              <ItField label={translate('reason')}>
+              <ItField label={translate('noteOptional')}>
                 <textarea
                   className={itInputClass}
                   value={removalNote}
-                  required={removal === 'NOT_REMOVABLE'}
                   maxLength={1000}
                   onChange={(event) => setRemovalNote(event.target.value)}
                 />
@@ -316,11 +325,10 @@ export function DeviceActionDialog({
               ))}
             </select>
           </ItField>
-          <ItField label={translate('reason')} hint={translate('hints.reason')}>
+          <ItField label={translate('noteOptional')} hint={translate('hints.reason')}>
             <input
               placeholder={translatePlaceholder('reason')}
               className={itInputClass}
-              required
               maxLength={1000}
               value={value}
               onChange={(event) => setValue(event.target.value)}
@@ -360,6 +368,7 @@ export function DeviceActionDialog({
           )}
         </>
       )}
+      <ItEvidenceUpload upload={upload} disabled={mutation.isPending} />
     </ItFormDialog>
   )
 }

@@ -11,6 +11,7 @@ import { getMeAccessRequestListQueryKey } from '~/shared/api/generated/operation
 import { getDepartmentAccessRequestListQueryKey } from '~/shared/api/generated/operations/access-requests/department-access-request-list'
 import { requestContractErrorKey } from '../request-contract-errors'
 import { RequestSupplementForm } from './request-supplement-form'
+import { PlanSwitchConflict, planSwitchConflictId } from './plan-switch-conflict'
 import type { SupplementBodyDto } from '~/shared/api/generated/model/spend-submission/supplementBodyDto'
 import { ACCESS_REQUEST_ROUTING } from '../enums/access-request-routing'
 
@@ -23,6 +24,7 @@ export function RequestRevision({
   group,
   departmentId,
   termMonths,
+  onOpenRequest,
   request
 }: {
   id: string
@@ -30,6 +32,7 @@ export function RequestRevision({
   departmentId: string
   /** Current "Thời gian dùng" of the request; a supplement may only shorten it. */
   termMonths?: number | null
+  onOpenRequest?: (id: string) => void
   request?: Pick<AccessRequestResponseDtoDataRequest, 'routing' | 'spend' | 'needDecision' | 'plan'> &
     Partial<Pick<AccessRequestResponseDtoDataRequest, 'latestReply'>>
 }) {
@@ -38,6 +41,7 @@ export function RequestRevision({
   const [editing, setEditing] = useState(false)
   const [replyNote, setReplyNote] = useState('')
   const [serverRequiresReply, setServerRequiresReply] = useState(false)
+  const [requiresNewRequest, setRequiresNewRequest] = useState(false)
   const replyHintId = useId()
   const humanReturn =
     request?.needDecision?.decision === 'RETURNED' &&
@@ -68,6 +72,9 @@ export function RequestRevision({
       toast.success(t('saved'), { id: 'request-revision' })
     },
     onError: (error) => {
+      const code = axios.isAxiosError(error) ? error.response?.data?.error?.code : undefined
+      if (code === 'ACCESS_REQUEST.HOLDS_OTHER_PLAN' || code === 'ACCESS_REQUEST.SWITCH_SOURCE_INVALID')
+        setRequiresNewRequest(true)
       if (axios.isAxiosError(error) && error.response?.data?.error?.code === 'ACCESS_REQUEST.REPLY_NOTE_REQUIRED')
         setServerRequiresReply(true)
       const unknown = axios.isAxiosError(error) && (!error.response || error.response.status >= 500)
@@ -76,9 +83,18 @@ export function RequestRevision({
         const seconds = Number(error.response.headers['retry-after'] ?? 60)
         setRetrySeconds(Number.isFinite(seconds) ? Math.max(1, Math.ceil(seconds)) : 60)
       }
-      toast.error(t(unknown ? 'outcomeUnknown' : (requestContractErrorKey(error) ?? 'error')), {
-        id: 'request-revision'
-      })
+      toast.error(
+        t(
+          unknown
+            ? 'outcomeUnknown'
+            : code === 'ACCESS_REQUEST.HOLDS_OTHER_PLAN' || code === 'ACCESS_REQUEST.SWITCH_SOURCE_INVALID'
+              ? 'planSwitch.resubmitNew'
+              : (requestContractErrorKey(error) ?? 'error')
+        ),
+        {
+          id: 'request-revision'
+        }
+      )
     },
     onSettled: async () => {
       await invalidateRequestMutation(client, [
@@ -91,7 +107,7 @@ export function RequestRevision({
     }
   })
   const submit = (form?: SupplementBodyDto) => {
-    if (!locked.current && !uncertain && !retrySeconds) {
+    if (!locked.current && !uncertain && !retrySeconds && !requiresNewRequest) {
       if (!form && ((replyRequired && !replyNote.trim()) || replyNote.trim().length > 1000)) return
       locked.current = true
       mutation.mutate(form)
@@ -117,6 +133,12 @@ export function RequestRevision({
         </p>
       )}
       {!canSupplement && <p className='text-sm text-muted-foreground'>{t('resubmitOnlyHint')}</p>}
+      {requiresNewRequest && (
+        <p role='status' className='text-sm text-warning-ink'>
+          {t('planSwitch.resubmitNew')}
+        </p>
+      )}
+      <PlanSwitchConflict requestId={planSwitchConflictId(mutation.error)} onOpenRequest={onOpenRequest} />
       {
         <label className='grid gap-2 text-sm font-medium'>
           {t('ticket.replyLabel')}
@@ -161,7 +183,12 @@ export function RequestRevision({
           className={`${buttonClass} bg-primary text-primary-foreground`}
           aria-busy={mutation.isPending}
           disabled={
-            mutation.isPending || uncertain || editing || !!retrySeconds || (replyRequired && !replyNote.trim())
+            mutation.isPending ||
+            uncertain ||
+            editing ||
+            !!retrySeconds ||
+            requiresNewRequest ||
+            (replyRequired && !replyNote.trim())
           }
           onClick={() => submit()}
         >

@@ -125,6 +125,11 @@ export const requestTickets = {
     RETRYABLE: 'Can be retried'
   },
   refused: {
+    HOLDS_OTHER_PLAN: 'Select the current plan to replace, then check this item again',
+    OTHER_PLAN_REQUEST_OPEN: 'Another plan request for this application is still open',
+    SWITCH_SOURCE_INVALID: 'The selected access is no longer eligible for replacement',
+    SWITCH_SOURCE_BUSY: 'The selected access has an open renewal or plan change',
+    DUPLICATE_APPLICATION_IN_TICKET: 'An application can appear only once in this ticket',
     PLAN_NOT_FOUND: 'This plan is unavailable',
     APPLICATION_RETIRED: 'This application no longer accepts requests',
     PLAN_BOUND_TO_DEVICE: 'This plan is assigned to a company device',

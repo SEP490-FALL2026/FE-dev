@@ -25,7 +25,6 @@ const errorKeys: Partial<Record<string, FinanceErrorKey>> = {
   'BUDGET.CYCLE_REASON_REQUIRED': 'cycleReasonRequired',
   'BUDGET.CYCLE_NOT_FOUND': 'cycleNotFound',
   'BUDGET.BASE_REASON_REQUIRED': 'baseReasonRequired',
-  'BUDGET.RESERVE_REASON_REQUIRED': 'reserveReasonRequired',
   'BUDGET.BASELINE_VERSION_NOT_ALLOWED': 'baselineNotAllowed',
   'BUDGET.CYCLE_CURRENCY_MISMATCH': 'cycleCurrencyMismatch',
   'BUDGET_VERSION.OVER_CEILING': 'versionOverCeiling',

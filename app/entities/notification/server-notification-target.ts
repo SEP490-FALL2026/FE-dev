@@ -67,8 +67,16 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
       break
     case 'it-admin':
       switch (target.operationId) {
+        case 'stockIdleTaskList':
+          return { tab: 'stock-review', params: { stockView: 'tasks' } }
+        case 'accessRequestGet':
+          return id ? { tab: 'provisioning', params: { requestContextId: id } } : undefined
         case 'purchaseInvoiceGet':
           return id ? { tab: 'purchase-invoices', params: { invoiceId: id } } : undefined
+        case 'invoiceTaskGet':
+          return id ? { tab: 'purchase-invoices', params: { view: 'tasks', invoiceTaskId: id } } : undefined
+        case 'invoiceTaskList':
+          return { tab: 'purchase-invoices', params: { view: 'tasks' } }
         case 'ghostSeatRecommendationGet':
           return id ? { tab: 'license-optimization', params: { recommendation: id } } : undefined
         case 'provisioningTaskGet':
@@ -89,7 +97,7 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
         case 'deviceReturnTaskList':
           return { tab: 'device-collectors', params: { deviceView: 'returns' } }
         case 'subscriptionGet':
-          return id ? { tab: 'dept-catalog', params: { subscriptionId: id } } : undefined
+          return id ? { tab: 'workspaces', params: { subscriptionId: id } } : undefined
         case 'workspaceGet':
           return detail('workspaces')
         case 'licenseLotGet':

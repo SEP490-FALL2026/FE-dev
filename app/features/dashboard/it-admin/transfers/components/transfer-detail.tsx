@@ -14,6 +14,7 @@ import { useItMutationFeedback } from '../../shared/hooks/use-it-mutation-feedba
 import { useItWorkAccess } from '../../shared/hooks/use-it-work-access'
 import { TransferPhase } from '../enums/transfer-phase'
 import { TransferOldRights } from './transfer-old-rights'
+import { TransferRequestCancellation } from './transfer-request-cancellation'
 
 export function TransferDetail({ id, onBack }: { id: string; onBack: () => void }) {
   const { t: translate, i18n } = useTranslation('itTransfers')
@@ -21,10 +22,7 @@ export function TransferDetail({ id, onBack }: { id: string; onBack: () => void 
   const query = useDepartmentTransferGet(id)
   const transfer = query.data?.data
   const newDeptAccess = useItWorkAccess(transfer?.to.department.id)
-  const feedback = useItMutationFeedback([
-    getDepartmentTransferGetQueryKey(id),
-    getDepartmentTransferListQueryKey()
-  ])
+  const feedback = useItMutationFeedback([getDepartmentTransferGetQueryKey(id), getDepartmentTransferListQueryKey()])
   const reopen = useDepartmentTransferRevocationReopen({ mutation: feedback })
   const hasReopenableRights =
     !!transfer &&
@@ -135,6 +133,17 @@ export function TransferDetail({ id, onBack }: { id: string; onBack: () => void 
               onReopen={() => reopen.mutate({ id })}
             />
             {transfer.itHandover && <ItHandoverPanel handover={transfer.itHandover} />}
+            <TransferRequestCancellation
+              key={id}
+              employeeId={transfer.employee.id}
+              departmentId={transfer.from.department.id}
+              enabled={
+                !query.isFetching &&
+                !query.isError &&
+                !transfer.cancellation &&
+                ['IN_GRACE', 'REVOKING', 'CLOSED'].includes(transfer.phase)
+              }
+            />
           </>
         ) : (
           <ItEmpty />

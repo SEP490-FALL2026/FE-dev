@@ -17,6 +17,8 @@ export const managerRequest: AccessRequestResponseDtoDataRequest = {
   needStep: { ...accessRequest.needStep, assignee: { ...person, employeeId: managerId, fullName: 'Test Manager' } }
 }
 export const queueItem: QueueResponseDtoDataItemsItem = {
+  reserveDraw: null,
+  reserveDrawCap: null,
   ticketRef: null,
   replyNoteRequired: false,
   requestId,

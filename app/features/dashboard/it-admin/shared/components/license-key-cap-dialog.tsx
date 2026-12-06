@@ -1,3 +1,6 @@
+import { useItEvidenceUpload } from '../hooks/use-it-evidence-upload'
+import { ItEvidenceUpload } from './it-evidence-upload'
+import { getItEvidenceQueryKey } from './it-evidence-files'
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -22,20 +25,19 @@ export function LicenseKeyCapDialog({
   licenseLotId?: string
   onClose: () => void
 }) {
+  const upload = useItEvidenceUpload('LICENSE_KEY_EVIDENCE')
+  const { t: evidenceText } = useTranslation('itEvidence')
   const { t: translate } = useTranslation('itCatalog')
   const [maxActivations, setMaxActivations] = useState(String(licenseKey.maxActivations + 1))
   const [note, setNote] = useState('')
   const parsed = Number(maxActivations)
   const valid =
-    Number.isInteger(parsed) &&
-    parsed > licenseKey.maxActivations &&
-    parsed <= 100000 &&
-    note.trim().length > 0 &&
-    note.trim().length <= 500
+    Number.isInteger(parsed) && parsed > licenseKey.maxActivations && parsed <= 100000 && note.trim().length <= 500
 
   const feedback = useItMutationFeedback(
     [
       getLicenseKeyListQueryKey(),
+      getItEvidenceQueryKey('LICENSE_KEY', licenseKey.id),
       getLicenseLotListQueryKey(),
       getStockSummaryListQueryKey(),
       getDeviceActivationListQueryKey(),
@@ -48,23 +50,28 @@ export function LicenseKeyCapDialog({
     retry: false,
     mutationFn: () =>
       licenseKeyUpdate(licenseKey.id, {
+        evidenceDocumentIds: upload.ids,
         maxActivations: parsed,
         note: note.trim(),
         expectedUpdatedAt: licenseKey.updatedAt
       }),
-    ...feedback
+    ...feedback,
+    onError: async (error) => {
+      upload.reject(error)
+      await feedback.onError(error)
+    }
   })
 
   return (
     <ItFormDialog
       title={translate('keyCap.title')}
       onClose={onClose}
-      pending={mutation.isPending}
+      pending={mutation.isPending || upload.pending}
       submitLabel={translate('keyCap.submit')}
-      submitDisabled={!valid}
+      submitDisabled={!valid || !upload.ready}
       onSubmit={(event) => {
         event.preventDefault()
-        if (valid && !mutation.isPending) mutation.mutate()
+        if (valid && upload.ready && !mutation.isPending) mutation.mutate()
       }}
     >
       <p className='break-all font-mono text-sm'>{licenseKey.masked}</p>
@@ -86,15 +93,15 @@ export function LicenseKeyCapDialog({
           onChange={(event) => setMaxActivations(event.target.value)}
         />
       </ItField>
-      <ItField label={translate('keyCap.note')} hint={translate('keyCap.noteHint')}>
+      <ItField label={evidenceText('note')}>
         <textarea
-          required
           maxLength={500}
           className={itInputClass}
           value={note}
           onChange={(event) => setNote(event.target.value)}
         />
       </ItField>
+      <ItEvidenceUpload upload={upload} disabled={mutation.isPending} />
     </ItFormDialog>
   )
 }

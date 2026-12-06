@@ -1,5 +1,15 @@
 ﻿export const itProvisioning = {
   awaitingAssignment: 'This task is waiting for Super Admin to assign an IT Admin.',
+  sla: {
+    requestUnavailable: 'The request details are unavailable. Reload them before granting access.',
+    retryRequest: 'Retry',
+    overdueOnly: 'Overdue tasks only',
+    dueOn: 'Due date',
+    source: 'Revocation source',
+    planSwitch: 'Replacement of a previous plan',
+    switchSameSubscription:
+      'Choose a different subscription for this plan change. The previous subscription cannot be reused.'
+  },
   evidenceFiles: {
     title: 'Evidence files',
     hint: 'Optional: up to 3 PDF, PNG, JPEG or WebP files, 10 MB per file. Evidence notes and checklists are still required.',

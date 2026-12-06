@@ -88,17 +88,21 @@ describe('MoneyInput', () => {
     expect(screen.getByText('VND')).toBeVisible()
   })
 
-  it('invalidates zero and values above the ceiling and recovers at both boundaries', () => {
+  it('shows an associated error for negatives and the excluded ceiling, and accepts zero', () => {
     render(<Harness onRaw={() => {}} />)
     const input = screen.getByTestId('amount') as HTMLInputElement
-    for (const value of ['0', '0,5', '1000000000001', '1000000000000,00000001']) {
+    for (const value of ['-1', '1000000000000', '1000000000001', '1000000000000,00000001']) {
       fireEvent.change(input, { target: { value } })
       expect(input).toBeInvalid()
       expect(input.validationMessage).toContain('VND')
+      expect(screen.getByRole('alert')).toBeVisible()
+      expect(input).toHaveAttribute('aria-describedby', screen.getByRole('alert').id)
+      expect(input).toHaveClass('border-danger')
     }
-    for (const value of ['1', '1000000000000', '']) {
+    for (const value of ['0', '0,5', '1', '999999999999', '']) {
       fireEvent.change(input, { target: { value } })
       expect(input).toBeValid()
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     }
   })
 
@@ -110,6 +114,15 @@ describe('MoneyInput', () => {
       expect(input).toHaveValue(value)
       expect(input).toBeInvalid()
     }
+  })
+
+  it('shows a required-field error beneath the input on invalid submission', () => {
+    render(<MoneyInput required data-testid='required-amount' value='' onValueChange={() => {}} />)
+    const input = screen.getByTestId('required-amount')
+    fireEvent.invalid(input)
+    expect(input).toHaveAttribute('aria-invalid', 'true')
+    expect(input).toHaveClass('border-danger')
+    expect(screen.getByRole('alert')).toHaveTextContent('Vui lòng nhập số tiền.')
   })
 
   it('keeps an overlong paste invalid instead of truncating it to the valid ceiling', () => {

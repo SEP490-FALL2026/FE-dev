@@ -1,5 +1,14 @@
 export const itProvisioning = {
   awaitingAssignment: 'Tác vụ đang chờ quản trị viên hệ thống chỉ định người xử lý.',
+  sla: {
+    requestUnavailable: 'Chưa tải được chi tiết yêu cầu. Hãy tải lại trước khi cấp quyền.',
+    retryRequest: 'Thử lại',
+    overdueOnly: 'Chỉ tác vụ quá hạn',
+    dueOn: 'Hạn hoàn tất',
+    source: 'Nguồn thu hồi',
+    planSwitch: 'Thay thế gói cũ sau khi đổi gói',
+    switchSameSubscription: 'Chọn thuê bao khác cho lần đổi gói này. Không thể dùng lại thuê bao của gói cũ.'
+  },
   evidenceFiles: {
     title: 'Tệp bằng chứng',
     hint: 'Tùy chọn: tối đa 3 tệp PDF, PNG, JPEG hoặc WebP, mỗi tệp 10 MB. Vẫn cần ghi chú bằng chứng và danh sách kiểm tra.',

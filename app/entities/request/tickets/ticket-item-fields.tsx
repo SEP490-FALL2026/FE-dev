@@ -9,6 +9,8 @@ import type {
 import type { TicketSubmitBodyDtoItemsItem } from '~/shared/api/generated/model/request-tickets'
 import { accessRequestPreview } from '~/shared/api/generated/operations/access-requests/access-request-preview'
 import { TermMonthsField } from '../components/term-months-field'
+import { PlanSwitchSourcePicker } from '../components/plan-switch-source-picker'
+import { PlanSwitchConflict } from '../components/plan-switch-conflict'
 import { TicketPlanPicker } from './ticket-plan-picker'
 import { TicketApplicationPicker } from './ticket-application-picker'
 import { ticketButtonClass, ticketInputClass } from './ticket-ui'
@@ -19,6 +21,8 @@ export function TicketItemFields({
   onChange,
   disabled,
   error,
+  blockingRequestId,
+  onOpenRequest,
   onRemove
 }: {
   position: number
@@ -26,6 +30,8 @@ export function TicketItemFields({
   onChange: (value: TicketSubmitBodyDtoItemsItem) => void
   disabled: boolean
   error?: string
+  blockingRequestId?: string
+  onOpenRequest?: (id: string) => void
   onRemove?: () => void
 }) {
   const { t } = useTranslation('requestFlow')
@@ -35,12 +41,16 @@ export function TicketItemFields({
     mutationFn: () =>
       accessRequestPreview({
         planId: value.planId,
+        ...(value.switchFromAssignmentId ? { switchFromAssignmentId: value.switchFromAssignmentId } : {}),
         ...(value.termMonths == null ? {} : { termMonths: value.termMonths })
       }),
     retry: false
   })
   return (
-    <fieldset disabled={disabled} className='min-w-0 space-y-4 border-b border-border/60 py-6 first:pt-0'>
+    <fieldset
+      disabled={disabled || preview.isPending}
+      className='min-w-0 space-y-4 border-b border-border/60 py-6 first:pt-0'
+    >
       <legend className='sr-only'>{t('ticket.item', { position })}</legend>
       <div className='flex items-center justify-between gap-3'>
         <h3 className='text-base font-semibold'>{t('ticket.item', { position })}</h3>
@@ -80,6 +90,12 @@ export function TicketItemFields({
           }}
         />
       </div>
+      <PlanSwitchSourcePicker
+        plans={preview.data?.data?.preview.otherPlansHeld ?? []}
+        value={value.switchFromAssignmentId}
+        disabled={disabled || preview.isPending}
+        onChange={(assignmentId) => onChange({ ...value, switchFromAssignmentId: assignmentId })}
+      />
       <div className='grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(180px,240px)]'>
         <label className='grid gap-2 text-sm font-medium'>
           <span className="after:ml-1 after:text-danger after:content-['*']">{t('ticket.reason')}</span>
@@ -129,6 +145,7 @@ export function TicketItemFields({
           {error}
         </p>
       )}
+      <PlanSwitchConflict requestId={blockingRequestId} onOpenRequest={onOpenRequest} />
     </fieldset>
   )
 }

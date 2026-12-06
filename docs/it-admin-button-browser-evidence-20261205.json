@@ -1,0 +1,3406 @@
+{
+  "date": "2026-12-05",
+  "scope": "IT Admin FE; K3 and Shadow IT excluded",
+  "captures": [
+    {
+      "name": "Tổng quan",
+      "url": "http://localhost:5173/dashboard/it-admin",
+      "buttons": [],
+      "text": "Đang khởi tạo SaaS-Sentry…",
+      "network": []
+    },
+    {
+      "name": "Cấp phát và thu hồi quyền",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=provisioning",
+      "buttons": [],
+      "text": "Đang khởi tạo SaaS-Sentry…",
+      "network": []
+    },
+    {
+      "name": "Kho dùng chung",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=shared-stock",
+      "buttons": [],
+      "text": "Kho dùng chung\n\nTheo dõi các gói phần mềm và tồn kho dùng chung. Số liệu hiển thị khi hệ thống có kho đang hiệu lực.\n\nChọn gói phần mềm\n\nMở gói để xem danh sách thuê bao và thao tác với kho.\n\nĐang tải dữ liệu",
+      "network": []
+    },
+    {
+      "name": "Rà soát và việc kho",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=stock-review",
+      "buttons": [],
+      "text": "Kho dùng chung\n\nTheo dõi các gói phần mềm và tồn kho dùng chung. Số liệu hiển thị khi hệ thống có kho đang hiệu lực.\n\nChọn gói phần mềm\n\nMở gói để xem danh sách thuê bao và thao tác với kho.\n\nAdobe · Creative Cloud for teams (All Apps)\n\nKho seat\n\nĐang tải dữ liệu\n\nXem thuê bao\nCanva · Teams\n\nKho seat\n\nĐang tải dữ liệu\n\nXem thuê bao\nChatGPT · Team\n\nKho seat\n\nĐang tải dữ liệu\n\nXem thuê bao\nFigma · Professional\n\nKho seat\n\nĐang tải dữ liệu\n\nXem thuê bao\nGitHub · Team\n\nKho seat\n\nĐang tải dữ liệu\n\nXem thuê bao\nGoogle Workspace · Business Standard\n\nKho seat\n\nĐang tải dữ liệu\n\nXem thuê bao\nJira · Standard\n\nKho seat\n\nĐang tải dữ liệu\n\nXem thuê bao\nMicrosoft 365 · Business Standard\n\nKho seat\n\nĐang tải dữ liệu\n\nXem thuê bao\nMicrosoft 365 · Office Home & Business 2024\n\nKho khóa bản quyền\n\nĐang tải dữ liệu\n\nXem thuê bao\nMicrosoft 365 · Visio Standard 2024\n\nKho khóa bản quyền\n\nĐang tải dữ liệu\n\nXem thuê bao\nSkype for Business · Online Plan 2\n\nKho seat\n\nĐang tải dữ liệu\n\nXem thuê bao\nSlack · Pro\n\nKho seat\n\nĐang tải dữ liệu\n\nXem thuê bao\nZoom · Workplace Pro\n\nKho seat\n\nĐang tải dữ liệu\n\nXem thuê bao\nTrang 1 / 1 · 13 bản ghi\nTrước\nSau",
+      "network": [
+        {
+          "screen": "Rà soát và việc kho",
+          "method": "GET",
+          "path": "/backend/api/v1/plans",
+          "query": "?page=1&pageSize=100",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "name": "Cấp phát và thu hồi quyền",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=provisioning",
+      "buttons": [
+        {
+          "name": "Yêu cầu đã duyệt",
+          "disabled": false
+        },
+        {
+          "name": "Hàng đợi tác vụ",
+          "disabled": false
+        },
+        {
+          "name": "Hạn thuê bao",
+          "disabled": false
+        }
+      ],
+      "text": "Thực thi cấp quyền\n\nThực hiện cấp và thu hồi đã duyệt, kèm bằng chứng.\n\nYêu cầu đã duyệt\nHàng đợi tác vụ\nHạn thuê bao\nChọn phòng ban\nĐang tải dữ liệu",
+      "network": []
+    },
+    {
+      "name": "Rà soát và việc kho",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=stock-review",
+      "buttons": [
+        {
+          "name": "Rà soát theo tháng",
+          "disabled": false
+        },
+        {
+          "name": "Việc kho",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết rà soát",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết rà soát",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết rà soát",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết rà soát",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết rà soát",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết rà soát",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết rà soát",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết rà soát",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết rà soát",
+          "disabled": false
+        },
+        {
+          "name": "Microsoft 365",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết rà soát",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết rà soát",
+          "disabled": false
+        },
+        {
+          "name": "Trước",
+          "disabled": true
+        },
+        {
+          "name": "Sau",
+          "disabled": true
+        }
+      ],
+      "text": "Rà soát kho\nRà soát theo tháng\nViệc kho\nTháng rà soát\nPhần mềm và gói\tChỗ trống cuối tháng\tChi phí chỗ trống\tTỷ lệ chi phí trống\t\nChi tiết rà soát\n\n\nAdobe\n\nCreative Cloud for teams (All Apps) · Thuê bao\n\n\t\n2\n\t\n3.000.000 VND\n\t\n50,00%\n\nVượt ngưỡng 10%\n\n\tChi tiết rà soát\n\n\nGoogle Workspace\n\nBusiness Standard · Thuê bao\n\n\t\n5\n\t\n1.800.000 VND\n\t\n50,00%\n\nVượt ngưỡng 10%\n\n\tChi tiết rà soát\n\n\nFigma\n\nProfessional · Thuê bao\n\n\t\n3\n\t\n1.450.000 VND\n\t\n48,33%\n\nVượt ngưỡng 10%\n\n\tChi tiết rà soát\n\n\nMicrosoft 365\n\nBusiness Standard · Thuê bao\n\n\t\n4\n\t\n1.280.000 VND\n\t\n33,33%\n\nVượt ngưỡng 10%\n\n\tChi tiết rà soát\n\n\nChatGPT\n\nTeam · Thuê bao\n\n\t\n2\n\t\n1.250.000 VND\n\t\n66,67%\n\nVượt ngưỡng 10%\n\n\tChi tiết rà soát\n\n\nSlack\n\nPro · Thuê bao\n\n\t\n5\n\t\n1.100.000 VND\n\t\n50,00%\n\nVượt ngưỡng 10%\n\n\tChi tiết rà soát\n\n\nJira\n\nStandard · Thuê bao\n\n\t\n4\n\t\n760.000 VND\n\t\n50,00%\n\nVượt ngưỡng 10%\n\n\tChi tiết rà soát\n\n\nCanva\n\nTeams · Thuê bao\n\n\t\n3\n\t\n750.000 VND\n\t\n50,00%\n\nVượt ngưỡng 10%\n\n\tChi tiết rà soát\n\n\nGitHub\n\nTeam · Thuê bao\n\n\t\n4\n\t\n400.000 VND\n\t\n50,00%\n\nVượt ngưỡng 10%\n\n\tChi tiết rà soát\n\n\nMicrosoft 365\n\nVisio Standard 2024 · Lô bản quyền\n\n\t\n3\n\t\n8.700.000 VND\n\t\n—\n\tChi tiết rà soát\n\n\nZoom\n\nWorkplace Pro · Thuê bao\n\n\t\n0\n\t\n0 VND\n\t\n0,00%\n\tChi tiết rà soát\nTrang 1 / 1 · 11 bản ghi\nTrước\nSau",
+      "network": []
+    },
+    {
+      "name": "Rà soát và việc kho",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=stock-review",
+      "buttons": [
+        {
+          "name": "Rà soát theo tháng",
+          "disabled": false
+        },
+        {
+          "name": "Việc kho",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết rà soát",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết rà soát",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết rà soát",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết rà soát",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết rà soát",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết rà soát",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết rà soát",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết rà soát",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết rà soát",
+          "disabled": false
+        },
+        {
+          "name": "Microsoft 365",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết rà soát",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết rà soát",
+          "disabled": false
+        },
+        {
+          "name": "Trước",
+          "disabled": true
+        },
+        {
+          "name": "Sau",
+          "disabled": true
+        }
+      ],
+      "text": "Rà soát kho\nRà soát theo tháng\nViệc kho\nTháng rà soát\nPhần mềm và gói\tChỗ trống cuối tháng\tChi phí chỗ trống\tTỷ lệ chi phí trống\t\nChi tiết rà soát\n\n\nAdobe\n\nCreative Cloud for teams (All Apps) · Thuê bao\n\n\t\n2\n\t\n3.000.000 VND\n\t\n50,00%\n\nVượt ngưỡng 10%\n\n\tChi tiết rà soát\n\n\nGoogle Workspace\n\nBusiness Standard · Thuê bao\n\n\t\n5\n\t\n1.800.000 VND\n\t\n50,00%\n\nVượt ngưỡng 10%\n\n\tChi tiết rà soát\n\n\nFigma\n\nProfessional · Thuê bao\n\n\t\n3\n\t\n1.450.000 VND\n\t\n48,33%\n\nVượt ngưỡng 10%\n\n\tChi tiết rà soát\n\n\nMicrosoft 365\n\nBusiness Standard · Thuê bao\n\n\t\n4\n\t\n1.280.000 VND\n\t\n33,33%\n\nVượt ngưỡng 10%\n\n\tChi tiết rà soát\n\n\nChatGPT\n\nTeam · Thuê bao\n\n\t\n2\n\t\n1.250.000 VND\n\t\n66,67%\n\nVượt ngưỡng 10%\n\n\tChi tiết rà soát\n\n\nSlack\n\nPro · Thuê bao\n\n\t\n5\n\t\n1.100.000 VND\n\t\n50,00%\n\nVượt ngưỡng 10%\n\n\tChi tiết rà soát\n\n\nJira\n\nStandard · Thuê bao\n\n\t\n4\n\t\n760.000 VND\n\t\n50,00%\n\nVượt ngưỡng 10%\n\n\tChi tiết rà soát\n\n\nCanva\n\nTeams · Thuê bao\n\n\t\n3\n\t\n750.000 VND\n\t\n50,00%\n\nVượt ngưỡng 10%\n\n\tChi tiết rà soát\n\n\nGitHub\n\nTeam · Thuê bao\n\n\t\n4\n\t\n400.000 VND\n\t\n50,00%\n\nVượt ngưỡng 10%\n\n\tChi tiết rà soát\n\n\nMicrosoft 365\n\nVisio Standard 2024 · Lô bản quyền\n\n\t\n3\n\t\n8.700.000 VND\n\t\n—\n\tChi tiết rà soát\n\n\nZoom\n\nWorkplace Pro · Thuê bao\n\n\t\n0\n\t\n0 VND\n\t\n0,00%\n\tChi tiết rà soát\nTrang 1 / 1 · 11 bản ghi\nTrước\nSau",
+      "network": []
+    },
+    {
+      "name": "Hóa đơn mua phần mềm",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=purchase-invoices",
+      "buttons": [
+        {
+          "name": "Hóa đơn đã nộp",
+          "disabled": false
+        },
+        {
+          "name": "Kỳ chưa có hóa đơn",
+          "disabled": false
+        },
+        {
+          "name": "Hóa đơn thuê bao mới",
+          "disabled": false
+        },
+        {
+          "name": "Tất cả trạng thái",
+          "disabled": false
+        },
+        {
+          "name": "Chờ bộ phận tài chính xác nhận",
+          "disabled": false
+        },
+        {
+          "name": "Bộ phận tài chính đã xác nhận",
+          "disabled": false
+        },
+        {
+          "name": "Đã trả lại để sửa",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "Trước",
+          "disabled": true
+        },
+        {
+          "name": "Sau",
+          "disabled": true
+        }
+      ],
+      "text": "Hóa đơn mua phần mềm\n\nNộp hóa đơn sau mỗi lần mua, theo dõi hóa đơn bị trả lại và các kỳ chưa có hóa đơn.\n\nHóa đơn đã nộp\nKỳ chưa có hóa đơn\nHóa đơn thuê bao mới\nTất cả trạng thái\nChờ bộ phận tài chính xác nhận\nBộ phận tài chính đã xác nhận\nĐã trả lại để sửa\nHạn ký xác nhận\nĐang tải dữ liệu\nTrang 1 / 1 · 0 bản ghi\nTrước\nSau",
+      "network": [
+        {
+          "screen": "Hóa đơn mua phần mềm",
+          "method": "GET",
+          "path": "/backend/api/v1/me",
+          "query": "",
+          "status": 200
+        },
+        {
+          "screen": "Hóa đơn mua phần mềm",
+          "method": "GET",
+          "path": "/backend/api/v1/stock-reviews",
+          "query": "?year=2026&month=11&page=1&pageSize=20",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "name": "Hóa đơn mua phần mềm",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=purchase-invoices",
+      "buttons": [
+        {
+          "name": "Hóa đơn đã nộp",
+          "disabled": false
+        },
+        {
+          "name": "Kỳ chưa có hóa đơn",
+          "disabled": false
+        },
+        {
+          "name": "Hóa đơn thuê bao mới",
+          "disabled": false
+        },
+        {
+          "name": "Tất cả trạng thái",
+          "disabled": false
+        },
+        {
+          "name": "Chờ bộ phận tài chính xác nhận",
+          "disabled": false
+        },
+        {
+          "name": "Bộ phận tài chính đã xác nhận",
+          "disabled": false
+        },
+        {
+          "name": "Đã trả lại để sửa",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "Xem hóa đơn",
+          "disabled": false
+        },
+        {
+          "name": "Xem hóa đơn",
+          "disabled": false
+        },
+        {
+          "name": "Xem hóa đơn",
+          "disabled": false
+        },
+        {
+          "name": "Xem hóa đơn",
+          "disabled": false
+        },
+        {
+          "name": "Xem hóa đơn",
+          "disabled": false
+        },
+        {
+          "name": "Xem hóa đơn",
+          "disabled": false
+        },
+        {
+          "name": "Xem hóa đơn",
+          "disabled": false
+        },
+        {
+          "name": "Xem hóa đơn",
+          "disabled": false
+        },
+        {
+          "name": "Trước",
+          "disabled": true
+        },
+        {
+          "name": "Sau",
+          "disabled": true
+        }
+      ],
+      "text": "Hóa đơn mua phần mềm\n\nNộp hóa đơn sau mỗi lần mua, theo dõi hóa đơn bị trả lại và các kỳ chưa có hóa đơn.\n\nHóa đơn đã nộp\nKỳ chưa có hóa đơn\nHóa đơn thuê bao mới\nTất cả trạng thái\nChờ bộ phận tài chính xác nhận\nBộ phận tài chính đã xác nhận\nĐã trả lại để sửa\nHạn ký xác nhận\n123345\n\n2026-12 · Bộ phận tài chính đã xác nhận\n\n20.000 VND\n\nXem hóa đơn\nW8-INV-10\n\n2026-12 · Chờ bộ phận tài chính xác nhận\n\nHạn ký 09-12-2026\n\n500.000 VND\n\nXem hóa đơn\nW8-INV-09\n\n2026-12 · Bộ phận tài chính đã xác nhận\n\n500.000 VND\n\nXem hóa đơn\nW8-INV-08\n\n2026-12 · Đã trả lại để sửa\n\n1.875.000 VND\n\nXem hóa đơn\nW8-INV-07\n\n2026-12 · Đã trả lại để sửa\n\n2.200.000 VND\n\nXem hóa đơn\nW8-INV-03\n\n2026-12 · Bộ phận tài chính đã xác nhận\n\n8.700.000 VND\n\nXem hóa đơn\nW8-INV-02\n\n2026-12 · Bộ phận tài chính đã xác nhận\n\n1.520.000 VND\n\nXem hóa đơn\nW8-INV-01\n\n2026-12 · Bộ phận tài chính đã xác nhận\n\n3.840.000 VND\n\nXem hóa đơn\nTrang 1 / 1 · 8 bản ghi\nTrước\nSau",
+      "network": [
+        {
+          "screen": "Hóa đơn mua phần mềm",
+          "method": "GET",
+          "path": "/backend/api/v1/me",
+          "query": "",
+          "status": 200
+        },
+        {
+          "screen": "Hóa đơn mua phần mềm",
+          "method": "GET",
+          "path": "/backend/api/v1/stock-reviews",
+          "query": "?year=2026&month=11&page=1&pageSize=20",
+          "status": 200
+        },
+        {
+          "screen": "Hóa đơn mua phần mềm",
+          "method": "GET",
+          "path": "/backend/api/v1/purchase-invoices",
+          "query": "?page=1&pageSize=20",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "name": "Gia hạn và điều chỉnh thuê bao",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=renewals",
+      "buttons": [
+        {
+          "name": "Hồ sơ điều chỉnh",
+          "disabled": false
+        },
+        {
+          "name": "Thuê bao và hạn báo hủy",
+          "disabled": false
+        },
+        {
+          "name": "Lịch sử đến hạn",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        }
+      ],
+      "text": "Điều chỉnh thuê bao\nHồ sơ điều chỉnh\nThuê bao và hạn báo hủy\nLịch sử đến hạn\nTôi phụ trách\nTrạng thái\nChỉ ca quá hạn\nĐang tải dữ liệu",
+      "network": []
+    },
+    {
+      "name": "Gia hạn và điều chỉnh thuê bao",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=renewals",
+      "buttons": [
+        {
+          "name": "Hồ sơ điều chỉnh",
+          "disabled": false
+        },
+        {
+          "name": "Thuê bao và hạn báo hủy",
+          "disabled": false
+        },
+        {
+          "name": "Lịch sử đến hạn",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "Trước",
+          "disabled": true
+        },
+        {
+          "name": "Sau",
+          "disabled": true
+        }
+      ],
+      "text": "Điều chỉnh thuê bao\nHồ sơ điều chỉnh\nThuê bao và hạn báo hủy\nLịch sử đến hạn\nTôi phụ trách\nTrạng thái\nChỉ ca quá hạn\nKhông có bản ghi phù hợp.\nTrang 1 / 1 · 0 bản ghi\nTrước\nSau",
+      "network": [
+        {
+          "screen": "Gia hạn và điều chỉnh thuê bao",
+          "method": "GET",
+          "path": "/backend/api/v1/subscription-renewals",
+          "query": "?page=1&pageSize=20&mine=true",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "name": "Thu hồi khi nghỉ việc",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=offboarding",
+      "buttons": [
+        {
+          "name": "Tất cả",
+          "disabled": false
+        },
+        {
+          "name": "Đang bàn giao",
+          "disabled": false
+        },
+        {
+          "name": "Đã rời đi",
+          "disabled": false
+        },
+        {
+          "name": "Đã hủy",
+          "disabled": false
+        },
+        {
+          "name": "Quá hạn thu hồi",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "Áp dụng bộ lọc",
+          "disabled": false
+        },
+        {
+          "name": "Trước",
+          "disabled": true
+        },
+        {
+          "name": "Sau",
+          "disabled": true
+        }
+      ],
+      "text": "Hồ sơ nghỉ việc\n\nChặn tài khoản công ty, thu hồi quyền phần mềm và khóa hộp thư cho người nghỉ việc đúng hạn.\n\nTất cả\nĐang bàn giao\nĐã rời đi\nĐã hủy\nQuá hạn thu hồi\nNgày cuối từ\nNgày cuối đến\nÁp dụng bộ lọc\nĐang tải dữ liệu\nTrang 1 / 1 · 0 bản ghi\nTrước\nSau",
+      "network": [
+        {
+          "screen": "Thu hồi khi nghỉ việc",
+          "method": "GET",
+          "path": "/backend/api/v1/me",
+          "query": "",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "name": "Thu hồi khi nghỉ việc",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=offboarding",
+      "buttons": [
+        {
+          "name": "Tất cả",
+          "disabled": false
+        },
+        {
+          "name": "Đang bàn giao",
+          "disabled": false
+        },
+        {
+          "name": "Đã rời đi",
+          "disabled": false
+        },
+        {
+          "name": "Đã hủy",
+          "disabled": false
+        },
+        {
+          "name": "Quá hạn thu hồi",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "Áp dụng bộ lọc",
+          "disabled": false
+        },
+        {
+          "name": "Đặng Minh HảiNV-ENG6Ngày làm việc cuối: 02-12-2026Đã rời đi · Quyền còn giữ: 2Quá hạn thu hồi từ 03-12-2026Chưa ghi nhận khóa tài khoản",
+          "disabled": false
+        },
+        {
+          "name": "Lương Hoàng PhiNV-ENG4Ngày làm việc cuối: 02-12-2026Đã rời đi · Quyền còn giữ: 3Quá hạn thu hồi từ 03-12-2026",
+          "disabled": false
+        },
+        {
+          "name": "Hồ Thị YếnNV-ITO1Ngày làm việc cuối: 05-12-2026Đã rời đi · Quyền còn giữ: 2Hạn thu hồi: 07-12-2026Chưa ghi nhận khóa tài khoản",
+          "disabled": false
+        },
+        {
+          "name": "Hoàng Văn EmNV-ENG2Ngày làm việc cuối: 05-12-2026Đã rời đi · Quyền còn giữ: 4Hạn thu hồi: 07-12-2026Chưa ghi nhận khóa tài khoản",
+          "disabled": false
+        },
+        {
+          "name": "Trước",
+          "disabled": true
+        },
+        {
+          "name": "Sau",
+          "disabled": true
+        }
+      ],
+      "text": "Hồ sơ nghỉ việc\n\nChặn tài khoản công ty, thu hồi quyền phần mềm và khóa hộp thư cho người nghỉ việc đúng hạn.\n\nTất cả\nĐang bàn giao\nĐã rời đi\nĐã hủy\nQuá hạn thu hồi\nNgày cuối từ\nNgày cuối đến\nÁp dụng bộ lọc\n\nĐặng Minh Hải\n\nNV-ENG6\n\nNgày làm việc cuối: 02-12-2026\n\nĐã rời đi · Quyền còn giữ: 2\n\nQuá hạn thu hồi từ 03-12-2026\n\nChưa ghi nhận khóa tài khoản\n\nLương Hoàng Phi\n\nNV-ENG4\n\nNgày làm việc cuối: 02-12-2026\n\nĐã rời đi · Quyền còn giữ: 3\n\nQuá hạn thu hồi từ 03-12-2026\n\nHồ Thị Yến\n\nNV-ITO1\n\nNgày làm việc cuối: 05-12-2026\n\nĐã rời đi · Quyền còn giữ: 2\n\nHạn thu hồi: 07-12-2026\n\nChưa ghi nhận khóa tài khoản\n\nHoàng Văn Em\n\nNV-ENG2\n\nNgày làm việc cuối: 05-12-2026\n\nĐã rời đi · Quyền còn giữ: 4\n\nHạn thu hồi: 07-12-2026\n\nChưa ghi nhận khóa tài khoản\n\nTrang 1 / 1 · 4 bản ghi\nTrước\nSau",
+      "network": [
+        {
+          "screen": "Thu hồi khi nghỉ việc",
+          "method": "GET",
+          "path": "/backend/api/v1/me",
+          "query": "",
+          "status": 200
+        },
+        {
+          "screen": "Thu hồi khi nghỉ việc",
+          "method": "GET",
+          "path": "/backend/api/v1/offboarding-cases",
+          "query": "?page=1&pageSize=20",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "name": "Điều chuyển phòng ban",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=transfers",
+      "buttons": [
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": true
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "Áp dụng bộ lọc",
+          "disabled": false
+        }
+      ],
+      "text": "Điều chuyển phòng ban\n\nQuyền cũ được giữ trong ân hạn 5 ngày làm việc kể từ ngày hiệu lực. Hết ân hạn, hệ thống mở tác vụ thu hồi cho quản trị viên công nghệ thông tin phụ trách phòng mới và tự đóng điều chuyển.\n\nTrạng thái\nPhòng ban\nNhân viên\nChọn nhân viên từ danh bạ phòng ban (không bắt buộc)\nHiệu lực từ ngày\nHiệu lực đến ngày\nÂn hạn kết thúc từ\nÂn hạn kết thúc trước\nĐiều chuyển có ân hạn kết thúc trước ngày này (không tính ngày đó).\nÁp dụng bộ lọc\nDanh sách điều chuyển\nĐang tải dữ liệu",
+      "network": []
+    },
+    {
+      "name": "Điều chuyển phòng ban",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=transfers",
+      "buttons": [
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": true
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "Áp dụng bộ lọc",
+          "disabled": false
+        },
+        {
+          "name": "Xem điều chuyển",
+          "disabled": false
+        },
+        {
+          "name": "Trước",
+          "disabled": true
+        },
+        {
+          "name": "Sau",
+          "disabled": true
+        }
+      ],
+      "text": "Điều chuyển phòng ban\n\nQuyền cũ được giữ trong ân hạn 5 ngày làm việc kể từ ngày hiệu lực. Hết ân hạn, hệ thống mở tác vụ thu hồi cho quản trị viên công nghệ thông tin phụ trách phòng mới và tự đóng điều chuyển.\n\nTrạng thái\nPhòng ban\nNhân viên\nChọn nhân viên từ danh bạ phòng ban (không bắt buộc)\nHiệu lực từ ngày\nHiệu lực đến ngày\nÂn hạn kết thúc từ\nÂn hạn kết thúc trước\nĐiều chuyển có ân hạn kết thúc trước ngày này (không tính ngày đó).\nÁp dụng bộ lọc\nDanh sách điều chuyển\n1 điều chuyển\nHồ Thị Yến\n\nNV-ITO1\n\nPhòng Công nghệ thông tin → Phòng Kỹ thuật\n\nNghỉ việc đã tiếp quản\n\n02-12-2026\n\nÂn hạn tới 08-12-2026\n\nXem điều chuyển\nTrang 1 / 1 · 1 bản ghi\nTrước\nSau",
+      "network": [
+        {
+          "screen": "Điều chuyển phòng ban",
+          "method": "GET",
+          "path": "/backend/api/v1/department-transfers",
+          "query": "?page=1&pageSize=20",
+          "status": 200
+        },
+        {
+          "screen": "Điều chuyển phòng ban",
+          "method": "GET",
+          "path": "/backend/api/v1/departments",
+          "query": "?status=ACTIVE&page=1&pageSize=50",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "name": "Báo lỗi phần mềm trực tuyến",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=saas-issues",
+      "buttons": [
+        {
+          "name": "Xem phòng ban",
+          "disabled": false
+        }
+      ],
+      "text": "Báo lỗi phần mềm trực tuyến\n\nTiếp nhận, xử lý và đóng các phiếu báo lỗi phần mềm của phòng bạn phụ trách.\n\nChọn phòng ban\nĐang hoạt động\n\nENG\n\nPhòng Kỹ thuật\n\nTrưởng phòng\n\nLê Minh Cường\n\nXem phòng ban\n\n6\n\nNhân viên",
+      "network": []
+    },
+    {
+      "name": "Báo lỗi phần mềm trực tuyến",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=saas-issues",
+      "buttons": [
+        {
+          "name": "Xem phòng ban",
+          "disabled": false
+        }
+      ],
+      "text": "Báo lỗi phần mềm trực tuyến\n\nTiếp nhận, xử lý và đóng các phiếu báo lỗi phần mềm của phòng bạn phụ trách.\n\nChọn phòng ban\nĐang hoạt động\n\nENG\n\nPhòng Kỹ thuật\n\nTrưởng phòng\n\nLê Minh Cường\n\nXem phòng ban\n\n6\n\nNhân viên",
+      "network": []
+    },
+    {
+      "name": "Hợp đồng và chứng từ",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=purchase-documents",
+      "buttons": [
+        {
+          "name": "Tạo hợp đồng",
+          "disabled": false
+        },
+        {
+          "name": "Trước",
+          "disabled": true
+        },
+        {
+          "name": "Sau",
+          "disabled": true
+        }
+      ],
+      "text": "Hợp đồng và chứng từ\n\nChọn hợp đồng để xem các thuê bao và chứng từ liên quan.\n\nTạo hợp đồng\nDanh sách hợp đồng\nĐang tải dữ liệu\nTrang 1 / 1 · 0 bản ghi\nTrước\nSau",
+      "network": []
+    },
+    {
+      "name": "Hợp đồng và chứng từ",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=purchase-documents",
+      "buttons": [
+        {
+          "name": "Tạo hợp đồng",
+          "disabled": false
+        },
+        {
+          "name": "Mở hợp đồng",
+          "disabled": false
+        },
+        {
+          "name": "Mở hợp đồng",
+          "disabled": false
+        },
+        {
+          "name": "Mở hợp đồng",
+          "disabled": false
+        },
+        {
+          "name": "Mở hợp đồng",
+          "disabled": false
+        },
+        {
+          "name": "Mở hợp đồng",
+          "disabled": false
+        },
+        {
+          "name": "Trước",
+          "disabled": true
+        },
+        {
+          "name": "Sau",
+          "disabled": true
+        }
+      ],
+      "text": "Hợp đồng và chứng từ\n\nChọn hợp đồng để xem các thuê bao và chứng từ liên quan.\n\nTạo hợp đồng\nDanh sách hợp đồng\nHợp đồng Adobe (Creative Cloud for teams)\n\nAdobe\n\nĐang có hiệu lực\nMở hợp đồng\nHợp đồng Atlassian (Jira)\n\nAtlassian\n\nĐang có hiệu lực\nMở hợp đồng\nHợp đồng Figma (Professional)\n\nFigma\n\nĐang có hiệu lực\nMở hợp đồng\nHợp đồng Microsoft (365 và Office)\n\nMicrosoft\n\nĐang có hiệu lực\nMở hợp đồng\nHợp đồng Slack (Pro)\n\nSlack Technologies\n\nĐang có hiệu lực\nMở hợp đồng\nTrang 1 / 1 · 5 bản ghi\nTrước\nSau",
+      "network": [
+        {
+          "screen": "Hợp đồng và chứng từ",
+          "method": "GET",
+          "path": "/backend/api/v1/contracts",
+          "query": "?page=1&pageSize=20",
+          "status": 401
+        },
+        {
+          "screen": "Hợp đồng và chứng từ",
+          "method": "POST",
+          "path": "/backend/api/v1/auth/refresh",
+          "query": "",
+          "status": 200
+        },
+        {
+          "screen": "Hợp đồng và chứng từ",
+          "method": "GET",
+          "path": "/backend/api/v1/contracts",
+          "query": "?page=1&pageSize=20",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "name": "Thiết bị và công cụ thu thập",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=device-collectors",
+      "buttons": [
+        {
+          "name": "Sổ thiết bị",
+          "disabled": false
+        },
+        {
+          "name": "Hàng đợi thu hồi máy",
+          "disabled": false
+        },
+        {
+          "name": "Thiết bị của tôi",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": true
+        },
+        {
+          "name": "",
+          "disabled": true
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "Nhập hiện trạng thiết bị ban đầu",
+          "disabled": false
+        },
+        {
+          "name": "Tạo thiết bị",
+          "disabled": false
+        }
+      ],
+      "text": "Thiết bị và công cụ thu thập\n\nQuản lý thiết bị công ty, người giữ và tình hình thu thập dữ liệu.\n\nSổ thiết bị\nHàng đợi thu hồi máy\nThiết bị của tôi\nTìm mã tài sản hoặc tên máy\nTìm máy công ty theo mã tài sản hoặc tên máy.\nPhòng ban\nChọn phòng ban để tìm nhân viên; thiết bị chỉ được lọc sau khi chọn nhân viên.\nNhân viên giữ máy\nChọn phòng ban trước để xem danh sách nhân viên.\nTrạng thái thu thập\nXác nhận thông báo cho phép thu thập; chưa có nghĩa công cụ đang gửi dữ liệu.\nTình trạng quản lý\nTình trạng thiết bị\nLoại thiết bị\nBiên bản xác nhận thu thập\nNhập hiện trạng thiết bị ban đầu\nTạo thiết bị\nĐang tải dữ liệu",
+      "network": []
+    },
+    {
+      "name": "Thiết bị và công cụ thu thập",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=device-collectors",
+      "buttons": [
+        {
+          "name": "Sổ thiết bị",
+          "disabled": false
+        },
+        {
+          "name": "Hàng đợi thu hồi máy",
+          "disabled": false
+        },
+        {
+          "name": "Thiết bị của tôi",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": true
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "Nhập hiện trạng thiết bị ban đầu",
+          "disabled": false
+        },
+        {
+          "name": "Tạo thiết bị",
+          "disabled": false
+        },
+        {
+          "name": "LAP-26-0001",
+          "disabled": false
+        },
+        {
+          "name": "LAP-26-0002",
+          "disabled": false
+        },
+        {
+          "name": "LAP-26-0003",
+          "disabled": false
+        },
+        {
+          "name": "LAP-26-0004",
+          "disabled": false
+        },
+        {
+          "name": "LAP-26-0005",
+          "disabled": false
+        },
+        {
+          "name": "SV-LT-001",
+          "disabled": false
+        },
+        {
+          "name": "SV-LT-002",
+          "disabled": false
+        },
+        {
+          "name": "SV-LT-003",
+          "disabled": false
+        },
+        {
+          "name": "SV-LT-004",
+          "disabled": false
+        },
+        {
+          "name": "SV-LT-005",
+          "disabled": false
+        },
+        {
+          "name": "Trước",
+          "disabled": true
+        },
+        {
+          "name": "Sau",
+          "disabled": true
+        }
+      ],
+      "text": "Thiết bị và công cụ thu thập\n\nQuản lý thiết bị công ty, người giữ và tình hình thu thập dữ liệu.\n\nSổ thiết bị\nHàng đợi thu hồi máy\nThiết bị của tôi\nTìm mã tài sản hoặc tên máy\nTìm máy công ty theo mã tài sản hoặc tên máy.\nPhòng ban\nChọn phòng ban để tìm nhân viên; thiết bị chỉ được lọc sau khi chọn nhân viên.\nNhân viên giữ máy\nChọn phòng ban trước để xem danh sách nhân viên.\nTrạng thái thu thập\nXác nhận thông báo cho phép thu thập; chưa có nghĩa công cụ đang gửi dữ liệu.\nTình trạng quản lý\nTình trạng thiết bị\nLoại thiết bị\nBiên bản xác nhận thu thập\nNhập hiện trạng thiết bị ban đầu\nTạo thiết bị\nMã tài sản\tTên máy\tTình trạng quản lý\tTình trạng thiết bị\tNhân viên giữ máy\tTrạng thái thu thập\tLần nhận gần nhất\nLAP-26-0001\n\nSV-SN-NEW-0001\n\n\tSV-NEW-0001\tTrong kho\tDùng được\tKhông có dữ liệu quan sát\tChưa có người giữ\tChưa nhận dữ liệu thu thập\nLAP-26-0002\n\nSV-SN-NEW-0002\n\n\tSV-NEW-0002\tTrong kho\tDùng được\tKhông có dữ liệu quan sát\tChưa có người giữ\tChưa nhận dữ liệu thu thập\nLAP-26-0003\n\nSV-SN-NEW-0003\n\n\tSV-NEW-0003\tĐang bàn giao\tHỏng\tNgô Văn Mạnh\tChưa cài công cụ thu thậpThiếu biên bản ký\tChưa nhận dữ liệu thu thập\nLAP-26-0004\n\nSV-SN-NEW-0004\n\n\tSV-NEW-0004\tĐang chờ thu hồi\tDùng được\tKhông có dữ liệu quan sát\tChưa có người giữ\tChưa nhận dữ liệu thu thập\nLAP-26-0005\n\nSV-SN-NEW-0005\n\n\tSV-NEW-0005\tĐang chờ thu hồi\tDùng được\tKhông có dữ liệu quan sát\tChưa có người giữ\tChưa nhận dữ liệu thu thập\nSV-LT-001\n\nSV-SN-LT-001\n\n\tSV-LT-001\tĐang bàn giao\tDùng được\tPhạm Thu Dung\tĐã xác nhận\t02-12-2026 08:04\nSV-LT-002\n\nSV-SN-LT-002\n\n\tSV-LT-002\tĐang chờ thu hồi\tDùng được\tKhông có dữ liệu quan sát\tChưa có người giữ\tChưa nhận dữ liệu thu thập\nSV-LT-003\n\nSV-SN-LT-003\n\n\tSV-LT-003\tĐang chờ thu hồi\tDùng được\tKhông có dữ liệu quan sát\tChưa có người giữ\tChưa nhận dữ liệu thu thập\nSV-LT-004\n\nSV-SN-LT-004\n\n\tSV-LT-004\tĐang chờ thu hồi\tDùng được\tTrương Thị Hoa\tĐã xác nhận\tChưa nhận dữ liệu thu thập\nSV-LT-005\n\nSV-SN-LT-005\n\n\tSV-LT-005\tĐã ngừng sử dụng\tDùng được\tKhông có dữ liệu quan sát\tĐã ngừng sử dụng\tChưa nhận dữ liệu thu thập\nTrang 1 / 1 · 10 bản ghi\nTrước\nSau",
+      "network": [
+        {
+          "screen": "Thiết bị và công cụ thu thập",
+          "method": "GET",
+          "path": "/backend/api/v1/devices",
+          "query": "?page=1&pageSize=20",
+          "status": 200
+        },
+        {
+          "screen": "Thiết bị và công cụ thu thập",
+          "method": "GET",
+          "path": "/backend/api/v1/departments",
+          "query": "?status=ACTIVE&page=1&pageSize=100",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "name": "Nhập dữ liệu sử dụng",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=usage-import",
+      "buttons": [
+        {
+          "name": "Lịch sử nhập dữ liệu",
+          "disabled": false
+        },
+        {
+          "name": "Mở phòng ban",
+          "disabled": false
+        }
+      ],
+      "text": "Dữ liệu sử dụng phần mềm\nChọn phòng ban\nLịch sử nhập dữ liệu\nĐang hoạt động\n\nENG\n\nPhòng Kỹ thuật\n\nTrưởng phòng\n\nLê Minh Cường\n\nMở phòng ban\n\n6\n\nNhân viên",
+      "network": []
+    },
+    {
+      "name": "Nhập dữ liệu sử dụng",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=usage-import",
+      "buttons": [
+        {
+          "name": "Lịch sử nhập dữ liệu",
+          "disabled": false
+        },
+        {
+          "name": "Mở phòng ban",
+          "disabled": false
+        }
+      ],
+      "text": "Dữ liệu sử dụng phần mềm\nChọn phòng ban\nLịch sử nhập dữ liệu\nĐang hoạt động\n\nENG\n\nPhòng Kỹ thuật\n\nTrưởng phòng\n\nLê Minh Cường\n\nMở phòng ban\n\n6\n\nNhân viên",
+      "network": []
+    },
+    {
+      "name": "Đối soát và xử lý sai lệch",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=reconciliation",
+      "buttons": [
+        {
+          "name": "Sai lệch hóa đơn",
+          "disabled": false
+        },
+        {
+          "name": "Tài khoản nhà cung cấp",
+          "disabled": false
+        },
+        {
+          "name": "Hồ sơ ngoài quy trình",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "Trước",
+          "disabled": true
+        },
+        {
+          "name": "Sau",
+          "disabled": true
+        }
+      ],
+      "text": "Đối soát\n\nKiểm tra sai lệch hóa đơn, tài khoản nhà cung cấp và quyền sử dụng ngoài quy trình mua.\n\nSai lệch hóa đơn\nTài khoản nhà cung cấp\nHồ sơ ngoài quy trình\nTrạng thái\nNguồn bằng chứng\nỨng dụng\nKhông bắt buộc. Chọn một ứng dụng trong danh mục để thu hẹp kết quả.\nĐang tải dữ liệu\nTrang 1 / 1 · 0 bản ghi\nTrước\nSau",
+      "network": []
+    },
+    {
+      "name": "Đối soát và xử lý sai lệch",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=reconciliation",
+      "buttons": [
+        {
+          "name": "Sai lệch hóa đơn",
+          "disabled": false
+        },
+        {
+          "name": "Tài khoản nhà cung cấp",
+          "disabled": false
+        },
+        {
+          "name": "Hồ sơ ngoài quy trình",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "Xem chi tiết",
+          "disabled": false
+        },
+        {
+          "name": "Xem chi tiết",
+          "disabled": false
+        },
+        {
+          "name": "Xem chi tiết",
+          "disabled": false
+        },
+        {
+          "name": "Trước",
+          "disabled": true
+        },
+        {
+          "name": "Sau",
+          "disabled": true
+        }
+      ],
+      "text": "Đối soát\n\nKiểm tra sai lệch hóa đơn, tài khoản nhà cung cấp và quyền sử dụng ngoài quy trình mua.\n\nSai lệch hóa đơn\nTài khoản nhà cung cấp\nHồ sơ ngoài quy trình\nTrạng thái\nNguồn bằng chứng\nỨng dụng\nKhông bắt buộc. Chọn một ứng dụng trong danh mục để thu hẹp kết quả.\nChưa có dữ liệu\n\nĐang mở\n\nNot on the allowlist of the collector\n\nTool CLAUDE_CODE was reported\n\n02-12-2026\n\nXem chi tiết\nFigma\n\nĐang mở\n\nNo seat on record\n\nActive on 2026-11-24\n\n24-11-2026\n\nXem chi tiết\nFigma\n\nĐang mở\n\nNo employee has this identifier\n\nAccount an.nguyen@saoviet-old.example\n\n01-12-2026\n\nXem chi tiết\nTrang 1 / 1 · 3 bản ghi\nTrước\nSau",
+      "network": [
+        {
+          "screen": "Đối soát và xử lý sai lệch",
+          "method": "GET",
+          "path": "/backend/api/v1/applications",
+          "query": "?page=1&pageSize=50",
+          "status": 200
+        },
+        {
+          "screen": "Đối soát và xử lý sai lệch",
+          "method": "GET",
+          "path": "/backend/api/v1/vendor-account-discrepancies",
+          "query": "?page=1&pageSize=20&state=OPEN",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "name": "Danh mục phần mềm",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=dept-catalog",
+      "buttons": [
+        {
+          "name": "Thêm ứng dụng",
+          "disabled": false
+        },
+        {
+          "name": "Nhóm chức năng",
+          "disabled": false
+        },
+        {
+          "name": "Danh mục phần mềm",
+          "disabled": false
+        },
+        {
+          "name": "Điều khoản cần rà soát",
+          "disabled": false
+        },
+        {
+          "name": "Trước",
+          "disabled": true
+        },
+        {
+          "name": "Sau",
+          "disabled": true
+        }
+      ],
+      "text": "Danh mục phần mềm\nThêm ứng dụng\nNhóm chức năng\nDanh mục phần mềm\nĐiều khoản cần rà soát\nĐang tải dữ liệu\nTrang 1 / 1 · 0 bản ghi\nTrước\nSau",
+      "network": []
+    },
+    {
+      "name": "Danh mục phần mềm",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=dept-catalog",
+      "buttons": [
+        {
+          "name": "Thêm ứng dụng",
+          "disabled": false
+        },
+        {
+          "name": "Nhóm chức năng",
+          "disabled": false
+        },
+        {
+          "name": "Danh mục phần mềm",
+          "disabled": false
+        },
+        {
+          "name": "Điều khoản cần rà soát",
+          "disabled": false
+        },
+        {
+          "name": "Sửa ứng dụng",
+          "disabled": false
+        },
+        {
+          "name": "Thêm gói",
+          "disabled": false
+        },
+        {
+          "name": "Sửa ứng dụng",
+          "disabled": false
+        },
+        {
+          "name": "Thêm gói",
+          "disabled": false
+        },
+        {
+          "name": "Sửa ứng dụng",
+          "disabled": false
+        },
+        {
+          "name": "Thêm gói",
+          "disabled": false
+        },
+        {
+          "name": "Sửa ứng dụng",
+          "disabled": false
+        },
+        {
+          "name": "Thêm gói",
+          "disabled": false
+        },
+        {
+          "name": "Sửa ứng dụng",
+          "disabled": false
+        },
+        {
+          "name": "Thêm gói",
+          "disabled": false
+        },
+        {
+          "name": "Sửa ứng dụng",
+          "disabled": false
+        },
+        {
+          "name": "Thêm gói",
+          "disabled": false
+        },
+        {
+          "name": "Sửa ứng dụng",
+          "disabled": false
+        },
+        {
+          "name": "Thêm gói",
+          "disabled": false
+        },
+        {
+          "name": "Sửa ứng dụng",
+          "disabled": false
+        },
+        {
+          "name": "Thêm gói",
+          "disabled": false
+        },
+        {
+          "name": "Sửa ứng dụng",
+          "disabled": false
+        },
+        {
+          "name": "Thêm gói",
+          "disabled": false
+        },
+        {
+          "name": "Sửa ứng dụng",
+          "disabled": false
+        },
+        {
+          "name": "Thêm gói",
+          "disabled": false
+        },
+        {
+          "name": "Trước",
+          "disabled": true
+        },
+        {
+          "name": "Sau",
+          "disabled": true
+        }
+      ],
+      "text": "Danh mục phần mềm\nThêm ứng dụng\nNhóm chức năng\nDanh mục phần mềm\nĐiều khoản cần rà soát\nA\nAdobe\nPhần mềm trực tuyến\nĐang hoạt động\n\nQuản trị viên phụ trách: Kim Văn Tú\n\nSửa ứng dụng\nThêm gói\nCách cấp quyền\n\nĐang tải các gói…\n\nC\nCanva\nPhần mềm trực tuyến\nĐang hoạt động\n\nQuản trị viên phụ trách: Kim Văn Tú\n\nSửa ứng dụng\nThêm gói\nCách cấp quyền\n\nĐang tải các gói…\n\nC\nChatGPT\nPhần mềm trực tuyến\nĐang hoạt động\n\nQuản trị viên phụ trách: Kim Văn Tú\n\nSửa ứng dụng\nThêm gói\nCách cấp quyền\n\nĐang tải các gói…\n\nF\nFigma\nPhần mềm trực tuyến\nĐang hoạt động\n\nQuản trị viên phụ trách: Kim Văn Tú\n\nSửa ứng dụng\nThêm gói\nCách cấp quyền\n\nĐang tải các gói…\n\nG\nGitHub\nPhần mềm trực tuyến\nĐang hoạt động\n\nQuản trị viên phụ trách: Kim Văn Tú\n\nSửa ứng dụng\nThêm gói\nCách cấp quyền\n\nĐang tải các gói…\n\nG\nGoogle Workspace\nPhần mềm trực tuyến\nĐang hoạt động\n\nQuản trị viên phụ trách: Kim Văn Tú\n\nSửa ứng dụng\nThêm gói\nCách cấp quyền\n\nĐang tải các gói…\n\nJ\nJira\nPhần mềm trực tuyến\nĐang hoạt động\n\nQuản trị viên phụ trách: Kim Văn Tú\n\nSửa ứng dụng\nThêm gói\nCách cấp quyền\n\nĐang tải các gói…\n\nM\nMicrosoft 365\nPhần mềm trực tuyến\nĐang hoạt động\n\nQuản trị viên phụ trách: Kim Văn Tú\n\nSửa ứng dụng\nThêm gói\nCách cấp quyền\n\nĐang tải các gói…\n\nS\nSkype for Business\nPhần mềm trực tuyến\nĐã ngừng\n\nQuản trị viên phụ trách: Kim Văn Tú\n\nCách cấp quyền\n\nĐang tải các gói…\n\nS\nSlack\nPhần mềm trực tuyến\nĐang hoạt động\n\nQuản trị viên phụ trách: Kim Văn Tú\n\nSửa ứng dụng\nThêm gói\nCách cấp quyền\n\nĐang tải các gói…\n\nZ\nZoom\nPhần mềm trực tuyến\nĐang hoạt động\n\nQuản trị viên phụ trách: Kim Văn Tú\n\nSửa ứng dụng\nThêm gói\nCách cấp quyền\n\nĐang tải các gói…\n\nTrang 1 / 1 · 11 bản ghi\nTrước\nSau",
+      "network": [
+        {
+          "screen": "Danh mục phần mềm",
+          "method": "GET",
+          "path": "/backend/api/v1/me",
+          "query": "",
+          "status": 200
+        },
+        {
+          "screen": "Danh mục phần mềm",
+          "method": "GET",
+          "path": "/backend/api/v1/applications",
+          "query": "?page=1&pageSize=20",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "name": "Không gian làm việc",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=workspaces",
+      "buttons": [
+        {
+          "name": "Thêm ứng dụng",
+          "disabled": false
+        },
+        {
+          "name": "Nhóm chức năng",
+          "disabled": false
+        },
+        {
+          "name": "Danh mục phần mềm",
+          "disabled": false
+        },
+        {
+          "name": "Điều khoản cần rà soát",
+          "disabled": false
+        },
+        {
+          "name": "Sửa ứng dụng",
+          "disabled": false
+        },
+        {
+          "name": "Thêm gói",
+          "disabled": false
+        },
+        {
+          "name": "Sửa ứng dụng",
+          "disabled": false
+        },
+        {
+          "name": "Thêm gói",
+          "disabled": false
+        },
+        {
+          "name": "Sửa ứng dụng",
+          "disabled": false
+        },
+        {
+          "name": "Thêm gói",
+          "disabled": false
+        },
+        {
+          "name": "Sửa ứng dụng",
+          "disabled": false
+        },
+        {
+          "name": "Thêm gói",
+          "disabled": false
+        },
+        {
+          "name": "Sửa ứng dụng",
+          "disabled": false
+        },
+        {
+          "name": "Thêm gói",
+          "disabled": false
+        },
+        {
+          "name": "Sửa ứng dụng",
+          "disabled": false
+        },
+        {
+          "name": "Thêm gói",
+          "disabled": false
+        },
+        {
+          "name": "Sửa ứng dụng",
+          "disabled": false
+        },
+        {
+          "name": "Thêm gói",
+          "disabled": false
+        },
+        {
+          "name": "Sửa ứng dụng",
+          "disabled": false
+        },
+        {
+          "name": "Thêm gói",
+          "disabled": false
+        },
+        {
+          "name": "Sửa ứng dụng",
+          "disabled": false
+        },
+        {
+          "name": "Thêm gói",
+          "disabled": false
+        },
+        {
+          "name": "Sửa ứng dụng",
+          "disabled": false
+        },
+        {
+          "name": "Thêm gói",
+          "disabled": false
+        },
+        {
+          "name": "Trước",
+          "disabled": true
+        },
+        {
+          "name": "Sau",
+          "disabled": true
+        }
+      ],
+      "text": "Danh mục phần mềm\nThêm ứng dụng\nNhóm chức năng\nDanh mục phần mềm\nĐiều khoản cần rà soát\nA\nAdobe\nPhần mềm trực tuyến\nĐang hoạt động\n\nQuản trị viên phụ trách: Kim Văn Tú\n\nSửa ứng dụng\nThêm gói\nThiết lập\nCách cấp quyền\nCreative Cloud for teams (All Apps) · Không gian làm việc dùng chung\nC\nCanva\nPhần mềm trực tuyến\nĐang hoạt động\n\nQuản trị viên phụ trách: Kim Văn Tú\n\nSửa ứng dụng\nThêm gói\nThiết lập\nCách cấp quyền\nTeams · Không gian làm việc dùng chung\nC\nChatGPT\nPhần mềm trực tuyến\nĐang hoạt động\n\nQuản trị viên phụ trách: Kim Văn Tú\n\nSửa ứng dụng\nThêm gói\nThiết lập\nCách cấp quyền\nPlus · Tài khoản cá nhân\nTeam · Không gian làm việc dùng chung\nF\nFigma\nPhần mềm trực tuyến\nĐang hoạt động\n\nQuản trị viên phụ trách: Kim Văn Tú\n\nSửa ứng dụng\nThêm gói\nThiết lập\nCách cấp quyền\nProfessional · Không gian làm việc dùng chung\nG\nGitHub\nPhần mềm trực tuyến\nĐang hoạt động\n\nQuản trị viên phụ trách: Kim Văn Tú\n\nSửa ứng dụng\nThêm gói\nThiết lập\nCách cấp quyền\nTeam · Không gian làm việc dùng chung\nG\nGoogle Workspace\nPhần mềm trực tuyến\nĐang hoạt động\n\nQuản trị viên phụ trách: Kim Văn Tú\n\nSửa ứng dụng\nThêm gói\nThiết lập\nCách cấp quyền\nBusiness Standard · Không gian làm việc dùng chung\nJ\nJira\nPhần mềm trực tuyến\nĐang hoạt động\n\nQuản trị viên phụ trách: Kim Văn Tú\n\nSửa ứng dụng\nThêm gói\nCách cấp quyền\n\nĐang tải các gói…\n\nM\nMicrosoft 365\nPhần mềm trực tuyến\nĐang hoạt động\n\nQuản trị viên phụ trách: Kim Văn Tú\n\nSửa ứng dụng\nThêm gói\nCách cấp quyền\n\nĐang tải các gói…\n\nS\nSkype for Business\nPhần mềm trực tuyến\nĐã ngừng\n\nQuản trị viên phụ trách: Kim Văn Tú\n\nCách cấp quyền\n\nĐang tải các gói…\n\nS\nSlack\nPhần mềm trực tuyến\nĐang hoạt động\n\nQuản trị viên phụ trách: Kim Văn Tú\n\nSửa ứng dụng\nThêm gói\nCách cấp quyền\n\nĐang tải các gói…\n\nZ\nZoom\nPhần mềm trực tuyến\nĐang hoạt động\n\nQuản trị viên phụ trách: Kim Văn Tú\n\nSửa ứng dụng\nThêm gói\nCách cấp quyền\n\nĐang tải các gói…\n\nTrang 1 / 1 · 11 bản ghi\nTrước\nSau",
+      "network": [
+        {
+          "screen": "Không gian làm việc",
+          "method": "GET",
+          "path": "/backend/api/v1/plans",
+          "query": "?applicationId=19fa3856-f940-401a-9fa9-296968b387ba&pageSize=100&page=1",
+          "status": 200
+        },
+        {
+          "screen": "Không gian làm việc",
+          "method": "GET",
+          "path": "/backend/api/v1/plans",
+          "query": "?applicationId=53d23f44-d9f4-4280-b80c-af8b5a58c86d&pageSize=100&page=1",
+          "status": 200
+        },
+        {
+          "screen": "Không gian làm việc",
+          "method": "GET",
+          "path": "/backend/api/v1/plans",
+          "query": "?applicationId=2c1847a3-de7f-401c-b4bf-3d2e87a8c19c&pageSize=100&page=1",
+          "status": 200
+        },
+        {
+          "screen": "Không gian làm việc",
+          "method": "GET",
+          "path": "/backend/api/v1/plans",
+          "query": "?applicationId=f4648adb-a41d-41bb-a7ff-1b9ec059ffac&pageSize=100&page=1",
+          "status": 200
+        },
+        {
+          "screen": "Không gian làm việc",
+          "method": "GET",
+          "path": "/backend/api/v1/plans",
+          "query": "?applicationId=89ce9465-c70d-4835-950e-6bb88b67a1fc&pageSize=100&page=1",
+          "status": 200
+        },
+        {
+          "screen": "Không gian làm việc",
+          "method": "GET",
+          "path": "/backend/api/v1/plans",
+          "query": "?applicationId=b25b55ee-b431-43d9-bfac-5b991ef4a200&pageSize=100&page=1",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "name": "Không gian làm việc",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=workspaces",
+      "buttons": [
+        {
+          "name": "Tạo không gian làm việc",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "Adobe",
+          "disabled": false
+        },
+        {
+          "name": "Atlassian",
+          "disabled": false
+        },
+        {
+          "name": "Canva",
+          "disabled": false
+        },
+        {
+          "name": "Figma",
+          "disabled": false
+        },
+        {
+          "name": "GitHub",
+          "disabled": false
+        },
+        {
+          "name": "Google",
+          "disabled": false
+        },
+        {
+          "name": "Microsoft",
+          "disabled": false
+        },
+        {
+          "name": "OpenAI",
+          "disabled": false
+        },
+        {
+          "name": "Slack Technologies",
+          "disabled": false
+        },
+        {
+          "name": "Zoom",
+          "disabled": false
+        },
+        {
+          "name": "Trước",
+          "disabled": true
+        },
+        {
+          "name": "Sau",
+          "disabled": true
+        }
+      ],
+      "text": "Không gian làm việc\nTạo không gian làm việc\nCảnh báo không gian làm việc\nAdobe\n\nAdobe · Kim Văn Tú\n\nAtlassian\n\nAtlassian · Kim Văn Tú\n\nCanva\n\nCanva · Kim Văn Tú\n\nFigma\n\nFigma · Kim Văn Tú\n\nGitHub\n\nGitHub · Kim Văn Tú\n\nGoogle\n\nGoogle · Kim Văn Tú\n\nMicrosoft\n\nMicrosoft · Kim Văn Tú\n\nOpenAI\n\nOpenAI · Kim Văn Tú\n\nSlack Technologies\n\nSlack Technologies · Kim Văn Tú\n\nZoom\n\nZoom · Kim Văn Tú\n\nThiếu email chủ sở hữu\n\nTrang 1 / 1 · 10 bản ghi\nTrước\nSau",
+      "network": [
+        {
+          "screen": "Danh mục phần mềm",
+          "method": "GET",
+          "path": "/backend/api/v1/plans",
+          "query": "?applicationId=19fa3856-f940-401a-9fa9-296968b387ba&pageSize=100&page=1",
+          "status": 200
+        },
+        {
+          "screen": "Danh mục phần mềm",
+          "method": "GET",
+          "path": "/backend/api/v1/plans",
+          "query": "?applicationId=53d23f44-d9f4-4280-b80c-af8b5a58c86d&pageSize=100&page=1",
+          "status": 200
+        },
+        {
+          "screen": "Danh mục phần mềm",
+          "method": "GET",
+          "path": "/backend/api/v1/plans",
+          "query": "?applicationId=2c1847a3-de7f-401c-b4bf-3d2e87a8c19c&pageSize=100&page=1",
+          "status": 200
+        },
+        {
+          "screen": "Danh mục phần mềm",
+          "method": "GET",
+          "path": "/backend/api/v1/plans",
+          "query": "?applicationId=f4648adb-a41d-41bb-a7ff-1b9ec059ffac&pageSize=100&page=1",
+          "status": 200
+        },
+        {
+          "screen": "Danh mục phần mềm",
+          "method": "GET",
+          "path": "/backend/api/v1/plans",
+          "query": "?applicationId=89ce9465-c70d-4835-950e-6bb88b67a1fc&pageSize=100&page=1",
+          "status": 200
+        },
+        {
+          "screen": "Danh mục phần mềm",
+          "method": "GET",
+          "path": "/backend/api/v1/plans",
+          "query": "?applicationId=b25b55ee-b431-43d9-bfac-5b991ef4a200&pageSize=100&page=1",
+          "status": 200
+        },
+        {
+          "screen": "Danh mục phần mềm",
+          "method": "GET",
+          "path": "/backend/api/v1/plans",
+          "query": "?applicationId=494497b5-3233-4149-b4b5-6895abaca87a&pageSize=100&page=1",
+          "status": 200
+        },
+        {
+          "screen": "Danh mục phần mềm",
+          "method": "GET",
+          "path": "/backend/api/v1/plans",
+          "query": "?applicationId=1c0f62bd-27cc-448e-83df-08fa8503ed91&pageSize=100&page=1",
+          "status": 200
+        },
+        {
+          "screen": "Danh mục phần mềm",
+          "method": "GET",
+          "path": "/backend/api/v1/plans",
+          "query": "?applicationId=707feccc-1dbf-4700-9e1c-f108fe4e5331&pageSize=100&page=1",
+          "status": 200
+        },
+        {
+          "screen": "Danh mục phần mềm",
+          "method": "GET",
+          "path": "/backend/api/v1/plans",
+          "query": "?applicationId=225dac5c-a8d4-4052-955f-11192cfc3d13&pageSize=100&page=1",
+          "status": 200
+        },
+        {
+          "screen": "Danh mục phần mềm",
+          "method": "GET",
+          "path": "/backend/api/v1/plans",
+          "query": "?applicationId=e4d3db3f-5092-4a16-a5d5-19c179565a63&pageSize=100&page=1",
+          "status": 200
+        },
+        {
+          "screen": "Không gian làm việc",
+          "method": "GET",
+          "path": "/backend/api/v1/workspaces",
+          "query": "?page=1&pageSize=20",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "name": "Phần mềm gợi ý theo phòng ban",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=department-software",
+      "buttons": [
+        {
+          "name": "Chọn",
+          "disabled": false
+        }
+      ],
+      "text": "Phần mềm gợi ý theo phòng ban\n\nChọn phần mềm gợi ý khi thành viên xin quyền sử dụng. Thành viên vẫn có thể xin phần mềm khác trong danh mục.\n\nĐang hoạt động\n\nENG\n\nPhòng Kỹ thuật\n\nTrưởng phòng\n\nLê Minh Cường\n\nChọn\n\n6\n\nNhân viên",
+      "network": []
+    },
+    {
+      "name": "Phần mềm gợi ý theo phòng ban",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=department-software",
+      "buttons": [
+        {
+          "name": "Chọn",
+          "disabled": false
+        }
+      ],
+      "text": "Phần mềm gợi ý theo phòng ban\n\nChọn phần mềm gợi ý khi thành viên xin quyền sử dụng. Thành viên vẫn có thể xin phần mềm khác trong danh mục.\n\nĐang hoạt động\n\nENG\n\nPhòng Kỹ thuật\n\nTrưởng phòng\n\nLê Minh Cường\n\nChọn\n\n6\n\nNhân viên",
+      "network": []
+    },
+    {
+      "name": "Chính sách",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=policies",
+      "buttons": [],
+      "text": "TUÂN THỦ\n\nThư viện chính sách\n\nCác chính sách đang có hiệu lực và lịch sử phiên bản bạn đã xác nhận.\n\nĐang tải chính sách…",
+      "network": []
+    },
+    {
+      "name": "Chính sách",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=policies",
+      "buttons": [],
+      "text": "TUÂN THỦ\n\nThư viện chính sách\n\nCác chính sách đang có hiệu lực và lịch sử phiên bản bạn đã xác nhận.\n\nĐang tải chính sách…",
+      "network": []
+    },
+    {
+      "name": "Yêu cầu của tôi",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=personal-requests",
+      "buttons": [
+        {
+          "name": "Đăng ký phần mềm",
+          "disabled": false
+        },
+        {
+          "name": "Trước",
+          "disabled": true
+        },
+        {
+          "name": "Sau",
+          "disabled": true
+        }
+      ],
+      "text": "Yêu cầu của tôi\nĐăng ký phần mềm\nĐang tải dữ liệu\nTrang 1 / 1 · 0 bản ghi\nTrước\nSau",
+      "network": []
+    },
+    {
+      "name": "Yêu cầu của tôi",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=personal-requests",
+      "buttons": [
+        {
+          "name": "Đăng ký phần mềm",
+          "disabled": false
+        },
+        {
+          "name": "Xem yêu cầu",
+          "disabled": false
+        },
+        {
+          "name": "Trước",
+          "disabled": true
+        },
+        {
+          "name": "Sau",
+          "disabled": true
+        }
+      ],
+      "text": "Yêu cầu của tôi\nĐăng ký phần mềm\nSlack\n\nChờ phân công\n\n02-12-2026\nXem yêu cầu\nTrang 1 / 1 · 1 bản ghi\nTrước\nSau",
+      "network": [
+        {
+          "screen": "Yêu cầu của tôi",
+          "method": "GET",
+          "path": "/backend/api/v1/me/access-requests",
+          "query": "?page=1&pageSize=20&involvement=SENT",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "name": "Đăng ký phần mềm",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=personal-software-request",
+      "buttons": [
+        {
+          "name": "Gói trả phí",
+          "disabled": false
+        },
+        {
+          "name": "Một gói hoặc phần mềm nội bộ",
+          "disabled": false
+        },
+        {
+          "name": "Đăng ký theo nhóm",
+          "disabled": false
+        },
+        {
+          "name": "Đề xuất phần mềm mới",
+          "disabled": false
+        },
+        {
+          "name": "Dùng lý do này cho mọi mục",
+          "disabled": true
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": true
+        },
+        {
+          "name": "Kiểm tra mục này",
+          "disabled": true
+        },
+        {
+          "name": "Thêm gói",
+          "disabled": false
+        },
+        {
+          "name": "Gửi phiếu",
+          "disabled": true
+        }
+      ],
+      "text": "Đăng ký phần mềm\nGói trả phí\nMột gói hoặc phần mềm nội bộ\nĐăng ký theo nhóm\nĐề xuất phần mềm mới\nĐăng ký nhiều gói phần mềm\n\nChọn tối đa sáu gói trả phí. Mỗi mục có lý do và tiến trình phê duyệt riêng.\n\n1/6 mục\nLý do chung (không bắt buộc)\nDùng lý do này cho mọi mục\n\nThay lý do của mọi mục, kể cả mục thêm mới. Bạn vẫn có thể sửa riêng từng mục.\n\nMục 1\nMục 1\n\nPhần mềm\n\nGói phần mềm\n\nLý do cho mục này\nKiểm tra mục này\nThêm gói\nGửi phiếu",
+      "network": []
+    },
+    {
+      "name": "Đăng ký phần mềm",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=personal-software-request",
+      "buttons": [
+        {
+          "name": "Gói trả phí",
+          "disabled": false
+        },
+        {
+          "name": "Một gói hoặc phần mềm nội bộ",
+          "disabled": false
+        },
+        {
+          "name": "Đăng ký theo nhóm",
+          "disabled": false
+        },
+        {
+          "name": "Đề xuất phần mềm mới",
+          "disabled": false
+        },
+        {
+          "name": "Dùng lý do này cho mọi mục",
+          "disabled": true
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": true
+        },
+        {
+          "name": "Kiểm tra mục này",
+          "disabled": true
+        },
+        {
+          "name": "Thêm gói",
+          "disabled": false
+        },
+        {
+          "name": "Gửi phiếu",
+          "disabled": true
+        }
+      ],
+      "text": "Đăng ký phần mềm\nGói trả phí\nMột gói hoặc phần mềm nội bộ\nĐăng ký theo nhóm\nĐề xuất phần mềm mới\nĐăng ký nhiều gói phần mềm\n\nChọn tối đa sáu gói trả phí. Mỗi mục có lý do và tiến trình phê duyệt riêng.\n\n1/6 mục\nLý do chung (không bắt buộc)\nDùng lý do này cho mọi mục\n\nThay lý do của mọi mục, kể cả mục thêm mới. Bạn vẫn có thể sửa riêng từng mục.\n\nMục 1\nMục 1\n\nPhần mềm\n\nGói phần mềm\n\nLý do cho mục này\nKiểm tra mục này\nThêm gói\nGửi phiếu",
+      "network": []
+    },
+    {
+      "name": "Tối ưu bản quyền",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=license-optimization",
+      "buttons": [
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "Gửi đến trưởng phòng",
+          "disabled": true
+        },
+        {
+          "name": "Trước",
+          "disabled": true
+        },
+        {
+          "name": "Sau",
+          "disabled": true
+        }
+      ],
+      "text": "Tối ưu bản quyền\n\nTheo dõi khuyến nghị dựa trên bằng chứng sử dụng và trạng thái quyền.\n\nTrạng thái\nMức xem xét\n\nChỉ chọn khuyến nghị đang mở ở mức Theo dõi để gửi sớm. Các khuyến nghị đã gửi hoặc đã đóng không thể chọn.\n\nGửi đến trưởng phòng\nĐang tải dữ liệu\nTrang 1 / 1 · 0 bản ghi\nTrước\nSau",
+      "network": [
+        {
+          "screen": "Tối ưu bản quyền",
+          "method": "GET",
+          "path": "/backend/api/v1/requestable-applications",
+          "query": "?page=1&pageSize=30",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "name": "Tối ưu bản quyền",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=license-optimization",
+      "buttons": [
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        },
+        {
+          "name": "Gửi đến trưởng phòng",
+          "disabled": true
+        },
+        {
+          "name": "Chi tiết",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết",
+          "disabled": false
+        },
+        {
+          "name": "Chi tiết",
+          "disabled": false
+        },
+        {
+          "name": "Trước",
+          "disabled": true
+        },
+        {
+          "name": "Sau",
+          "disabled": true
+        }
+      ],
+      "text": "Tối ưu bản quyền\n\nTheo dõi khuyến nghị dựa trên bằng chứng sử dụng và trạng thái quyền.\n\nTrạng thái\nMức xem xét\n\nChỉ chọn khuyến nghị đang mở ở mức Theo dõi để gửi sớm. Các khuyến nghị đã gửi hoặc đã đóng không thể chọn.\n\nGửi đến trưởng phòng\nJira · Standard\n\nNV-ENG5\n\nChưa từng hoạt động · Cần xử lý\n\nChờ phòng ban quyết định\n\nChi tiết\nChatGPT · Plus\n\nNV-ENG6\n\nNhân viên đã nghỉ · Cần xử lý\n\nĐang mở\n\nChi tiết\nGitHub · Team\n\nNV-ENG4\n\nNhân viên đã nghỉ · Cần xử lý\n\nĐã quyết định thu hồi\n\nChi tiết\nChatGPT · Plus\n\nNV-ENG4\n\nNhân viên đã nghỉ · Cần xử lý\n\nĐã quyết định thu hồi\n\nChi tiết\nGoogle Workspace · Business Standard\n\nNV-ENG6\n\nNhân viên đã nghỉ · Cần xử lý\n\nĐang mở\n\nChi tiết\nFigma · Professional\n\nNV-ENG4\n\nNhân viên đã nghỉ · Cần xử lý\n\nĐã quyết định thu hồi\n\nChi tiết\nMicrosoft 365 · Visio Standard 2024\n\nGhế trống · chưa có người giữ\n\nQuyền còn trống\n\nĐang mở\n\nChi tiết\nMicrosoft 365 · Business Standard\n\nGhế trống · chưa có người giữ\n\nQuyền còn trống\n\nĐang mở\n\nChi tiết\nSlack · Pro\n\nGhế trống · chưa có người giữ\n\nQuyền còn trống\n\nĐang mở\n\nChi tiết\nChatGPT · Team\n\nGhế trống · chưa có người giữ\n\nQuyền còn trống\n\nĐang mở\n\nChi tiết\nJira · Standard\n\nGhế trống · chưa có người giữ\n\nQuyền còn trống\n\nĐang mở\n\nChi tiết\nCanva · Teams\n\nGhế trống · chưa có người giữ\n\nQuyền còn trống\n\nĐang mở\n\nChi tiết\nFigma · Professional\n\nGhế trống · chưa có người giữ\n\nQuyền còn trống\n\nĐang mở\n\nChi tiết\nGitHub · Team\n\nGhế trống · chưa có người giữ\n\nQuyền còn trống\n\nĐang mở\n\nChi tiết\nGoogle Workspace · Business Standard\n\nGhế trống · chưa có người giữ\n\nQuyền còn trống\n\nĐang mở\n\nChi tiết\nAdobe · Creative Cloud for teams (All Apps)\n\nGhế trống · chưa có người giữ\n\nQuyền còn trống\n\nĐang mở\n\nChi tiết\nTrang 1 / 1 · 16 bản ghi\nTrước\nSau",
+      "network": [
+        {
+          "screen": "Đăng ký phần mềm",
+          "method": "GET",
+          "path": "/backend/api/v1/requestable-applications",
+          "query": "?page=1&pageSize=30",
+          "status": 200
+        },
+        {
+          "screen": "Tối ưu bản quyền",
+          "method": "GET",
+          "path": "/backend/api/v1/ghost-seat-recommendations",
+          "query": "?page=1&pageSize=20",
+          "status": 200
+        },
+        {
+          "screen": "Tối ưu bản quyền",
+          "method": "GET",
+          "path": "/backend/api/v1/departments",
+          "query": "?status=ACTIVE&page=1&pageSize=100",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "name": "Tổng quan",
+      "url": "http://localhost:5173/dashboard/it-admin",
+      "buttons": [
+        {
+          "name": "Làm mới",
+          "disabled": true
+        },
+        {
+          "name": "Tất cả",
+          "disabled": false
+        },
+        {
+          "name": "Đang hiệu lực",
+          "disabled": false
+        },
+        {
+          "name": "Đã kết thúc",
+          "disabled": false
+        }
+      ],
+      "text": "Trung tâm điều hành công nghệ thông tin\nLàm mới\nXu hướng sử dụng theo thời gian\n\nSố ngày có hoạt động mỗi tuần trong 30 ngày gần nhất, theo phòng ban. Một ngày được tính khi có ít nhất một người hoạt động.\n\nĐang tải dữ liệu\nPhân công IT làm thay\n\nCác phân công làm thay đang hiệu lực và đã kết thúc trong phạm vi của bạn.\n\nTất cả\nĐang hiệu lực\nĐã kết thúc\nĐang tải dữ liệu\nĐang tải dữ liệu",
+      "network": []
+    },
+    {
+      "name": "Tổng quan",
+      "url": "http://localhost:5173/dashboard/it-admin",
+      "buttons": [
+        {
+          "name": "Làm mới",
+          "disabled": false
+        },
+        {
+          "name": "Xem hồ sơ nghỉ việc sắp tới",
+          "disabled": false
+        },
+        {
+          "name": "Xem điều chuyển sắp hết ân hạn",
+          "disabled": false
+        },
+        {
+          "name": "Tất cả",
+          "disabled": false
+        },
+        {
+          "name": "Đang hiệu lực",
+          "disabled": false
+        },
+        {
+          "name": "Đã kết thúc",
+          "disabled": false
+        },
+        {
+          "name": "Việc thu máy đang mở3",
+          "disabled": false
+        },
+        {
+          "name": "Việc thu máy quá hạn2",
+          "disabled": false
+        },
+        {
+          "name": "Thu hồi điều chuyển thất bại0",
+          "disabled": false
+        },
+        {
+          "name": "Workspace thiếu quản trị viên tối thiểu0",
+          "disabled": false
+        },
+        {
+          "name": "Gói thiếu quản trị viên tối thiểu0",
+          "disabled": false
+        },
+        {
+          "name": "Kỳ chưa có hóa đơn0",
+          "disabled": false
+        },
+        {
+          "name": "Thu hồi ngoài quy trình tới hạn0",
+          "disabled": false
+        },
+        {
+          "name": "Chờ cấp phát2",
+          "disabled": false
+        },
+        {
+          "name": "Chờ thu hồi5",
+          "disabled": false
+        },
+        {
+          "name": "Báo lỗi phần mềm trực tuyến đang mở2",
+          "disabled": false
+        }
+      ],
+      "text": "Trung tâm điều hành công nghệ thông tin\n\nDữ liệu ngày 05-12-2026\n\nLàm mới\nLịch 10 ngày làm việc tới\n\nTừ 05-12-2026 đến 18-12-2026\n\nXem hồ sơ nghỉ việc sắp tới\nXem điều chuyển sắp hết ân hạn\nXu hướng sử dụng theo thời gian\n\nSố ngày có hoạt động mỗi tuần trong 30 ngày gần nhất, theo phòng ban. Một ngày được tính khi có ít nhất một người hoạt động.\n\nPhòng Kỹ thuật\n09-11-2026\n16-11-2026\n23-11-2026\n30-11-2026\n0\n2\n4\n6\n7\n\nMột số kỳ thiếu hoặc chưa đủ dữ liệu. Khoảng trống không có nghĩa là không sử dụng.\n\nXem dữ liệu biểu đồ\nPhân công IT làm thay\n\nCác phân công làm thay đang hiệu lực và đã kết thúc trong phạm vi của bạn.\n\nTất cả\nĐang hiệu lực\nĐã kết thúc\n\nChưa có phân công làm thay nào.\n\nCông việc cần theo dõi\nViệc thu máy đang mở\n3\nViệc thu máy quá hạn\n2\nThu hồi điều chuyển thất bại\n0\nWorkspace thiếu quản trị viên tối thiểu\n0\nGói thiếu quản trị viên tối thiểu\n0\nKỳ chưa có hóa đơn\n0\nThu hồi ngoài quy trình tới hạn\n0\nChờ cấp phát\n2\nChờ thu hồi\n5\nBáo lỗi phần mềm trực tuyến đang mở\n2",
+      "network": [
+        {
+          "screen": "Tổng quan",
+          "method": "GET",
+          "path": "/backend/api/v1/department-it-substitutes",
+          "query": "?state=ALL&page=1&pageSize=10",
+          "status": 200
+        },
+        {
+          "screen": "Tổng quan",
+          "method": "GET",
+          "path": "/backend/api/v1/usage-overview",
+          "query": "?granularity=WEEK&groupBy=DEPARTMENT&pageSize=100&page=1",
+          "status": 200
+        },
+        {
+          "screen": "Tổng quan",
+          "method": "GET",
+          "path": "/backend/api/v1/dashboards/it-admin",
+          "query": "",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "name": "Kho dùng chung",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=shared-stock",
+      "buttons": [
+        {
+          "name": "Xem thuê bao",
+          "disabled": false
+        },
+        {
+          "name": "Xem thuê bao",
+          "disabled": false
+        },
+        {
+          "name": "Xem thuê bao",
+          "disabled": false
+        },
+        {
+          "name": "Xem thuê bao",
+          "disabled": false
+        },
+        {
+          "name": "Xem thuê bao",
+          "disabled": false
+        },
+        {
+          "name": "Xem thuê bao",
+          "disabled": false
+        },
+        {
+          "name": "Xem thuê bao",
+          "disabled": false
+        },
+        {
+          "name": "Xem thuê bao",
+          "disabled": false
+        },
+        {
+          "name": "Xem thuê bao",
+          "disabled": false
+        },
+        {
+          "name": "Xem thuê bao",
+          "disabled": false
+        },
+        {
+          "name": "Xem thuê bao",
+          "disabled": false
+        },
+        {
+          "name": "Xem thuê bao",
+          "disabled": false
+        },
+        {
+          "name": "Xem thuê bao",
+          "disabled": false
+        },
+        {
+          "name": "Trước",
+          "disabled": true
+        },
+        {
+          "name": "Sau",
+          "disabled": true
+        }
+      ],
+      "text": "Kho dùng chung\n\nTheo dõi các gói phần mềm và tồn kho dùng chung. Số liệu hiển thị khi hệ thống có kho đang hiệu lực.\n\nChọn gói phần mềm\n\nMở gói để xem danh sách thuê bao và thao tác với kho.\n\nAdobe · Creative Cloud for teams (All Apps)\n\nKho seat\n\nCòn trống\n0\nĐã mua\n4\nĐã cấp hoặc giữ chỗ\n4\nXem thuê bao\nCanva · Teams\n\nKho seat\n\nCòn trống\n2\nĐã mua\n6\nĐã cấp hoặc giữ chỗ\n4\nXem thuê bao\nChatGPT · Team\n\nKho seat\n\nCòn trống\n2\nĐã mua\n3\nĐã cấp hoặc giữ chỗ\n1\nXem thuê bao\nFigma · Professional\n\nKho seat\n\nCòn trống\n2\nĐã mua\n8\nĐã cấp hoặc giữ chỗ\n6\nXem thuê bao\nGitHub · Team\n\nKho seat\n\nCòn trống\n3\nĐã mua\n8\nĐã cấp hoặc giữ chỗ\n5\nXem thuê bao\nGoogle Workspace · Business Standard\n\nKho seat\n\nCòn trống\n3\nĐã mua\n10\nĐã cấp hoặc giữ chỗ\n7\nXem thuê bao\nJira · Standard\n\nKho seat\n\nCòn trống\n2\nĐã mua\n8\nĐã cấp hoặc giữ chỗ\n6\nXem thuê bao\nMicrosoft 365 · Business Standard\n\nKho seat\n\nCòn trống\n2\nĐã mua\n12\nĐã cấp hoặc giữ chỗ\n10\nXem thuê bao\nMicrosoft 365 · Office Home & Business 2024\n\nKho khóa bản quyền\n\nĐã mua\n8\nĐang sử dụng\n4\nCòn trống\n4\nXem thuê bao\nMicrosoft 365 · Visio Standard 2024\n\nKho khóa bản quyền\n\nTrong kho\n0\nĐã cấp hoặc giữ chỗ\n0\nĐã rút\n0\n\nSố khóa trong kho có thể bao gồm các khóa đang chờ cấp phát.\n\nXem thuê bao\nSkype for Business · Online Plan 2\n\nKho seat\n\nGói này chưa có kho đang hiệu lực.\n\nXem thuê bao\nSlack · Pro\n\nKho seat\n\nCòn trống\n3\nĐã mua\n10\nĐã cấp hoặc giữ chỗ\n7\nXem thuê bao\nZoom · Workplace Pro\n\nKho seat\n\nCòn trống\n0\nĐã mua\n6\nĐã cấp hoặc giữ chỗ\n6\nXem thuê bao\nTrang 1 / 1 · 13 bản ghi\nTrước\nSau",
+      "network": [
+        {
+          "screen": "Kho dùng chung",
+          "method": "GET",
+          "path": "/backend/api/v1/notifications/unread-count",
+          "query": "",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "name": "Kho dùng chung",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=shared-stock",
+      "buttons": [
+        {
+          "name": "Xem thuê bao",
+          "disabled": false
+        },
+        {
+          "name": "Xem thuê bao",
+          "disabled": false
+        },
+        {
+          "name": "Xem thuê bao",
+          "disabled": false
+        },
+        {
+          "name": "Xem thuê bao",
+          "disabled": false
+        },
+        {
+          "name": "Xem thuê bao",
+          "disabled": false
+        },
+        {
+          "name": "Xem thuê bao",
+          "disabled": false
+        },
+        {
+          "name": "Xem thuê bao",
+          "disabled": false
+        },
+        {
+          "name": "Xem thuê bao",
+          "disabled": false
+        },
+        {
+          "name": "Xem thuê bao",
+          "disabled": false
+        },
+        {
+          "name": "Xem thuê bao",
+          "disabled": false
+        },
+        {
+          "name": "Xem thuê bao",
+          "disabled": false
+        },
+        {
+          "name": "Xem thuê bao",
+          "disabled": false
+        },
+        {
+          "name": "Xem thuê bao",
+          "disabled": false
+        },
+        {
+          "name": "Trước",
+          "disabled": true
+        },
+        {
+          "name": "Sau",
+          "disabled": true
+        }
+      ],
+      "text": "Kho dùng chung\n\nTheo dõi các gói phần mềm và tồn kho dùng chung. Số liệu hiển thị khi hệ thống có kho đang hiệu lực.\n\nChọn gói phần mềm\n\nMở gói để xem danh sách thuê bao và thao tác với kho.\n\nAdobe · Creative Cloud for teams (All Apps)\n\nKho seat\n\nCòn trống\n0\nĐã mua\n4\nĐã cấp hoặc giữ chỗ\n4\nXem thuê bao\nCanva · Teams\n\nKho seat\n\nCòn trống\n2\nĐã mua\n6\nĐã cấp hoặc giữ chỗ\n4\nXem thuê bao\nChatGPT · Team\n\nKho seat\n\nCòn trống\n2\nĐã mua\n3\nĐã cấp hoặc giữ chỗ\n1\nXem thuê bao\nFigma · Professional\n\nKho seat\n\nCòn trống\n2\nĐã mua\n8\nĐã cấp hoặc giữ chỗ\n6\nXem thuê bao\nGitHub · Team\n\nKho seat\n\nCòn trống\n3\nĐã mua\n8\nĐã cấp hoặc giữ chỗ\n5\nXem thuê bao\nGoogle Workspace · Business Standard\n\nKho seat\n\nCòn trống\n3\nĐã mua\n10\nĐã cấp hoặc giữ chỗ\n7\nXem thuê bao\nJira · Standard\n\nKho seat\n\nCòn trống\n2\nĐã mua\n8\nĐã cấp hoặc giữ chỗ\n6\nXem thuê bao\nMicrosoft 365 · Business Standard\n\nKho seat\n\nCòn trống\n2\nĐã mua\n12\nĐã cấp hoặc giữ chỗ\n10\nXem thuê bao\nMicrosoft 365 · Office Home & Business 2024\n\nKho khóa bản quyền\n\nĐã mua\n8\nĐang sử dụng\n4\nCòn trống\n4\nXem thuê bao\nMicrosoft 365 · Visio Standard 2024\n\nKho khóa bản quyền\n\nTrong kho\n0\nĐã cấp hoặc giữ chỗ\n0\nĐã rút\n0\n\nSố khóa trong kho có thể bao gồm các khóa đang chờ cấp phát.\n\nXem thuê bao\nSkype for Business · Online Plan 2\n\nKho seat\n\nGói này chưa có kho đang hiệu lực.\n\nXem thuê bao\nSlack · Pro\n\nKho seat\n\nCòn trống\n3\nĐã mua\n10\nĐã cấp hoặc giữ chỗ\n7\nXem thuê bao\nZoom · Workplace Pro\n\nKho seat\n\nCòn trống\n0\nĐã mua\n6\nĐã cấp hoặc giữ chỗ\n6\nXem thuê bao\nTrang 1 / 1 · 13 bản ghi\nTrước\nSau",
+      "network": [
+        {
+          "screen": "Tổng quan",
+          "method": "GET",
+          "path": "/backend/api/v1/notifications/unread-count",
+          "query": "",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "name": "Rà soát và việc kho",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=stock-review",
+      "buttons": [
+        {
+          "name": "Rà soát theo tháng",
+          "disabled": false
+        },
+        {
+          "name": "Việc kho",
+          "disabled": false
+        },
+        {
+          "name": "",
+          "disabled": false
+        }
+      ],
+      "text": "Rà soát kho\nRà soát theo tháng\nViệc kho\nTháng rà soát\nĐang tải dữ liệu",
+      "network": []
+    }
+  ],
+  "actions": [
+    {
+      "action": "Invoice filter: Chờ bộ phận tài chính xác nhận",
+      "method": "GET",
+      "query": "?page=1&pageSize=20&state=SUBMITTED",
+      "status": 200,
+      "states": ["SUBMITTED"]
+    },
+    {
+      "action": "Invoice filter: Bộ phận tài chính đã xác nhận",
+      "method": "GET",
+      "query": "?page=1&pageSize=20&state=CONFIRMED",
+      "status": 200,
+      "states": ["CONFIRMED"]
+    },
+    {
+      "action": "Invoice filter: Đã trả lại để sửa",
+      "method": "GET",
+      "query": "?page=1&pageSize=20&state=RETURNED",
+      "status": 200,
+      "states": ["RETURNED"]
+    },
+    {
+      "action": "Invoice filter: Tất cả trạng thái",
+      "source": "cached query",
+      "url": "http://localhost:5173/dashboard/it-admin?tab=purchase-invoices&page=1",
+      "pressed": "true"
+    },
+    {
+      "action": "Invoice deadline: Quá hạn ký",
+      "method": "GET",
+      "query": "?page=1&pageSize=20&state=SUBMITTED&confirmOverdue=true",
+      "status": 200,
+      "count": 0
+    },
+    {
+      "action": "Invoice deadline: Còn hạn ký",
+      "method": "GET",
+      "query": "?page=1&pageSize=20&state=SUBMITTED&confirmOverdue=false",
+      "status": 200,
+      "count": 1
+    },
+    {
+      "action": "Invoice: kỳ chưa có",
+      "query": "?page=1&pageSize=20",
+      "status": 200
+    },
+    {
+      "action": "SLA: hàng đợi tác vụ",
+      "query": "?page=1&pageSize=20&scope=MINE",
+      "status": 200,
+      "rows": 18
+    },
+    {
+      "action": "SLA: bật chỉ quá hạn",
+      "method": "GET",
+      "query": "?page=1&pageSize=20&scope=MINE&overdue=true",
+      "status": 200,
+      "rows": 3,
+      "dueDates": ["2026-12-03", "2026-12-03", "2026-12-03"]
+    },
+    {
+      "action": "SLA: mở chi tiết tác vụ",
+      "method": "GET",
+      "path": "/api/v1/provisioning-tasks/75f25b12-7345-418d-87db-654f5a0227be",
+      "status": 200,
+      "uiDue": "03-12-2026",
+      "evidenceReader200": true
+    },
+    {
+      "action": "Provisioning: claim FE mocked success",
+      "method": "POST",
+      "path": "/backend/api/v1/provisioning-tasks/75f25b12-7345-418d-87db-654f5a0227be/claim",
+      "body": null,
+      "mocked": true
+    },
+    {
+      "action": "Catalog: mở Ghi nhận đợt mua suất sử dụng",
+      "source": "live UI opener",
+      "submitDisabled": true,
+      "reason": "No eligible waiting beneficiary in demo"
+    },
+    {
+      "action": "Catalog: mở Ghi suất sử dụng theo nhà cung cấp",
+      "source": "live UI opener",
+      "dialogText": "Ghi suất sử dụng theo nhà cung cấp\n\nPro\n\nThay đổi suất sử dụng*\nNgày hiệu lực*\nGhi chú (không bắt buộc)\nTệp bằng chứng\nĐính kèm 1–3 tệp PDF, PNG, JPEG hoặc WebP trong giới hạn dung lượng hiện hành của tổ chức. Ghi chú không bắt buộc.\nHủy\nLưu",
+      "submitDisabled": true
+    },
+    {
+      "action": "Catalog: mở Giảm suất sử dụng",
+      "source": "live UI opener",
+      "dialogText": "Giảm suất sử dụng\n\nPro\n\nĐang tải dữ liệu\nSố suất sử dụng cần giảm*\nNgày hiệu lực*\nGhi chú (không bắt buộc)\nTệp bằng chứng\nĐính kèm 1–3 tệp PDF, PNG, JPEG hoặc WebP trong giới hạn dung lượng hiện hành của tổ chức. Ghi chú không bắt buộc.\nHủy\nLưu",
+      "submitDisabled": true
+    },
+    {
+      "action": "Policy: Tải HTML",
+      "method": "GET",
+      "path": "/backend/api/v1/policies/POL-GEN/document",
+      "query": "?version=1&format=html",
+      "status": 200,
+      "fileName": "POL-GEN-v1.html"
+    },
+    {
+      "action": "Policy: Tải Markdown",
+      "method": "GET",
+      "path": "/api/v1/policies/POL-GEN/document",
+      "query": "?version=1&format=markdown",
+      "status": 200,
+      "fileName": "POL-GEN-v1.md"
+    }
+  ],
+  "network": [
+    {
+      "screen": "Thu hồi khi nghỉ việc",
+      "method": "GET",
+      "path": "/backend/api/v1/me",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Thu hồi khi nghỉ việc",
+      "method": "GET",
+      "path": "/backend/api/v1/offboarding-cases",
+      "query": "?page=1&pageSize=20",
+      "status": 200
+    },
+    {
+      "screen": "Điều chuyển phòng ban",
+      "method": "GET",
+      "path": "/backend/api/v1/department-transfers",
+      "query": "?page=1&pageSize=20",
+      "status": 200
+    },
+    {
+      "screen": "Điều chuyển phòng ban",
+      "method": "GET",
+      "path": "/backend/api/v1/departments",
+      "query": "?status=ACTIVE&page=1&pageSize=50",
+      "status": 200
+    },
+    {
+      "screen": "Báo lỗi phần mềm trực tuyến",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Báo lỗi phần mềm trực tuyến",
+      "method": "GET",
+      "path": "/backend/api/v1/departments",
+      "query": "?status=ACTIVE&page=1&pageSize=100",
+      "status": 200
+    },
+    {
+      "screen": "Hợp đồng và chứng từ",
+      "method": "GET",
+      "path": "/backend/api/v1/contracts",
+      "query": "?page=1&pageSize=20",
+      "status": 401
+    },
+    {
+      "screen": "Hợp đồng và chứng từ",
+      "method": "POST",
+      "path": "/backend/api/v1/auth/refresh",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Hợp đồng và chứng từ",
+      "method": "GET",
+      "path": "/backend/api/v1/contracts",
+      "query": "?page=1&pageSize=20",
+      "status": 200
+    },
+    {
+      "screen": "Thiết bị và công cụ thu thập",
+      "method": "GET",
+      "path": "/backend/api/v1/devices",
+      "query": "?page=1&pageSize=20",
+      "status": 200
+    },
+    {
+      "screen": "Thiết bị và công cụ thu thập",
+      "method": "GET",
+      "path": "/backend/api/v1/departments",
+      "query": "?status=ACTIVE&page=1&pageSize=100",
+      "status": 200
+    },
+    {
+      "screen": "Đối soát và xử lý sai lệch",
+      "method": "GET",
+      "path": "/backend/api/v1/applications",
+      "query": "?page=1&pageSize=50",
+      "status": 200
+    },
+    {
+      "screen": "Đối soát và xử lý sai lệch",
+      "method": "GET",
+      "path": "/backend/api/v1/vendor-account-discrepancies",
+      "query": "?page=1&pageSize=20&state=OPEN",
+      "status": 200
+    },
+    {
+      "screen": "Danh mục phần mềm",
+      "method": "GET",
+      "path": "/backend/api/v1/me",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Danh mục phần mềm",
+      "method": "GET",
+      "path": "/backend/api/v1/applications",
+      "query": "?page=1&pageSize=20",
+      "status": 200
+    },
+    {
+      "screen": "Danh mục phần mềm",
+      "method": "GET",
+      "path": "/backend/api/v1/plans",
+      "query": "?applicationId=19fa3856-f940-401a-9fa9-296968b387ba&pageSize=100&page=1",
+      "status": 200
+    },
+    {
+      "screen": "Danh mục phần mềm",
+      "method": "GET",
+      "path": "/backend/api/v1/plans",
+      "query": "?applicationId=53d23f44-d9f4-4280-b80c-af8b5a58c86d&pageSize=100&page=1",
+      "status": 200
+    },
+    {
+      "screen": "Danh mục phần mềm",
+      "method": "GET",
+      "path": "/backend/api/v1/plans",
+      "query": "?applicationId=2c1847a3-de7f-401c-b4bf-3d2e87a8c19c&pageSize=100&page=1",
+      "status": 200
+    },
+    {
+      "screen": "Danh mục phần mềm",
+      "method": "GET",
+      "path": "/backend/api/v1/plans",
+      "query": "?applicationId=f4648adb-a41d-41bb-a7ff-1b9ec059ffac&pageSize=100&page=1",
+      "status": 200
+    },
+    {
+      "screen": "Danh mục phần mềm",
+      "method": "GET",
+      "path": "/backend/api/v1/plans",
+      "query": "?applicationId=89ce9465-c70d-4835-950e-6bb88b67a1fc&pageSize=100&page=1",
+      "status": 200
+    },
+    {
+      "screen": "Danh mục phần mềm",
+      "method": "GET",
+      "path": "/backend/api/v1/plans",
+      "query": "?applicationId=b25b55ee-b431-43d9-bfac-5b991ef4a200&pageSize=100&page=1",
+      "status": 200
+    },
+    {
+      "screen": "Danh mục phần mềm",
+      "method": "GET",
+      "path": "/backend/api/v1/plans",
+      "query": "?applicationId=494497b5-3233-4149-b4b5-6895abaca87a&pageSize=100&page=1",
+      "status": 200
+    },
+    {
+      "screen": "Danh mục phần mềm",
+      "method": "GET",
+      "path": "/backend/api/v1/plans",
+      "query": "?applicationId=1c0f62bd-27cc-448e-83df-08fa8503ed91&pageSize=100&page=1",
+      "status": 200
+    },
+    {
+      "screen": "Danh mục phần mềm",
+      "method": "GET",
+      "path": "/backend/api/v1/plans",
+      "query": "?applicationId=707feccc-1dbf-4700-9e1c-f108fe4e5331&pageSize=100&page=1",
+      "status": 200
+    },
+    {
+      "screen": "Danh mục phần mềm",
+      "method": "GET",
+      "path": "/backend/api/v1/plans",
+      "query": "?applicationId=225dac5c-a8d4-4052-955f-11192cfc3d13&pageSize=100&page=1",
+      "status": 200
+    },
+    {
+      "screen": "Danh mục phần mềm",
+      "method": "GET",
+      "path": "/backend/api/v1/plans",
+      "query": "?applicationId=e4d3db3f-5092-4a16-a5d5-19c179565a63&pageSize=100&page=1",
+      "status": 200
+    },
+    {
+      "screen": "Không gian làm việc",
+      "method": "GET",
+      "path": "/backend/api/v1/workspaces",
+      "query": "?page=1&pageSize=20",
+      "status": 200
+    },
+    {
+      "screen": "Chính sách",
+      "method": "GET",
+      "path": "/backend/api/v1/policies",
+      "query": "?page=1&pageSize=20",
+      "status": 200
+    },
+    {
+      "screen": "Yêu cầu của tôi",
+      "method": "GET",
+      "path": "/backend/api/v1/me/access-requests",
+      "query": "?page=1&pageSize=20&involvement=SENT",
+      "status": 200
+    },
+    {
+      "screen": "Đăng ký phần mềm",
+      "method": "GET",
+      "path": "/backend/api/v1/requestable-applications",
+      "query": "?page=1&pageSize=30",
+      "status": 200
+    },
+    {
+      "screen": "Tối ưu bản quyền",
+      "method": "GET",
+      "path": "/backend/api/v1/ghost-seat-recommendations",
+      "query": "?page=1&pageSize=20",
+      "status": 200
+    },
+    {
+      "screen": "Tối ưu bản quyền",
+      "method": "GET",
+      "path": "/backend/api/v1/departments",
+      "query": "?status=ACTIVE&page=1&pageSize=100",
+      "status": 200
+    },
+    {
+      "screen": "Tổng quan",
+      "method": "GET",
+      "path": "/backend/api/v1/department-it-substitutes",
+      "query": "?state=ALL&page=1&pageSize=10",
+      "status": 200
+    },
+    {
+      "screen": "Tổng quan",
+      "method": "GET",
+      "path": "/backend/api/v1/usage-overview",
+      "query": "?granularity=WEEK&groupBy=DEPARTMENT&pageSize=100&page=1",
+      "status": 200
+    },
+    {
+      "screen": "Tổng quan",
+      "method": "GET",
+      "path": "/backend/api/v1/dashboards/it-admin",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Tổng quan",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Kho dùng chung",
+      "method": "GET",
+      "path": "/backend/api/v1/stock-summary",
+      "query": "?page=1&pageSize=100",
+      "status": 200
+    },
+    {
+      "screen": "Kho dùng chung",
+      "method": "GET",
+      "path": "/backend/api/v1/plans",
+      "query": "?page=1&pageSize=100",
+      "status": 200
+    },
+    {
+      "screen": "Kho dùng chung",
+      "method": "GET",
+      "path": "/backend/api/v1/me",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Kho dùng chung",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Kho dùng chung",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Kho dùng chung",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Kho dùng chung",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Kho dùng chung",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Rà soát và việc kho",
+      "method": "GET",
+      "path": "/backend/api/v1/me",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Rà soát và việc kho",
+      "method": "GET",
+      "path": "/backend/api/v1/stock-reviews",
+      "query": "?year=2026&month=11&page=1&pageSize=20",
+      "status": 200
+    },
+    {
+      "screen": "Rà soát và việc kho",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Stock: mở việc từ chi tiết",
+      "method": "GET",
+      "path": "/backend/api/v1/stock-idle-tasks",
+      "query": "?mine=false&page=1&pageSize=100",
+      "status": 200
+    },
+    {
+      "screen": "Stock: mở việc từ chi tiết",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Stock: mở việc từ chi tiết",
+      "method": "GET",
+      "path": "/backend/api/v1/stock-idle-tasks",
+      "query": "?state=OPEN&mine=false&page=1&pageSize=20",
+      "status": 200
+    },
+    {
+      "screen": "Stock: mở việc từ chi tiết",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Stock: ghi kết quả (FE mocked validation)",
+      "method": "POST",
+      "path": "/backend/api/v1/stock-idle-tasks/13f97754-af8d-4a6e-a287-fb539de96f2e/outcome",
+      "query": "",
+      "status": 422
+    },
+    {
+      "screen": "Stock: ghi kết quả (FE mocked validation)",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Stock: hủy và lọc giao cho tôi",
+      "method": "GET",
+      "path": "/backend/api/v1/stock-idle-tasks",
+      "query": "?state=OPEN&mine=true&page=1&pageSize=20",
+      "status": 401
+    },
+    {
+      "screen": "Stock: hủy và lọc giao cho tôi",
+      "method": "POST",
+      "path": "/backend/api/v1/auth/refresh",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Stock: hủy và lọc giao cho tôi",
+      "method": "GET",
+      "path": "/backend/api/v1/stock-idle-tasks",
+      "query": "?state=OPEN&mine=true&page=1&pageSize=20",
+      "status": 200
+    },
+    {
+      "screen": "Stock: hủy và lọc giao cho tôi",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Stock: lọc đang mở",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Stock: lọc đang mở",
+      "method": "GET",
+      "path": "/backend/api/v1/me",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Stock: lọc đang mở",
+      "method": "GET",
+      "path": "/backend/api/v1/subscriptions/b4a94428-f3eb-4019-a2b7-bd6da9a787ad",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Stock: lọc đang mở",
+      "method": "GET",
+      "path": "/backend/api/v1/plans/a9f4b34d-f61b-4b32-9ee3-aad5830dbf67",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Stock: lọc đang mở",
+      "method": "GET",
+      "path": "/backend/api/v1/stock-idle-tasks",
+      "query": "?state=OPEN&mine=true&page=1&pageSize=20",
+      "status": 200
+    },
+    {
+      "screen": "Stock: lọc đang mở",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Stock: lọc đang mở",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Isolated stock task list",
+      "method": "GET",
+      "path": "/backend/api/v1/me",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Isolated stock task list",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Isolated stock task list",
+      "method": "GET",
+      "path": "/backend/api/v1/stock-idle-tasks",
+      "query": "?state=OPEN&mine=true&page=1&pageSize=20",
+      "status": 200
+    },
+    {
+      "screen": "Isolated stock task list",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Isolated stock task list",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Stock: FE simulated success",
+      "method": "GET",
+      "path": "/backend/api/v1/me",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Stock: FE simulated success",
+      "method": "GET",
+      "path": "/backend/api/v1/stock-idle-tasks",
+      "query": "?state=OPEN&mine=true&page=1&pageSize=20",
+      "status": 200
+    },
+    {
+      "screen": "Stock: FE simulated success",
+      "method": "POST",
+      "path": "/backend/api/v1/stock-idle-tasks/13f97754-af8d-4a6e-a287-fb539de96f2e/outcome",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Stock: FE simulated success",
+      "method": "GET",
+      "path": "/backend/api/v1/stock-idle-tasks",
+      "query": "?state=OPEN&mine=true&page=1&pageSize=20",
+      "status": 200
+    },
+    {
+      "screen": "Stock: FE simulated success",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Invoice: mở danh sách",
+      "method": "GET",
+      "path": "/backend/api/v1/me",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Invoice: mở danh sách",
+      "method": "GET",
+      "path": "/backend/api/v1/purchase-invoices",
+      "query": "?page=1&pageSize=20",
+      "status": 200
+    },
+    {
+      "screen": "Invoice: mở danh sách",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Invoice filter: Chờ bộ phận tài chính xác nhận",
+      "method": "GET",
+      "path": "/backend/api/v1/purchase-invoices",
+      "query": "?page=1&pageSize=20&state=SUBMITTED",
+      "status": 200
+    },
+    {
+      "screen": "Invoice filter: Bộ phận tài chính đã xác nhận",
+      "method": "GET",
+      "path": "/backend/api/v1/purchase-invoices",
+      "query": "?page=1&pageSize=20&state=CONFIRMED",
+      "status": 200
+    },
+    {
+      "screen": "Invoice filter: Đã trả lại để sửa",
+      "method": "GET",
+      "path": "/backend/api/v1/purchase-invoices",
+      "query": "?page=1&pageSize=20&state=RETURNED",
+      "status": 200
+    },
+    {
+      "screen": "Invoice filter: Tất cả trạng thái",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Invoice filter: Tất cả trạng thái",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Invoice deadline: Quá hạn ký",
+      "method": "GET",
+      "path": "/backend/api/v1/purchase-invoices",
+      "query": "?page=1&pageSize=20&state=SUBMITTED&confirmOverdue=true",
+      "status": 200
+    },
+    {
+      "screen": "Invoice deadline: Quá hạn ký",
+      "method": "GET",
+      "path": "/backend/api/v1/me",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Invoice deadline: Còn hạn ký",
+      "method": "GET",
+      "path": "/backend/api/v1/purchase-invoices",
+      "query": "?page=1&pageSize=20&state=SUBMITTED&confirmOverdue=false",
+      "status": 200
+    },
+    {
+      "screen": "Invoice: kỳ chưa có",
+      "method": "GET",
+      "path": "/backend/api/v1/purchase-invoices/missing-periods",
+      "query": "?page=1&pageSize=20",
+      "status": 200
+    },
+    {
+      "screen": "Invoice: kỳ chưa có",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Invoice: kỳ chưa có",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "SLA: hàng đợi tác vụ",
+      "method": "GET",
+      "path": "/backend/api/v1/me",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "SLA: hàng đợi tác vụ",
+      "method": "GET",
+      "path": "/backend/api/v1/departments",
+      "query": "?status=ACTIVE&page=1&pageSize=100",
+      "status": 200
+    },
+    {
+      "screen": "SLA: hàng đợi tác vụ",
+      "method": "GET",
+      "path": "/backend/api/v1/provisioning-tasks",
+      "query": "?page=1&pageSize=20&scope=MINE",
+      "status": 200
+    },
+    {
+      "screen": "SLA: bật chỉ quá hạn",
+      "method": "GET",
+      "path": "/backend/api/v1/provisioning-tasks",
+      "query": "?page=1&pageSize=20&scope=MINE&overdue=true",
+      "status": 200
+    },
+    {
+      "screen": "SLA: mở chi tiết tác vụ",
+      "method": "GET",
+      "path": "/backend/api/v1/provisioning-tasks/75f25b12-7345-418d-87db-654f5a0227be",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "SLA: mở chi tiết tác vụ",
+      "method": "GET",
+      "path": "/backend/api/v1/provisioning-tasks/75f25b12-7345-418d-87db-654f5a0227be/evidence-files",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "SLA: mở chi tiết tác vụ",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "SLA: mở chi tiết tác vụ",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "SLA: mở chi tiết tác vụ",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "SLA: mở chi tiết tác vụ",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "SLA: mở chi tiết tác vụ",
+      "method": "GET",
+      "path": "/backend/api/v1/me",
+      "query": "",
+      "status": 401
+    },
+    {
+      "screen": "SLA: mở chi tiết tác vụ",
+      "method": "GET",
+      "path": "/backend/api/v1/provisioning-tasks/75f25b12-7345-418d-87db-654f5a0227be/evidence-files",
+      "query": "",
+      "status": 401
+    },
+    {
+      "screen": "SLA: mở chi tiết tác vụ",
+      "method": "GET",
+      "path": "/backend/api/v1/provisioning-tasks/75f25b12-7345-418d-87db-654f5a0227be",
+      "query": "",
+      "status": 401
+    },
+    {
+      "screen": "SLA: mở chi tiết tác vụ",
+      "method": "POST",
+      "path": "/backend/api/v1/auth/refresh",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "SLA: mở chi tiết tác vụ",
+      "method": "GET",
+      "path": "/backend/api/v1/provisioning-tasks/75f25b12-7345-418d-87db-654f5a0227be/evidence-files",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "SLA: mở chi tiết tác vụ",
+      "method": "GET",
+      "path": "/backend/api/v1/me",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "SLA: mở chi tiết tác vụ",
+      "method": "GET",
+      "path": "/backend/api/v1/provisioning-tasks/75f25b12-7345-418d-87db-654f5a0227be",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Provisioning: claim FE mocked success",
+      "method": "POST",
+      "path": "/backend/api/v1/provisioning-tasks/75f25b12-7345-418d-87db-654f5a0227be/claim",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Provisioning: claim FE mocked success",
+      "method": "GET",
+      "path": "/backend/api/v1/provisioning-tasks/75f25b12-7345-418d-87db-654f5a0227be/evidence-files",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Provisioning: claim FE mocked success",
+      "method": "GET",
+      "path": "/backend/api/v1/provisioning-tasks/75f25b12-7345-418d-87db-654f5a0227be",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Provisioning: claim FE mocked success",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 401
+    },
+    {
+      "screen": "Provisioning: claim FE mocked success",
+      "method": "POST",
+      "path": "/backend/api/v1/auth/refresh",
+      "query": "",
+      "status": 401
+    },
+    {
+      "screen": "Provisioning: claim FE mocked success",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 401
+    },
+    {
+      "screen": "Provisioning: claim FE mocked success",
+      "method": "POST",
+      "path": "/backend/api/v1/auth/refresh",
+      "query": "",
+      "status": 401
+    },
+    {
+      "screen": "Provisioning: claim FE mocked success",
+      "method": "POST",
+      "path": "/backend/api/v1/auth/login",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Provisioning: claim FE mocked success",
+      "method": "GET",
+      "path": "/backend/api/v1/me",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Provisioning: claim FE mocked success",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Provisioning: claim FE mocked success",
+      "method": "GET",
+      "path": "/backend/api/v1/usage-overview",
+      "query": "?granularity=WEEK&groupBy=DEPARTMENT&pageSize=100&page=1",
+      "status": 200
+    },
+    {
+      "screen": "Provisioning: claim FE mocked success",
+      "method": "GET",
+      "path": "/backend/api/v1/department-it-substitutes",
+      "query": "?state=ALL&page=1&pageSize=10",
+      "status": 200
+    },
+    {
+      "screen": "Provisioning: claim FE mocked success",
+      "method": "GET",
+      "path": "/backend/api/v1/dashboards/it-admin",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Catalog parent action: shared stock",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Catalog parent action: shared stock",
+      "method": "GET",
+      "path": "/backend/api/v1/plans",
+      "query": "?page=1&pageSize=100",
+      "status": 200
+    },
+    {
+      "screen": "Catalog parent action: shared stock",
+      "method": "GET",
+      "path": "/backend/api/v1/me",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Catalog parent action: shared stock",
+      "method": "GET",
+      "path": "/backend/api/v1/stock-summary",
+      "query": "?page=1&pageSize=100",
+      "status": 200
+    },
+    {
+      "screen": "Catalog parent action: shared stock",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Catalog: mở thuê bao Slack",
+      "method": "GET",
+      "path": "/backend/api/v1/subscriptions",
+      "query": "?planId=a9f4b34d-f61b-4b32-9ee3-aad5830dbf67&page=1&pageSize=20",
+      "status": 200
+    },
+    {
+      "screen": "Catalog: mở thuê bao Slack",
+      "method": "GET",
+      "path": "/backend/api/v1/subscriptions/b4a94428-f3eb-4019-a2b7-bd6da9a787ad",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Catalog: mở thuê bao Slack",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Catalog: mở thuê bao Slack",
+      "method": "GET",
+      "path": "/backend/api/v1/license-assignments",
+      "query": "?subscriptionId=b4a94428-f3eb-4019-a2b7-bd6da9a787ad&planId=a9f4b34d-f61b-4b32-9ee3-aad5830dbf67&activeOnly=true&page=1&pageSize=20",
+      "status": 200
+    },
+    {
+      "screen": "Catalog: mở thuê bao Slack",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Workspace detail",
+      "method": "GET",
+      "path": "/backend/api/v1/me",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Workspace detail",
+      "method": "GET",
+      "path": "/backend/api/v1/workspaces",
+      "query": "?page=1&pageSize=20",
+      "status": 200
+    },
+    {
+      "screen": "Workspace detail",
+      "method": "GET",
+      "path": "/backend/api/v1/workspaces/779af15b-589f-4efe-8e4d-1fda001b7520",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Workspace detail",
+      "method": "GET",
+      "path": "/backend/api/v1/subscriptions",
+      "query": "?workspaceId=779af15b-589f-4efe-8e4d-1fda001b7520&page=1&pageSize=20",
+      "status": 200
+    },
+    {
+      "screen": "Workspace detail",
+      "method": "GET",
+      "path": "/backend/api/v1/subscriptions/b4a94428-f3eb-4019-a2b7-bd6da9a787ad",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Workspace detail",
+      "method": "GET",
+      "path": "/backend/api/v1/me",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Workspace detail",
+      "method": "GET",
+      "path": "/backend/api/v1/grant-queue",
+      "query": "?planId=a9f4b34d-f61b-4b32-9ee3-aad5830dbf67&page=1&pageSize=100",
+      "status": 200
+    },
+    {
+      "screen": "Workspace detail",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Policy library",
+      "method": "GET",
+      "path": "/backend/api/v1/me",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Policy library",
+      "method": "GET",
+      "path": "/backend/api/v1/policies",
+      "query": "?page=1&pageSize=20",
+      "status": 200
+    },
+    {
+      "screen": "Policy: mở và tải tài liệu",
+      "method": "GET",
+      "path": "/backend/api/v1/policies/POL-GEN/versions",
+      "query": "?page=1&pageSize=20",
+      "status": 200
+    },
+    {
+      "screen": "Policy: mở và tải tài liệu",
+      "method": "GET",
+      "path": "/backend/api/v1/policies/POL-GEN",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Policy: mở và tải tài liệu",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Policy: Tải Markdown",
+      "method": "GET",
+      "path": "/backend/api/v1/policies/POL-GEN/document",
+      "query": "?version=1&format=markdown",
+      "status": 200
+    },
+    {
+      "screen": "Policy: Tải Markdown",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Policy: Tải HTML",
+      "method": "GET",
+      "path": "/backend/api/v1/policies/POL-GEN/document",
+      "query": "?version=1&format=html",
+      "status": 200
+    },
+    {
+      "screen": "Policy: Tải HTML",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Policy: Tải HTML",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Policy: Tải HTML",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 401
+    },
+    {
+      "screen": "Policy: Tải HTML",
+      "method": "POST",
+      "path": "/backend/api/v1/auth/refresh",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Policy: Tải HTML",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Policy: Tải HTML",
+      "method": "GET",
+      "path": "/backend/api/v1/me",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Policy: Tải HTML",
+      "method": "GET",
+      "path": "/backend/api/v1/notifications/unread-count",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Policy: Tải HTML",
+      "method": "GET",
+      "path": "/backend/api/v1/policies/POL-GEN/versions",
+      "query": "?page=1&pageSize=20",
+      "status": 200
+    },
+    {
+      "screen": "Policy: Tải HTML",
+      "method": "GET",
+      "path": "/backend/api/v1/policies/POL-GEN",
+      "query": "",
+      "status": 200
+    },
+    {
+      "screen": "Policy: Tải HTML",
+      "method": "GET",
+      "path": "/backend/api/v1/policies",
+      "query": "?page=1&pageSize=20",
+      "status": 200
+    }
+  ],
+  "stockWrites": [
+    {
+      "method": "POST",
+      "path": "/backend/api/v1/stock-idle-tasks/13f97754-af8d-4a6e-a287-fb539de96f2e/outcome",
+      "body": {
+        "outcome": "REASSIGN",
+        "note": "Điều chuyển ghế trống sang nhóm cần dùng"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/backend/api/v1/stock-idle-tasks/13f97754-af8d-4a6e-a287-fb539de96f2e/outcome",
+      "body": {
+        "outcome": "REASSIGN",
+        "note": "Điều chuyển ghế trống sang nhóm cần dùng"
+      },
+      "mockedSuccess": true
+    }
+  ],
+  "errors": [],
+  "note": "Read endpoints real; stock outcome and provisioning claim mocked at browser boundary. Captures with loading text are discovery only. Session returned 401 and was reauthenticated through login UI. Business mutations were not written to backend."
+}

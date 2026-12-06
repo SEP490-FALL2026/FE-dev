@@ -20,6 +20,7 @@ export function TicketForm({
   onBusyChange,
   onDirty,
   disabled = false,
+  onOpenRequest,
   onReview
 }: {
   onCreated: (id: string) => void
@@ -27,6 +28,7 @@ export function TicketForm({
   onDirty?: () => void
   disabled?: boolean
   onReview?: () => void
+  onOpenRequest?: (id: string) => void
 }) {
   const { t } = useTranslation('requestFlow')
   const client = useQueryClient()
@@ -36,6 +38,7 @@ export function TicketForm({
   const [sharedReason, setSharedReason] = useState('')
   const [appliedReason, setAppliedReason] = useState('')
   const [errors, setErrors] = useState<Record<number, string>>({})
+  const [conflicts, setConflicts] = useState<Record<number, string>>({})
   const [uncertain, setUncertain] = useState(false)
   const retrySeconds = useAdminRetryDelay()
   const mutation = useMutation({
@@ -76,13 +79,18 @@ export function TicketForm({
       const envelope = axios.isAxiosError(error) ? error.response?.data?.error : undefined
       const itemErrors: unknown = envelope?.details?.items
       const fieldErrors: Record<number, string> = {}
+      const blockingRequests: Record<number, string> = {}
       if (Array.isArray(itemErrors))
         for (const item of itemErrors) {
           if (typeof item?.position !== 'number' || typeof item?.reason !== 'string') continue
           const row = rows[item.position - 1]
-          if (row) fieldErrors[row.key] = t(`ticket.refused.${item.reason}`, { defaultValue: t('ticket.error') })
+          if (row) {
+            fieldErrors[row.key] = t(`ticket.refused.${item.reason}`, { defaultValue: t('ticket.error') })
+            if (typeof item.openRequestId === 'string') blockingRequests[row.key] = item.openRequestId
+          }
         }
       setErrors(fieldErrors)
+      setConflicts(blockingRequests)
       const key = requestContractErrorKey(error)
       toast.error(key ? t(key) : t('ticket.error'), { id: 'request-ticket-create' })
     },
@@ -95,6 +103,7 @@ export function TicketForm({
   const changeRows = (next: typeof rows) => {
     setRows(next)
     setErrors({})
+    setConflicts({})
     onDirty?.()
   }
   return (
@@ -161,6 +170,8 @@ export function TicketForm({
               value={row.value}
               disabled={blocked}
               error={errors[row.key]}
+              blockingRequestId={conflicts[row.key]}
+              onOpenRequest={onOpenRequest}
               onChange={(value) => changeRows(rows.map((item) => (item.key === row.key ? { ...item, value } : item)))}
               onRemove={rows.length > 1 ? () => changeRows(rows.filter((item) => item.key !== row.key)) : undefined}
             />

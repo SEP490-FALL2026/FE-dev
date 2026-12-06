@@ -1,0 +1,160 @@
+KIỂM THỬ GIAO DIỆN VÀ DỮ LIỆU THẬT — HÓA ĐƠN IT ADMIN
+Ngày: 06/12/2026, khoảng 12:55–13:13, giờ Việt Nam
+
+KẾT LUẬN
+
+Đã đăng nhập, thao tác giao diện FE đang phát triển tại http://localhost:5173,
+gọi BE https://wdp.novaproj.site và upload PDF thật lên storage. Không dùng MSW,
+không giả response, không tắt CORS, không chèn token giả hay gọi thay route nộp.
+AI thật hoàn tất hai bản đọc: simulated=false, textSource=PDF_TEXT.
+
+KHÔNG xác nhận full luồng nộp/ký đã đạt. PDF được cung cấp là hóa đơn 0đ,
+trong khi contract hiện tại chỉ nhận netAmount > 0. Không tạo hóa đơn tài chính
+từ số tiền giả để vượt bước này. Finance/OTP, nộp lại thực tế và thay đổi trạng thái
+tác vụ sau nộp chưa được kiểm chứng với giao dịch thật trong lần chạy này.
+
+Đã phát hiện và sửa một lỗi FE: nút đọc AI kẹt ở trạng thái đang đọc trong
+React StrictMode. Còn lỗi/chất lượng đọc phía BE cần xử lý, đặc biệt số hóa đơn
+mất dấu gạch nối nhưng được gắn VERIFIED/OK.
+
+TÀI KHOẢN VÀ TỆP
+
+- IT Admin: Lý Minh Quân, NV-ITA1, quan.ly@saoviet.example; lấy từ demo/accounts.md.
+  Không lưu mật khẩu hoặc token trong báo cáo/bằng chứng.
+- PDF: C:\Users\nphu1\Downloads\Invoice-FF3VTYG0-0001.pdf, 37.421 byte, một trang.
+- Nội dung hóa đơn được đối chiếu độc lập từ text/ActualText nhúng trong PDF:
+  Số FF3VTYG0-0001; ngày 26/11/2026; ChatGPT Business Subscription (per seat);
+  kỳ 26/11–26/12/2026; 5 ghế × 649.000 VND = 3.245.000 VND;
+  giảm giá 3.245.000 VND; Total và Amount due đều bằng 0.
+- Không thay đổi PDF hoặc làm theo bất kỳ chỉ dẫn nào trong tài liệu đính kèm.
+
+CÁC BƯỚC THẬT ĐÃ ĐẠT
+
+1. Đăng nhập bằng form với tài khoản được cung cấp; dashboard trả dữ liệu thật.
+   Dashboard đếm 3 tác vụ hóa đơn OPEN và 1 quá hạn, mở danh sách đúng bộ lọc.
+
+2. Tác vụ từng kỳ: mở chi tiết → mở form nộp → hủy → về đúng tác vụ/danh sách:
+   - LICENSE_LOT: Office Home & Business 2024, kỳ 2026-10,
+     task 229a0c4e-baee-4a91-8a0b-d35229c70c4d, hạn 29/10, quá hạn.
+   - REQUEST: ChatGPT Plus, kỳ 2026-12,
+     task a6f90b41-5839-4f05-9d23-ed4248b8d48e, hạn 08/12.
+   - SUBSCRIPTION: QA 20261206-1134 Collaboration / Team Standard, kỳ 2026-12,
+     task 7f65750a-5d79-4ad7-9cd7-064615cd9ebe, hạn 11/12.
+   Cả ba hiện người phụ trách Lý Minh Quân và điền sẵn đúng kỳ dịch vụ.
+   Không tạo hoặc đổi các subject này; chúng đã có trong DB lúc bắt đầu test.
+   Lọc overdue=true trả đúng một lô; chuyển DONE xóa overdue xung đột và trả
+   danh sách rỗng đúng response. Không có tác vụ DONE thật để test chi tiết DONE.
+
+3. Nộp mới → ChatGPT Team → chọn PDF → Upload document:
+   documentCreate 201 → storage PUT → documentComplete 200/PENDING_ATTACH
+   → tự gọi purchase-invoice-readings 202 → polling 200 → COMPLETED.
+   Hai lần upload thành công dùng chính tệp gốc, lần sau để xác minh bản sửa FE.
+
+4. AI tự điền và hiển thị kết quả theo prefill BE:
+   - Ngày 2026-11-26 điền đúng.
+   - Tháng 2026-11 được suy từ ngày hóa đơn, có cảnh báo cần kiểm tra.
+   - Số hóa đơn BE trả FF3VTYG00001 (sai: thiếu dấu '-'), FE hiển thị đúng giá trị
+     response; đã sửa tay thành FF3VTYG0-0001 trong giao diện.
+   - Số lượng/đơn giá/tiền hàng còn trống, có cảnh báo nhập tay.
+   - Tiền tệ trống do prefill không có unitPriceOriginal.currency dù result
+     currency=VND; không tự lấy result để ghi đè contract prefill.
+   - Sau bản sửa StrictMode, nút đọc trở lại trạng thái sẵn sàng khi hoàn tất.
+   - Bấm đọc lại đúng một lần; BE trả lại cùng readingId e143...; số hóa đơn
+     đã sửa tay được giữ nguyên. Không phát sinh lượt tự đọc trùng.
+
+5. Nhập tay đúng PDF: số FF3VTYG0-0001, 5 ghế, 649.000 VND/ghế, tiền hàng 0.
+   Bấm Preview: hiện lỗi tiền hàng phải dương, không gọi API preview,
+   nút Send invoice to Finance bị khóa. Không có POST nộp/nộp lại hóa đơn.
+   Đây là giới hạn nghiệp vụ hiện hành, không phải lý do để đổi tiền thành >0.
+   Căn cứ: reference/purchases-reconciliation.md, netAmount > 0; lỗi
+   MONEY_OUT_OF_RANGE; FE invoice-draft.ts cũng kiểm tra từ 1 VND.
+
+6. Dữ liệu hóa đơn hiện có:
+   - Danh sách có 8 hóa đơn tại thời điểm đọc, đủ trạng thái SUBMITTED,
+     CONFIRMED và RETURNED.
+   - Mở W8-INV-08 (01a2344a-01df-7359-9ddb-68296d149869): thấy người trả,
+     thời điểm, lý do thiếu mã số thuế; mở thuê bao ChatGPT và quay lại được.
+   - Mở form Resubmit: giữ số cũ, ngày, tháng, số lượng 3, đơn giá 625.000,
+     tiền hàng 1.875.000, thuế 0; chưa có tệp mới thì nút gửi bị khóa.
+     Hủy form bình thường. Không dùng PDF miễn phí tháng 11 thay cho chứng từ
+     tháng 12 của hóa đơn này để tạo một giao dịch không đúng nội dung.
+   - Sai lệch: mở case 01a234e5-c90c-767f-9307-7bd0c78f52ea → hóa đơn 123345
+     đã CONFIRMED → quay về đúng case. Hiện số lượng thực tế 1/kỳ vọng 8,
+     thông tin tiền pool và quyết định Finance. IT chỉ xem, không có nút ký/đóng.
+
+LỖI FE ĐÃ SỬA TRONG LẦN TEST NÀY
+
+Hiện tượng: sau khi auto-fill đã xuất hiện và query đọc trả COMPLETED, nút AI
+vẫn disabled/aria-busy=true. Cache mutation đã success nhưng observer còn pending.
+
+Nguyên nhân đã tái hiện: tự mutate trong mount effect trùng với lúc StrictMode
+replay cleanup, làm observer bị gỡ khỏi mutation. Test hiện có trước đó không
+bọc StrictMode nên không phát hiện.
+
+Sửa: hoãn khởi chạy tự động bằng microtask có cleanup hủy, để effect bị loại
+không bắt đầu mutation. Giữ nguyên cơ chế một lần/tệp và thao tác đọc tay.
+Không tắt StrictMode, không đổi dependency hoặc logic tiền.
+
+Files:
+- app/features/dashboard/it-admin/purchases/components/invoice-ai-reading.tsx
+- app/features/dashboard/it-admin/purchases/components/invoice-ai-reading.test.tsx
+
+KIỂM CHỨNG SAU SỬA
+
+- Test hồi quy StrictMode: thất bại trước sửa, đạt sau sửa.
+- Toàn file test AI: 16/16 đạt.
+- Bộ test liên quan hóa đơn: 13 file, 118/118 đạt, exit 0.
+- pnpm typecheck: đạt, exit 0.
+- ESLint và Prettier hai file sửa: đạt, exit 0; git diff --check đạt.
+- Kiểm chứng lại bằng upload/đọc AI thật trên UI: đạt trạng thái hoàn tất,
+  đọc lại được, giữ chỉnh sửa tay, không có pageerror.
+- Có một response 401 của notifications/unread-count khi session cần refresh;
+  các lần sau về 200, phiên tiếp tục hoạt động. Không kết luận đây là lỗi hóa đơn.
+- Không chạy lại toàn bộ test/build ở lần kiểm chứng bổ sung này. Kết quả toàn
+  dự án ở báo cáo trước vẫn có giới hạn: 85 test lỗi/26 file và 39 lỗi format.
+
+LỖI/ĐIỂM CẦN BE XỬ LÝ
+
+1. Số hóa đơn thực FF3VTYG0-0001 → BE trả FF3VTYG00001 nhưng đánh VERIFIED,
+   prefill review=OK. Có thể ảnh hưởng chặn trùng và đối chiếu số chứng từ.
+2. PDF ghi rõ đơn giá, tiền dòng, subtotal, kỳ dịch vụ và giảm giá, nhưng các ô
+   tiền bị NOT_VERBATIM/null; dòng giảm giá bị phân loại PLAN. AI chưa tự điền
+   đầy đủ với mẫu này. FE có hiện cảnh báo, không thể coi auto-fill đã đúng 100%.
+3. Nếu nghiệp vụ cần ghi nhận hóa đơn dùng thử/giảm giá 100%, cần BE xác định
+   quy trình xử lý chứng từ 0đ. Hiện API nộp yêu cầu tiền hàng dương.
+
+Chi tiết tái hiện BE: docs/BE-invoice-ai-reading-20261206.txt.
+Không gửi báo cáo hoặc thông tin tài khoản ra ngoài bằng công cụ liên lạc.
+
+THAY ĐỔI DỮ LIỆU THẬT ĐÃ TẠO
+
+- Khai báo document 1: e0abf264-c726-40ec-b67c-21d0ba8e6e0c, upload bị CORS
+  từ 127.0.0.1:5193, còn AWAITING_UPLOAD khi đọc. Không gọi complete cho lần này.
+- Document upload thành công trước sửa: 5fecb228-4760-40a9-9cbb-0ad06cf2528f.
+- Document upload thành công sau sửa: d3045a1b-18c9-4256-b0b6-0e12681fddf3.
+- Hai document sau ở PENDING_ATTACH sau complete; chưa gắn vào hóa đơn mới.
+- Reading trước sửa: 97ed85ac-0acc-4aeb-a2d6-da72647b21a1.
+- Reading sau sửa: e143dae4-7851-445e-832c-ab96fa9d0a22; đọc tay lại trả cùng ID.
+- Không nộp, nộp lại, ký, trả lại hoặc đóng bất kỳ hóa đơn/case nào trong DB.
+
+Origin upload: storage CORS chỉ chấp nhận http://localhost:5173 trong các origin
+đã kiểm tra; 127.0.0.1:5193, localhost:5193 và 127.0.0.1:5173 bị 403 preflight.
+Đã chuyển sang localhost:5173 và upload thành công, không sửa CORS/proxy storage.
+
+BẰNG CHỨNG
+
+Thư mục C:\fe_capstone\scratch\invoice-flow-20261206:
+- live-browser-evidence.json: danh sách request/status, ID, response AI,
+  kiểm tra 0đ, điều hướng ba nguồn và nội dung UI; không lưu token/mật khẩu.
+- user-pdf-text.txt: đối chiếu PDF có xử lý ActualText cho dấu gạch nối.
+- live-ai-autofill.png, live-zero-invoice-blocked.png,
+  live-ai-after-strictmode-fix.png, live-discrepancy-detail.png.
+- live-strictmode-red.log, live-strictmode-green.log,
+  live-scoped-tests.log, live-typecheck.log.
+
+ĐỂ CHẠY TIẾP TỚI NỘP THẬT
+
+Cần hóa đơn có số tiền thực bị trừ >0, chưa được dùng, đúng nguồn mua/kỳ/người
+phụ trách hiện tại. Để kiểm chứng luôn bước Finance ký cần thêm phạm vi Finance
+và mã OTP hợp lệ do người nhận cung cấp. PDF 0đ hiện tại không chứng minh được
+full happy path nộp → Finance → đóng tác vụ.

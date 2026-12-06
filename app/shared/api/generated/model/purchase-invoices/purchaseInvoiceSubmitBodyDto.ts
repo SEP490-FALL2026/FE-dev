@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0
  */
 import type { PurchaseInvoiceSubmitBodyDtoDeductibleTax } from './purchaseInvoiceSubmitBodyDtoDeductibleTax'
+import type { PurchaseInvoiceSubmitBodyDtoExchange } from './purchaseInvoiceSubmitBodyDtoExchange'
 import type { PurchaseInvoiceSubmitBodyDtoLink } from './purchaseInvoiceSubmitBodyDtoLink'
 import type { PurchaseInvoiceSubmitBodyDtoNetAmount } from './purchaseInvoiceSubmitBodyDtoNetAmount'
 import type { PurchaseInvoiceSubmitBodyDtoNonDeductibleTax } from './purchaseInvoiceSubmitBodyDtoNonDeductibleTax'
@@ -39,6 +40,7 @@ export interface PurchaseInvoiceSubmitBodyDto {
   /** Tax that cannot be deducted: an expense. Nothing when left out. */
   nonDeductibleTax?: PurchaseInvoiceSubmitBodyDtoNonDeductibleTax
   paymentSource: PurchaseInvoiceSubmitBodyDtoPaymentSource
+  exchange?: PurchaseInvoiceSubmitBodyDtoExchange
   /**
    * @minItems 1
    * @maxItems 20

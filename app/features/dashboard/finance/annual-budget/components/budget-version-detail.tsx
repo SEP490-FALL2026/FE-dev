@@ -62,12 +62,11 @@ export function BudgetVersionDetail({ itemId, onSelectTab }: BudgetViewProps & {
         initial={{
           base: version.base,
           reserve: version.reserve,
-          reservePercent: version.reservePercent,
           reserveReason: version.reserveReason ?? undefined
         }}
         currency={version.total.currency}
         disabled={query.isError || query.isFetching}
-        askBaseReason={dialog === 'edit'}
+        editing={dialog === 'edit'}
         pending={updateMutation.isPending || rebuildMutation.isPending}
         onClose={() => setDialog(undefined)}
         onSubmit={(figures) => {
@@ -78,8 +77,7 @@ export function BudgetVersionDetail({ itemId, onSelectTab }: BudgetViewProps & {
                 proposalId: version.proposalId,
                 base: figures.base,
                 reserve: figures.reserve,
-                reservePercent: figures.reservePercent,
-                reserveReason: figures.reserveReason
+                reserveReason: figures.reserveReason ?? undefined
               }
             })
           } else updateMutation.mutate({ id: itemId, data: figures })
@@ -126,9 +124,6 @@ export function BudgetVersionDetail({ itemId, onSelectTab }: BudgetViewProps & {
                   label={translate('fields.carriedOver')}
                   value={formatMoney(version.carriedOverNextYear, i18n.language)}
                 />
-                {version.reservePercent !== null && (
-                  <FinanceStat label={translate('fields.reservePercent')} value={`${version.reservePercent} %`} />
-                )}
                 {version.belowCarriedOver && (
                   <FinanceStat
                     emphasis
@@ -169,12 +164,6 @@ export function BudgetVersionDetail({ itemId, onSelectTab }: BudgetViewProps & {
               </p>
             )}
             <dl className='grid gap-3 rounded-lg border border-border/70 bg-surface-subtle/50 p-4 text-sm sm:grid-cols-2'>
-              {version.defaultReserve && (
-                <DetailItem
-                  label={translate('detail.defaultReserve')}
-                  value={formatMoney(version.defaultReserve, i18n.language)}
-                />
-              )}
               {version.baseReason && <DetailItem label={translate('detail.baseReason')} value={version.baseReason} />}
               {version.reserveReason && (
                 <DetailItem label={translate('detail.reserveReason')} value={version.reserveReason} />

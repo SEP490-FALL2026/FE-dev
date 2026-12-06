@@ -58,8 +58,7 @@ export function BudgetProposalDetail({ itemId, onSelectTab }: BudgetViewProps & 
               proposalId: itemId,
               base: figures.base,
               reserve: figures.reserve,
-              reservePercent: figures.reservePercent,
-              reserveReason: figures.reserveReason
+              reserveReason: figures.reserveReason ?? undefined
             }
           })
         }

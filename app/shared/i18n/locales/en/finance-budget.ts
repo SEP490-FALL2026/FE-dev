@@ -38,11 +38,10 @@ export const financeBudget = {
     total: 'Total',
     base: 'Base amount',
     reserve: 'Reserve amount',
-    reserveMode: 'Reserve entered as',
     reservePercent: 'Reserve (% of base)',
     carriedOver: 'Carried into next year',
     shortfall: 'Shortfall',
-    reserveReason: 'Reason for the reserve amount',
+    reserveReason: 'Reserve note',
     baseReason: 'Reason for changing the base',
     lineType: 'Line type',
     priorityRank: 'Priority rank',
@@ -219,12 +218,7 @@ export const financeBudget = {
     download: 'Download BM-10 template',
     failed: 'Could not download the template.'
   },
-  reserveMode: {
-    percent: 'Percent of base',
-    amount: 'Amount'
-  },
-  reservePercentHint:
-    'Whole number 0–100. Leave empty for the organisation default ({{percent}} %); any other share needs a reason.',
+  reserveAmountHint: 'Leave blank for a zero reserve.',
   detail: {
     submittedBy: 'Submitted by',
     submittedAt: 'Submitted at',
@@ -243,8 +237,7 @@ export const financeBudget = {
     sentAt: 'Sent at',
     expiredAt: 'Expired at',
     baseReason: 'Reason the base changed',
-    reserveReason: 'Reason for a non-default reserve',
-    defaultReserve: 'Reserve at the current default',
+    reserveReason: 'Reserve note',
     decisionBy: 'Decided by',
     decisionAt: 'Decided at',
     decisionResult: 'Latest decision',
@@ -266,7 +259,6 @@ export const financeBudget = {
     noProposalSubmitted:
       'Built from the baseline: the department sent no proposal. The Spending Approver sees this flag.'
   },
-  reserveReasonHint: 'A reserve other than the default needs a reason when the version is sent.',
   yearRange: 'Enter a four-digit year from 2000 to 2200.',
   fieldInvalid: 'Enter a valid value.',
   optionalHint: 'Optional.',
@@ -283,12 +275,10 @@ export const financeBudget = {
     proposalList: 'Proposals',
     versionList: 'Versions',
     statePlaceholder: 'Choose a state (type to search)',
-    reserveModePlaceholder: 'Choose how to enter the reserve',
     yearPlaceholder: 'For example: 2027',
     prioritiesPlaceholder: 'For example: Renew security tools first, cut rarely used subscriptions',
     ceilingReasonPlaceholder: 'For example: The board raised the ceiling after the Q1 plan review',
     baseReasonPlaceholder: 'For example: Lowered to the seats actually used after the Q3 review',
-    percentPlaceholder: 'For example: {{percent}} (the default)',
     cycleInfo: 'Cycle details',
     cycleNotes: 'Deadlines and priorities',
     submissionShort: 'Submission deadline',
@@ -320,7 +310,7 @@ export const financeBudget = {
     note: 'Note for the Spending Approver (optional)',
     financeComment: 'Finance comment on this line',
     adjustmentReason: 'Why the amount or timing of this line changes',
-    versionReason: 'Summarise why this version is created or revised',
+    reserveNote: 'Describe what the reserve covers',
     windowReason: 'e.g. The vendor moved its quote to Q3',
     returnReason: 'State what the department head must add or change'
   },

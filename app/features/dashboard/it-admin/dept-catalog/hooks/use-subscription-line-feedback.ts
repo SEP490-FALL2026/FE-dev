@@ -1,3 +1,4 @@
+import { getItEvidenceQueryKey } from '../../shared/components/it-evidence-files'
 import { getSubscriptionGetQueryKey } from '~/shared/api/generated/operations/subscriptions/subscription-get'
 import { getSubscriptionListQueryKey } from '~/shared/api/generated/operations/subscriptions/subscription-list'
 import { getSubscriptionSeatUsageQueryKey } from '~/shared/api/generated/operations/subscriptions/subscription-seat-usage'
@@ -18,7 +19,9 @@ export function useSubscriptionLineFeedback(subscriptionId: string, lineId?: str
       getGrantQueueListQueryKey(),
       getProvisioningTaskListQueryKey(),
       getPurchaseInvoiceListQueryKey(),
-      ...(lineId ? [getSubscriptionLineSeatChangeListQueryKey(lineId)] : [])
+      ...(lineId
+        ? [getSubscriptionLineSeatChangeListQueryKey(lineId), getItEvidenceQueryKey('SUBSCRIPTION_LINE', lineId)]
+        : [])
     ],
     onSuccess
   )

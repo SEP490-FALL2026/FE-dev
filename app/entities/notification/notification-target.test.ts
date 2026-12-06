@@ -15,6 +15,64 @@ const notification = (target: unknown) =>
   }) as NotificationListResponseDtoDataItemsItem
 
 describe('notification target', () => {
+  it('opens an authorized invoice task in the IT task view using its target identifier', () => {
+    const taskId = '3f6c2a1e-7b4d-4c8e-9a21-000000000202'
+    expect(
+      notificationTarget(notification({ operationId: 'invoiceTaskGet', pathParams: { id: taskId } }), 'it-admin')
+    ).toEqual({ tab: 'purchase-invoices', params: { view: 'tasks', invoiceTaskId: taskId } })
+    expect(notificationTarget(notification({ operationId: 'invoiceTaskList', pathParams: {} }), 'it-admin')).toEqual({
+      tab: 'purchase-invoices',
+      params: { view: 'tasks' }
+    })
+  })
+  it.each(['employee', 'manager', 'finance', 'spending-approver', 'super-admin'] as const)(
+    'keeps invoice task destinations closed for %s without a mounted task screen',
+    (role) => {
+      expect(
+        notificationTarget(notification({ operationId: 'invoiceTaskGet', pathParams: { id } }), role)
+      ).toBeUndefined()
+      expect(notificationTarget(notification({ operationId: 'invoiceTaskList', pathParams: {} }), role)).toBeUndefined()
+    }
+  )
+  it.each(['../unsafe', '', 'invoice-task-1', null, undefined])('rejects invoice task identifier %s', (taskId) => {
+    expect(
+      notificationTarget(notification({ operationId: 'invoiceTaskGet', pathParams: { id: taskId } }), 'it-admin')
+    ).toBeUndefined()
+  })
+  it('opens legacy invoice task subjects only for IT and honors an explicit null destination', () => {
+    const item = {
+      id,
+      code: 'INVOICE_TASK_OVERDUE',
+      subject: { type: 'INVOICE_TASK', id },
+      params: {},
+      title: 'Invoice task overdue',
+      message: 'Submit the invoice for this period.',
+      createdAt: '',
+      readAt: null
+    } as NotificationListResponseDtoDataItemsItem
+    expect(notificationTarget(item, 'it-admin')).toEqual({
+      tab: 'purchase-invoices',
+      params: { view: 'tasks', invoiceTaskId: id }
+    })
+    for (const role of ['employee', 'manager', 'finance', 'spending-approver', 'super-admin'] as const)
+      expect(notificationTarget(item, role)).toBeUndefined()
+    expect(notificationTarget({ ...item, target: null }, 'it-admin')).toBeUndefined()
+    expect(
+      notificationTarget({ ...item, subject: { type: 'INVOICE_TASK', id: '../unsafe' } }, 'it-admin')
+    ).toBeUndefined()
+  })
+  it('opens IT stock tasks and plan change requests from authorized notification targets', () => {
+    expect(notificationTarget(notification({ operationId: 'stockIdleTaskList', pathParams: {} }), 'it-admin')).toEqual({
+      tab: 'stock-review',
+      params: { stockView: 'tasks' }
+    })
+    expect(
+      notificationTarget(notification({ operationId: 'accessRequestGet', pathParams: { id } }), 'it-admin')
+    ).toEqual({ tab: 'provisioning', params: { requestContextId: id } })
+    expect(
+      notificationTarget(notification({ operationId: 'stockIdleTaskList', pathParams: {} }), 'employee')
+    ).toBeUndefined()
+  })
   it.each(['employee', 'manager', 'finance', 'spending-approver'] as const)(
     'opens published policies in the %s workspace',
     (role) => {
@@ -31,6 +89,14 @@ describe('notification target', () => {
     expect(
       notificationTarget(notification({ operationId: 'subscriptionGet', pathParams: { id: '../bad' } }), 'finance')
     ).toBeUndefined()
+  })
+  it('opens IT subscriptions under Workspaces', () => {
+    expect(
+      notificationTarget(notification({ operationId: 'subscriptionGet', pathParams: { id } }), 'it-admin')
+    ).toEqual({
+      tab: 'workspaces',
+      params: { subscriptionId: id }
+    })
   })
   it('opens an IT provisioning task using the authorized target', () => {
     expect(

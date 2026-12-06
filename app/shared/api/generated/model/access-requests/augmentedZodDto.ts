@@ -21,6 +21,7 @@ export type AugmentedZodDto =
        * @nullable
        */
       termMonths?: number | null
+      switchFromAssignmentId?: string
       kind: 'INDIVIDUAL'
     }
   | {

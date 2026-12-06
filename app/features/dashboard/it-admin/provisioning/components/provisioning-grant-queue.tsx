@@ -30,6 +30,8 @@ import { ItDirectoryLookup } from '../../shared/components/it-directory-lookup'
 import { allProvisioningPages } from '../hooks/use-provisioning-departments'
 import { useAccumulatedOptions } from '../../shared/hooks/use-accumulated-options'
 import { usePlanGet } from '~/shared/api/generated/operations/plans/plan-get'
+import { useAccessRequestGet } from '~/shared/api/generated/operations/access-requests/access-request-get'
+import { PlanSwitchSummary } from '~/entities/request/components/plan-switch-summary'
 
 function GrantDialog({
   request,
@@ -53,6 +55,17 @@ function GrantDialog({
   const [purchaseReason, setPurchaseReason] = useState('')
   const [purchaseConfirmed, setPurchaseConfirmed] = useState(false)
   const [overlapTaskId, setOverlapTaskId] = useState('')
+  const [rejectedSubscription, setRejectedSubscription] = useState<string | undefined>()
+  const requestQuery = useAccessRequestGet(request.requestId, {
+    query: { retry: false, staleTime: 0, refetchOnMount: 'always' }
+  })
+  const requestData = requestQuery.data?.data
+  const detail = requestData && 'request' in requestData ? requestData.request : undefined
+  const requestReady =
+    requestQuery.isSuccess &&
+    !requestQuery.isFetching &&
+    detail?.id === request.requestId &&
+    Object.hasOwn(detail, 'planSwitch')
   const needsPurchase = !!request.stock && request.stock.kind !== 'NONE' && request.stock.free === 0
   const decision = request.stock ? grantStockDecision(request.stock, purchaseReason) : { allowed: false as const }
   const plan = usePlanGet(request.plan.planId, { query: { enabled: request.stock?.kind === 'NONE' } })
@@ -63,9 +76,11 @@ function GrantDialog({
   })
   const isNoStockPlan = request.stock?.kind === 'NONE'
   const canSubmit =
+    requestReady &&
     !!request.beneficiary.workEmail?.trim() &&
     decision.allowed &&
     (!needsPurchase || purchaseConfirmed) &&
+    !(rejectedSubscription !== undefined && (draft.subscriptionId ?? '') === rejectedSubscription) &&
     (!isNoStockPlan || (plan.isSuccess && !plan.isFetching && !!plan.data?.data?.provisioningType))
   const feedback = useItMutationFeedback([
     ['it-provisioning'],
@@ -91,6 +106,7 @@ function GrantDialog({
       if (failure.code === 'LICENSE_ASSIGNMENT.OVERLAP' && failure.revocationTaskId) {
         setOverlapTaskId(failure.revocationTaskId)
       }
+      if (failure.code === 'PROVISIONING.SWITCH_SAME_SUBSCRIPTION') setRejectedSubscription(draft.subscriptionId ?? '')
       await feedback.onError(error)
     },
     onSuccess: async (result) => {
@@ -124,6 +140,31 @@ function GrantDialog({
       submitLabel={translate('confirm')}
     >
       <p className='text-sm text-muted-foreground'>{translate('grantHint')}</p>
+      <ItQueryState query={requestQuery}>
+        {requestReady && detail ? (
+          <PlanSwitchSummary
+            change={detail.planSwitch}
+            onOpenRevocation={(taskId) => {
+              onCreated(taskId)
+              onClose()
+            }}
+          />
+        ) : (
+          !requestQuery.isFetching && (
+            <div role='alert' className='space-y-2 text-sm'>
+              <p>{translate('sla.requestUnavailable')}</p>
+              <button type='button' className={itButtonClass} onClick={() => void requestQuery.refetch()}>
+                {translate('sla.retryRequest')}
+              </button>
+            </div>
+          )
+        )}
+      </ItQueryState>
+      {(rejectedSubscription !== undefined || (requestReady && detail?.planSwitch)) && (
+        <p role='status' className='text-sm text-warning-ink'>
+          {translate('sla.switchSameSubscription')}
+        </p>
+      )}
       <p className='text-sm'>
         {request.plan.applicationName} · {request.plan.planName} · {request.beneficiary.fullName}
       </p>

@@ -1,5 +1,9 @@
 export const itDepartmentSoftware = {
   title: 'Phần mềm gợi ý theo phòng ban',
+  tabs: {
+    configuration: 'Cấu hình phần mềm',
+    proposals: 'Đề xuất từ trưởng phòng'
+  },
   readOnly: 'Bạn có thể xem danh sách này. Chỉ quản trị viên phụ trách phòng ban được thay đổi cấu hình.',
   description:
     'Chọn phần mềm gợi ý khi thành viên xin quyền sử dụng. Thành viên vẫn có thể xin phần mềm khác trong danh mục.',

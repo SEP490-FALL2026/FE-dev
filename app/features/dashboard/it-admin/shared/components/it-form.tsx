@@ -41,6 +41,7 @@ export function ItField({
           placeholder?: string
           'aria-describedby'?: string
           'aria-invalid'?: boolean
+          hasExternalErrorDescription?: boolean
         }>)
       : null
   const childProps = isValidElement(children)
@@ -72,6 +73,7 @@ export function ItField({
               ? { placeholder: translate('fieldPlaceholder', { field: label }) }
               : {}),
             ...(error ? { 'aria-invalid': true } : {}),
+            ...(control.type === MoneyInput ? { hasExternalErrorDescription: Boolean(error) } : {}),
             ...(hint || error
               ? { 'aria-describedby': [control.props['aria-describedby'], descriptionId].filter(Boolean).join(' ') }
               : {})

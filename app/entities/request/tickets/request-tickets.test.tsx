@@ -142,6 +142,43 @@ it('submits a trimmed item through the generated ticket route and prevents a dou
   await waitFor(() => expect(created).toHaveBeenCalledWith(ticketId))
 })
 
+it('keeps the selected replacement access on a ticket item submitted to the backend', async () => {
+  server.use(
+    http.post('*/api/v1/access-requests/preview', () =>
+      HttpResponse.json({
+        data: {
+          preview: {
+            canSubmit: false,
+            otherPlansHeld: [
+              {
+                assignmentId: 'held-standard',
+                planId: 'other-plan',
+                planName: 'Current Standard',
+                provisioningType: 'K2',
+                monthlyPrice: null,
+                paidThroughOn: null,
+                revocationUnderWay: false
+              }
+            ]
+          }
+        }
+      })
+    )
+  )
+  mount(<TicketForm onCreated={() => {}} />)
+  await choosePlan()
+  fireEvent.change(screen.getByLabelText('Reason for this item'), { target: { value: 'Upgrade for design' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Check this item' }))
+  fireEvent.click(await screen.findByRole('radio', { name: /Current Standard/ }))
+  fireEvent.click(screen.getByRole('checkbox', { name: /replaces Current Standard/ }))
+  fireEvent.click(screen.getByRole('button', { name: 'Send ticket' }))
+  await waitFor(() =>
+    expect(sent).toHaveBeenCalledWith({
+      items: [{ planId, businessReason: 'Upgrade for design', termMonths: 3, switchFromAssignmentId: 'held-standard' }]
+    })
+  )
+})
+
 it('allows at most six items and supports copying a reason without submitting', async () => {
   mount(<TicketForm onCreated={vi.fn()} />)
   const apply = screen.getByRole('button', { name: 'Use this reason for every item' })
