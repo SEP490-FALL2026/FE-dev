@@ -431,6 +431,7 @@ export type AccountStatus = (typeof ACCOUNT_STATUS)[keyof typeof ACCOUNT_STATUS]
 
 ## 14. Kiểm thử cho luồng dữ liệu thật
 
+- **Dọn test tạm trước khi bàn giao**: Các file `*.test.*` tạo trong `app/` chỉ dùng để kiểm tra đợt thay đổi hoặc giao diện đang thực hiện. Sau khi chạy và ghi nhận kết quả, phải xóa các file test đó trước khi bàn giao; không giữ lại trong mã nguồn. Nếu kết quả chưa đạt, phải báo rõ lỗi còn tồn tại trước khi dọn. Quy tắc này không áp dụng cho test ngoài `app/`, như `scripts/` và `eslint-rules/`.
 - Test mapper/status và fallback cho mã không biết; test hook hoặc component với các trạng thái loading, empty, error/retry, success và mutation pending để xác nhận chặn double submit.
 - Dùng MSW cho hành vi request/cache/invalidation khi có API; fixture có type chỉ dùng trong test hoặc preview được ghi nhãn. Không dùng test chỉ lặp lại implementation; ưu tiên hành vi người dùng và contract có rủi ro.
 - Sau khi nối BE, chạy `pnpm api:validate`, `pnpm api:generate` nếu contract đổi, test liên quan, `pnpm typecheck` và `pnpm check` trước khi bàn giao. Nêu rõ phần nào vẫn là UI preview, endpoint nào còn thiếu và mọi kiểm tra chưa chạy được.
