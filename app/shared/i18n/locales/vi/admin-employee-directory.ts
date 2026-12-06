@@ -24,6 +24,10 @@ export const adminEmployeeDirectory = {
     viewDetails: 'Xem chi tiết',
     correct: 'Chỉnh sửa hồ sơ nhân viên',
     place: 'Xếp phòng',
+    correctPlacement: 'Sửa xếp phòng',
+    correctionHelp: 'Sửa lần xếp phòng đầu chưa có hiệu lực. Nhập lý do và thay đổi phòng ban hoặc ngày hiệu lực.',
+    selfChangeHint: 'Hồ sơ nhân sự của chính bạn chỉ được thay đổi bằng quy trình có kiểm soát ngoài ứng dụng.',
+    placementNoChanges: 'Hãy thay đổi phòng ban hoặc ngày hiệu lực trước khi lưu.',
     effectiveFrom: 'Có hiệu lực từ',
     placementHelp: 'Chọn phòng ban đang hoạt động và ngày hiệu lực từ hôm nay (không trước ngày vào làm).',
     official: 'Thông tin chính thức',
@@ -40,7 +44,8 @@ export const adminEmployeeDirectory = {
     notFound: 'Hồ sơ nhân viên này không còn tồn tại.',
     openAccount: 'Quản lý tài khoản đăng nhập',
     dateInvalid: 'Vui lòng chọn ngày từ hôm nay trở đi và không trước ngày vào làm.',
-    placementFailed: 'Thông tin nhân viên hoặc phòng ban vừa thay đổi. Vui lòng kiểm tra lại hồ sơ mới nhất trước khi thử lại.',
+    placementFailed:
+      'Thông tin nhân viên hoặc phòng ban vừa thay đổi. Vui lòng kiểm tra lại hồ sơ mới nhất trước khi thử lại.',
     placementDateInvalid: 'Ngày hiệu lực không hợp lệ. Vui lòng kiểm tra lại ngày vào làm và ngày hiện tại.',
     placementUnknown: 'Chưa xác định được kết quả lưu. Hồ sơ đã được tải lại, vui lòng kiểm tra trước khi thử lại.',
     unknownRole: 'Vai trò chưa xác định'

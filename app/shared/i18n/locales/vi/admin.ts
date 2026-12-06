@@ -19,8 +19,7 @@ export const admin = {
     personnel: 'Nhân sự',
     reminders: 'Tham số vận hành',
     policies: 'Thư viện chính sách',
-    operations: 'Giám sát quy trình',
-    audit: 'Nhật ký kiểm toán'
+    operations: 'Giám sát quy trình'
   },
   loading: 'Đang tải…',
   saving: 'Đang lưu…',
@@ -293,16 +292,12 @@ export const admin = {
     operationsHint: {
       workflow: 'Theo dõi các bước đang chờ, quá hạn và các điểm nghẽn phê duyệt.',
       sla: 'Đánh giá thời gian thu hồi quyền so với cam kết theo từng nhóm.',
-      kpi2: 'Đo thời gian xử lý trung vị từ lúc gửi yêu cầu đến khi hoàn tất cấp quyền (KPI-2).',
       auditFlags: 'Các yêu cầu cần được rà soát về kiểm soát quy trình.',
-      deadlines: 'Các mốc gia hạn thuê bao sắp đến hạn hoặc đã bị bỏ lỡ.',
       unplacedWork: 'Phân công IT Admin xử lý công việc đang mở của nhân sự chưa thuộc phòng ban nào.',
       responsibilities: 'Chuyển giao IT Admin phụ trách cho ứng dụng, thuê bao, Workspace và lô bản quyền.',
       workspaces: 'Tra cứu danh sách Workspace từ nhà cung cấp và cảnh báo quản trị (chỉ xem).',
       licenseLots: 'Tra cứu các lô bản quyền vĩnh viễn và lịch sử biến động suất bản quyền (chỉ xem).',
-      deviceReturns:
-        'Tra cứu các tác vụ thu hồi thiết bị khi nhân sự nghỉ việc, nổi bật các tác vụ đang chờ (chỉ xem).',
-      saasIssues: 'Tra cứu các báo lỗi phần mềm, nổi bật các phiếu chưa có IT Admin tiếp nhận (chỉ xem).'
+      deviceReturns: 'Tra cứu các tác vụ thu hồi thiết bị khi nhân sự nghỉ việc, nổi bật các tác vụ đang chờ (chỉ xem).'
     },
     congestionHint: 'Danh sách người đang giữ nhiều bước chờ phê duyệt nhất.',
     noCongestionTitle: 'Không có điểm nghẽn',
@@ -322,105 +317,6 @@ export const admin = {
       stepTitle: 'Ví dụ: Gửi đề xuất cho trưởng phòng',
       checklistText: 'Ví dụ: Tôi đã đọc và hiểu rõ quy định sử dụng phần mềm',
       policyTitle: 'Ví dụ: Quy định vận hành chung (bản bổ sung)'
-    }
-  },
-  kpi2: {
-    tab: 'Thời gian xử lý (KPI-2)',
-    title: 'Thời gian xử lý yêu cầu (KPI-2)',
-    subtitle:
-      'Thời gian xử lý trung vị theo ngày làm việc, đã trừ khoảng thời gian chờ phòng ban bổ nhiệm trưởng phòng.',
-    department: 'Phòng ban',
-    allDepartments: 'Tất cả phòng ban',
-    rangeTooLong: 'Khoảng thời gian tra cứu không được vượt quá 366 ngày.',
-    counted: 'Yêu cầu cấp quyền đã hoàn tất',
-    medianTotal: 'Trung vị tổng thời gian',
-    medianApproval: 'Trung vị gửi → duyệt xong',
-    medianGrant: 'Trung vị duyệt xong → cấp xong',
-    excludedHeadWait: 'Thời gian chờ trưởng phòng đã trừ',
-    segmentsTitle: 'Chi tiết theo từng chặng (chưa trừ thời gian chờ trưởng phòng)',
-    segment: 'Chặng xử lý',
-    sampleCount: 'Số mẫu',
-    medianDuration: 'Trung vị',
-    segments: {
-      NEED: 'Duyệt nhu cầu',
-      IT_ASSESSMENT: 'Thẩm định IT',
-      QUEUE_WAIT: 'Chờ trình / hàng đợi',
-      SPEND_DECISION: 'Duyệt chi',
-      GRANT: 'Cấp quyền'
-    },
-    renewalsTitle: 'Yêu cầu gia hạn đã hoàn tất (tính riêng)',
-    renewalCount: 'Số yêu cầu gia hạn',
-    unclosedCaveat:
-      'Có {{unclosed}} khoảng chờ chưa kết thúc và {{becameHead}} bước người gửi yêu cầu được bổ nhiệm làm trưởng phòng — thời gian trung vị thực tế có thể thấp hơn.',
-    noData: 'Chưa có yêu cầu hoàn tất nào trong khoảng thời gian này.',
-    duration: {
-      daysHours: '{{days}} ngày {{hours}} giờ',
-      hoursMinutes: '{{hours}} giờ {{minutes}} phút',
-      minutesSeconds: '{{minutes}} phút {{seconds}} giây',
-      seconds: '{{seconds}} giây',
-      zero: '0 giây'
-    }
-  },
-  audit: {
-    title: 'Nhật ký kiểm toán & Bằng chứng',
-    subtitle:
-      'Tra cứu toàn bộ lịch sử thao tác trên hệ thống theo hành động, tài nguyên và tệp bằng chứng cấp/thu hồi quyền.',
-    filterMode: 'Chế độ lọc hành động',
-    modeActions: 'Chọn hành động cụ thể',
-    modePrefix: 'Lọc theo nhóm hành động',
-    actionsLabel: 'Hành động (tối đa 20)',
-    actionsPlaceholder: 'Chọn hoặc tìm hành động…',
-    prefixLabel: 'Nhóm hành động',
-    prefixPlaceholder: 'Tất cả nhóm hành động',
-    resourceType: 'Loại tài nguyên',
-    resourceId: 'Mã tài nguyên',
-    resourceIdPlaceholder: 'Nhập mã định danh (ID/UUID)…',
-    occurredFrom: 'Từ ngày',
-    occurredTo: 'Đến ngày',
-    occurredAt: 'Thời điểm',
-    actor: 'Người thực hiện',
-    action: 'Hành động',
-    resource: 'Tài nguyên',
-    detailTitle: 'Chi tiết sự kiện kiểm toán',
-    beforeState: 'Trạng thái trước',
-    afterState: 'Trạng thái sau',
-    evidenceTitle: 'Tệp bằng chứng tác vụ cấp/thu hồi',
-    evidenceHint:
-      'Danh sách tệp đính kèm khi hoàn tất hoặc ghi nhận cắt truy cập (liên kết tải có hiệu lực trong 5 phút).',
-    evidenceEmpty: 'Tác vụ này chưa có tệp bằng chứng nào được đính kèm.',
-    stageCompletion: 'Hoàn tất cấp/thu hồi',
-    stageAccessCut: 'Ghi nhận cắt truy cập',
-    downloadEvidence: 'Tải xuống',
-    taskRef: 'Tác vụ cấp quyền · {{id}}',
-    correlationId: 'Mã phiên xử lý',
-    actorKinds: {
-      USER: 'Người dùng',
-      SYSTEM: 'Hệ thống',
-      SERVICE: 'Dịch vụ hệ thống',
-      CLI: 'Vận hành (CLI)'
-    },
-    resourceTypes: {
-      ProvisioningTask: 'Tác vụ cấp quyền',
-      Department: 'Phòng ban',
-      Employee: 'Nhân viên',
-      AppUser: 'Tài khoản',
-      AccessRequest: 'Yêu cầu cấp quyền',
-      RequestTicket: 'Phiếu yêu cầu',
-      OffboardingCase: 'Hồ sơ nghỉ việc',
-      DepartmentTransfer: 'Điều chuyển phòng ban',
-      LongLeave: 'Nghỉ dài hạn',
-      OperatingParameter: 'Tham số vận hành',
-      Policy: 'Chính sách',
-      Workspace: 'Workspace',
-      Subscription: 'Thuê bao',
-      LicenseLot: 'Lô bản quyền',
-      Device: 'Thiết bị',
-      DeviceReturnTask: 'Tác vụ thu hồi thiết bị',
-      SaasIssue: 'Báo lỗi phần mềm',
-      PurchaseInvoice: 'Hóa đơn mua',
-      BudgetCycle: 'Kỳ ngân sách',
-      BudgetVersion: 'Phiên bản ngân sách',
-      BudgetAdjustment: 'Điều chỉnh ngân sách'
     }
   },
   unplacedWork: {

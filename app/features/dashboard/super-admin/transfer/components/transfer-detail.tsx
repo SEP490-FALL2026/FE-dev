@@ -23,6 +23,7 @@ import { ItAdminHandoverDialog, ItAdminHandoverSummary } from '../../shared/comp
 import { PersonnelCard, PersonnelList } from '../../shared/components/personnel-list'
 import { getAdminError } from '../../shared/hooks/admin-errors'
 import { recordAdminRetryDelay } from '../../shared/hooks/use-admin-retry-delay'
+import { useSelfPersonnel } from '../../shared/hooks/use-self-personnel'
 
 export function TransferDetail({
   id,
@@ -78,12 +79,14 @@ export function TransferDetail({
     }
   })
   const data = query.data?.data
+  const self = useSelfPersonnel(data?.employee.id ?? '')
   const code = (value: string) =>
     translate(`eventCodes.${value}`, {
       defaultValue: translate(`codes.${value}`, { defaultValue: translate('unknown') })
     })
-  const canHandover = Boolean(data && data.itHandover?.state === 'PENDING') && !query.isFetching && !query.isError
-  const canManageTransfer = Boolean(data && data.status === 'PENDING') && !query.isFetching && !query.isError
+  const canHandover =
+    !self && Boolean(data && data.itHandover?.state === 'PENDING') && !query.isFetching && !query.isError
+  const canManageTransfer = !self && Boolean(data && data.status === 'PENDING') && !query.isFetching && !query.isError
   return (
     <section className='space-y-5'>
       <header className='flex flex-wrap items-center justify-between gap-3'>
@@ -122,6 +125,7 @@ export function TransferDetail({
               }
             >
               <p>{translate('transferRoute', { from: data.from.department.name, to: data.to.department.name })}</p>
+              {self && <p className='text-sm text-muted-foreground'>{translate('directory.selfChangeHint')}</p>}
               <p>
                 {code(data.status)} · {code(data.phase)}
               </p>
@@ -170,16 +174,14 @@ export function TransferDetail({
               {data.closure && <p>{translate('details.closedAt', { date: formatDateTime(data.closure.closedAt) })}</p>}
               <ItAdminHandoverSummary itHandover={data.itHandover} result={handoverResult} stateLabel={code} />
             </PersonnelCard>
-            {handoverOpen && (
+            {handoverOpen && canHandover && (
               <ItAdminHandoverDialog
                 title={translate('itAdminHandover.titleTransfer')}
                 description={translate('itAdminHandover.helpTransfer')}
                 excludeEmployeeId={data.employee.id}
                 pending={handoverMutation.isPending}
                 onClose={() => setHandoverOpen(false)}
-                onSubmit={(toItAdminEmployeeId) =>
-                  handoverMutation.mutate({ id, data: { toItAdminEmployeeId } })
-                }
+                onSubmit={(toItAdminEmployeeId) => handoverMutation.mutate({ id, data: { toItAdminEmployeeId } })}
               />
             )}
             <section className='space-y-3' aria-label={translate('details.oldRights')}>

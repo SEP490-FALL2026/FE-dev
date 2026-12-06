@@ -173,6 +173,11 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
       break
     case 'super-admin':
       switch (target.operationId) {
+        case 'invoiceTaskGet':
+        case 'invoiceTaskList':
+        case 'vendorAccountDiscrepancyList':
+        case 'outOfProcessCaseList':
+          return undefined
         case 'employeeGet':
           return id ? { tab: 'personnel', params: { employeeId: id } } : undefined
         case 'departmentGet':
@@ -188,7 +193,7 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
         case 'unplacedWorkDesignationList':
           return { tab: 'departments', params: {} }
         case 'provisioningTaskEvidenceFileList':
-          return id ? { tab: 'audit', params: { taskId: id } } : undefined
+          return undefined
       }
       break
   }

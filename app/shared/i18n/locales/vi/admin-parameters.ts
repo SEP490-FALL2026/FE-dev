@@ -19,7 +19,8 @@ export const parameterPresentation = {
     minutes: 'Phút',
     hours: 'Giờ',
     months: 'Tháng',
-    percent: 'Phần trăm'
+    percent: 'Phần trăm',
+    basisPoints: 'Điểm cơ bản'
   },
   definitions: {
     approvalSla: {

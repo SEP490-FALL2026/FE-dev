@@ -15,26 +15,21 @@ import { useDashboardFormat } from '../../../dashboard-ui'
 import { CongestionDetails } from '../components/congestion-details'
 import { OperationsReports } from '../components/operations-reports'
 import { UnplacedWorkDesignationsPanel } from '../components/unplaced-work-designations-panel'
-import { ResponsibilityTransfer } from '../../accounts/components/responsibility-transfer'
+import { ControlledWaitsPanel } from '../components/controlled-waits-panel'
 import {
   DeviceReturnsMonitoringPanel,
   LicenseLotsMonitoringPanel,
-  SaasIssuesMonitoringPanel,
   WorkspacesMonitoringPanel
 } from '../components/read-only-monitoring-panels'
 
 const MONITORING_VIEWS = [
   'workflow',
   'unplacedWork',
-  'responsibilities',
   'workspaces',
   'licenseLots',
   'deviceReturns',
-  'saasIssues',
   'sla',
-  'kpi2',
-  'auditFlags',
-  'deadlines'
+  'auditFlags'
 ] as const
 type MonitoringView = (typeof MONITORING_VIEWS)[number]
 
@@ -54,6 +49,7 @@ export function SuperAdminOperationsView() {
         if (next === 'workflow') updated.delete('view')
         else updated.set('view', next)
         if (next !== 'workspaces') updated.delete('flag')
+        updated.delete('invoiceTaskId')
         return updated
       },
       { replace: true }
@@ -94,7 +90,7 @@ export function SuperAdminOperationsView() {
               tabIndex={report === value ? 0 : -1}
               type='button'
             >
-              {value === 'kpi2' ? translate('kpi2.tab') : translate(`oversight.${value}`)}
+              {translate(`oversight.${value}`)}
             </button>
           ))}
         </div>
@@ -104,16 +100,12 @@ export function SuperAdminOperationsView() {
           <WorkflowMonitoring />
         ) : report === 'unplacedWork' ? (
           <UnplacedWorkDesignationsPanel />
-        ) : report === 'responsibilities' ? (
-          <ResponsibilityTransfer onClose={() => setReport('workflow')} />
         ) : report === 'workspaces' ? (
           <WorkspacesMonitoringPanel />
         ) : report === 'licenseLots' ? (
           <LicenseLotsMonitoringPanel />
         ) : report === 'deviceReturns' ? (
           <DeviceReturnsMonitoringPanel />
-        ) : report === 'saasIssues' ? (
-          <SaasIssuesMonitoringPanel />
         ) : (
           <OperationsReports key={report} report={report} />
         )}
@@ -135,6 +127,7 @@ function WorkflowMonitoring() {
     return <CongestionDetails holderEmployeeId={selectedHolder} onClose={() => setSelectedHolder(undefined)} />
   return (
     <div className='space-y-6'>
+      <ControlledWaitsPanel />
       <section className='space-y-4 rounded-xl border border-border/80 bg-surface p-5 shadow-[0_1px_2px_rgb(0_0_0/4%),0_12px_28px_-24px_rgb(35_39_65/40%)] sm:p-6'>
         <AdminSectionTitle title={translate('operations.congestion')} hint={translate('ui.congestionHint')} />
         <AdminQueryState query={congestion}>

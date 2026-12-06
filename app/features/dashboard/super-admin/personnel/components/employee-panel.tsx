@@ -15,6 +15,7 @@ import { EmployeeDirectory } from './employee-directory'
 import { AdminQueryState } from '../../shared/components/admin-query-state'
 import { readEmployeeContractDate } from '../employee-contract-date'
 import { readEmployeeFieldErrors } from '../employee-field-errors'
+import { useSelfPersonnel } from '../../shared/hooks/use-self-personnel'
 
 export function EmployeePanel({
   renderAccountDetail
@@ -36,6 +37,7 @@ export function EmployeePanel({
     query: { enabled: action === 'update' && !!employeeId, retry: false }
   })
   const employee = employeeQuery.data?.data
+  const self = useSelfPersonnel(employeeId)
   const contractDate = readEmployeeContractDate(employee)
   useEffect(() => {
     mounted.current = true
@@ -128,7 +130,12 @@ export function EmployeePanel({
           </button>
         </div>
       )}
-      {action && (action === 'create' || employee) && (
+      {action === 'update' && employee && self && (
+        <p role='alert' className='text-sm text-muted-foreground'>
+          {translate('directory.selfChangeHint')}
+        </p>
+      )}
+      {action && !self && (action === 'create' || employee) && (
         <PersonnelForm
           key={`${action}-${employeeId}`}
           page

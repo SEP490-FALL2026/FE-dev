@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { AlertTriangle, Building2, KeyRound, Laptop, MessageSquareWarning } from 'lucide-react'
+import { AlertTriangle, Building2, KeyRound, Laptop } from 'lucide-react'
 import { WorkspaceListFlag } from '~/shared/api/generated/model/workspaces'
 import { useWorkspaceList } from '~/shared/api/generated/operations/workspaces/workspace-list'
 import { useWorkspaceGet } from '~/shared/api/generated/operations/workspaces/workspace-get'
@@ -9,7 +9,6 @@ import { useLicenseLotList } from '~/shared/api/generated/operations/license-lot
 import { useLicenseLotGet } from '~/shared/api/generated/operations/license-lots/license-lot-get'
 import { useSubscriptionLineSeatChangeList } from '~/shared/api/generated/operations/subscription-lines/subscription-line-seat-change-list'
 import { useDeviceReturnTaskList } from '~/shared/api/generated/operations/device-return-tasks/device-return-task-list'
-import { useSaasIssueList } from '~/shared/api/generated/operations/saas-issues/saas-issue-list'
 import { WorkspaceEmptyState } from '~/shared/ui/workspace-empty-state'
 import { useDashboardFormat } from '../../../dashboard-ui'
 import { AdminField, adminButtonClass, adminInputClass } from '../../shared/components/admin-form'
@@ -75,7 +74,9 @@ export function WorkspacesMonitoringPanel() {
                 </div>
                 <div className='rounded-md bg-surface-subtle/60 p-3'>
                   <dt className='text-xs text-muted-foreground'>{translate('oversight.readOnly.ownerEmail')}</dt>
-                  <dd className='mt-1 break-all font-mono text-xs'>{workspace.ownerAccountEmail ?? translate('none')}</dd>
+                  <dd className='mt-1 break-all font-mono text-xs'>
+                    {workspace.ownerAccountEmail ?? translate('none')}
+                  </dd>
                 </div>
               </dl>
               {workspace.flags.length > 0 && (
@@ -102,7 +103,10 @@ export function WorkspacesMonitoringPanel() {
                         returnObjects: true
                       }) as Record<string, string>
                       return (
-                        <li key={admin.employeeId} className='flex items-center justify-between gap-3 px-3 py-2 text-sm'>
+                        <li
+                          key={admin.employeeId}
+                          className='flex items-center justify-between gap-3 px-3 py-2 text-sm'
+                        >
                           <span className='font-medium'>{admin.name}</span>
                           <span className='text-xs text-muted-foreground'>
                             {workspaceAdminRoles[admin.role] ?? admin.role}
@@ -157,10 +161,7 @@ export function WorkspacesMonitoringPanel() {
         ) : (
           <ul className='divide-y divide-border/50'>
             {items.map((workspace) => (
-              <li
-                key={workspace.id}
-                className='grid gap-3 py-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center'
-              >
+              <li key={workspace.id} className='grid gap-3 py-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center'>
                 <div className='min-w-0 space-y-1.5'>
                   <div className='flex flex-wrap items-center gap-2'>
                     <p className='font-medium'>{workspace.name}</p>
@@ -188,11 +189,7 @@ export function WorkspacesMonitoringPanel() {
                     </div>
                   )}
                 </div>
-                <button
-                  type='button'
-                  className={adminButtonClass}
-                  onClick={() => setSelectedId(workspace.id)}
-                >
+                <button type='button' className={adminButtonClass} onClick={() => setSelectedId(workspace.id)}>
                   {translate('details')}
                 </button>
               </li>
@@ -442,83 +439,7 @@ export function DeviceReturnsMonitoringPanel() {
             ))}
           </ul>
         )}
-        <AdminPagination
-          pagination={query.data?.data?.pagination}
-          disabled={query.isFetching}
-          onPageChange={setPage}
-        />
-      </AdminQueryState>
-    </section>
-  )
-}
-
-export function SaasIssuesMonitoringPanel() {
-  const { t: translate } = useTranslation('admin')
-  const { formatDate } = useDashboardFormat()
-  const [page, setPage] = useState(1)
-  const query = useSaasIssueList({ scope: 'all', page, pageSize: 20 })
-  const items = query.data?.data?.items ?? []
-
-  return (
-    <section className='space-y-4 rounded-xl border border-border/80 bg-surface p-5 sm:p-6'>
-      <AdminSectionTitle
-        title={translate('oversight.saasIssues')}
-        hint={translate('oversight.readOnly.readOnlyBadge')}
-      />
-      <AdminQueryState query={query}>
-        {items.length === 0 ? (
-          <WorkspaceEmptyState icon={MessageSquareWarning} title={translate('oversight.readOnly.noSaasIssues')} />
-        ) : (
-          <ul className='space-y-3'>
-            {items.map((issue) => {
-              const unassigned = issue.assignedItAdmin === null
-              return (
-                <li
-                  key={issue.id}
-                  className={`rounded-lg border p-4 ${unassigned ? 'border-warning/50 bg-warning/10' : 'border-border/70 bg-surface'}`}
-                >
-                  <div className='flex flex-wrap items-start justify-between gap-3'>
-                    <div className='space-y-1'>
-                      <p className='font-medium'>
-                        <span className='font-mono text-xs text-muted-foreground'>{issue.code}</span> {issue.title}
-                      </p>
-                      <p className='text-sm text-muted-foreground'>
-                        {issue.plan.applicationName} · {issue.plan.planName}
-                      </p>
-                      <p className='text-xs text-muted-foreground'>
-                        {translate('oversight.readOnly.reporter')}: {issue.reporter.fullName}
-                        {' · '}
-                        {translate('oversight.readOnly.responseDueOn')}:{' '}
-                        <span className='font-mono tabular-nums'>{formatDate(issue.responseDueOn)}</span>
-                        {issue.assignedItAdmin
-                          ? ` · ${translate('oversight.readOnly.responsibleItAdmin')}: ${issue.assignedItAdmin.fullName}`
-                          : ''}
-                      </p>
-                    </div>
-                    <div className='flex flex-wrap gap-1.5'>
-                      {unassigned && (
-                        <span className='inline-flex items-center gap-1 rounded-md bg-warning/20 px-2.5 py-1 text-xs font-medium text-warning-ink'>
-                          <AlertTriangle aria-hidden className='size-3.5' strokeWidth={1.5} />
-                          {translate('oversight.readOnly.unassignedItAdmin')}
-                        </span>
-                      )}
-                      {issue.overdue && (
-                        <span className='inline-flex items-center rounded-md bg-danger/15 px-2.5 py-1 text-xs font-medium text-danger'>
-                          {translate('oversight.readOnly.deviceOverdue')}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
-        )}
-        <AdminPagination
-          pagination={query.data?.data?.pagination}
-          disabled={query.isFetching}
-          onPageChange={setPage}
-        />
+        <AdminPagination pagination={query.data?.data?.pagination} disabled={query.isFetching} onPageChange={setPage} />
       </AdminQueryState>
     </section>
   )

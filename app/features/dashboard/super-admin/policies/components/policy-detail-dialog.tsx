@@ -1,12 +1,8 @@
-import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { Download, LoaderCircle } from 'lucide-react'
-import { toast } from 'sonner'
+import { PolicyDownload } from '~/entities/policy/components/policy-download'
 import { usePolicyGet } from '~/shared/api/generated/operations/policies/policy-get'
-import { policyDocumentGet } from '~/shared/api/generated/operations/policies/policy-document-get'
 import { usePolicyVersionList } from '~/shared/api/generated/operations/policies/policy-version-list'
-import { localizedErrorMessage } from '~/shared/api/localized-messages'
 import { adminButtonClass } from '../../shared/components/admin-form'
 import { AdminQueryState } from '../../shared/components/admin-query-state'
 import { AdminPagination } from '../../shared/components/admin-pagination'
@@ -18,7 +14,6 @@ export function PolicyDetailDialog({ code, onClose }: { code: string; onClose: (
   const { formatDate } = useDashboardFormat()
   const { policyName, stepName, roleName } = usePolicyPresentation()
   const [params, setParams] = useSearchParams()
-  const [downloadingFormat, setDownloadingFormat] = useState<'markdown' | 'html' | null>(null)
   const selectedVersion = Number(params.get('policyVersion')) || undefined
   const historyPage = Math.max(1, Number(params.get('policyHistoryPage')) || 1)
   const query = usePolicyGet(code, selectedVersion ? { version: selectedVersion } : undefined)
@@ -31,33 +26,6 @@ export function PolicyDetailDialog({ code, onClose }: { code: string; onClose: (
       return next
     })
 
-  async function handleDownload(format: 'markdown' | 'html') {
-    if (!policy || downloadingFormat) return
-    setDownloadingFormat(format)
-    try {
-      const content = await policyDocumentGet(
-        code,
-        { format, version: selectedVersion ?? policy.versionNumber },
-        { responseType: 'text' }
-      )
-      const mimeType = format === 'html' ? 'text/html;charset=utf-8' : 'text/markdown;charset=utf-8'
-      const extension = format === 'html' ? 'html' : 'md'
-      const blob = new Blob([content], { type: mimeType })
-      const objectUrl = URL.createObjectURL(blob)
-      const anchor = document.createElement('a')
-      anchor.href = objectUrl
-      anchor.download = `${code}-v${selectedVersion ?? policy.versionNumber}.${extension}`
-      document.body.appendChild(anchor)
-      anchor.click()
-      anchor.remove()
-      setTimeout(() => URL.revokeObjectURL(objectUrl), 0)
-    } catch (error) {
-      toast.error(localizedErrorMessage(error) ?? t('policies.downloadError'))
-    } finally {
-      setDownloadingFormat(null)
-    }
-  }
-
   return (
     <section className='mx-auto max-w-5xl space-y-6'>
       <button type='button' className={adminButtonClass} onClick={onClose}>
@@ -68,42 +36,14 @@ export function PolicyDetailDialog({ code, onClose }: { code: string; onClose: (
           {policyName(code, policy?.title)}
         </h1>
         {policy && (
-          <div className='flex flex-wrap gap-2'>
-            <button
-              type='button'
-              className={adminButtonClass}
-              disabled={downloadingFormat !== null}
-              onClick={() => void handleDownload('markdown')}
-            >
-              {downloadingFormat === 'markdown' ? (
-                <LoaderCircle
-                  aria-hidden
-                  className='size-4 animate-spin motion-reduce:animate-none'
-                  strokeWidth={1.5}
-                />
-              ) : (
-                <Download aria-hidden className='size-4' strokeWidth={1.5} />
-              )}
-              {downloadingFormat === 'markdown' ? t('policies.downloading') : t('policies.downloadMarkdown')}
-            </button>
-            <button
-              type='button'
-              className={adminButtonClass}
-              disabled={downloadingFormat !== null}
-              onClick={() => void handleDownload('html')}
-            >
-              {downloadingFormat === 'html' ? (
-                <LoaderCircle
-                  aria-hidden
-                  className='size-4 animate-spin motion-reduce:animate-none'
-                  strokeWidth={1.5}
-                />
-              ) : (
-                <Download aria-hidden className='size-4' strokeWidth={1.5} />
-              )}
-              {downloadingFormat === 'html' ? t('policies.downloading') : t('policies.downloadHtml')}
-            </button>
-          </div>
+          <PolicyDownload
+            key={`${code}:${policy.versionNumber}`}
+            code={code}
+            version={policy.versionNumber}
+            onUnavailable={() => {
+              void query.refetch()
+            }}
+          />
         )}
       </header>
       <section className='space-y-3 rounded-xl border border-border/80 bg-surface p-5 shadow-[0_1px_2px_rgb(0_0_0/4%),0_12px_28px_-24px_rgb(35_39_65/40%)]'>

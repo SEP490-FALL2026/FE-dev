@@ -20,11 +20,13 @@ import { usePersonnelMutationFeedback } from '../../shared/hooks/use-personnel-m
 import { PersonnelForm, readSuccessor, successorFields, value } from '../../shared/components/personnel-form'
 import { PersonnelCard, PersonnelCode, PersonnelList } from '../../shared/components/personnel-list'
 import { transferStatuses, pendingTransfer } from '../enums/transfer-status'
+import { useLoggedInEmployeeId } from '../../shared/hooks/use-self-personnel'
 
 type Action = { kind: 'reschedule' | 'cancel'; id: string }
 export function SuperAdminTransferView({ employeeId, onClose }: { employeeId: string; onClose: () => void }) {
   const { t: translate } = useTranslation('adminPersonnel')
   const { formatDate } = useDashboardFormat()
+  const selfEmployeeId = useLoggedInEmployeeId()
   const [searchParams, setSearchParams] = useSearchParams()
   const selectedId = searchParams.get('transferId')
   const select = (id: string | null) =>
@@ -77,7 +79,7 @@ export function SuperAdminTransferView({ employeeId, onClose }: { employeeId: st
                       <button type='button' className={adminButtonClass} onClick={() => select(item.id)}>
                         {translate('details.view')}
                       </button>
-                      {item.status === pendingTransfer ? (
+                      {item.status === pendingTransfer && item.employee.id !== selfEmployeeId ? (
                         <>
                           <button
                             className={adminButtonClass}

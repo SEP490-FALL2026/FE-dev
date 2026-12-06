@@ -8,6 +8,7 @@ import {
 } from '~/shared/api/generated/operations/long-leaves/long-leave-list'
 import { useLongLeaveChangeReturnDate } from '~/shared/api/generated/operations/long-leaves/long-leave-change-return-date'
 import { useLongLeaveConfirmReturn } from '~/shared/api/generated/operations/long-leaves/long-leave-confirm-return'
+import { useLongLeaveGet } from '~/shared/api/generated/operations/long-leaves/long-leave-get'
 import { AdminQueryState } from '../../shared/components/admin-query-state'
 import { AdminPagination } from '../../shared/components/admin-pagination'
 import { adminButtonClass } from '../../shared/components/admin-form'
@@ -17,11 +18,13 @@ import { useDashboardFormat } from '../../../dashboard-ui'
 import { PersonnelForm, value } from '../../shared/components/personnel-form'
 import { PersonnelCard, PersonnelCode, PersonnelList } from '../../shared/components/personnel-list'
 import { activeLeave, leaveStatuses } from '../enums/leave-status'
+import { useLoggedInEmployeeId } from '../../shared/hooks/use-self-personnel'
 
 type Action = { kind: 'change' | 'return'; id: string }
 export function LeavePanel() {
   const { t: translate } = useTranslation('adminPersonnel')
   const { formatDate } = useDashboardFormat()
+  const selfEmployeeId = useLoggedInEmployeeId()
   const [page, setPage] = useState(1)
   const [searchParams, setSearchParams] = useSearchParams()
   const selectedId = searchParams.get('longLeaveId')
@@ -33,6 +36,9 @@ export function LeavePanel() {
       return next
     })
   const [action, setAction] = useState<Action | null>(null)
+  const returnDetail = useLongLeaveGet(action?.id ?? '', {
+    query: { enabled: action?.kind === 'return', retry: false }
+  })
   const query = useLongLeaveList({ page, pageSize: 20, status: activeLeave }, { query: { enabled: !selectedId } })
   const feedback = usePersonnelMutationFeedback([getLongLeaveListQueryKey()], () => setAction(null))
   const change = useLongLeaveChangeReturnDate({ mutation: { ...feedback, retry: false } })
@@ -65,7 +71,7 @@ export function LeavePanel() {
                       <button type='button' className={adminButtonClass} onClick={() => select(item.id)}>
                         {translate('details.view')}
                       </button>
-                      {item.status === activeLeave ? (
+                      {item.status === activeLeave && item.employee.id !== selfEmployeeId ? (
                         <>
                           <button
                             className={adminButtonClass}
@@ -99,11 +105,20 @@ export function LeavePanel() {
           </AdminQueryState>
         </>
       )}
-      {action && (
+      {action?.kind === 'return' && !returnDetail.isSuccess && (
+        <div className='space-y-3'>
+          <button type='button' className={adminButtonClass} onClick={() => setAction(null)}>
+            {translate('cancelEvent')}
+          </button>
+          <AdminQueryState query={returnDetail}>{null}</AdminQueryState>
+        </div>
+      )}
+      {action && (action.kind !== 'return' || returnDetail.isSuccess) && (
         <PersonnelForm
           title={translate(action.kind === 'change' ? 'changeReturn' : 'confirmReturn')}
           pending={pending}
           basis='note'
+          basisNote={action.kind === 'return' ? (returnDetail.data?.data?.groundsNote ?? '') : undefined}
           onClose={() => setAction(null)}
           fields={[{ name: action.kind === 'change' ? 'newApprovedReturnOn' : 'returnedOn', type: 'date' }]}
           onSubmit={(values) => {

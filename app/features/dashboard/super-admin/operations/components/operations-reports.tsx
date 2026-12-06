@@ -2,8 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useRevocationSlaGet } from '~/shared/api/generated/operations/reports/revocation-sla-get'
 import { useAccessRequestAuditFlagList } from '~/shared/api/generated/operations/access-requests/access-request-audit-flag-list'
-import { useSubscriptionDeadlineEventList } from '~/shared/api/generated/operations/subscription-renewals/subscription-deadline-event-list'
-import type { RevocationSlaGetParams, SubscriptionDeadlineEventListKind } from '~/shared/api/generated/model'
+import type { RevocationSlaGetParams } from '~/shared/api/generated/model'
 import { AdminField, adminInputClass } from '../../shared/components/admin-form'
 import { AdminQueryState } from '../../shared/components/admin-query-state'
 import { AdminSelect } from '../../shared/components/admin-select'
@@ -12,14 +11,11 @@ import { WorkspaceEmptyState } from '~/shared/ui/workspace-empty-state'
 import { Inbox } from 'lucide-react'
 import { AdminPagination } from '../../shared/components/admin-pagination'
 import { useDashboardFormat } from '../../../dashboard-ui'
-import { TimingSummaryReport } from './timing-summary-report'
 
-export type OperationsReport = 'sla' | 'kpi2' | 'auditFlags' | 'deadlines'
+export type OperationsReport = 'sla' | 'auditFlags'
 export function OperationsReports({ report }: { report: OperationsReport }) {
   if (report === 'sla') return <RevocationReport />
-  if (report === 'kpi2') return <TimingSummaryReport />
-  if (report === 'auditFlags') return <RequestAuditReport />
-  return <DeadlineReport />
+  return <RequestAuditReport />
 }
 
 function useReportDates() {
@@ -192,70 +188,6 @@ function RequestAuditReport() {
               {item.grant
                 ? `${translate('oversight.granted')} · ${item.grant.itAdmin?.fullName ?? translate('none')}`
                 : translate('oversight.pendingGrant')}
-            </p>
-          </article>
-        ))}
-        <AdminPagination
-          pagination={query.data?.data?.pagination}
-          onPageChange={dates.setPage}
-          disabled={query.isFetching}
-        />
-      </AdminQueryState>
-    </section>
-  )
-}
-
-function DeadlineReport() {
-  const { t: translate } = useTranslation('admin')
-  const dates = useReportDates()
-  const [kind, setKind] = useState<SubscriptionDeadlineEventListKind>()
-  const query = useSubscriptionDeadlineEventList({ ...dates.params, ...(kind ? { kind } : {}) })
-  const { formatDate, formatDateTime } = useDashboardFormat()
-  return (
-    <section className='space-y-4'>
-      <AdminSectionTitle title={translate('oversight.deadlines')} />
-      <div className='soft-panel grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-3'>
-        <DateFilters dates={dates} />
-        <AdminField label={translate('oversight.kind')}>
-          <AdminSelect
-            value={kind ?? ''}
-            clearable
-            onChange={(next) => {
-              setKind(next === 'AUTO_RENEWAL_INCIDENT' || next === 'EXPIRY_MARKED' ? next : undefined)
-              dates.setPage(1)
-            }}
-            options={(['AUTO_RENEWAL_INCIDENT', 'EXPIRY_MARKED'] as const).map((value) => ({
-              value,
-              label: translate(`oversight.${value}`)
-            }))}
-            placeholder={translate('ui.allDeadlineKinds')}
-          />
-        </AdminField>
-      </div>
-      <AdminQueryState query={query}>
-        {!query.data?.data?.items.length && (
-          <WorkspaceEmptyState
-            icon={Inbox}
-            title={translate('ui.noReportRows')}
-            description={translate('ui.noReportRowsHint')}
-          />
-        )}
-        {query.data?.data?.items.map((item) => (
-          <article
-            key={item.id}
-            className='space-y-2 rounded-xl border border-border/80 bg-surface p-4 shadow-[0_1px_2px_rgb(0_0_0/4%)] transition-colors duration-150 hover:border-primary/30'
-          >
-            <h3 className='font-semibold'>
-              {item.subscription.applicationName} · {item.subscription.planName}
-            </h3>
-            <p className='text-sm'>{translate(`oversight.${item.kind}`, { defaultValue: translate('unknown') })}</p>
-            <p className='text-right text-xs text-muted-foreground'>
-              {translate('oversight.milestone')}:{' '}
-              <span className='font-mono tabular-nums'>{formatDate(item.milestoneDate)}</span>
-            </p>
-            <p className='text-right text-xs text-muted-foreground'>
-              {translate('oversight.recorded')}:{' '}
-              <span className='font-mono tabular-nums'>{formatDateTime(item.recordedAt)}</span>
             </p>
           </article>
         ))}

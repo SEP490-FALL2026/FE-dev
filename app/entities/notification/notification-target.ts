@@ -21,14 +21,6 @@ export function notificationTarget(
   // Newer contracts provide an authorization-aware target. Explicit null means no destination.
   if (Object.hasOwn(notification, 'target')) {
     const target = (notification as typeof notification & { target?: unknown }).target
-    if (
-      target === null &&
-      notification.code === 'IT_ADMIN_SELF_EXECUTED' &&
-      role === 'super-admin' &&
-      uuid(notification.subject?.id)
-    ) {
-      return { tab: 'audit', params: { taskId: notification.subject.id } }
-    }
     if (target === null && notification.code === 'BUDGET_NEXT_YEAR_MISSING' && !notification.subject) {
       return budgetNextYearMissingTarget(notification.params, role)
     }
@@ -42,11 +34,7 @@ export function notificationTarget(
     }
     return destination
   }
-  if (role === 'super-admin') {
-    if (notification.code === 'IT_ADMIN_SELF_EXECUTED' && uuid(notification.subject?.id))
-      return { tab: 'audit', params: { taskId: notification.subject.id } }
-    return
-  }
+  if (role === 'super-admin') return
   const { subject, params, code } = notification
   if (code === 'BUDGET_NEXT_YEAR_MISSING' && !subject) {
     return budgetNextYearMissingTarget(params, role)

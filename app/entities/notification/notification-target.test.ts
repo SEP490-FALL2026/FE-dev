@@ -61,7 +61,30 @@ describe('notification target', () => {
       params: { view: 'tasks' }
     })
   })
-  it.each(['employee', 'manager', 'finance', 'spending-approver', 'super-admin'] as const)(
+  it('does not link Super Admin notifications to removed monitoring tabs', () => {
+    expect(
+      notificationTarget(notification({ operationId: 'invoiceTaskGet', pathParams: { id } }), 'super-admin')
+    ).toBeUndefined()
+    expect(
+      notificationTarget(notification({ operationId: 'invoiceTaskList', pathParams: {} }), 'super-admin')
+    ).toBeUndefined()
+    expect(
+      notificationTarget(notification({ operationId: 'vendorAccountDiscrepancyList', pathParams: {} }), 'super-admin')
+    ).toBeUndefined()
+    expect(
+      notificationTarget(notification({ operationId: 'outOfProcessCaseList', pathParams: {} }), 'super-admin')
+    ).toBeUndefined()
+    expect(
+      notificationTarget({ ...notification(null), code: 'MACHINE_ACCOUNT_FLAG_SET' }, 'super-admin')
+    ).toBeUndefined()
+    expect(
+      notificationTarget(
+        notification({ operationId: 'invoiceTaskGet', pathParams: { id: '../unsafe' } }),
+        'super-admin'
+      )
+    ).toBeUndefined()
+  })
+  it.each(['employee', 'manager', 'finance', 'spending-approver'] as const)(
     'keeps invoice task destinations closed for %s without a mounted task screen',
     (role) => {
       expect(
@@ -263,13 +286,13 @@ describe('notification target', () => {
     expect(notificationTarget(item, 'employee')).toBeUndefined()
     expect(notificationTarget(item, 'manager')).toBeUndefined()
   })
-  it('routes IT_ADMIN_SELF_EXECUTED with target null to Super Admin audit evidence view', () => {
+  it('does not link Super Admin notifications to the removed audit view', () => {
     const item = {
       ...notification(null),
       code: 'IT_ADMIN_SELF_EXECUTED',
       subject: { type: 'PROVISIONING_TASK', id }
     } as NotificationListResponseDtoDataItemsItem
-    expect(notificationTarget(item, 'super-admin')).toEqual({ tab: 'audit', params: { taskId: id } })
+    expect(notificationTarget(item, 'super-admin')).toBeUndefined()
     expect(notificationTarget(item, 'it-admin')).toBeUndefined()
   })
   it('allows IT Admin to navigate to policies on policyGet and legacy POLICY_VERSION', () => {
@@ -324,7 +347,7 @@ describe('notification target', () => {
         notification({ operationId: 'provisioningTaskEvidenceFileList', pathParams: { id } }),
         'super-admin'
       )
-    ).toEqual({ tab: 'audit', params: { taskId: id } })
+    ).toBeUndefined()
     expect(
       notificationTarget(
         notification({ operationId: 'provisioningTaskEvidenceFileList', pathParams: { id } }),

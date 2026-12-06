@@ -19,7 +19,8 @@ export const parameterPresentation = {
     minutes: 'Minutes',
     hours: 'Hours',
     months: 'Months',
-    percent: 'Percent'
+    percent: 'Percent',
+    basisPoints: 'Basis points'
   },
   definitions: {
     approvalSla: {

@@ -11,7 +11,6 @@ import { getAdminError } from './shared/hooks/admin-errors'
 import { DashboardMetrics } from './overview/components/dashboard-metrics'
 import { SuperAdminOperationsView } from './operations/views/super-admin-operations-view'
 import { DepartmentCard } from './departments/components/department-card'
-import { TimingSummaryReport } from './operations/components/timing-summary-report'
 import type { SuperAdminDashboardResponseDtoDataSections } from '~/shared/api/generated/model/dashboards'
 import type { DepartmentPageResponseDtoDataItemsItem } from '~/shared/api/generated/model'
 
@@ -178,33 +177,6 @@ describe('Wave 5 Super Admin features', () => {
             pagination: { page: 1, pageSize: 20, totalItems: 1, totalPages: 1 }
           }
         })
-      ),
-      http.get('*/api/v1/saas-issues', () =>
-        HttpResponse.json({
-          success: true,
-          data: {
-            items: [
-              {
-                id: 'iss-1',
-                code: 'ISS-001',
-                state: 'OPEN',
-                category: 'ACCESS',
-                impact: 'HIGH',
-                assignmentId: 'asg-1',
-                plan: { planId: 'p-1', planName: 'Pro', applicationName: 'Slack', logoUrl: null },
-                title: 'Cannot sign in',
-                reporter: { id: 'e-2', employeeCode: 'EMP-2', fullName: 'Dana' },
-                department: null,
-                assignedItAdmin: null,
-                responseDueOn: '2026-11-12',
-                overdue: false,
-                createdAt: '2026-11-10T00:00:00Z',
-                updatedAt: '2026-11-10T00:00:00Z'
-              }
-            ],
-            pagination: { page: 1, pageSize: 20, totalItems: 1, totalPages: 1 }
-          }
-        })
       )
     )
 
@@ -215,10 +187,6 @@ describe('Wave 5 Super Admin features', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Device returns' }))
     expect(await screen.findByText(/LAP-01/)).toBeInTheDocument()
     expect(screen.getByText('Waiting for IT Admin')).toBeInTheDocument()
-
-    fireEvent.click(screen.getByRole('tab', { name: 'Software issues' }))
-    expect(await screen.findByText('Cannot sign in')).toBeInTheDocument()
-    expect(screen.getByText('Awaiting IT Admin')).toBeInTheDocument()
   })
 
   it('renders starting badge and avatarUrl on DepartmentCard', () => {
@@ -244,50 +212,9 @@ describe('Wave 5 Super Admin features', () => {
     }
     render(<DepartmentCard department={dept} position={0} onOpen={vi.fn()} />)
     expect(screen.getByText('Starting')).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: 'Engineering avatar' })).toHaveAttribute('src', 'https://example.invalid/eng.png')
-  })
-
-  it('enforces <= 366 inclusive calendar days (diffDays <= 365) in TimingSummaryReport', async () => {
-    server.use(
-      http.get('*/api/v1/departments', () =>
-        HttpResponse.json({
-          success: true,
-          data: { items: [], pagination: { page: 1, pageSize: 100, totalItems: 0, totalPages: 0 } }
-        })
-      ),
-      http.get('*/api/v1/access-request-timing-summary', () =>
-        HttpResponse.json({
-          success: true,
-          data: {
-            counted: 0,
-            excludedHeadWaitSeconds: 0,
-            unclosedWaits: 0,
-            requesterBecameHeadSteps: 0,
-            medianTotalSeconds: null,
-            medianApprovalSeconds: null,
-            medianGrantSeconds: null,
-            segments: {
-              NEED: { count: 0, medianSeconds: null },
-              IT_ASSESSMENT: { count: 0, medianSeconds: null },
-              QUEUE_WAIT: { count: 0, medianSeconds: null },
-              SPEND_DECISION: { count: 0, medianSeconds: null },
-              GRANT: { count: 0, medianSeconds: null }
-            },
-            renewals: { count: 0, medianApprovalSeconds: null }
-          }
-        })
-      )
+    expect(screen.getByRole('img', { name: 'Engineering avatar' })).toHaveAttribute(
+      'src',
+      'https://example.invalid/eng.png'
     )
-    wrap(<TimingSummaryReport />)
-    const fromInput = screen.getByLabelText('From date')
-    const toInput = screen.getByLabelText('To date')
-    // 2026-01-01 to 2027-01-01 is 365 days difference = 366 inclusive calendar days -> valid
-    fireEvent.change(fromInput, { target: { value: '2026-01-01' } })
-    fireEvent.change(toInput, { target: { value: '2027-01-01' } })
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-
-    // 2026-01-01 to 2027-01-02 is 366 days difference = 367 inclusive calendar days -> invalid
-    fireEvent.change(toInput, { target: { value: '2027-01-02' } })
-    expect(await screen.findByText(/366/)).toBeInTheDocument()
   })
 })

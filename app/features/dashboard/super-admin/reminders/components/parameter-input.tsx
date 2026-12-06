@@ -3,6 +3,7 @@ import { useId } from 'react'
 import type { ParameterListResponseDtoDataItemsItem } from '~/shared/api/generated/model/operating-parameters'
 import { AdminField, adminInputClass } from '../../shared/components/admin-form'
 import { useParameterPresentation } from '../hooks/use-parameter-presentation'
+import { isAiSwitch, ParameterSwitch } from './parameter-switch'
 
 export function ParameterInput({
   parameter,
@@ -20,6 +21,16 @@ export function ParameterInput({
   const errorId = useId()
   const constraints = parameter.constraints
   const presentation = useParameterPresentation()
+  if (isAiSwitch(parameter))
+    return (
+      <AdminField label={translate('parameters.value')}>
+        <ParameterSwitch
+          name={presentation.name(parameter.key, parameter.label)}
+          checked={value === 'ON'}
+          onChange={() => onChange(value === 'ON' ? 'OFF' : 'ON')}
+        />
+      </AdminField>
+    )
   if (constraints?.kind === 'enum')
     return (
       <fieldset className='space-y-2' aria-invalid={invalid} aria-describedby={invalid ? errorId : undefined}>

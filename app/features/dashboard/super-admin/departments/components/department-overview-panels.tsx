@@ -1,4 +1,4 @@
-import { Building2, History, LoaderCircle, ShieldCheck, TriangleAlert, UserPlus, UserX } from 'lucide-react'
+import { Building2, History, LoaderCircle, ShieldCheck, TriangleAlert } from 'lucide-react'
 import type { MouseEventHandler } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DepartmentResponseDtoData } from '~/shared/api/generated/model'
@@ -11,16 +11,12 @@ export function DepartmentOverviewPanels({
   department,
   onViewHistory,
   historyOpening,
-  historyOpen,
-  onAppointSubstitute,
-  onEndSubstitute
+  historyOpen
 }: {
   department: NonNullable<DepartmentResponseDtoData>
   onViewHistory: MouseEventHandler<HTMLButtonElement>
   historyOpening: boolean
   historyOpen: boolean
-  onAppointSubstitute?: () => void
-  onEndSubstitute?: (target: { id: string; name: string }) => void
 }) {
   const { t: translate } = useTranslation('adminOrganization')
   const { formatDate } = useDashboardFormat()
@@ -75,48 +71,15 @@ export function DepartmentOverviewPanels({
             ))}
           </dl>
           <dl className='mt-3 grid gap-3 border-t border-border/70 pt-3 text-sm'>
-            {department.itCoverage && (
+            {department.itCoverage && department.itCoverage !== 'SUBSTITUTE' && (
               <div>
                 <dt className='text-muted-foreground'>{translate('itCoverage')}</dt>
                 <dd className='mt-1 font-medium'>{translate(`coverageStates.${department.itCoverage}`)}</dd>
               </div>
             )}
-            {department.itSubstitute && (
-              <div>
-                <dt className='text-muted-foreground'>{translate('itSubstitute')}</dt>
-                <dd className='mt-1 flex flex-wrap items-center justify-between gap-2 font-medium'>
-                  <span>{department.itSubstitute.employee.fullName}</span>
-                  {onEndSubstitute && (
-                    <button
-                      type='button'
-                      className={`${adminButtonClass} text-danger`}
-                      onClick={() =>
-                        onEndSubstitute({
-                          id: department.itSubstitute!.id,
-                          name: department.itSubstitute!.employee.fullName
-                        })
-                      }
-                    >
-                      <UserX aria-hidden className='size-4' strokeWidth={1.5} />
-                      {translate('itSubstitutes.end')}
-                    </button>
-                  )}
-                </dd>
-              </div>
-            )}
           </dl>
           {department.itAdmin && !department.itAdmin.usable && (
             <p className='mt-3 text-sm text-warning-ink'>{translate('itAdminUnavailable')}</p>
-          )}
-          {!department.itSubstitute && onAppointSubstitute && (
-            <button
-              type='button'
-              className={`${adminButtonClass} mt-3 w-full`}
-              onClick={onAppointSubstitute}
-            >
-              <UserPlus aria-hidden className='size-4' strokeWidth={1.5} />
-              {translate('itSubstitutes.appoint')}
-            </button>
           )}
           <button
             type='button'
