@@ -1,6 +1,0 @@
-export * from './workspace-list'
-export * from './workspace-create'
-export * from './workspace-get'
-export * from './workspace-update'
-export * from './workspace-admins-set'
-export * from './workspace-responsible-it-admin-change'
