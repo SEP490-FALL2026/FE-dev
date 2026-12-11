@@ -37,7 +37,8 @@ export function CycleEditDialog({ cycle, onClose }: { cycle: NonNullable<CycleRe
   // A draft is edited freely; once the cycle is open, moving the deadline or changing either amount needs a reason.
   const reasonNeeded = reserveOnly || (isOpen && (ceilingChanged || reserveChanged || deadlineMoved))
   const today = new Date().toLocaleDateString('en-CA')
-  const deadlineInPast = isOpen && deadlineMoved && Boolean(submissionDeadline) && submissionDeadline < today
+  const deadlineInPast = Boolean(submissionDeadline) && submissionDeadline < today
+  const decisionInPast = Boolean(decisionDeadline) && decisionDeadline < today
   const prioritiesChanged = priorities.trim() !== (cycle.priorities ?? '')
   const changed =
     ceilingChanged ||
@@ -51,7 +52,9 @@ export function CycleEditDialog({ cycle, onClose }: { cycle: NonNullable<CycleRe
     (!reasonNeeded || Boolean(reason.trim())) &&
     (reserveOnly
       ? cycle.reserveEditable === true && reserveChanged
-      : Boolean(submissionDeadline && decisionDeadline && deadlinesOrdered && !deadlineInPast && changed))
+      : Boolean(
+          submissionDeadline && decisionDeadline && deadlinesOrdered && !deadlineInPast && !decisionInPast && changed
+        ))
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -107,9 +110,12 @@ export function CycleEditDialog({ cycle, onClose }: { cycle: NonNullable<CycleRe
         )}
         <FinanceField
           label={translate('budgetCycle.sharedPoolReserve')}
-          hint={cycle.reserveShareWarning ? translate('budgetCycle.reserveWarning') : undefined}
+          hint={
+            cycle.reserveShareWarning && sameAmount(ceiling, initialCeiling) && sameAmount(reserve, initialReserve)
+              ? translate('budgetCycle.reserveWarning')
+              : undefined
+          }
           required
-          error={reserveError}
         >
           <MoneyInput
             maxLength={40}
@@ -127,11 +133,13 @@ export function CycleEditDialog({ cycle, onClose }: { cycle: NonNullable<CycleRe
             </p>
             <FinanceField
               label={translate('budgetCycle.submissionDeadline')}
+              hint={translate('budgetCycle.submissionDeadlineHint')}
               required
-              error={deadlineInPast ? translate('budgetCycle.deadlinePast') : null}
+              error={deadlineInPast ? translate('budgetCycle.datePast') : null}
             >
               <input
                 type='date'
+                min={today}
                 aria-invalid={deadlineInPast}
                 className={financeInputClass}
                 value={submissionDeadline}
@@ -141,11 +149,18 @@ export function CycleEditDialog({ cycle, onClose }: { cycle: NonNullable<CycleRe
             <FinanceField
               label={translate('budgetCycle.decisionDeadline')}
               required
-              error={deadlinesOrdered ? null : translate('budgetCycle.deadlineOrder')}
+              error={
+                decisionInPast
+                  ? translate('budgetCycle.datePast')
+                  : deadlinesOrdered
+                    ? null
+                    : translate('budgetCycle.deadlineOrder')
+              }
             >
               <input
                 type='date'
-                aria-invalid={!deadlinesOrdered}
+                min={today}
+                aria-invalid={decisionInPast || !deadlinesOrdered}
                 className={financeInputClass}
                 value={decisionDeadline}
                 onChange={(event) => setDecisionDeadline(event.target.value)}

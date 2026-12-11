@@ -38,6 +38,9 @@ export function CycleCreateDialog({
   const ceilingValid = isValidMoneyAmount(ceiling)
   const reserveIssue = cycleReserveIssue(reserve, ceiling, legacyReserveLimit)
   const reserveError = reserveIssue ? translate(reserveIssue) : null
+  const today = new Date().toLocaleDateString('en-CA')
+  const submissionInPast = Boolean(submissionDeadline) && submissionDeadline < today
+  const decisionInPast = Boolean(decisionDeadline) && decisionDeadline < today
   const deadlinesOrdered = !submissionDeadline || !decisionDeadline || submissionDeadline <= decisionDeadline
   const valid =
     yearValid &&
@@ -46,6 +49,8 @@ export function CycleCreateDialog({
     !reserveIssue &&
     Boolean(submissionDeadline) &&
     Boolean(decisionDeadline) &&
+    !submissionInPast &&
+    !decisionInPast &&
     deadlinesOrdered
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -111,7 +116,6 @@ export function CycleCreateDialog({
           label={translate('budgetCycle.sharedPoolReserve')}
           hint={translate('budgetCycle.sharedPoolHint')}
           required
-          error={reserveError}
         >
           <MoneyInput
             maxLength={40}
@@ -124,9 +128,16 @@ export function CycleCreateDialog({
         </FinanceField>
       </div>
       <div className='grid gap-3 sm:grid-cols-2'>
-        <FinanceField label={translate('budgetCycle.submissionDeadline')} required>
+        <FinanceField
+          label={translate('budgetCycle.submissionDeadline')}
+          hint={translate('budgetCycle.submissionDeadlineHint')}
+          error={submissionInPast ? translate('budgetCycle.datePast') : null}
+          required
+        >
           <input
             type='date'
+            min={today}
+            aria-invalid={submissionInPast}
             className={financeInputClass}
             value={submissionDeadline}
             onChange={(event) => setSubmissionDeadline(event.target.value)}
@@ -135,11 +146,18 @@ export function CycleCreateDialog({
         <FinanceField
           label={translate('budgetCycle.decisionDeadline')}
           required
-          error={deadlinesOrdered ? null : translate('budgetCycle.deadlineOrder')}
+          error={
+            decisionInPast
+              ? translate('budgetCycle.datePast')
+              : deadlinesOrdered
+                ? null
+                : translate('budgetCycle.deadlineOrder')
+          }
         >
           <input
             type='date'
-            aria-invalid={!deadlinesOrdered}
+            min={today}
+            aria-invalid={decisionInPast || !deadlinesOrdered}
             className={financeInputClass}
             value={decisionDeadline}
             onChange={(event) => setDecisionDeadline(event.target.value)}

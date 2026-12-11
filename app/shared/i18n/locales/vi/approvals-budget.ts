@@ -128,7 +128,7 @@ export const approvalsBudget = {
   previousProposal: 'Xem đề xuất trước',
   successorProposal: 'Xem đề xuất kế tiếp',
   cycles: {
-    openedAt: 'Mở lúc {{time}}',
+    openedAt: 'Bắt đầu nhận đề xuất lúc {{time}}',
     versionsAdjustment: 'Trong đó điều chỉnh đã duyệt',
     versionsOutsideListed: 'Trong đó phòng đã dừng',
     overByNotice:
@@ -144,7 +144,7 @@ export const approvalsBudget = {
     available: 'Phần dành cho các phòng',
     submissionDeadline: 'Hạn nộp đề xuất',
     decisionDeadline: 'Hạn duyệt',
-    deadlines: 'Hạn nộp {{submission}} · Hạn duyệt {{decision}}',
+    deadlines: 'Hạn nộp đề xuất {{submission}} · Hạn duyệt {{decision}}',
     status: { DRAFT: 'Bản nháp', OPEN: 'Đang nhận đề xuất', LOCKED: 'Đã khóa' },
     packageTitle: 'Tổng hợp ngân sách các phòng',
     proposalsTotal: 'Tổng đề xuất',
@@ -182,7 +182,7 @@ export const approvalsBudget = {
     softwareCount: '{{shown}} / {{total}} gói',
     estimatedAnnualCost: 'Chi phí ước tính cả năm',
     spentThisYear: 'Thực chi năm nay',
-    carriedOver: 'Chuyển sang năm sau'
+    carriedOver: 'Cam kết chuyển sang năm này'
   },
   inYear: {
     adjustments: 'Điều chỉnh',
