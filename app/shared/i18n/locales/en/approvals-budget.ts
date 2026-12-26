@@ -181,7 +181,7 @@ export const approvalsBudget = {
     softwareCount: '{{shown}} / {{total}} plans',
     estimatedAnnualCost: 'Estimated annual cost',
     spentThisYear: 'Spent this year',
-    carriedOver: 'Carried into next year'
+    carriedOver: 'Commitments carried into this year'
   },
   inYear: {
     adjustments: 'Adjustments',

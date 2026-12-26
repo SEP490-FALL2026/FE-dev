@@ -53,11 +53,21 @@ export function BudgetVersionForm({
   const writeReserve = askBaseReason ? !amountsEqual(reserveAmount, initialReserve) : Boolean(reserve)
   const legacyReserveUnchanged = currency !== 'VND' && reserveAmount === initialReserve
   const reserveOk = !writeReserve || legacyReserveUnchanged || /^\d{1,16}$/.test(reserveAmount)
+  const reserveNeedsBase = Boolean(reserve) && reserveOk && Number(reserveAmount) > 0 && !base
+  const reserveOverLimit =
+    Boolean(reserve) && reserveOk && baseOk && Boolean(base) && Number(reserveAmount) > Number(base) / 4
+  const reserveError = !reserveOk
+    ? translate('reserveAmountInvalid')
+    : reserveNeedsBase
+      ? translate('reserveNeedsBase')
+      : reserveOverLimit
+        ? translate('reserveOverLimit')
+        : null
   const reserveReason = reason.trim()
   const writeReserveReason = askBaseReason
     ? reserveReason !== (initial.reserveReason?.trim() ?? '')
     : Boolean(reserveReason)
-  const valid = baseOk && reserveOk && (!baseChanged || Boolean(baseReason.trim()))
+  const valid = baseOk && !reserveError && (!baseChanged || Boolean(baseReason.trim()))
   return (
     <FinanceFormDialog
       page
@@ -106,15 +116,11 @@ export function BudgetVersionForm({
             onValueChange={setBase}
           />
         </FinanceField>
-        <FinanceField
-          label={translate('fields.reserve')}
-          hint={translate('reserveAmountHint')}
-          error={invalid && !reserveOk ? translate('reserveAmountInvalid') : null}
-        >
+        <FinanceField label={translate('fields.reserve')} hint={translate('reserveAmountHint')} error={reserveError}>
           <input
             inputMode='numeric'
             maxLength={40}
-            aria-invalid={invalid && !reserveOk}
+            aria-invalid={Boolean(reserveError)}
             className={amountClass}
             placeholder={translate('placeholders.reserve')}
             value={formatMoneyInput(reserve, i18n.language)}
