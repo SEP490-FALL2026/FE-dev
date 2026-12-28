@@ -85,7 +85,7 @@ export const accessRequest: AccessRequestResponseDtoDataRequest = {
   state: 'PENDING',
   routing: { mode: 'VIA_HEAD', oneStepReason: null },
   plan,
-  proposal: null,
+  termUntilYearEnd: false,
   department: { id: employeeId, code: 'ENG', name: 'Engineering' },
   costCenter: null,
   requester: person,
@@ -125,9 +125,6 @@ export const requestPreview: PreviewResponseDtoDataPreview = {
   termRefusal: null,
   annualVendorAmount: null,
   limits: {
-    openNewCount: 0,
-    openNewMax: 3,
-    resetsOn: '2026-11-23',
     refusal: null,
     openRequestId: null
   },

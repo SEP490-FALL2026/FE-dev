@@ -18,7 +18,7 @@ export function EmployeeRequestDetailsFields({
   invalidAssignment,
   onAssignment
 }: {
-  mode: Exclude<RequestMode, 'proposal'>
+  mode: RequestMode
   assignments: ReturnType<typeof useRequestAssignments>
   assignmentId: string
   selectedAssignment?: MySoftwarePageResponseDtoDataItemsItem
@@ -64,12 +64,12 @@ export function EmployeeRequestDetailsFields({
 function RenewalFields({ assignment }: { assignment?: MySoftwarePageResponseDtoDataItemsItem }) {
   const { t } = useTranslation('employee')
   const { t: flow } = useTranslation('requestFlow')
-  const [longTerm, setLongTerm] = useState(false)
+  const [yearEnd, setYearEnd] = useState(false)
   return (
     <div className='space-y-2'>
       <EmployeeField label={t('extensionMonths')}>
         <EmployeeInput
-          required={!longTerm}
+          required={!yearEnd}
           type='number'
           name='extensionMonths'
           min={1}
@@ -77,23 +77,24 @@ function RenewalFields({ assignment }: { assignment?: MySoftwarePageResponseDtoD
           step={1}
           defaultValue={1}
           placeholder={t('ui.placeholders.extensionMonths')}
-          disabled={!assignment || longTerm}
+          disabled={!assignment || yearEnd}
         />
       </EmployeeField>
       {assignment?.provisioningType === PROVISIONING_TYPE.K1 && (
         <p className='text-xs text-muted-foreground'>{flow('termHintK1')}</p>
       )}
-      {(assignment?.provisioningType === PROVISIONING_TYPE.K2 ||
+      {(assignment?.provisioningType === PROVISIONING_TYPE.K1 ||
+        assignment?.provisioningType === PROVISIONING_TYPE.K2 ||
         assignment?.provisioningType === PROVISIONING_TYPE.K5) && (
         <label className='flex min-h-11 items-center gap-2 text-sm'>
           <input
             type='checkbox'
-            name='longTerm'
-            checked={longTerm}
+            name='yearEnd'
+            checked={yearEnd}
             disabled={!assignment}
-            onChange={(event) => setLongTerm(event.target.checked)}
+            onChange={(event) => setYearEnd(event.target.checked)}
           />
-          {flow('longTerm')}
+          {flow('yearEnd')}
         </label>
       )}
     </div>

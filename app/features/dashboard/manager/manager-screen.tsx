@@ -310,14 +310,24 @@ export function ManagerScreen({
         key={id}
         id={id}
         employeeId={user.employee.id}
-        departmentCode={user.employee.department?.code}
+        managedDepartmentId={user.managerScope?.departmentId}
         onBack={() => onSelectTab('team-requests')}
       />
     ) : (
       <ManagerRequestLookup onOpen={openRequest} employeeId={user.employee.id} />
     )
   else if (tab === 'personal-request')
-    content = <ManagerPersonalRequest key={params.get('planId') ?? 'new'} onOpen={openRequest} />
+    content = (
+      <ManagerPersonalRequest
+        onPropose={
+          user.managerScope
+            ? () => onSelectTab('team-software', { toolsView: 'department', proposalView: 'new' })
+            : undefined
+        }
+        key={params.get('planId') ?? 'new'}
+        onOpen={openRequest}
+      />
+    )
   else if (tab === 'create-employee-request') content = <ManagerLiveCreate onOpen={openRequest} />
   else if (tab === 'weekly-batch')
     content = (

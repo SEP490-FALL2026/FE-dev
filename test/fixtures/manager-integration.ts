@@ -41,6 +41,7 @@ export const managerDashboard: NonNullable<ManagerDashboardResponseDtoData> = {
 }
 export const needItem: NeedQueueResponseDtoDataItemsItem = {
   ticketRef: null,
+  planSwitch: null,
   requestId,
   stepId: assignmentId,
   stepKind: 'NEED',
@@ -101,7 +102,7 @@ export const managerCatalogHandlers = [
   http.get('*/api/v1/requestable-plans/:id', () =>
     HttpResponse.json({
       success: true,
-      data: { ...catalogPlan, vendorName: 'Test Vendor', sharingPolicy: 'NOT_ALLOWED', dataLossOnRemoval: true }
+      data: { ...catalogPlan, vendorName: 'Test Vendor', sharingPolicy: 'NOT_ALLOWED' }
     })
   ),
   http.post('*/api/v1/access-requests/preview', () =>

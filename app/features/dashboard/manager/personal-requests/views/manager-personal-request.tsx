@@ -1,7 +1,6 @@
 import { Link, useSearchParams } from 'react-router'
 import { isResourceId } from '../../shared/manager-identifiers'
 import { MobileFormActions } from '~/shared/ui/mobile-form-actions'
-import { SoftwareProposalForm } from '~/entities/request/components/software-proposal-form'
 import { TicketForm } from '~/entities/request/tickets/ticket-form'
 import { RequestCostEstimate } from '~/entities/request/components/request-cost-estimate'
 import { RequestPlanSwitchSelector } from '~/entities/request/components/request-plan-switch-selector'
@@ -27,13 +26,21 @@ import {
 } from '../../shared/components/manager-api-ui'
 import { useManagerAction } from '../../shared/hooks/use-manager-action'
 import { Dialog, useDashboardFormat } from '../../../dashboard-ui'
+import { RequestPreviewRefusal } from '~/entities/request/components/request-preview-refusal'
 import { REQUEST_LIMIT_EXEMPTION } from '~/entities/request/enums/request-limit-exemption'
 import { REQUEST_WAITING_REASON } from '~/entities/request/enums/request-waiting-reason'
 import { TermMonthsField } from '~/entities/request/components/term-months-field'
 import { termMonthsPayload } from '~/entities/request/term-months'
 
-export function ManagerPersonalRequest({ onOpen }: { onOpen: (id: string) => void }) {
+export function ManagerPersonalRequest({
+  onOpen,
+  onPropose
+}: {
+  onPropose?: () => void
+  onOpen: (id: string) => void
+}) {
   const { t: translate } = useTranslation('requestFlow')
+  const { t: employee } = useTranslation('employee')
   const { t: manager } = useTranslation('manager')
   const { formatDate } = useDashboardFormat()
   const [params, setParams] = useSearchParams()
@@ -49,7 +56,6 @@ export function ManagerPersonalRequest({ onOpen }: { onOpen: (id: string) => voi
       return next
     })
   }
-  const [proposalMode, setProposalMode] = useState(false)
   const [plan, setPlan] = useState<ManagerCatalogPlan | null>(null)
   const [reason, setReason] = useState('')
   const [termMonths, setTermMonths] = useState<number>()
@@ -150,24 +156,6 @@ export function ManagerPersonalRequest({ onOpen }: { onOpen: (id: string) => voi
         )}
       </div>
     )
-  if (proposalMode)
-    return (
-      <div className='space-y-4'>
-        <ManagerButton onClick={() => setProposalMode(false)}>{translate('proposalForm.back')}</ManagerButton>
-        <SoftwareProposalForm
-          maxExpectedUsers={50}
-          onCreated={onOpen}
-          onUsePlan={(planId) => {
-            setParams((previous) => {
-              const next = new URLSearchParams(previous)
-              next.set('planId', planId)
-              return next
-            })
-            setProposalMode(false)
-          }}
-        />
-      </div>
-    )
   return (
     <div className='space-y-4'>
       <div className='flex flex-wrap gap-3'>
@@ -183,9 +171,11 @@ export function ManagerPersonalRequest({ onOpen }: { onOpen: (id: string) => voi
         >
           {translate('ticket.create')}
         </ManagerButton>
-        <ManagerButton disabled={busy} onClick={() => setProposalMode(true)}>
-          {translate('proposalForm.open')}
-        </ManagerButton>
+        {onPropose && (
+          <ManagerButton disabled={busy} onClick={onPropose}>
+            {translate('departmentSoftware.propose')}
+          </ManagerButton>
+        )}
       </div>
       <ManagerSection title={translate('departmentSoftware.personalRequest')}>
         <ManagerFormErrors fields={action.fields}>
@@ -254,16 +244,10 @@ export function ManagerPersonalRequest({ onOpen }: { onOpen: (id: string) => voi
                     {translate('termCutAt', { date: formatDate(checked.cost.termCutAt) })}
                   </p>
                 )}
-                {checked.limitExemption === REQUEST_LIMIT_EXEMPTION.TRANSFER_GRACE && (
+                {checked.limitExemption === REQUEST_LIMIT_EXEMPTION.ROLE_ENDED && (
                   <p className='text-sm text-primary-ink'>{translate('personnel.exemption')}</p>
                 )}
-                {!checked.canSubmit && (
-                  <p role='status' className='text-sm text-warning-ink'>
-                    {checked.termRefusal
-                      ? translate(`termRefusal.${checked.termRefusal}`)
-                      : translate(checked.limits.refusal ?? 'unknown', { defaultValue: translate('unknown') })}
-                  </p>
-                )}
+                <RequestPreviewRefusal preview={checked} />
                 {isResourceId(checked.limits.openRequestId ?? '') && (
                   <Link
                     className='inline-flex min-h-11 items-center text-sm text-primary-ink underline'
@@ -280,12 +264,12 @@ export function ManagerPersonalRequest({ onOpen }: { onOpen: (id: string) => voi
                 <ol className='space-y-2 text-sm'>
                   {checked.chain.map((step) => (
                     <li key={step.sequence} className='flex flex-wrap justify-between gap-3'>
-                      <span>{translate(step.kind, { defaultValue: translate('unknown') })}</span>
+                      <span>{employee(`statuses.${step.kind}`, { defaultValue: employee('unknownStatus') })}</span>
                       <span>
                         {step.assignee?.fullName ??
                           (step.waitingReason === REQUEST_WAITING_REASON.NO_DEPARTMENT_HEAD
                             ? translate('personnel.waitingHead')
-                            : manager('notReported'))}
+                            : employee('awaitingAssignment'))}
                       </span>
                     </li>
                   ))}

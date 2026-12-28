@@ -40,7 +40,7 @@ export function LiveCreateForm({
   onDirty,
   onBusyChange
 }: {
-  mode: Exclude<RequestMode, 'proposal'>
+  mode: RequestMode
   assignmentId: string
   onSelectTab: (tab: EmployeeTabKey, params?: Record<string, string>) => void
   onDirty: () => void
@@ -201,9 +201,9 @@ export function LiveCreateForm({
                   invalid={!!validation.messages.planId}
                 />
                 <EmployeeCatalogPlanDetails selection={selection} />
+                {!plan && <p className='text-sm text-muted-foreground'>{flow('departmentSoftware.askHead')}</p>}
                 <div className='grid items-start gap-5 sm:grid-cols-2'>
                   <TermMonthsField
-                    allowLongTerm={false}
                     key={plan?.id ?? 'none'}
                     subject={plan?.provisioningType}
                     refusal={preview?.preview?.termRefusal ?? preview?.groupCheck?.termRefusal}

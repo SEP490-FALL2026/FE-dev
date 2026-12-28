@@ -137,7 +137,7 @@ export function ManagerCatalogPicker({
         <ManagerQueryState query={planQuery} empty={!plan} emptyTitle={translate('catalog.noDetails')} />
       )}
       {value && (
-        <dl className='grid gap-4 text-sm sm:grid-cols-2'>
+        <dl className='grid gap-4 text-sm'>
           <div>
             <dt className='text-xs text-muted-foreground'>{managerTranslate('integration.sharing')}</dt>
             <dd>
@@ -148,10 +148,6 @@ export function ManagerCatalogPicker({
                   )
                 : managerTranslate('notReported')}
             </dd>
-          </div>
-          <div>
-            <dt className='text-xs text-muted-foreground'>{managerTranslate('integration.dataLoss')}</dt>
-            <dd>{managerTranslate(value.dataLossOnRemoval ? 'integration.yes' : 'integration.no')}</dd>
           </div>
         </dl>
       )}

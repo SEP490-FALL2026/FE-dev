@@ -9,10 +9,10 @@ import { ManagerNeedForm } from '../components/manager-need-form'
 import { ManagerGroupDecisions } from '../components/manager-group-decisions'
 import { ManagerSpendCorrections } from '../components/manager-spend-corrections'
 import { NEED_STEP_STATE, REQUEST_TYPE, REQUEST_STATE } from '../enums/need-decision'
-import { ManagerRequestAssessment, ManagerRequestTimings } from '../components/manager-request-progress'
+import { ManagerRequestTimings } from '../components/manager-request-progress'
 import { ManagerRequestWithdraw } from '../components/manager-request-withdraw'
 import { ManagerLineWithdrawals } from '../components/manager-line-withdrawals'
-import { isHeadWithdrawalStage } from '../enums/withdrawal'
+import { canHeadWithdraw, canRequesterWithdraw } from '~/entities/request/enums/withdrawal'
 import { ManagerSimilarSeats } from '../components/manager-similar-seats'
 import { useManagerNeedRequirements } from '../hooks/use-manager-need-requirements'
 import { ManagerRequestSpend } from '../components/manager-request-spend'
@@ -26,12 +26,12 @@ import { RequestReply } from '~/entities/request/tickets/request-reply'
 export function ManagerLiveRequest({
   id,
   employeeId,
-  departmentCode,
+  managedDepartmentId,
   onBack
 }: {
   id: string
   employeeId: string
-  departmentCode?: string
+  managedDepartmentId?: string
   onBack: () => void
 }) {
   const { t: translate } = useTranslation('manager')
@@ -40,11 +40,10 @@ export function ManagerLiveRequest({
   const query = useAccessRequestGet(id)
   const data = !query.isError ? query.data?.data : null
   const request = data && 'request' in data ? data.request : null
+  const own = request?.requester.employeeId === employeeId
   const mayWithdraw =
     !!request &&
-    request.department.code === departmentCode &&
-    (isHeadWithdrawalStage(request.state) || request.spend?.stage === 'NOT_SUBMITTED') &&
-    request.requester.employeeId !== employeeId
+    (own ? canRequesterWithdraw(request) : request.department.id === managedDepartmentId && canHeadWithdraw(request))
   const canDecide =
     request?.state === REQUEST_STATE.PENDING &&
     request.needStep.state === NEED_STEP_STATE.PENDING &&
@@ -58,8 +57,7 @@ export function ManagerLiveRequest({
     needsRequirements
   )
 
-  const softwareTitle =
-    request?.plan?.applicationName ?? request?.proposal?.softwareName ?? translate('requestDetail.title')
+  const softwareTitle = request?.plan?.applicationName ?? translate('requestDetail.title')
   const planSubtitle = request?.plan?.planName ?? translate('requestDetail.subtitle')
 
   return (
@@ -89,7 +87,7 @@ export function ManagerLiveRequest({
 
         {mayWithdraw && (
           <div className='flex flex-wrap items-center gap-2'>
-            <ManagerRequestWithdraw id={id} />
+            <ManagerRequestWithdraw id={id} own={own} />
           </div>
         )}
       </div>
@@ -196,7 +194,7 @@ export function ManagerLiveRequest({
             </ManagerSection>
           )}
           {request.type === REQUEST_TYPE.GROUP_GRANT && mayWithdraw ? (
-            <ManagerLineWithdrawals id={id} />
+            <ManagerLineWithdrawals id={id} own={own} />
           ) : request.type === REQUEST_TYPE.GROUP_GRANT ? (
             <ManagerGroupDecisions
               id={id}
@@ -237,7 +235,6 @@ export function ManagerLiveRequest({
             request.requester.employeeId !== employeeId && <ManagerSpendCorrections id={id} request={request} />}
         </>
       )}
-      {request?.proposal && <ManagerRequestAssessment id={id} />}
     </div>
   )
 }

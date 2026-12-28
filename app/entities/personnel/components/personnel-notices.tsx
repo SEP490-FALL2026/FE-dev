@@ -79,7 +79,7 @@ export function PersonnelNotices({ onRequest }: { onRequest?: (planId: string) =
               </p>
             </div>
             <p className='text-right font-mono text-sm font-medium tabular-nums'>
-              {t('personnel.grace', { date: formatDate(data.grace.endsOn) })}
+              {t('personnel.effectiveOn', { date: formatDate(data.effectiveOn) })}
             </p>
           </div>
           <p className='mt-3 max-w-prose text-sm leading-relaxed text-primary-ink'>{t('personnel.guidance')}</p>
@@ -103,26 +103,27 @@ export function PersonnelNotices({ onRequest }: { onRequest?: (planId: string) =
                       {right.plan.name}
                     </p>
                   </div>
-                  {right.regranted ? (
-                    <span className='text-sm text-primary-ink'>{t('personnel.regranted')}</span>
-                  ) : right.state === TRANSFER_RIGHT_STATE.ENDED ? (
-                    <span className='text-sm text-primary-ink'>{t('personnel.ended')}</span>
+                  {right.state === TRANSFER_RIGHT_STATE.ENDED ? (
+                    <div className='flex flex-wrap items-center gap-3'>
+                      <span className='text-sm text-primary-ink'>{t('personnel.ended')}</span>
+                      {onRequest && (
+                        <button
+                          type='button'
+                          className={buttonClass}
+                          aria-label={t('personnel.requestPlan', {
+                            name: `${right.application.name} · ${right.plan.name}`
+                          })}
+                          onClick={() => onRequest(right.plan.id)}
+                        >
+                          {t('personnel.request')}
+                          <ArrowUpRight aria-hidden strokeWidth={1.5} className='size-4' />
+                        </button>
+                      )}
+                    </div>
                   ) : right.state === TRANSFER_RIGHT_STATE.REVOKING ? (
                     <span className='text-sm text-primary-ink'>{t('personnel.revoking')}</span>
                   ) : right.state === TRANSFER_RIGHT_STATE.HELD ? (
-                    onRequest && (
-                      <button
-                        type='button'
-                        className={buttonClass}
-                        aria-label={t('personnel.requestPlan', {
-                          name: `${right.application.name} · ${right.plan.name}`
-                        })}
-                        onClick={() => onRequest(right.plan.id)}
-                      >
-                        {t('personnel.request')}
-                        <ArrowUpRight aria-hidden strokeWidth={1.5} className='size-4' />
-                      </button>
-                    )
+                    <span className='text-sm text-primary-ink'>{t('personnel.held')}</span>
                   ) : (
                     <span className='text-sm'>{t('unknown')}</span>
                   )}

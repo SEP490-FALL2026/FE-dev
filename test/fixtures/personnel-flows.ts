@@ -8,7 +8,6 @@ export const transferNotice: NonNullable<MyTransferResponseDtoData> = {
   from: { department: { id: employeeId, code: 'ENG', name: 'Engineering' } },
   to: { department: { id: planId, code: 'OPS', name: 'Operations' } },
   effectiveOn: '2026-11-16',
-  grace: { endsOn: '2026-11-20', reminderOn: '2026-11-18' },
   rights: [
     {
       assignmentId,
@@ -16,8 +15,7 @@ export const transferNotice: NonNullable<MyTransferResponseDtoData> = {
       plan: { id: planId, name: 'Standard' },
       provisioningType: 'K2',
       state: 'HELD',
-      revocation: null,
-      regranted: false
+      revocation: null
     }
   ]
 }
@@ -34,6 +32,9 @@ export const departmentSoftwareEntry: MyDepartmentSoftwareListResponseDtoDataIte
 }
 export const softwareProposal: DepartmentSoftwareProposalListResponseDtoDataItemsItem = {
   proposalId: assignmentId,
+  kind: 'CATALOG',
+  intake: null,
+  review: null,
   department: { id: employeeId, code: 'ENG', name: 'Engineering' },
   applicationId: planId,
   applicationName: 'Test Software',

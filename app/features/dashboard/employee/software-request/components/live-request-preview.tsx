@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import type { PreviewResponseDtoDataPreview } from '~/shared/api/generated/model'
 import { RequestMoney } from '~/entities/request/components/request-money'
 import { REQUEST_COST_BASIS } from '~/entities/request/enums/request-cost-basis'
+import { RequestPreviewRefusal } from '~/entities/request/components/request-preview-refusal'
 import { REQUEST_LIMIT_EXEMPTION } from '~/entities/request/enums/request-limit-exemption'
 import { useDashboardFormat } from '../../../dashboard-ui'
 
@@ -24,8 +25,7 @@ export function LiveRequestPreview({
   const { formatDate } = useDashboardFormat()
   const basis = preview.costEstimate.basis
   const priced = basis === REQUEST_COST_BASIS.PROFILE || basis === REQUEST_COST_BASIS.NO_PROFILE
-  const exempt = preview.limitExemption === REQUEST_LIMIT_EXEMPTION.TRANSFER_GRACE
-  const refusal = preview.limits.refusal
+  const exempt = preview.limitExemption === REQUEST_LIMIT_EXEMPTION.ROLE_ENDED
   const StateIcon = preview.canSubmit ? Check : CircleAlert
   return (
     <li className='min-w-0 py-4 first:pt-0 @3xl:first:pt-4'>
@@ -40,7 +40,7 @@ export function LiveRequestPreview({
             {!termAsked
               ? t('previewSummary.oneTime')
               : preview.termMonths === null
-                ? flow('longTerm')
+                ? flow('yearEnd')
                 : flow('monthsValue', { count: preview.termMonths })}
           </span>
         </div>
@@ -82,10 +82,7 @@ export function LiveRequestPreview({
             <p>{flow('personnel.exemptionHint')}</p>
           </div>
         )}
-        {preview.existingAccess && !exempt && <p role='status'>{flow('existingAccess')}</p>}
-        {refusal && refusal !== 'OPEN_LIMIT_REACHED' && (
-          <p role='status'>{flow(refusal, { defaultValue: flow('unknown') })}</p>
-        )}
+        <RequestPreviewRefusal preview={preview} />
         {preview.limits.openRequestId && (
           <Link
             className='inline-flex min-h-11 items-center text-primary-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'

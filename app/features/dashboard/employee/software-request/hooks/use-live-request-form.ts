@@ -8,7 +8,6 @@ import type {
 } from '~/shared/api/generated/model'
 import { accessRequestSubmit } from '~/shared/api/generated/operations/access-requests/access-request-submit'
 import { accessRequestPreview } from '~/shared/api/generated/operations/access-requests/access-request-preview'
-import { accessRequestPropose } from '~/shared/api/generated/operations/access-requests/access-request-propose'
 import { accessRequestRenewalSubmit } from '~/shared/api/generated/operations/access-requests/access-request-renewal-submit'
 import { accessRequestDraftSave } from '~/shared/api/generated/operations/access-requests/access-request-draft-save'
 import { getAccessRequestDraftListQueryKey } from '~/shared/api/generated/operations/access-requests/access-request-draft-list'
@@ -26,7 +25,7 @@ import { readTermMonths, termMonthsPayload } from '~/entities/request/term-month
 import { requestTicketSubmit } from '~/shared/api/generated/operations/request-tickets/request-ticket-submit'
 import { localizedSuccessMessage } from '~/shared/api/localized-messages'
 
-export type RequestMode = 'individual' | 'group' | 'proposal' | 'renewal' | 'return'
+export type RequestMode = 'individual' | 'group' | 'renewal' | 'return'
 export type GroupSelection = {
   employeeId: string
   fullName: string
@@ -43,12 +42,7 @@ export function readRequestFields(form: HTMLFormElement) {
     termMonths: readTermMonths(fields),
     assignmentId: read('assignmentId'),
     extensionMonths: Number(read('extensionMonths')),
-    longTerm: read('longTerm') === 'on',
-    softwareName: read('softwareName'),
-    homepageUrl: read('homepageUrl'),
-    purpose: read('purpose'),
-    dataDescription: read('dataDescription'),
-    expectedUsers: Number(read('expectedUsers'))
+    yearEnd: read('yearEnd') === 'on'
   }
 }
 
@@ -198,24 +192,12 @@ export function useLiveRequestForm(
         }
         return { id: sent.current.get(payload.planId), multiple: items.length > 1, messageText }
       }
-      if (mode === 'proposal') {
-        const { softwareName, homepageUrl, purpose, dataDescription, expectedUsers, termMonths } = fields
-        const response = await accessRequestPropose({
-          softwareName,
-          homepageUrl,
-          purpose,
-          dataDescription,
-          expectedUsers,
-          ...termMonthsPayload(termMonths)
-        })
-        return { id: response.data?.request.id, messageText: localizedSuccessMessage(response) }
-      }
       if (mode === 'renewal') {
-        const { assignmentId, extensionMonths, longTerm, businessReason } = fields
+        const { assignmentId, extensionMonths, yearEnd, businessReason } = fields
         const response = await accessRequestRenewalSubmit({
           assignmentId,
           businessReason,
-          ...(longTerm ? { longTerm: true as const } : { extensionMonths })
+          ...(yearEnd ? {} : { extensionMonths })
         })
         return { id: response.data?.request.id, messageText: localizedSuccessMessage(response) }
       }
