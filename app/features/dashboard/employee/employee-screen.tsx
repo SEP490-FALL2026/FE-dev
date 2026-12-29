@@ -74,7 +74,8 @@ export function EmployeeScreen({
       />
     )
   else if (tab === 'profile') content = <EmployeeLiveProfile />
-  else if (tab === 'privacy' || tab === 'data-export' || tab === 'data-usage') content = <EmployeeLivePrivacy />
+  else if (tab === 'privacy' || tab === 'data-export' || tab === 'data-usage')
+    content = <EmployeeLivePrivacy showExport={tab === 'data-export'} />
   else if (tab === 'my-requests')
     content = <EmployeeLiveRequestsView canRequest={canRequest} onSelectTab={onSelectTab} />
   else if (tab === 'request-detail')

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { MyDeviceUsagePageResponseDtoDataItemsItem } from '~/shared/api/generated/model/ai-usage/myDeviceUsagePageResponseDtoDataItemsItem'
 import { useWorkspaceFormat } from '~/shared/hooks/use-workspace-format'
+import { UsageCoverage } from '../enums/usage-coverage'
 import { UsageAccountGroup } from '../enums/usage-account-group'
 import { DeviceButton, DeviceValue } from './device-privacy-ui'
 
@@ -21,6 +22,9 @@ export function DeviceUsageAccounts({
         </h3>
         <DeviceButton onClick={onBack}>{translate('backToUsage')}</DeviceButton>
       </div>
+      {item.coverage === UsageCoverage.PARTIAL && (
+        <p className='text-sm text-muted-foreground'>{translate('partialHint')}</p>
+      )}
       <dl className='grid gap-3 rounded-lg bg-surface-subtle p-4 sm:grid-cols-3'>
         {(['responses', 'totalTokens', 'unattributedResponses'] as const).map((field) => (
           <div key={field} className='flex min-w-0 flex-wrap justify-between gap-2 sm:block sm:text-right'>
@@ -31,7 +35,15 @@ export function DeviceUsageAccounts({
           </div>
         ))}
       </dl>
-      <p className='text-sm leading-relaxed text-muted-foreground'>{translate('accountCountHint')}</p>
+      <div className='space-y-1 text-sm leading-relaxed text-muted-foreground'>
+        <p>{translate('accountCountHint')}</p>
+        {item.accounts?.some((account) => account.group === UsageAccountGroup.COLLEAGUE) && (
+          <p>{translate('colleagueUsage')}</p>
+        )}
+        {item.accounts?.some((account) => account.group === UsageAccountGroup.OTHER) && (
+          <p>{translate('externalUsage')}</p>
+        )}
+      </div>
       {item.accounts?.length ? (
         <ul className='divide-y divide-border/60'>
           {item.accounts.map((account, index) => (

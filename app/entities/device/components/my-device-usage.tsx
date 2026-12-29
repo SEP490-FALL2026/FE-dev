@@ -22,6 +22,8 @@ function usageKey(item: MyDeviceUsagePageResponseDtoDataItemsItem) {
 export function MyDeviceUsage({ deviceId }: { deviceId: string }) {
   const { t: translate } = useTranslation('devicePrivacy')
   const { formatDate, formatNumber } = useWorkspaceFormat()
+  const formatCount = (value: number, coverage: MyDeviceUsagePageResponseDtoDataItemsItem['coverage']) =>
+    coverage === UsageCoverage.PARTIAL ? `≥ ${formatNumber(value)}` : formatNumber(value)
   const dateErrorId = useId()
   const [page, setPage] = useState(1)
   const [from, setFrom] = useState('')
@@ -80,6 +82,9 @@ export function MyDeviceUsage({ deviceId }: { deviceId: string }) {
           {selected && <DeviceUsageAccounts item={selected} onBack={() => setSelectedKey(undefined)} />}
           {data && !selected && (
             <>
+              {data.items.some((item) => item.coverage === UsageCoverage.PARTIAL) && (
+                <p className='text-sm text-muted-foreground'>{translate('partialHint')}</p>
+              )}
               <WorkspaceDataTable
                 label={translate('usage')}
                 actionLabel={translate('accounts')}
@@ -120,19 +125,30 @@ export function MyDeviceUsage({ deviceId }: { deviceId: string }) {
                   {
                     key: 'coverage',
                     label: translate('coverage'),
-                    render: (item) => <DeviceValue value={item.coverage} />
+                    render: (item) => (
+                      <>
+                        <DeviceValue value={item.coverage} />
+                        {hasObservations(item) && (
+                          <span className='block text-xs text-muted-foreground'>
+                            {translate(item.active ? 'dayActive' : 'dayNoActivity')}
+                          </span>
+                        )}
+                      </>
+                    )
                   },
                   {
                     key: 'responses',
                     label: translate('responses'),
                     align: 'right',
-                    render: (item) => (hasObservations(item) ? formatNumber(item.responses) : translate('noData'))
+                    render: (item) =>
+                      hasObservations(item) ? formatCount(item.responses, item.coverage) : translate('noData')
                   },
                   {
                     key: 'tokens',
                     label: translate('tokens'),
                     align: 'right',
-                    render: (item) => (hasObservations(item) ? formatNumber(item.totalTokens) : translate('noData'))
+                    render: (item) =>
+                      hasObservations(item) ? formatCount(item.totalTokens, item.coverage) : translate('noData')
                   }
                 ]}
               />
