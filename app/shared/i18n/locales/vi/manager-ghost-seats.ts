@@ -7,7 +7,7 @@ export const managerGhost = {
   outcomes: {
     KEPT: 'Đã giữ suất.',
     EXEMPTED: 'Đã ghi nhận miễn trừ.',
-    RECLAIM_DECIDED: 'Đã ghi nhận quyết định thu hồi. IT sẽ xử lý sau thời gian ân hạn.',
+    RECLAIM_DECIDED: 'Đã ghi nhận quyết định thu hồi và tạo việc cho IT.',
     LEFT_TO_EXPIRE: 'Quyền sẽ được để hết hạn; không tạo tác vụ thu hồi.'
   },
   exemptionHint: 'Chọn ngày hợp lệ sau hôm nay và không quá 12 tháng tới.',
@@ -39,10 +39,20 @@ export const managerGhost = {
   onlyReclaim: 'Có câu trả lời “Không”. Chỉ có thể chọn Thu hồi.',
   selfHint: 'Đây là suất của chính bạn. Quyết định và lý do sẽ được ghi nhận để kiểm toán.',
   reclaimHint:
-    'IT có thể thu hồi sau 7 ngày lịch. Quyền hết hạn trong vòng một tháng sẽ được để hết hạn, không tạo tác vụ thu hồi.',
+    'Mặc định IT có thể thu hồi ngay sau quyết định. Nếu quyền sắp hết hạn trong vòng một tháng, hệ thống để quyền tự hết hạn và không tạo việc thu hồi.',
   notDecidable: 'Khuyến nghị này không còn chờ bạn quyết định. Quay lại hàng đợi để xem các mục hiện tại.',
   paused:
-    'Khuyến nghị tạm dừng khi nhân viên nghỉ dài hoặc đang trong ân hạn điều chuyển. Bạn chưa thể quyết định lúc này. Hệ thống sẽ kiểm tra lại khi nhân viên quay lại hoặc hết ân hạn.',
+    'Khuyến nghị tạm dừng khi nhân viên nghỉ dài hạn hoặc quyền đang được thu hồi do chuyển phòng. Bạn chưa thể quyết định lúc này.',
+  resumed: 'Khuyến nghị đã đóng vì suất đã được sử dụng lại. Không cần quyết định thêm.',
+  deviceSource: 'Dữ liệu từ máy công ty',
+  lowConfidence: 'Độ tin cậy thấp',
+  outsideAccount: 'Có dùng tài khoản ngoài công ty',
+  outsideDays: 'Dùng tài khoản ngoài công ty trong {{days}} ngày',
+  otherAccountDays: 'Số ngày dùng tài khoản ngoài công ty',
+  otherAccountHint:
+    'Trong những ngày này, người giữ đã dùng công cụ trên máy công ty bằng tài khoản khác. Các lượt đó không được tính cho suất công ty cấp.',
+  estimatedMonthly: 'Ước tính tiết kiệm mỗi tháng',
+  due: 'Hạn quyết định',
   refresh: 'Tải lại khuyến nghị',
   tiers: { MONITOR: 'Theo dõi', REVIEW: 'Cần xem xét', ACTION: 'Cần xử lý' },
   confidences: { HIGH: 'Cao', MEDIUM: 'Trung bình', LOW: 'Thấp' },

@@ -1,3 +1,4 @@
+import { ManagerBudgetLines } from './manager-budget-lines'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useBudgetReviewPeriodGet } from '~/shared/api/generated/operations/budget-review-periods/budget-review-period-get'
@@ -28,7 +29,7 @@ export function ManagerBudgetReviewDetail({
   costCenterId: string
   onBack: () => void
 }) {
-  const { t } = useTranslation('manager')
+  const { t: translate } = useTranslation('manager')
   const { formatDate, formatDateTime, formatPercent, formatNumber } = useWorkspaceFormat()
   const paging = useManagerPage('reviewLinePage')
   const query = useBudgetReviewPeriodGet(id, { page: paging.page, pageSize: paging.pageSize })
@@ -38,14 +39,21 @@ export function ManagerBudgetReviewDetail({
   const [editing, setEditing] = useState<string | null>(null)
   return (
     <div className='space-y-5'>
-      <ManagerButton onClick={onBack}>{t('back')}</ManagerButton>
-      <ManagerSection title={t('budgetWorkspace.reviewDetail')}>
-        <ManagerQueryState query={query} empty={!data || !lines.length} emptyTitle={t('budgetWorkspace.unavailable')} />
+      <ManagerButton onClick={onBack}>{translate('back')}</ManagerButton>
+      <ManagerSection title={translate('budgetWorkspace.reviewDetail')}>
+        <ManagerQueryState
+          query={query}
+          empty={!data || !lines.length}
+          emptyTitle={translate('budgetWorkspace.unavailable')}
+        />
         {data && lines.length > 0 && (
           <>
             <div className='flex flex-wrap items-center justify-between gap-3 text-sm'>
               <p className='font-mono tabular-nums'>
-                {t('budgetWorkspace.monthYear', { month: formatNumber(data.period.month), year: data.period.year })}
+                {translate('budgetWorkspace.monthYear', {
+                  month: formatNumber(data.period.month),
+                  year: data.period.year
+                })}
               </p>
               <div className='flex gap-2'>
                 <ManagerBudgetLabel group='periodKinds' value={data.period.kind} />
@@ -54,12 +62,12 @@ export function ManagerBudgetReviewDetail({
             </div>
             <dl className='grid gap-4 text-sm sm:grid-cols-3'>
               <div>
-                <dt className='text-right text-muted-foreground'>{t('budgetWorkspace.closedAt')}</dt>
+                <dt className='text-right text-muted-foreground'>{translate('budgetWorkspace.closedAt')}</dt>
                 <dd className='mt-1 text-right font-mono tabular-nums'>{formatDateTime(data.period.closedAt)}</dd>
               </div>
               {data.period.explanationsDueOn && (
                 <div>
-                  <dt className='text-right text-muted-foreground'>{t('budgetWorkspace.dueOn')}</dt>
+                  <dt className='text-right text-muted-foreground'>{translate('budgetWorkspace.dueOn')}</dt>
                   <dd className='mt-1 text-right font-mono tabular-nums'>
                     {formatDate(data.period.explanationsDueOn)}
                   </dd>
@@ -67,13 +75,13 @@ export function ManagerBudgetReviewDetail({
               )}
               {data.period.signedAt && (
                 <div>
-                  <dt className='text-right text-muted-foreground'>{t('budgetWorkspace.signedAt')}</dt>
+                  <dt className='text-right text-muted-foreground'>{translate('budgetWorkspace.signedAt')}</dt>
                   <dd className='mt-1 text-right font-mono tabular-nums'>{formatDateTime(data.period.signedAt)}</dd>
                 </div>
               )}
             </dl>
-            <p className='text-xs text-muted-foreground'>{t('budgetWorkspace.snapshotHint')}</p>
-            <p className='text-xs text-muted-foreground'>{t('budgetWorkspace.pendingYearNote')}</p>
+            <p className='text-xs text-muted-foreground'>{translate('budgetWorkspace.snapshotHint')}</p>
+            <p className='text-xs text-muted-foreground'>{translate('budgetWorkspace.pendingYearNote')}</p>
           </>
         )}
         {data &&
@@ -116,50 +124,72 @@ export function ManagerBudgetReviewDetail({
                     ] as const
                   ).map((key) => (
                     <div key={key}>
-                      <dt className='text-right text-muted-foreground'>{t(`budgetWorkspace.figures.${key}`)}</dt>
+                      <dt className='text-right text-muted-foreground'>
+                        {translate(`budgetWorkspace.figures.${key}`)}
+                      </dt>
                       <dd className='mt-1 text-right font-mono tabular-nums'>
                         <ManagerMoney money={line[key]} />
                       </dd>
                     </div>
                   ))}
                   <div>
-                    <dt className='text-right text-muted-foreground'>{t('budgetWorkspace.pace')}</dt>
+                    <dt className='text-right text-muted-foreground'>{translate('budgetWorkspace.pace')}</dt>
                     <dd className='mt-1 text-right font-mono tabular-nums'>
-                      {line.paceBasisPoints === null ? t('notReported') : formatPercent(line.paceBasisPoints / 10000)}
+                      {line.paceBasisPoints === null
+                        ? translate('notReported')
+                        : formatPercent(line.paceBasisPoints / 10000)}
                     </dd>
                   </div>
                 </dl>
                 {line.explanation && (
                   <div className='space-y-4 border-t border-border/40 pt-4'>
-                    <h4 className='text-sm font-semibold'>{t('budgetWorkspace.explanation')}</h4>
+                    <h4 className='text-sm font-semibold'>{translate('budgetWorkspace.explanation')}</h4>
                     <dl className='grid gap-4 text-sm sm:grid-cols-2'>
                       {(['cause', 'action'] as const).map((key) => (
                         <div key={key}>
-                          <dt className='text-muted-foreground'>{t(`budgetWorkspace.${key}`)}</dt>
+                          <dt className='text-muted-foreground'>{translate(`budgetWorkspace.${key}`)}</dt>
                           <dd className='mt-1 whitespace-pre-wrap [overflow-wrap:anywhere]'>
                             {line.explanation?.[key]}
                           </dd>
                         </div>
                       ))}
                       <div>
-                        <dt className='text-muted-foreground'>{t('budgetWorkspace.persistenceLabel')}</dt>
+                        <dt className='text-muted-foreground'>{translate('budgetWorkspace.persistenceLabel')}</dt>
                         <dd className='mt-1'>
                           <ManagerBudgetLabel group='persistence' value={line.explanation.persistence} />
                         </dd>
                       </div>
                       <div>
-                        <dt className='text-right text-muted-foreground'>{t('budgetWorkspace.knownAmount')}</dt>
+                        <dt className='text-right text-muted-foreground'>{translate('budgetWorkspace.knownAmount')}</dt>
                         <dd className='mt-1 text-right font-mono tabular-nums'>
                           <ManagerMoney money={line.explanation.knownNeedsToYearEnd.amount} />
                         </dd>
                       </div>
                       <div className='sm:col-span-2'>
-                        <dt className='text-muted-foreground'>{t('budgetWorkspace.knownNote')}</dt>
+                        <dt className='text-muted-foreground'>{translate('budgetWorkspace.knownNote')}</dt>
                         <dd className='mt-1 whitespace-pre-wrap [overflow-wrap:anywhere]'>
                           {line.explanation.knownNeedsToYearEnd.note}
                         </dd>
                       </div>
                     </dl>
+                    {line.needsForm && (
+                      <>
+                        <p className='text-sm [overflow-wrap:anywhere]'>{line.needsForm.fileName}</p>
+                        <ManagerBudgetLines lines={line.needsForm.lines} linesTotalMinor={line.needsForm.total} />
+                      </>
+                    )}
+                    {line.evidence.length > 0 && (
+                      <div className='space-y-1 text-sm'>
+                        <p className='font-medium'>{translate('budgetForm.evidence')}</p>
+                        <ul>
+                          {line.evidence.map((file) => (
+                            <li key={file.attachmentId} className='[overflow-wrap:anywhere]'>
+                              {file.fileName}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                     <p className='text-right font-mono text-xs text-muted-foreground tabular-nums'>
                       {formatDateTime(line.explanation.explainedAt)}
                     </p>
@@ -167,7 +197,7 @@ export function ManagerBudgetReviewDetail({
                 )}
                 {editable && (
                   <ManagerButton primary disabled={query.isFetching} onClick={() => setEditing(line.id)}>
-                    {t(line.explanation ? 'budgetWorkspace.editExplanation' : 'budgetWorkspace.explain')}
+                    {translate(line.explanation ? 'budgetWorkspace.editExplanation' : 'budgetWorkspace.explain')}
                   </ManagerButton>
                 )}
                 {editable && editing === line.id && (

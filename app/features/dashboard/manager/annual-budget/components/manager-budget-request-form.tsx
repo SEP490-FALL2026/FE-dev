@@ -1,3 +1,10 @@
+import { useState } from 'react'
+import { getBudgetAttachmentMineListQueryKey } from '~/shared/api/generated/operations/budgets/budget-attachment-mine-list'
+import { BUDGET_ATTACHMENT_TARGET } from '../enums/attachment-status'
+import { useBudgetAttachments } from '../hooks/use-budget-attachments'
+import { ManagerBudgetAttachments } from './manager-budget-attachments'
+import { ManagerBudgetTemplate } from './manager-budget-template'
+import { ManagerWorkbookError } from './manager-budget-check'
 import { useTranslation } from 'react-i18next'
 import { budgetAdjustmentRequestCreate } from '~/shared/api/generated/operations/budget-adjustment-requests/budget-adjustment-request-create'
 import { getBudgetAdjustmentRequestListQueryKey } from '~/shared/api/generated/operations/budget-adjustment-requests/budget-adjustment-request-list'
@@ -32,21 +39,15 @@ export function ManagerBudgetRequestForm({
 }) {
   const { t: translate } = useTranslation('manager')
   const giving = direction === ADJUSTMENT_DIRECTION.GIVE
+  const files = useBudgetAttachments(BUDGET_ATTACHMENT_TARGET.ADJUSTMENT_REQUEST, !giving, !giving)
+  const [rawAmount, setRawAmount] = useState('')
   const action = useManagerAction({
-    mutationFn: ({
-      amount,
-      reason,
-      counterpartCostCenterId
-    }: Pick<CreateAdjustmentRequestBodyDto, 'reason' | 'counterpartCostCenterId'> & { amount: string }) =>
-      budgetAdjustmentRequestCreate({
-        year,
-        costCenterId,
-        direction,
-        ...(giving ? { counterpartCostCenterId } : {}),
-        amount: { amount },
-        reason
-      }),
-    invalidate: [getBudgetAdjustmentRequestListQueryKey(), getBudgetMineQueryKey()],
+    mutationFn: (body: CreateAdjustmentRequestBodyDto) => budgetAdjustmentRequestCreate(body),
+    invalidate: [
+      getBudgetAdjustmentRequestListQueryKey(),
+      getBudgetMineQueryKey(),
+      ...(!giving ? [getBudgetAttachmentMineListQueryKey()] : [])
+    ],
     validateSuccess: (response) =>
       !!response.data?.id &&
       response.data.year === year &&
@@ -61,7 +62,7 @@ export function ManagerBudgetRequestForm({
       title={translate(giving ? 'budgetReviewV2.giveTitle' : 'budgetReviewV2.askTitle')}
       hint={translate(giving ? 'budgetReviewV2.giveHint' : 'budgetReviewV2.askHint')}
       onClose={() => {
-        if (!action.isPending) onClose()
+        if (!action.isPending && !files.busy) onClose()
       }}
     >
       <ManagerFormErrors fields={action.fields}>
@@ -69,7 +70,7 @@ export function ManagerBudgetRequestForm({
           className='space-y-4'
           onSubmit={(event) => {
             event.preventDefault()
-            if (disabled || action.blocked) return
+            if (disabled || action.blocked || files.blocked) return
             const fields = new FormData(event.currentTarget)
             const amount = String(fields.get('amount') ?? '')
             const reason = String(fields.get('reason') ?? '').trim()
@@ -92,7 +93,17 @@ export function ManagerBudgetRequestForm({
               }
               return
             }
-            if (reason) action.mutate({ amount, reason, ...(giving ? { counterpartCostCenterId } : {}) })
+            if (!reason || (!giving && !files.formAttachmentId)) return
+            action.mutate({
+              year,
+              costCenterId,
+              direction,
+              amount: { amount },
+              reason,
+              ...(giving
+                ? { counterpartCostCenterId }
+                : { attachmentIds: files.selected, formAttachmentId: files.formAttachmentId })
+            })
           }}
         >
           <fieldset disabled={disabled || action.blocked} className='min-w-0 space-y-4'>
@@ -121,6 +132,7 @@ export function ManagerBudgetRequestForm({
             <ManagerField label={translate('amount')}>
               <ManagerBudgetAmountInput
                 name='amount'
+                onAmountChange={setRawAmount}
                 required
                 onInput={(event) => event.currentTarget.setCustomValidity('')}
               />
@@ -135,14 +147,31 @@ export function ManagerBudgetRequestForm({
                 className={managerInputClass}
               />
             </ManagerField>
+            {!giving && (
+              <>
+                <ManagerBudgetTemplate />
+                <ManagerBudgetAttachments
+                  files={files}
+                  disabled={action.blocked || disabled}
+                  invalid={action.fields.includes('attachmentIds') || action.fields.includes('formAttachmentId')}
+                />
+                {action.variables?.formAttachmentId === files.formAttachmentId &&
+                  action.variables?.amount.amount === rawAmount && <ManagerWorkbookError error={action.error} />}
+              </>
+            )}
           </fieldset>
           <p className='text-sm text-muted-foreground'>{translate('budgetReviewV2.notEffective')}</p>
           <ManagerActionState action={action} />
           <div className='flex flex-wrap justify-end gap-3'>
-            <ManagerButton disabled={action.isPending} onClick={onClose}>
+            <ManagerButton disabled={action.isPending || files.busy} onClick={onClose}>
               {translate('cancel')}
             </ManagerButton>
-            <ManagerButton primary type='submit' busy={action.isPending} disabled={disabled || action.blocked}>
+            <ManagerButton
+              primary
+              type='submit'
+              busy={action.isPending}
+              disabled={disabled || action.blocked || files.blocked}
+            >
               {action.retrySeconds
                 ? translate('retryAfter', { seconds: action.retrySeconds })
                 : translate('budgetReviewV2.send')}

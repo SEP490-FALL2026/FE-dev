@@ -58,15 +58,20 @@ export function DeviceAcknowledgement({
         {notice && (
           <>
             <MonitoringNoticeContent notice={notice} />
+            {notice.requiresReacknowledgement && device.acknowledgedVersionNumber !== notice.versionNumber && (
+              <p className='text-sm text-warning-ink'>{translate('requiresReacknowledgement')}</p>
+            )}
             <label className='flex min-h-11 items-start gap-3 py-3 text-sm'>
               <input
                 type='checkbox'
                 className='mt-1 size-4 shrink-0 accent-primary'
                 checked={confirmedVersion === notice.id}
-                disabled={!eligible || refreshing || feedback.uncertain}
+                disabled={
+                  !eligible || refreshing || query.isFetching || feedback.uncertain || feedback.mutation.isPending
+                }
                 onChange={(event) => setConfirmedVersion(event.target.checked ? notice.id : undefined)}
               />
-              {translate('confirmRead')}
+              {translate(notice.includesAccountIdentity ? 'confirmIdentity' : 'confirmRead')}
             </label>
           </>
         )}

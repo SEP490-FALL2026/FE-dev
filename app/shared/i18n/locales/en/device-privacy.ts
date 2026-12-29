@@ -25,6 +25,28 @@ export const devicePrivacy = {
   purpose: 'Purpose',
   retention: 'Retention',
   stopRight: 'Right to stop',
+  showDevices: 'My devices and privacy',
+  hideDevices: 'Hide my devices and privacy',
+  accountIdentity: 'AI account identification',
+  identityIncluded:
+    'Once you acknowledge this notice, the tool may send AI account email addresses and response and token counts for each account on this device.',
+  identityExcluded: 'This version does not collect email addresses to identify AI accounts.',
+  requiresReacknowledgement: 'Device holders must acknowledge this version again.',
+  confirmIdentity:
+    'I have read this notice and acknowledge the collection of email addresses and usage counts for each AI account on this device.',
+  accounts: 'By account',
+  backToUsage: 'Back to daily usage',
+  unattributedResponses: 'Responses with no identified account',
+  accountCountHint:
+    'Each count is the highest value recorded for the day. Account counts plus unidentified responses may exceed the daily response count.',
+  emptyAccounts: 'No account breakdown is available for this tool and day.',
+  emailUnavailable: 'Email unavailable',
+  accountGroups: {
+    OWN: 'Your account',
+    COLLEAGUE: 'Colleague account',
+    OTHER: 'External account',
+    UNKNOWN: 'Account owner unknown'
+  },
   includesToolStatus: 'Includes tool login and quota status',
   yes: 'Yes',
   no: 'No',

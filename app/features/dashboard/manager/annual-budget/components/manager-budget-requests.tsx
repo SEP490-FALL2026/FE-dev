@@ -17,6 +17,7 @@ import { useManagerPage } from '../../shared/hooks/use-manager-page'
 import { useBudgetContext } from '../hooks/use-budget-context'
 import { ADJUSTMENT_DIRECTION, ADJUSTMENT_REQUEST_STATE } from '../enums/adjustment-request'
 import { CYCLE_STATUS } from '../enums/cycle-status'
+import { ManagerBudgetLines } from './manager-budget-lines'
 import { ManagerBudgetRequestForm } from './manager-budget-request-form'
 
 export function ManagerBudgetRequests({ year, costCenterId }: { year: number; costCenterId: string }) {
@@ -158,7 +159,12 @@ export function ManagerBudgetRequests({ year, costCenterId }: { year: number; co
             {
               key: 'reason',
               label: translate('reason'),
-              render: (item) => <p className='max-w-64 whitespace-pre-wrap [overflow-wrap:anywhere]'>{item.reason}</p>
+              render: (item) => (
+                <div className='max-w-72 space-y-2 whitespace-normal'>
+                  <p className='whitespace-pre-wrap [overflow-wrap:anywhere]'>{item.reason}</p>
+                  {item.formLines && <ManagerBudgetLines {...item.formLines} />}
+                </div>
+              )
             },
             {
               key: 'answer',

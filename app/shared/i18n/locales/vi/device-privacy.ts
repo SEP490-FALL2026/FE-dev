@@ -25,6 +25,28 @@ export const devicePrivacy = {
   purpose: 'Mục đích',
   retention: 'Thời gian lưu giữ',
   stopRight: 'Quyền dừng thu thập',
+  showDevices: 'Máy của tôi và quyền riêng tư',
+  hideDevices: 'Ẩn máy của tôi và quyền riêng tư',
+  accountIdentity: 'Nhận diện tài khoản AI',
+  identityIncluded:
+    'Khi bạn xác nhận, công cụ có thể gửi email tài khoản AI cùng số câu trả lời và số token theo từng tài khoản trên máy này.',
+  identityExcluded: 'Phiên bản này không thu thập email để nhận diện tài khoản AI.',
+  requiresReacknowledgement: 'Phiên bản này yêu cầu người giữ máy xác nhận lại.',
+  confirmIdentity:
+    'Tôi đã đọc thông báo và xác nhận việc thu thập email cùng số liệu sử dụng theo từng tài khoản AI trên máy này.',
+  accounts: 'Theo tài khoản',
+  backToUsage: 'Quay lại số liệu theo ngày',
+  unattributedResponses: 'Câu trả lời chưa xác định tài khoản',
+  accountCountHint:
+    'Mỗi số là mức cao nhất từng ghi nhận trong ngày. Tổng theo tài khoản và phần chưa xác định có thể lớn hơn số câu trả lời trong ngày.',
+  emptyAccounts: 'Chưa có dữ liệu theo tài khoản cho ngày và công cụ này.',
+  emailUnavailable: 'Chưa xác định được email',
+  accountGroups: {
+    OWN: 'Tài khoản của bạn',
+    COLLEAGUE: 'Tài khoản của đồng nghiệp',
+    OTHER: 'Tài khoản ngoài công ty',
+    UNKNOWN: 'Chưa xác định chủ tài khoản'
+  },
   includesToolStatus: 'Có thu thập trạng thái đăng nhập và hạn mức công cụ',
   yes: 'Có',
   no: 'Không',

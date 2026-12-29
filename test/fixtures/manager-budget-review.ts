@@ -40,6 +40,8 @@ export const reviewLine: ReviewPeriodDetailResponseDtoDataItemsItem = {
   paceBasisPoints: 10000,
   light: 'RED',
   explanationStatus: 'PENDING',
+  needsForm: null,
+  evidence: [],
   explanation: null
 }
 export const savedExplanation: NonNullable<ReviewPeriodDetailResponseDtoDataItemsItem['explanation']> = {
