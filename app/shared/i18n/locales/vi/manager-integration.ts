@@ -1,5 +1,10 @@
 export const managerIntegration = {
   personalSoftware: 'Phần mềm của tôi',
+  expiry: 'Nhắc hết hạn',
+  expiryHint:
+    'Danh sách này chỉ gồm lời nhắc gửi cho bạn 7 ngày trước khi quyền hết hạn. Nhân viên tự gửi yêu cầu gia hạn nếu cần dùng tiếp.',
+  noExpiry: 'Chưa có lời nhắc hết hạn cho phòng',
+  expiryDate: 'Ngày hết hạn',
   personalSoftwareViews: { current: 'Quyền hiện tại', ended: 'Quyền đã kết thúc' },
   personalSoftwareStates: {
     UPCOMING: 'Sắp hiệu lực',

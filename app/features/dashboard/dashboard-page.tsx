@@ -84,7 +84,10 @@ export function DashboardPage({ role }: { role: UserRole }) {
   const managerBudget =
     isManager && (tabParam === 'annual-budget' || location.pathname.startsWith('/dashboard/manager/annual-budget/'))
   const managerPersonal =
-    managerSelfService && !managerBudget && (personalTab === null || isValidEmployeeTab(personalTab))
+    isManager &&
+    !managerBudget &&
+    ((managerSelfService && (personalTab === null || isValidEmployeeTab(personalTab))) ||
+      (personalTab === 'issue-detail' && !searchParams.has('ticketId')))
 
   // Employee Tabs
   const activeEmployeeTab: EmployeeTabKey =
@@ -146,8 +149,10 @@ export function DashboardPage({ role }: { role: UserRole }) {
   }
 
   const handleSelectTab = (tab: ItAdminTabKey, extraParams?: Record<string, string>) => updateTab(tab, extraParams)
-  const handleSelectEmployeeTab = (tab: EmployeeTabKey, extraParams?: Record<string, string>) =>
+  const handleSelectEmployeeTab = (tab: EmployeeTabKey, extraParams?: Record<string, string>) => {
+    if (isManager && !managerSelfService && tab === 'issues') return updateTab('overview', { notifications: 'open' })
     updateTab(tab, extraParams)
+  }
   const handleSelectManagerTab = (tab: ManagerTabKey, extraParams?: Record<string, string>) => {
     const departmentId = searchParams.get('departmentId')
     const next = new URLSearchParams({

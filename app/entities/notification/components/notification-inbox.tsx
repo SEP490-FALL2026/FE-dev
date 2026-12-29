@@ -31,6 +31,7 @@ export function NotificationInbox({
   const { t: translate, i18n } = useTranslation('common')
   const { query, notifications, mutation, retrySeconds, markRead } = useNotificationInbox()
   const blocked = mutation.isPending || retrySeconds > 0
+  const openOnRead = audience === 'employee' || audience === 'manager'
   const hasUnread = (unreadCount ?? 0) > 0 || notifications.some((notification) => !notification.readAt)
   return (
     <>
@@ -141,7 +142,7 @@ export function NotificationInbox({
                       {!notification.readAt && (
                         <button
                           type='button'
-                          className={`${buttonClass} border border-border bg-surface text-muted-foreground`}
+                          className={`${buttonClass} border border-border bg-surface text-muted-foreground ${openOnRead ? (target ? 'relative z-10' : 'after:absolute after:inset-0') : ''}`}
                           disabled={blocked}
                           aria-busy={mutation.isPending && mutation.variables?.id === notification.id}
                           onClick={() => markRead(notification.id)}
@@ -157,8 +158,13 @@ export function NotificationInbox({
                       {audience && target && onOpenTarget ? (
                         <button
                           type='button'
-                          className={`${buttonClass} text-primary-ink`}
-                          onClick={() => onOpenTarget(target)}
+                          className={`${buttonClass} text-primary-ink ${openOnRead ? 'after:absolute after:inset-0' : ''}`}
+                          disabled={openOnRead && !notification.readAt && blocked}
+                          onClick={() => {
+                            if (openOnRead && !notification.readAt) {
+                              markRead(notification.id, () => onOpenTarget(target))
+                            } else onOpenTarget(target)
+                          }}
                         >
                           {translate('notifications.openDetails')}
                         </button>

@@ -1,5 +1,7 @@
 import { ArrowRightLeft, ArrowUpRight, CalendarDays, ChevronDown } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { useEffect, useRef } from 'react'
+import { useSearchParams } from 'react-router'
 import { useMeDepartmentTransferGet } from '~/shared/api/generated/operations/me/me-department-transfer-get'
 import { useMeDepartureNoticeGet } from '~/shared/api/generated/operations/me/me-departure-notice-get'
 import { useWorkspaceFormat } from '~/shared/hooks/use-workspace-format'
@@ -12,6 +14,9 @@ const buttonClass =
 export function PersonnelNotices({ onRequest }: { onRequest?: (planId: string) => void }) {
   const { t } = useTranslation('requestFlow')
   const { formatDate } = useWorkspaceFormat()
+  const [params] = useSearchParams()
+  const selected = params.get('personnelNotice')
+  const destination = useRef<HTMLElement>(null)
   const transfer = useMeDepartmentTransferGet({
     query: { refetchInterval: (query) => (query.state.data?.data ? 60_000 : false) }
   })
@@ -20,8 +25,18 @@ export function PersonnelNotices({ onRequest }: { onRequest?: (planId: string) =
   })
   const data = !transfer.isError ? transfer.data?.data : null
   const notice = !departure.isError ? departure.data?.data : null
+  const selectedNotice = selected === 'transfer' ? transfer : selected === 'departure' ? departure : undefined
+  const ready = selectedNotice?.isSuccess && !selectedNotice.isFetching
+  useEffect(() => {
+    if (selectedNotice?.isSuccess) destination.current?.focus()
+  }, [selected, selectedNotice?.isSuccess])
   return (
     <>
+      {ready && !selectedNotice.data?.data && (
+        <section ref={destination} tabIndex={-1} role='status' className='text-sm text-muted-foreground'>
+          {t('personnel.unavailable')}
+        </section>
+      )}
       {(transfer.isPending || departure.isPending) && (
         <p role='status' className='text-sm text-muted-foreground'>
           {t('personnel.loading')}
@@ -48,6 +63,8 @@ export function PersonnelNotices({ onRequest }: { onRequest?: (planId: string) =
       )}
       {notice && (
         <section
+          ref={selected === 'departure' ? destination : undefined}
+          tabIndex={selected === 'departure' ? -1 : undefined}
           aria-label={t('personnel.departure')}
           className='rounded-lg border border-warning/30 bg-warning/10 p-4 sm:p-5'
         >
@@ -65,6 +82,8 @@ export function PersonnelNotices({ onRequest }: { onRequest?: (planId: string) =
       )}
       {data && (
         <section
+          ref={selected === 'transfer' ? destination : undefined}
+          tabIndex={selected === 'transfer' ? -1 : undefined}
           aria-label={t('personnel.transfer')}
           className='rounded-lg border border-primary/25 bg-primary-soft/30 p-4 sm:p-5'
         >
@@ -83,7 +102,7 @@ export function PersonnelNotices({ onRequest }: { onRequest?: (planId: string) =
             </p>
           </div>
           <p className='mt-3 max-w-prose text-sm leading-relaxed text-primary-ink'>{t('personnel.guidance')}</p>
-          <details className='group mt-4 border-t border-primary/15 pt-3'>
+          <details open={selected === 'transfer'} className='group mt-4 border-t border-primary/15 pt-3'>
             <summary className='flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-primary'>
               {t('personnel.rights', { count: data.rights.length })}
               <ChevronDown

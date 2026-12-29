@@ -28,6 +28,7 @@ import { PersonnelNotices } from '~/entities/personnel/components/personnel-noti
 import { ManagerDepartmentSoftware } from './department-software/views/manager-department-software'
 import { ManagerPersonalRequest } from './personal-requests/views/manager-personal-request'
 import { ManagerPersonalSoftware } from './team/components/manager-personal-software'
+import { ManagerExpiryReminders } from './team/components/manager-expiry-reminders'
 import { useSelectedItemVisibility } from '~/shared/hooks/use-selected-item-visibility'
 
 export function ManagerScreen({
@@ -52,6 +53,7 @@ export function ManagerScreen({
   const form = location.pathname.startsWith('/dashboard/manager/annual-budget/')
   const budgetSection = form || tab === 'annual-budget'
   const personalSoftware = tab === 'team-software' && params.get('toolsView') === 'mine'
+  const expiryReminders = tab === 'team-software' && params.get('toolsView') === 'expiry'
   const personalSection =
     personalSoftware || tab === 'personal-request' || tab === 'request-approval' || tab === 'profile'
   const needsDepartment =
@@ -66,11 +68,18 @@ export function ManagerScreen({
         validDepartment &&
         needsDepartment &&
         !personalSoftware &&
-        !(tab === 'team-software' && params.get('toolsView') === 'proposal')
+        !expiryReminders &&
+        !(tab === 'team-software' && ['proposal', 'proposals'].includes(params.get('toolsView') ?? ''))
     }
   })
   if (!user) return <ManagerQueryState query={me} empty={!user} syncPermissions={false} />
   if (!user.roles.includes('MANAGER')) return <p role='alert'>{translate('errors.forbidden')}</p>
+  if (tab === 'team-software' && params.get('toolsView') === 'proposals') {
+    const next = new URLSearchParams(params)
+    next.set('toolsView', 'department')
+    next.set('proposalView', 'history')
+    return <Navigate replace to={{ pathname: location.pathname, search: next.toString() }} />
+  }
   if (tab === 'team-software' && params.get('toolsView') === 'proposal') {
     const next = new URLSearchParams(params)
     next.set('toolsView', 'mine')
@@ -226,7 +235,7 @@ export function ManagerScreen({
           aria-label={translate('tools')}
           className='flex gap-2 overflow-x-auto border-b border-border/60 pb-3'
         >
-          {(['assigned', 'department', 'returns', 'mine'] as const)
+          {(['assigned', 'department', 'returns', 'mine', 'expiry'] as const)
             .filter((view) => user.managerScope || view === 'mine')
             .map((view) => (
               <button
@@ -242,12 +251,14 @@ export function ManagerScreen({
                   ? translate('integration.personalSoftware')
                   : view === 'department'
                     ? flow('departmentSoftware.department')
-                    : translate(view === 'returns' ? 'integration.returns' : 'integration.assigned')}
+                    : translate(`integration.${view}`)}
               </button>
             ))}
         </nav>
         {personalSoftware ? (
           <ManagerPersonalSoftware />
+        ) : expiryReminders && user.managerScope ? (
+          <ManagerExpiryReminders />
         ) : params.get('toolsView') === 'department' && user.managerScope ? (
           <ManagerDepartmentSoftware
             key={user.managerScope.departmentId}

@@ -1,5 +1,6 @@
 export const requestPersonnel = {
   personnel: {
+    unavailable: 'Thông báo nhân sự này không còn hiệu lực.',
     transfer: 'Điều chuyển phòng của bạn',
     route: '{{from}} → {{to}}',
     effectiveOn: 'Ngày hiệu lực: {{date}}',

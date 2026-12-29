@@ -5,14 +5,23 @@ import { ManagerPageHeader } from '../../shared/components/manager-page-header'
 import { ManagerPagination, ManagerQueryState, ManagerSection } from '../../shared/components/manager-api-ui'
 import { useManagerPage } from '../../shared/hooks/use-manager-page'
 import { ManagerGhostQueue } from '../components/manager-ghost-queue'
-import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { ManagerButton } from '../../shared/components/manager-api-ui'
 import { ManagerGhostExemptions } from '../components/manager-ghost-exemptions'
 
 export function ManagerGhostSeats({ onOpen }: { onOpen: (id: string) => void }) {
   const { t: translate } = useTranslation('manager')
   const paging = useManagerPage()
-  const [exemptions, setExemptions] = useState(false)
+  const [params, setParams] = useSearchParams()
+  const exemptions = params.get('ghostView') === 'exemptions'
+  const setExemptions = (show: boolean) => {
+    if (show === exemptions) return
+    const next = new URLSearchParams(params)
+    if (show) next.set('ghostView', 'exemptions')
+    else next.delete('ghostView')
+    next.delete('page')
+    setParams(next)
+  }
   const query = useGhostSeatQueueList(
     { page: paging.page, pageSize: paging.pageSize },
     { query: { enabled: !exemptions, refetchOnMount: 'always', refetchOnWindowFocus: 'always' } }

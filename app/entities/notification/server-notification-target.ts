@@ -8,7 +8,13 @@ const uuid = (value: unknown): value is string =>
 export function serverNotificationTarget(value: unknown, role: UserRole): NotificationTarget | undefined {
   if (!value || typeof value !== 'object') return
   const target = value as { operationId?: unknown; pathParams?: unknown }
-  if (typeof target.operationId !== 'string' || !target.pathParams || typeof target.pathParams !== 'object') return
+  if (
+    typeof target.operationId !== 'string' ||
+    !target.pathParams ||
+    typeof target.pathParams !== 'object' ||
+    Array.isArray(target.pathParams)
+  )
+    return
   const params = target.pathParams as Record<string, unknown>
   const id = uuid(params.id) ? params.id : undefined
   const detail = (tab: string, extra: Record<string, string> = {}): NotificationTarget | undefined =>
@@ -27,6 +33,20 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
         }
       : undefined
   }
+  if (role === 'employee' || role === 'manager') {
+    switch (target.operationId) {
+      case 'meDepartmentTransferGet':
+        return { tab: 'overview', params: { personnelNotice: 'transfer' } }
+      case 'meDepartureNoticeGet':
+        return { tab: 'overview', params: { personnelNotice: 'departure' } }
+      case 'saasIssueGet':
+        return detail('issue-detail')
+      case 'assignmentExpiryReminderList':
+        return role === 'manager'
+          ? { tab: 'team-software', params: { toolsView: 'expiry' } }
+          : { tab: 'my-software', params: { accessList: 'expiry' } }
+    }
+  }
   switch (role) {
     case 'employee':
       switch (target.operationId) {
@@ -34,8 +54,8 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
           return detail('request-detail')
         case 'returnRequestGet':
           return detail('return-detail')
-        case 'saasIssueGet':
-          return detail('issue-detail')
+        case 'meDepartmentSoftwareList':
+          return { tab: 'create-request', params: { mode: 'individual' } }
         case 'meSoftwareRightList':
           return { tab: 'my-software', params: {} }
       }
@@ -52,8 +72,12 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
           return detail('ghost-seat-detail')
         case 'ghostSeatQueueList':
           return { tab: 'ghost-seat-review', params: {} }
+        case 'ghostSeatExemptionList':
+          return { tab: 'ghost-seat-review', params: { ghostView: 'exemptions' } }
+        case 'meDepartmentSoftwareList':
+          return { tab: 'team-software', params: { toolsView: 'department' } }
         case 'departmentSoftwareProposalList':
-          return { tab: 'team-software', params: { toolsView: 'proposals' } }
+          return { tab: 'team-software', params: { toolsView: 'department', proposalView: 'history' } }
         case 'budgetMine':
         case 'budgetMineVersionList':
           return { tab: 'annual-budget', params: {} }

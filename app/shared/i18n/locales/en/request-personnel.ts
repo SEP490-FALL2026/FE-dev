@@ -1,5 +1,6 @@
 export const requestPersonnel = {
   personnel: {
+    unavailable: 'This personnel notice is no longer active.',
     transfer: 'Your department transfer',
     route: '{{from}} → {{to}}',
     effectiveOn: 'Effective date: {{date}}',
