@@ -43,7 +43,6 @@ export function ManagerLiveBatch({
 }) {
   const { t: translate } = useTranslation('manager')
   const { t: flow } = useTranslation('requestFlow')
-  const { t: employee } = useTranslation('employee')
   const paging = useManagerPage()
   const [, setParams] = useSearchParams()
   const query = useSpendQueueList({ page: paging.page, pageSize: paging.pageSize })
@@ -204,12 +203,12 @@ export function ManagerLiveBatch({
               },
               {
                 key: 'amount',
-                label: translate('amount'),
+                label: translate('queueAmount'),
                 align: 'right',
                 render: (group) => {
-                  const complete = !group[0].ticketRef || group.length === group[0].ticketRef.itemCount
-                  const total = complete ? sumDecimalMoney(group.map((item) => item.amount)) : null
-                  return total ? <ManagerMoney money={total} /> : <span>{employee('requestBundle.unavailable')}</span>
+                  // Other items in the same ticket may still be awaiting need approval.
+                  const total = sumDecimalMoney(group.map((item) => item.amount))
+                  return total ? <ManagerMoney money={total} /> : <span>{translate('queueAmountUnavailable')}</span>
                 }
               },
               {

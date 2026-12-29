@@ -86,13 +86,21 @@ export function ManagerScreen({
     return <Navigate replace to={{ pathname: location.pathname, search: next.toString() }} />
   }
   const ticketId = params.get('ticketId')
+  const page = params.get('page')
+  const pageParams = page ? { page } : undefined
+  const backToRequests = () => {
+    if (tab === 'weekly-batch' || (tab === 'request-approval' && params.get('returnTo') === 'weekly-batch'))
+      return onSelectTab('weekly-batch', pageParams)
+    if (tab === 'request-approval' && params.get('returnTo') === 'overview') return onSelectTab('overview')
+    onSelectTab(tab === 'my-requests' ? 'my-requests' : 'team-requests', pageParams)
+  }
   if (ticketId)
     return (
       <ManagerTicketDetail
         id={ticketId}
         employeeId={user.employee.id}
         canDecide={!!user.managerScope}
-        onBack={() => onSelectTab('team-requests')}
+        onBack={backToRequests}
       />
     )
   if (!user.managerScope && !budgetSection && !personalSection && user.upcomingUnits.length)
@@ -322,7 +330,7 @@ export function ManagerScreen({
         id={id}
         employeeId={user.employee.id}
         managedDepartmentId={user.managerScope?.departmentId}
-        onBack={() => onSelectTab('team-requests')}
+        onBack={backToRequests}
       />
     ) : (
       <ManagerRequestLookup onOpen={openRequest} employeeId={user.employee.id} />
@@ -343,7 +351,7 @@ export function ManagerScreen({
   else if (tab === 'weekly-batch')
     content = (
       <ManagerLiveBatch
-        onOpen={openRequest}
+        onOpen={(id) => onSelectTab('request-approval', { id, returnTo: 'weekly-batch', ...pageParams })}
         onCreateGroup={() => onSelectTab('create-employee-request', { scope: 'team' })}
       />
     )

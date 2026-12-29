@@ -139,6 +139,8 @@ export const manager = {
   lookupStep3Hint: 'Duyệt hoặc từ chối khi bước xử lý được giao cho bạn.',
   selected: 'Đã chọn {{count}} yêu cầu',
   batchQueue: 'Yêu cầu chờ trình',
+  queueAmount: 'Số tiền chờ trình',
+  queueAmountUnavailable: 'Chưa tính được số tiền chờ trình',
   tableTotal: '{{count}} bản ghi',
   tableTotal_one: '{{count}} bản ghi',
   tableTotal_other: '{{count}} bản ghi',

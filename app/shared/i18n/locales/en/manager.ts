@@ -141,6 +141,8 @@ export const manager = {
   lookupStep3Hint: 'Approve or reject when the step is assigned to you.',
   selected: '{{count}} selected',
   batchQueue: 'Requests awaiting submission',
+  queueAmount: 'Amount awaiting submission',
+  queueAmountUnavailable: 'Amount awaiting submission unavailable',
   tableTotal: '{{count}} records',
   tableTotal_one: '{{count}} record',
   tableTotal_other: '{{count}} records',

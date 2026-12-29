@@ -1,26 +1,13 @@
 import { useTranslation } from 'react-i18next'
-import { useMeGet } from '~/shared/api/generated/operations/me/me-get'
-import { useDepartmentGet } from '~/shared/api/generated/operations/departments/department-get'
-import { useBudgetMine } from '~/shared/api/generated/operations/budgets/budget-mine'
+import type { useManagerOverviewBudget } from '../hooks/use-manager-overview-budget'
 import { MineResponseDtoDataBudgetStatus } from '~/shared/api/generated/model/budgets/mineResponseDtoDataBudgetStatus'
 import { isResourceId } from '../../shared/manager-identifiers'
 import { ManagerMoney, ManagerQueryState, ManagerSection, ManagerStatus } from '../../shared/components/manager-api-ui'
 import { ManagerBudgetComposition, ManagerBudgetUsage } from './manager-budget-chart'
 
-export function ManagerOverviewBudget() {
+export function ManagerOverviewBudget({ source }: { source: ReturnType<typeof useManagerOverviewBudget> }) {
   const { t: translate } = useTranslation('manager')
-  const year = new Date().getFullYear()
-  const me = useMeGet()
-  const departmentId = !me.isError ? (me.data?.data?.managerScope?.departmentId ?? '') : ''
-  const department = useDepartmentGet(departmentId, { query: { enabled: isResourceId(departmentId) } })
-  const ownDepartment = !department.isError && department.data?.data?.id === departmentId ? department.data.data : null
-  const costCenterId = ownDepartment?.costCenter?.id ?? ''
-  const budgetQuery = useBudgetMine(
-    { year, costCenterId },
-    { query: { enabled: isResourceId(departmentId) && isResourceId(costCenterId) } }
-  )
-  const budget = !budgetQuery.isError ? budgetQuery.data?.data?.budget : null
-  const matchesScope = budget?.costCenter?.id === costCenterId && budget.year === year
+  const { year, me, departmentId, department, ownDepartment, costCenterId, budgetQuery, budget } = source
 
   return (
     <ManagerSection
@@ -37,7 +24,7 @@ export function ManagerOverviewBudget() {
         <p className='text-sm text-muted-foreground'>{translate('overviewBudget.noCostCenter')}</p>
       ) : budgetQuery.isPending || budgetQuery.isError ? (
         <ManagerQueryState query={budgetQuery} />
-      ) : !budget || !matchesScope ? (
+      ) : !budget ? (
         <p className='text-sm text-muted-foreground'>{translate('overviewBudget.unavailable')}</p>
       ) : (
         <div className='space-y-6'>

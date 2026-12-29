@@ -59,6 +59,7 @@ export function ManagerBudgetRequestForm({
   return (
     <Dialog
       presentation='sheet'
+      size={giving ? 'md' : 'lg'}
       title={translate(giving ? 'budgetReviewV2.giveTitle' : 'budgetReviewV2.askTitle')}
       hint={translate(giving ? 'budgetReviewV2.giveHint' : 'budgetReviewV2.askHint')}
       onClose={() => {
