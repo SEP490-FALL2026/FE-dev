@@ -93,6 +93,7 @@ export const financePurchases: Translation<typeof english> = {
       entered: 'IT nhập',
       approved: 'Được duyệt hoặc cam kết',
       file: 'Tệp ghi',
+      noFileValues: 'Phiếu đối chiếu chưa có số liệu đã xác minh từ tệp hóa đơn.',
       mismatch: 'Có chênh lệch'
     },
     noWarnings: 'Không có cảnh báo',

@@ -64,6 +64,7 @@ export function PurchaseInvoiceDetail({ id, onBack, onOpenInvoice, onOpenRequest
     query: { enabled: invoice?.state === 'SUBMITTED' }
   })
   const reconciliation = reconciliationQuery.data?.data?.reconciliation
+  const hasFileValues = reconciliation?.rows.some((row) => row.file != null) ?? false
   const reconciliationFields = {
     quantity: 'invoice.quantity',
     unitPriceOriginal: 'invoice.unitPriceOriginal',
@@ -339,14 +340,24 @@ export function PurchaseInvoiceDetail({ id, onBack, onOpenInvoice, onOpenRequest
                           numeric: true,
                           render: (row) => reconciliationValue(row.field, row.approved, row.mismatch)
                         },
-                        {
-                          key: 'file',
-                          label: translate('invoice.reconciliation.file'),
-                          numeric: true,
-                          render: (row) => reconciliationValue(row.field, row.file, row.fileMismatch)
-                        }
+                        ...(hasFileValues
+                          ? [
+                              {
+                                key: 'file',
+                                label: translate('invoice.reconciliation.file'),
+                                numeric: true,
+                                render: (row: InvoiceReconciliationResponseDtoDataReconciliationRowsItem) =>
+                                  reconciliationValue(row.field, row.file, row.fileMismatch)
+                              }
+                            ]
+                          : [])
                       ]}
                     />
+                    {reconciliation && !hasFileValues && (
+                      <p className='text-sm text-muted-foreground'>
+                        {translate('invoice.reconciliation.noFileValues')}
+                      </p>
+                    )}
                   </FinanceQueryState>
                 </FinanceSection>
               )}

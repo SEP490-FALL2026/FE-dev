@@ -14,6 +14,7 @@ export const financeBudget = {
     return: 'Return proposal',
     confirmReturn: 'Confirm return',
     create: 'Create version',
+    openExistingVersion: 'Open existing version',
     save: 'Save version',
     edit: 'Edit figures',
     revise: 'Create revision',
@@ -133,6 +134,8 @@ export const financeBudget = {
     checkWorkbook: 'Check Excel',
     checkPdf: 'Read PDF',
     xlsxResult: 'Excel · Year {{year}} · Ceiling {{ceiling}} · Reserve {{reserve}}',
+    ceilingWorkbookHint:
+      'In the BM-13 workbook, enter the annual ceiling in B4 and the shared pool reserve in B5 before attaching it.',
     pdfResult: 'Values read from PDF',
     simulated: 'Simulated',
     signedOn: 'Signature date',
@@ -156,7 +159,8 @@ export const financeBudget = {
       NOT_FOUND: 'Missing'
     },
     warnings: {
-      CEILING_FILE_UNREADABLE: 'Could not read the Excel file',
+      CEILING_FILE_UNREADABLE:
+        'Could not read the figures in BM-13. Check the year in B3, annual ceiling in B4, and shared pool reserve in B5.',
       CEILING_FILE_YEAR_MISMATCH: 'The year in Excel differs from the cycle',
       CEILING_FILE_AMOUNT_MISMATCH: 'The ceiling in Excel differs from the cycle',
       CEILING_FILE_RESERVE_MISMATCH: 'The reserve in Excel differs from the cycle',

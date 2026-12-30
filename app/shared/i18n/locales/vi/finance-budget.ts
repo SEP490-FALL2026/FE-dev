@@ -14,6 +14,7 @@ export const financeBudget = {
     return: 'Trả đề xuất',
     confirmReturn: 'Xác nhận trả về',
     create: 'Lập phiên bản',
+    openExistingVersion: 'Mở phiên bản đã có',
     save: 'Lưu phiên bản',
     edit: 'Sửa số liệu',
     revise: 'Lập bản sửa đổi',
@@ -133,6 +134,7 @@ export const financeBudget = {
     checkWorkbook: 'Kiểm tra Excel',
     checkPdf: 'Đọc PDF',
     xlsxResult: 'Excel · Năm {{year}} · Trần {{ceiling}} · Dự phòng {{reserve}}',
+    ceilingWorkbookHint: 'Với tệp Excel BM-13, điền Trần ngân sách ở ô B4 và Dự phòng kho ở ô B5 trước khi đính kèm.',
     pdfResult: 'Số liệu đọc từ PDF',
     simulated: 'Giả lập',
     signedOn: 'Ngày ký',
@@ -156,7 +158,8 @@ export const financeBudget = {
       NOT_FOUND: 'Không tìm thấy'
     },
     warnings: {
-      CEILING_FILE_UNREADABLE: 'Không đọc được tệp Excel',
+      CEILING_FILE_UNREADABLE:
+        'Không đọc được số liệu trong BM-13. Kiểm tra năm ở B3, Trần ngân sách ở B4 và Dự phòng kho ở B5.',
       CEILING_FILE_YEAR_MISMATCH: 'Năm trong Excel lệch với kỳ',
       CEILING_FILE_AMOUNT_MISMATCH: 'Trần trong Excel lệch với kỳ',
       CEILING_FILE_RESERVE_MISMATCH: 'Dự phòng trong Excel lệch với kỳ',

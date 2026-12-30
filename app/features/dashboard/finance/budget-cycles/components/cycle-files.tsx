@@ -97,6 +97,9 @@ export function CycleFiles({ cycle }: { cycle: NonNullable<CycleDetailResponseDt
                     if (file) void upload(file, purpose)
                   }}
                 />
+                {purpose === 'CEILING' && (
+                  <span className='text-xs text-muted-foreground'>{t('cycleFiles.ceilingWorkbookHint')}</span>
+                )}
               </label>
             )
         )}
