@@ -5,11 +5,11 @@
  * Internal software license and technology cost API. A text field whose description says it is trimmed has its leading and trailing whitespace removed before it is checked; for the other text fields the description makes no such promise. Localized user-facing text follows the Accept-Language header (vi or en; defaults to vi) and sets Content-Language; success envelopes preserve the machine key in message and include the localized text (or null when untranslated) in messageText.
  * OpenAPI spec version: 1.0
  */
-import type { SecondParameter } from './budget-adjustments.helpers'
+import type { SecondParameter } from './budgets.helpers'
 import { useMutation } from '@tanstack/react-query'
 import type { MutationFunction, QueryClient, UseMutationOptions, UseMutationResult } from '@tanstack/react-query'
 
-import type { BudgetAdjustmentDecide200, DecideAdjustmentBodyDto, ErrorEnvelopeDto } from '../../model'
+import type { BudgetCycleAttachmentDeclare201, CreateCycleAttachmentDto, ErrorEnvelopeDto } from '../../model'
 
 import { env } from '~/shared/config/env'
 
@@ -17,45 +17,44 @@ import { customAxios } from '../../../mutator/custom-axios'
 import type { ErrorType, BodyType } from '../../../mutator/custom-axios'
 
 /**
- * @deprecated
- * @summary Retired: adjustments are no longer decided
+ * @summary Declare an attachment to a budget cycle
  */
-export const budgetAdjustmentDecide = (
-  id: string,
-  decideAdjustmentBodyDto: BodyType<DecideAdjustmentBodyDto>,
+export const budgetCycleAttachmentDeclare = (
+  year: number,
+  createCycleAttachmentDto: BodyType<CreateCycleAttachmentDto>,
   options?: SecondParameter<typeof customAxios>,
   signal?: AbortSignal
 ) => {
-  return customAxios<BudgetAdjustmentDecide200>(
+  return customAxios<BudgetCycleAttachmentDeclare201>(
     {
-      url: `${env.API_BASE_URL}/api/v1/budget-adjustments/${id}/decision`,
+      url: `${env.API_BASE_URL}/api/v1/budget-cycles/${year}/attachments`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: decideAdjustmentBodyDto,
+      data: createCycleAttachmentDto,
       signal
     },
     options
   )
 }
 
-export const getBudgetAdjustmentDecideMutationOptions = <
+export const getBudgetCycleAttachmentDeclareMutationOptions = <
   TError = ErrorType<ErrorEnvelopeDto>,
   TContext = unknown
 >(options?: {
   mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof budgetAdjustmentDecide>>,
+    Awaited<ReturnType<typeof budgetCycleAttachmentDeclare>>,
     TError,
-    { id: string; data: BodyType<DecideAdjustmentBodyDto> },
+    { year: number; data: BodyType<CreateCycleAttachmentDto> },
     TContext
   >
   request?: SecondParameter<typeof customAxios>
 }): UseMutationOptions<
-  Awaited<ReturnType<typeof budgetAdjustmentDecide>>,
+  Awaited<ReturnType<typeof budgetCycleAttachmentDeclare>>,
   TError,
-  { id: string; data: BodyType<DecideAdjustmentBodyDto> },
+  { year: number; data: BodyType<CreateCycleAttachmentDto> },
   TContext
 > => {
-  const mutationKey = ['budgetAdjustmentDecide']
+  const mutationKey = ['budgetCycleAttachmentDeclare']
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
@@ -63,41 +62,42 @@ export const getBudgetAdjustmentDecideMutationOptions = <
     : { mutation: { mutationKey }, request: undefined }
 
   const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof budgetAdjustmentDecide>>,
-    { id: string; data: BodyType<DecideAdjustmentBodyDto> }
+    Awaited<ReturnType<typeof budgetCycleAttachmentDeclare>>,
+    { year: number; data: BodyType<CreateCycleAttachmentDto> }
   > = (props) => {
-    const { id, data } = props ?? {}
+    const { year, data } = props ?? {}
 
-    return budgetAdjustmentDecide(id, data, requestOptions)
+    return budgetCycleAttachmentDeclare(year, data, requestOptions)
   }
 
   return { mutationFn, ...mutationOptions }
 }
 
-export type BudgetAdjustmentDecideMutationResult = NonNullable<Awaited<ReturnType<typeof budgetAdjustmentDecide>>>
-export type BudgetAdjustmentDecideMutationBody = BodyType<DecideAdjustmentBodyDto>
-export type BudgetAdjustmentDecideMutationError = ErrorType<ErrorEnvelopeDto>
+export type BudgetCycleAttachmentDeclareMutationResult = NonNullable<
+  Awaited<ReturnType<typeof budgetCycleAttachmentDeclare>>
+>
+export type BudgetCycleAttachmentDeclareMutationBody = BodyType<CreateCycleAttachmentDto>
+export type BudgetCycleAttachmentDeclareMutationError = ErrorType<ErrorEnvelopeDto>
 
 /**
- * @deprecated
- * @summary Retired: adjustments are no longer decided
+ * @summary Declare an attachment to a budget cycle
  */
-export const useBudgetAdjustmentDecide = <TError = ErrorType<ErrorEnvelopeDto>, TContext = unknown>(
+export const useBudgetCycleAttachmentDeclare = <TError = ErrorType<ErrorEnvelopeDto>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof budgetAdjustmentDecide>>,
+      Awaited<ReturnType<typeof budgetCycleAttachmentDeclare>>,
       TError,
-      { id: string; data: BodyType<DecideAdjustmentBodyDto> },
+      { year: number; data: BodyType<CreateCycleAttachmentDto> },
       TContext
     >
     request?: SecondParameter<typeof customAxios>
   },
   queryClient?: QueryClient
 ): UseMutationResult<
-  Awaited<ReturnType<typeof budgetAdjustmentDecide>>,
+  Awaited<ReturnType<typeof budgetCycleAttachmentDeclare>>,
   TError,
-  { id: string; data: BodyType<DecideAdjustmentBodyDto> },
+  { year: number; data: BodyType<CreateCycleAttachmentDto> },
   TContext
 > => {
-  return useMutation(getBudgetAdjustmentDecideMutationOptions(options), queryClient)
+  return useMutation(getBudgetCycleAttachmentDeclareMutationOptions(options), queryClient)
 }

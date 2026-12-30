@@ -22,6 +22,12 @@ export type SubscriptionRenewalSeatRankingResponseDtoDataLinesItem = {
    */
   need: number
   /**
+   * Emergency seats included in the line need.
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  emergencySeats: number
+  /**
    * @minimum 0
    * @maximum 9007199254740991
    */

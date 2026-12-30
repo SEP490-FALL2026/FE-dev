@@ -7,7 +7,7 @@
  */
 
 /**
- * Seats idle × monthly price × months running; null when the price is not known.
+ * (Idle seats + emergency seats) × monthly price × months running; null when the price is unknown.
  * @nullable
  */
 export type BaselineResponseDtoDataSharedPoolUnallocatedSoftwareItemEstimatedAnnualCost = {

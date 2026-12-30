@@ -83,6 +83,7 @@ export function SubscriptionAdjustmentPanel({ subscriptionId }: { subscriptionId
                 [
                   ['commitment', translate(`renewals.adjustment.commitments.${adjustment.commitment}`)],
                   ['heldPastRenewal', adjustment.seatsNeeded.heldPastRenewal],
+                  ['emergencySeats', adjustment.seatsNeeded.emergencySeats],
                   ['pendingContinuations', adjustment.seatsNeeded.pendingContinuations],
                   ['approvedAwaitingGrant', adjustment.seatsNeeded.approvedAwaitingGrant],
                   ['vendorMinimum', adjustment.vendorMinimumSeats ?? translate('renewals.none')],
@@ -111,6 +112,9 @@ export function SubscriptionAdjustmentPanel({ subscriptionId }: { subscriptionId
                     <dd>
                       {translate('renewals.adjustment.seatsNeeded')}: {line.need} ·{' '}
                       {translate('renewals.adjustment.target')}: {line.target}
+                    </dd>
+                    <dd className='text-muted-foreground'>
+                      {translate('renewals.adjustment.emergencySeats')}: {line.emergencySeats}
                     </dd>
                   </div>
                 ))}

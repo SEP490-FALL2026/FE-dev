@@ -1,14 +1,12 @@
 import { ArrowLeft, History, Pencil, Send } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useBudgetVersionAttachmentList } from '~/shared/api/generated/operations/budgets/budget-version-attachment-list'
+import { BudgetCarriedOver } from '~/entities/request/components/budget-carried-over'
 import { useBudgetVersionGet } from '~/shared/api/generated/operations/budget-versions/budget-version-get'
 import { useBudgetVersionUpdate } from '~/shared/api/generated/operations/budget-versions/budget-version-update'
-import { useBudgetVersionSend } from '~/shared/api/generated/operations/budget-versions/budget-version-send'
 import { useBudgetVersionCreate } from '~/shared/api/generated/operations/budget-versions/budget-version-create'
 import { useBudgetCycleGet } from '~/shared/api/generated/operations/budget-cycles/budget-cycle-get'
 import { CycleResponseDtoDataStatus } from '~/shared/api/generated/model/budget-cycles'
-import { AdminFormDialog as FinanceFormDialog } from '~/shared/ui/form-dialog'
 import {
   FinanceButton,
   FinanceEmpty,
@@ -22,11 +20,11 @@ import { useFinanceFeedback } from '../../shared/hooks/use-finance-feedback'
 import { formatMoney } from '../../shared/finance-money'
 import { budgetQueryKeys } from '../budget-query-keys'
 import type { BudgetViewProps } from '../budget-view-props'
-import { attachmentStatus } from '../enums/attachment-rules'
 import { canEditVersion, versionState } from '../enums/version-state'
 import { BudgetVersionForm } from './budget-version-form'
 import { BudgetVersionIssueDialog } from './budget-version-issue-dialog'
-import { BudgetAttachments, attachmentPageSize } from './budget-attachments'
+import { BudgetAttachments } from './budget-attachments'
+import { BudgetVersionSubmitDialog } from './budget-version-submit-dialog'
 
 export function BudgetVersionDetail({ itemId, onSelectTab }: BudgetViewProps & { itemId: string }) {
   const { t: translate, i18n } = useTranslation('financeBudget')
@@ -38,16 +36,11 @@ export function BudgetVersionDetail({ itemId, onSelectTab }: BudgetViewProps & {
   })
   const cycleLocked = cycleQuery.data?.data?.status === CycleResponseDtoDataStatus.LOCKED
   const canSend = cycleLocked && !cycleQuery.isFetching && !cycleQuery.isError
-  // Same params as the attachment list below, so both share one cached request.
-  const attachmentsQuery = useBudgetVersionAttachmentList(itemId, { page: 1, pageSize: attachmentPageSize })
-  const hasExplanationFile =
-    attachmentsQuery.data?.data?.items.some((attachment) => attachment.status !== attachmentStatus.REMOVED) ?? false
   const [dialog, setDialog] = useState<'edit' | 'send' | 'rebuild' | 'issue'>()
   const feedback = useFinanceFeedback(budgetQueryKeys(itemId, version?.proposalId ?? undefined), () =>
     setDialog(undefined)
   )
   const updateMutation = useBudgetVersionUpdate({ mutation: feedback })
-  const sendMutation = useBudgetVersionSend({ mutation: feedback })
   const rebuildMutation = useBudgetVersionCreate({
     mutation: {
       onError: feedback.onError,
@@ -244,8 +237,7 @@ export function BudgetVersionDetail({ itemId, onSelectTab }: BudgetViewProps & {
                   {canSend && (
                     <FinanceButton
                       variant='primary'
-                      disabled={!hasExplanationFile || !canSend || query.isFetching || query.isError}
-                      title={hasExplanationFile ? undefined : translate('attachments.explanationRequired')}
+                      disabled={query.isFetching || query.isError}
                       onClick={() => setDialog('send')}
                     >
                       <Send aria-hidden className='size-4' strokeWidth={1.5} />
@@ -282,11 +274,14 @@ export function BudgetVersionDetail({ itemId, onSelectTab }: BudgetViewProps & {
         )}
       </FinanceQueryState>
       {version && (
-        <BudgetAttachments
-          target='version'
-          ownerId={itemId}
-          editable={canEditVersion(version.state) && !version.detachedAt && !query.isError && !query.isFetching}
-        />
+        <>
+          <BudgetCarriedOver key={itemId} year={version.year} costCenterId={version.costCenter.id} />
+          <BudgetAttachments
+            target='version'
+            ownerId={itemId}
+            editable={canEditVersion(version.state) && !version.detachedAt && !query.isError && !query.isFetching}
+          />
+        </>
       )}
       {dialog === 'issue' && version && (
         <BudgetVersionIssueDialog
@@ -296,29 +291,16 @@ export function BudgetVersionDetail({ itemId, onSelectTab }: BudgetViewProps & {
           onStale={() => setDialog(undefined)}
         />
       )}
-      {dialog === 'send' && (
-        <FinanceFormDialog
-          title={translate('actions.send')}
-          pending={sendMutation.isPending}
-          submitDisabled={
-            !canSend ||
-            query.isError ||
-            query.isFetching ||
-            !version ||
-            !canEditVersion(version.state) ||
-            Boolean(version.detachedAt) ||
-            !hasExplanationFile
+      {dialog === 'send' && version && (
+        <BudgetVersionSubmitDialog
+          id={itemId}
+          year={version.year}
+          proposalId={version.proposalId ?? undefined}
+          enabled={
+            canSend && !query.isError && !query.isFetching && canEditVersion(version.state) && !version.detachedAt
           }
           onClose={() => setDialog(undefined)}
-          submitLabel={translate('actions.confirmSend')}
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (!canSend || sendMutation.isPending) return
-            sendMutation.mutate({ id: itemId })
-          }}
-        >
-          <p className='text-sm'>{translate('sendHint')}</p>
-        </FinanceFormDialog>
+        />
       )}
     </FinancePage>
   )

@@ -87,6 +87,14 @@ export const financePurchases: Translation<typeof english> = {
     closedReasons: { INVOICED: 'Kỳ đã có hóa đơn', ENDED: 'Kỳ không còn phải thanh toán' }
   },
   invoice: {
+    reconciliation: {
+      title: 'Phiếu đối chiếu hóa đơn',
+      field: 'Thông tin',
+      entered: 'IT nhập',
+      approved: 'Được duyệt hoặc cam kết',
+      file: 'Tệp ghi',
+      mismatch: 'Có chênh lệch'
+    },
     noWarnings: 'Không có cảnh báo',
     poolExpected: 'Số tiền dự kiến của kho dùng chung',
     poolVariance: 'Chênh lệch hóa đơn kho',

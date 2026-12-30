@@ -11,6 +11,7 @@ import type { ApprovalListResponseDtoDataItemsItemCostCenter } from './approvalL
 import type { ApprovalListResponseDtoDataItemsItemNextYearBudget } from './approvalListResponseDtoDataItemsItemNextYearBudget'
 import type { ApprovalListResponseDtoDataItemsItemOutcome } from './approvalListResponseDtoDataItemsItemOutcome'
 import type { ApprovalListResponseDtoDataItemsItemPlan } from './approvalListResponseDtoDataItemsItemPlan'
+import type { ApprovalListResponseDtoDataItemsItemPlanSwitch } from './approvalListResponseDtoDataItemsItemPlanSwitch'
 import type { ApprovalListResponseDtoDataItemsItemPrimaryCode } from './approvalListResponseDtoDataItemsItemPrimaryCode'
 import type { ApprovalListResponseDtoDataItemsItemRequester } from './approvalListResponseDtoDataItemsItemRequester'
 import type { ApprovalListResponseDtoDataItemsItemReserveDraw } from './approvalListResponseDtoDataItemsItemReserveDraw'
@@ -32,6 +33,8 @@ export type ApprovalListResponseDtoDataItemsItem = {
   slaWorkingDays: number
   /** A calendar date as YYYY-MM-DD. */
   dueOn: string
+  /** @nullable */
+  planSwitch: ApprovalListResponseDtoDataItemsItemPlanSwitch
   /** @nullable */
   plan: ApprovalListResponseDtoDataItemsItemPlan
   /** @nullable */

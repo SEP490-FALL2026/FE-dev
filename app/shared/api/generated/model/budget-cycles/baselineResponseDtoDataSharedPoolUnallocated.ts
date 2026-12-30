@@ -5,6 +5,7 @@
  * Internal software license and technology cost API. A text field whose description says it is trimmed has its leading and trailing whitespace removed before it is checked; for the other text fields the description makes no such promise. Localized user-facing text follows the Accept-Language header (vi or en; defaults to vi) and sets Content-Language; success envelopes preserve the machine key in message and include the localized text (or null when untranslated) in messageText.
  * OpenAPI spec version: 1.0
  */
+import type { BaselineResponseDtoDataSharedPoolUnallocatedEmergencyAnnualCost } from './baselineResponseDtoDataSharedPoolUnallocatedEmergencyAnnualCost'
 import type { BaselineResponseDtoDataSharedPoolUnallocatedEstimatedAnnualCost } from './baselineResponseDtoDataSharedPoolUnallocatedEstimatedAnnualCost'
 import type { BaselineResponseDtoDataSharedPoolUnallocatedLine } from './baselineResponseDtoDataSharedPoolUnallocatedLine'
 import type { BaselineResponseDtoDataSharedPoolUnallocatedSoftwareItem } from './baselineResponseDtoDataSharedPoolUnallocatedSoftwareItem'
@@ -16,6 +17,8 @@ import type { BaselineResponseDtoDataSharedPoolUnallocatedSoftwareItem } from '.
 export type BaselineResponseDtoDataSharedPoolUnallocated = {
   line: BaselineResponseDtoDataSharedPoolUnallocatedLine
   estimatedAnnualCost: BaselineResponseDtoDataSharedPoolUnallocatedEstimatedAnnualCost
+  /** The known part of estimatedAnnualCost for emergency seats. */
+  emergencyAnnualCost: BaselineResponseDtoDataSharedPoolUnallocatedEmergencyAnnualCost
   hasUnknownCost: boolean
   /**
    * @minimum -9007199254740991
@@ -23,13 +26,18 @@ export type BaselineResponseDtoDataSharedPoolUnallocated = {
    */
   seatsIdle: number
   /**
-   * How many rows there are in all: a row for each (subscription, plan) with idle seats.
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  seatsEmergency: number
+  /**
+   * How many rows there are in all: a row for each (subscription, plan) with idle or emergency seats.
    * @minimum -9007199254740991
    * @maximum 9007199254740991
    */
   softwareTotal: number
   /**
-   * One row for each (subscription, plan) of a K2/K4 period with idle seats, by subscription id: at most 50 are listed; softwareTotal says how many rows there are.
+   * One row for each (subscription, plan) of a K2/K4 period with idle or emergency seats, by subscription id: at most 50 are listed; softwareTotal says how many rows there are.
    * @maxItems 50
    */
   software: BaselineResponseDtoDataSharedPoolUnallocatedSoftwareItem[]

@@ -82,6 +82,8 @@ export const financeBudget = {
   reserveNeedsBase: 'Enter the base budget to check the reserve.',
   reserveOverLimit: 'The reserve cannot exceed 25% of the base budget.',
   issue: {
+    carriedOverWarning:
+      '{{department}} is {{amount}} below carried-over costs including requests awaiting spend approval.',
     queue: 'Awaiting issuance',
     title: 'Issue budget versions',
     open: 'Issue ({{count}})',
@@ -111,6 +113,94 @@ export const financeBudget = {
   },
   baseReasonHint: 'Give the reason when the base of a created version changes.',
   zbbHint: 'Short ZBB justification: fill all four fields or leave all four empty.',
+  carriedOver: {
+    title: 'Costs carried into the year',
+    loading: 'Loading carried-over costs…',
+    failed: 'Could not load carried-over costs.',
+    retry: 'Retry',
+    empty: 'No requests carry costs into this year.',
+    previous: 'Previous page',
+    next: 'Next page',
+    totals: { approved: 'Spend approved', pendingSpend: 'Awaiting spend approval' },
+    group: { APPROVED: 'Spend approved', PENDING_SPEND: 'Awaiting spend approval' }
+  },
+  cycleFiles: {
+    title: 'Budget cycle files',
+    downloadCeiling: 'Download BM-13',
+    downloadForm: 'Download shared BM-12',
+    type: 'File type',
+    actions: 'Actions',
+    checkWorkbook: 'Check Excel',
+    checkPdf: 'Read PDF',
+    xlsxResult: 'Excel · Year {{year}} · Ceiling {{ceiling}} · Reserve {{reserve}}',
+    pdfResult: 'Values read from PDF',
+    simulated: 'Simulated',
+    signedOn: 'Signature date',
+    removeHint: 'Remove this attachment from the budget cycle?',
+    comparison: 'Expected {{expected}}, read {{actual}}',
+    upload: {
+      CEILING: 'Attach BM-13 (Excel or PDF)',
+      FORM: 'Attach shared BM-12 (Excel)'
+    },
+    purpose: {
+      CEILING: 'BM-13 ceiling decision',
+      FORM: 'Shared BM-12'
+    },
+    status: {
+      ATTACHED: 'Attached',
+      REMOVED: 'Removed'
+    },
+    pdfStatus: {
+      VERIFIED: 'Verified',
+      NEEDS_CHECK: 'Needs review',
+      NOT_FOUND: 'Missing'
+    },
+    warnings: {
+      CEILING_FILE_UNREADABLE: 'Could not read the Excel file',
+      CEILING_FILE_YEAR_MISMATCH: 'The year in Excel differs from the cycle',
+      CEILING_FILE_AMOUNT_MISMATCH: 'The ceiling in Excel differs from the cycle',
+      CEILING_FILE_RESERVE_MISMATCH: 'The reserve in Excel differs from the cycle',
+      CEILING_UNREADABLE: 'Could not read the PDF',
+      CEILING_AMOUNT_MISMATCH: 'The ceiling in the PDF differs from the cycle',
+      CEILING_YEAR_MISMATCH: 'The year in the PDF differs from the cycle',
+      CEILING_NEEDS_CHECK: 'Review the extracted PDF values'
+    }
+  },
+  formCheck: {
+    hint: 'Download and fill out BM-12, attach it to the version or cycle, then check the workbook before submitting.',
+    download: 'Download BM-12',
+    file: 'BM-12 workbook',
+    select: 'Choose an Excel file',
+    versionFiles: 'Version attachments',
+    cycleFiles: 'Shared cycle attachments',
+    check: 'Check BM-12',
+    valid: 'BM-12 passed validation.',
+    truncated: 'There are more problems in the workbook. Fix the listed problems and recheck it.',
+    unknownValue: '—',
+    problem: '{{kind}} · Row {{row}}, column {{column}} · Expected {{expected}}, found {{actual}}',
+    problemKinds: {
+      FILE_UNREADABLE: 'Unreadable file',
+      NOT_A_FORM: 'Incorrect BM-12 template',
+      MISSING_COLUMN: 'Missing column',
+      NO_TOTAL_ROW: 'Missing total row',
+      TOO_MANY_LINES: 'Too many lines',
+      HEADER_MISMATCH: 'Header mismatch',
+      REQUIRED_EMPTY: 'Missing required value',
+      WRONG_TYPE: 'Wrong value type',
+      UNKNOWN_LINE_CODE: 'Unknown line code',
+      REASON_REQUIRED: 'Reason required',
+      BASE_MISMATCH: 'Base amount mismatch',
+      RESERVE_MISMATCH: 'Reserve amount mismatch'
+    },
+    warningKinds: {
+      CARRIED_OVER_CHANGED: 'Carried-over amount changed',
+      CARRIED_OVER_MISSING: 'Carried-over item missing',
+      PROPOSAL_LINE_CUT: 'Proposal line removed',
+      PROPOSAL_LINE_CHANGED: 'Proposal line changed',
+      FINANCE_ADDED_LINE: 'Finance added a line',
+      POOL_RESERVE_CHANGED: 'Shared pool reserve changed'
+    }
+  },
   flags: {
     zbb: 'ZBB justification',
     overCeiling: 'Over department ceiling'
@@ -128,6 +218,8 @@ export const financeBudget = {
     ADJUSTMENT: 'Created by a budget adjustment'
   },
   budgetCycle: {
+    raiseCeiling: 'Raise annual ceiling',
+    raiseCeilingHint: 'Available when the current ceiling is below approved carried-over costs.',
     title: 'Budget cycles',
     create: 'Create budget cycle',
     createTitle: 'Create budget cycle',
@@ -192,6 +284,8 @@ export const financeBudget = {
     priorities: 'Priorities',
     department: 'Department',
     baseline: {
+      emergencySeats: 'Emergency admin seats',
+      emergencyCost: 'Annual cost of emergency seats',
       computedAt: 'Computed at {{time}}',
       poolCost: 'Shared pool — unallocated (idle seats)',
       poolIdle: 'Idle seats',

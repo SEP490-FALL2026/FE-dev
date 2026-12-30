@@ -10,6 +10,35 @@ import { spendDashboard } from './dashboard-spend'
 import { teamRequests } from './team-requests'
 
 export const dashboard = {
+  workAlerts: {
+    title: 'Work to do',
+    countLabel: 'Work to do ({{count}})',
+    countOverflow: '99+',
+    close: 'Close work alerts',
+    empty: 'You have no items waiting for action.',
+    failed: 'Could not load this work list.',
+    retry: 'Retry',
+    loading: 'Loading work items…',
+    previous: 'Previous page',
+    next: 'Next page',
+    dueOn: 'Due {{date}}',
+    overdue: 'Overdue',
+    dueToday: 'Due today',
+    invoice: 'Invoice {{number}}',
+    version: '{{year}} · Version {{number}}',
+    request: 'Spending request',
+    groups: {
+      overdueInvoices: 'Overdue invoice signatures',
+      invoices: 'Invoices to sign',
+      discrepancies: 'Open invoice discrepancies',
+      proposals: 'Budget proposals to review',
+      issueVersions: 'Budgets to issue',
+      reviseVersions: 'Budgets returned for revision',
+      transfers: 'Budget transfers to handle',
+      spendRequests: 'Spending requests to decide',
+      reviewVersions: 'Budget versions to decide'
+    }
+  },
   teamRequests,
   alerts: {
     expiring: {

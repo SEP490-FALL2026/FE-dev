@@ -128,6 +128,9 @@ export const financeSettings = {
   select: 'Select',
   unavailable: 'Unavailable',
   costCenterActions: {
+    openRequests: 'Open paid requests ({{count}})',
+    heldCommitments: 'Held commitments ({{count}})',
+    moreObligations: 'Additional items are not shown.',
     deactivate: 'Deactivate cost center',
     deactivateTitle: 'Deactivate {{code}}',
     deactivateHint:
@@ -282,6 +285,7 @@ export const financeSettings = {
     followUp: 'Vendor follow-up open',
     noOutcome: 'No outcome recorded yet.',
     adjustment: {
+      emergencySeats: 'Emergency admin seats',
       title: 'Adjustment point of the period',
       deadline: 'Deadline',
       deadlineKinds: {

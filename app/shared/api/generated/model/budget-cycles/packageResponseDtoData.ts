@@ -7,6 +7,7 @@
  */
 import type { PackageResponseDtoDataAnnualCeiling } from './packageResponseDtoDataAnnualCeiling'
 import type { PackageResponseDtoDataAvailable } from './packageResponseDtoDataAvailable'
+import type { PackageResponseDtoDataCeilingDocument } from './packageResponseDtoDataCeilingDocument'
 import type { PackageResponseDtoDataDepartmentsItem } from './packageResponseDtoDataDepartmentsItem'
 import type { PackageResponseDtoDataOverBy } from './packageResponseDtoDataOverBy'
 import type { PackageResponseDtoDataProposalsTotal } from './packageResponseDtoDataProposalsTotal'
@@ -25,6 +26,8 @@ export type PackageResponseDtoData = {
    * @maximum 9007199254740991
    */
   year: number
+  /** @nullable */
+  ceilingDocument: PackageResponseDtoDataCeilingDocument
   annualCeiling: PackageResponseDtoDataAnnualCeiling
   /** @nullable */
   sharedPoolReserve: PackageResponseDtoDataSharedPoolReserve

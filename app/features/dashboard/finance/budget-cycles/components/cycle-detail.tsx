@@ -23,6 +23,7 @@ import { useBudgetCycleActions } from '../hooks/use-budget-cycle-actions'
 import { AdminFormDialog } from '~/shared/ui/form-dialog'
 import { CycleBaseline } from './cycle-baseline'
 import { CycleEditDialog } from './cycle-edit-dialog'
+import { CycleFiles } from './cycle-files'
 import { CyclePackageSummary } from './cycle-package-summary'
 
 function CycleFact({ label, children }: { label: string; children: ReactNode }) {
@@ -51,7 +52,7 @@ export function CycleDetail({ year, onBack }: { year: number; onBack: () => void
     isCycleStatus(cycle.status) &&
     (locked ? cycle.reserveEditable === true : cycle.reserveEditable !== false && canEditCycle(cycle.status))
   )
-  const [editing, setEditing] = useState(false)
+  const [editing, setEditing] = useState<'cycle' | 'ceiling'>()
   const [confirming, setConfirming] = useState<'open' | 'delete'>()
   const day = (value: string) => <span className='font-mono tabular-nums'>{formatDay(value, i18n.language)}</span>
 
@@ -66,8 +67,13 @@ export function CycleDetail({ year, onBack }: { year: number; onBack: () => void
               {translate('back')}
             </FinanceButton>
             {editable && (
-              <FinanceButton onClick={() => setEditing(true)}>
+              <FinanceButton onClick={() => setEditing('cycle')}>
                 {translate(locked ? 'budgetCycle.editReserve' : 'budgetCycle.edit')}
+              </FinanceButton>
+            )}
+            {locked && (
+              <FinanceButton onClick={() => setEditing('ceiling')}>
+                {translate('budgetCycle.raiseCeiling')}
               </FinanceButton>
             )}
             {openable && (
@@ -182,6 +188,8 @@ export function CycleDetail({ year, onBack }: { year: number; onBack: () => void
           </FinanceQueryState>
         </FinanceSection>
 
+        {cycle && <CycleFiles key={year} cycle={cycle} />}
+
         <FinanceSection title={translate('budgetCycle.packageTitle')}>
           <FinanceQueryState query={packageQuery} skeleton='detail'>
             {budgetPackage && (
@@ -223,7 +231,9 @@ export function CycleDetail({ year, onBack }: { year: number; onBack: () => void
           </AdminFormDialog>
         )}
 
-        {editing && cycle && editable && <CycleEditDialog cycle={cycle} onClose={() => setEditing(false)} />}
+        {cycle && (editing === 'ceiling' ? locked : editing === 'cycle' && editable) && (
+          <CycleEditDialog cycle={cycle} raiseCeiling={editing === 'ceiling'} onClose={() => setEditing(undefined)} />
+        )}
 
         <FinanceSection title={translate('budgetCycle.baselineTitle')}>
           <FinanceQueryState query={baselineQuery} skeleton='detail'>

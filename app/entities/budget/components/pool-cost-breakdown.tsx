@@ -1,13 +1,22 @@
 import { useTranslation } from 'react-i18next'
 import type { SeatMonthChargesResponseDtoDataPoolLinesItem } from '~/shared/api/generated/model/seat-month-charges'
+import type { BudgetSummaryResponseDtoDataSharedPoolLines } from '~/shared/api/generated/model/budgets'
 import { formatDecimalMoney } from '~/shared/lib/format-decimal-money'
 
 type PoolCosts = Pick<
   SeatMonthChargesResponseDtoDataPoolLinesItem,
   'idleCost' | 'invoiceVariance' | 'invoiceVarianceInReview' | 'deviceLotPurchases' | 'replacementKeys'
 > &
-  Partial<Pick<SeatMonthChargesResponseDtoDataPoolLinesItem, 'idleCostByLabel' | 'flags'>>
+  Partial<Pick<SeatMonthChargesResponseDtoDataPoolLinesItem, 'idleCostByLabel' | 'flags'>> &
+  Partial<Pick<NonNullable<BudgetSummaryResponseDtoDataSharedPoolLines>, 'emergencySeat'>>
 
+const POOL_COST_CATEGORIES = [
+  'idleCost',
+  'invoiceVariance',
+  'deviceLotPurchases',
+  'replacementKeys',
+  'emergencySeat'
+] as const
 const IDLE_SIMPLE_LABELS = ['missedAdjustment', 'reducible'] as const
 const POOL_FLAGS = ['NO_PRICE', 'NO_QUANTITY'] as const
 
@@ -40,7 +49,9 @@ export function PoolCostBreakdown({ pool, layout = 'grid' }: { pool: PoolCosts; 
         </div>
       )}
       <dl className={rowsClass[layout]}>
-        {(['idleCost', 'invoiceVariance', 'deviceLotPurchases', 'replacementKeys'] as const).map((category) => (
+        {POOL_COST_CATEGORIES.filter(
+          (category) => category !== 'emergencySeat' || pool.emergencySeat !== undefined
+        ).map((category) => (
           <div
             key={category}
             className={

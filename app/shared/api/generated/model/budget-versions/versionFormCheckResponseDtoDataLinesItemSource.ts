@@ -6,10 +6,12 @@
  * OpenAPI spec version: 1.0
  */
 
-export type DecideAdjustmentBodyDtoDecision =
-  (typeof DecideAdjustmentBodyDtoDecision)[keyof typeof DecideAdjustmentBodyDtoDecision]
+export type VersionFormCheckResponseDtoDataLinesItemSource =
+  (typeof VersionFormCheckResponseDtoDataLinesItemSource)[keyof typeof VersionFormCheckResponseDtoDataLinesItemSource]
 
-export const DecideAdjustmentBodyDtoDecision = {
-  APPROVE: 'APPROVE',
-  REJECT: 'REJECT'
+export const VersionFormCheckResponseDtoDataLinesItemSource = {
+  CARRIED_OVER: 'CARRIED_OVER',
+  PENDING_SPEND: 'PENDING_SPEND',
+  PROPOSAL: 'PROPOSAL',
+  FINANCE_ADDED: 'FINANCE_ADDED'
 } as const

@@ -82,6 +82,8 @@ export const financeBudget = {
   reserveNeedsBase: 'Nhập ngân sách cơ sở để kiểm tra dự phòng.',
   reserveOverLimit: 'Ngân sách dự phòng không được vượt quá 25% ngân sách cơ sở.',
   issue: {
+    carriedOverWarning:
+      '{{department}} còn thiếu {{amount}} so với chi phí chuyển năm khi tính cả yêu cầu chờ duyệt chi.',
     queue: 'Chờ ban hành',
     title: 'Ban hành phiên bản ngân sách',
     open: 'Ban hành ({{count}})',
@@ -111,6 +113,94 @@ export const financeBudget = {
   },
   baseReasonHint: 'Nêu lý do khi đổi số cơ sở của phiên bản đã lập.',
   zbbHint: 'Giải trình ZBB rút gọn: nhập đủ bốn ý hoặc để trống cả bốn.',
+  carriedOver: {
+    title: 'Chi phí chuyển sang năm',
+    loading: 'Đang tải chi phí chuyển năm…',
+    failed: 'Không tải được chi phí chuyển năm.',
+    retry: 'Thử lại',
+    empty: 'Chưa có yêu cầu chuyển chi phí sang năm này.',
+    previous: 'Trang trước',
+    next: 'Trang sau',
+    totals: { approved: 'Đã duyệt chi', pendingSpend: 'Đang chờ duyệt chi' },
+    group: { APPROVED: 'Đã duyệt chi', PENDING_SPEND: 'Đang chờ duyệt chi' }
+  },
+  cycleFiles: {
+    title: 'Tệp của kỳ ngân sách',
+    downloadCeiling: 'Tải mẫu BM-13',
+    downloadForm: 'Tải BM-12 chung của kỳ',
+    type: 'Loại tệp',
+    actions: 'Thao tác',
+    checkWorkbook: 'Kiểm tra Excel',
+    checkPdf: 'Đọc PDF',
+    xlsxResult: 'Excel · Năm {{year}} · Trần {{ceiling}} · Dự phòng {{reserve}}',
+    pdfResult: 'Số liệu đọc từ PDF',
+    simulated: 'Giả lập',
+    signedOn: 'Ngày ký',
+    removeHint: 'Gỡ tệp này khỏi kỳ ngân sách?',
+    comparison: 'Cần {{expected}}, đọc được {{actual}}',
+    upload: {
+      CEILING: 'Đính BM-13 (Excel hoặc PDF)',
+      FORM: 'Đính BM-12 chung (Excel)'
+    },
+    purpose: {
+      CEILING: 'BM-13 giao Trần',
+      FORM: 'BM-12 chung'
+    },
+    status: {
+      ATTACHED: 'Đã đính kèm',
+      REMOVED: 'Đã gỡ'
+    },
+    pdfStatus: {
+      VERIFIED: 'Đã kiểm chứng',
+      NEEDS_CHECK: 'Cần xem lại',
+      NOT_FOUND: 'Không tìm thấy'
+    },
+    warnings: {
+      CEILING_FILE_UNREADABLE: 'Không đọc được tệp Excel',
+      CEILING_FILE_YEAR_MISMATCH: 'Năm trong Excel lệch với kỳ',
+      CEILING_FILE_AMOUNT_MISMATCH: 'Trần trong Excel lệch với kỳ',
+      CEILING_FILE_RESERVE_MISMATCH: 'Dự phòng trong Excel lệch với kỳ',
+      CEILING_UNREADABLE: 'Không đọc được PDF',
+      CEILING_AMOUNT_MISMATCH: 'Trần trong PDF lệch với kỳ',
+      CEILING_YEAR_MISMATCH: 'Năm trong PDF lệch với kỳ',
+      CEILING_NEEDS_CHECK: 'Cần kiểm tra lại số liệu đọc từ PDF'
+    }
+  },
+  formCheck: {
+    hint: 'Tải mẫu BM-12, điền và đính vào phiên bản hoặc kỳ ngân sách, sau đó kiểm tra tệp trước khi gửi.',
+    download: 'Tải mẫu BM-12',
+    file: 'Tệp BM-12',
+    select: 'Chọn tệp Excel',
+    versionFiles: 'Tệp của phiên bản',
+    cycleFiles: 'Tệp chung của kỳ',
+    check: 'Kiểm tra BM-12',
+    valid: 'BM-12 hợp lệ.',
+    truncated: 'Còn lỗi trong tệp. Hãy sửa các lỗi đang hiển thị rồi kiểm tra lại.',
+    unknownValue: '—',
+    problem: '{{kind}} · Dòng {{row}}, cột {{column}} · Cần {{expected}}, đọc được {{actual}}',
+    problemKinds: {
+      FILE_UNREADABLE: 'Không đọc được tệp',
+      NOT_A_FORM: 'Sai mẫu BM-12',
+      MISSING_COLUMN: 'Thiếu cột',
+      NO_TOTAL_ROW: 'Thiếu dòng tổng',
+      TOO_MANY_LINES: 'Quá số dòng',
+      HEADER_MISMATCH: 'Thông tin đầu bảng không khớp',
+      REQUIRED_EMPTY: 'Thiếu dữ liệu bắt buộc',
+      WRONG_TYPE: 'Sai kiểu dữ liệu',
+      UNKNOWN_LINE_CODE: 'Mã dòng không hợp lệ',
+      REASON_REQUIRED: 'Thiếu lý do',
+      BASE_MISMATCH: 'Số cơ sở không khớp',
+      RESERVE_MISMATCH: 'Số dự phòng không khớp'
+    },
+    warningKinds: {
+      CARRIED_OVER_CHANGED: 'Khoản chuyển năm đã thay đổi',
+      CARRIED_OVER_MISSING: 'Thiếu khoản chuyển năm',
+      PROPOSAL_LINE_CUT: 'Đã cắt dòng đề xuất',
+      PROPOSAL_LINE_CHANGED: 'Dòng đề xuất đã thay đổi',
+      FINANCE_ADDED_LINE: 'Finance đã thêm dòng',
+      POOL_RESERVE_CHANGED: 'Dự phòng kho đã thay đổi'
+    }
+  },
   flags: {
     zbb: 'Có giải trình ZBB',
     overCeiling: 'Vượt Trần của phòng'
@@ -128,6 +218,8 @@ export const financeBudget = {
     ADJUSTMENT: 'Từ điều chỉnh ngân sách'
   },
   budgetCycle: {
+    raiseCeiling: 'Nâng Trần năm',
+    raiseCeilingHint: 'Chỉ áp dụng khi Trần hiện tại không đủ cho chi phí đã duyệt chuyển sang năm.',
     title: 'Kỳ lập ngân sách',
     create: 'Tạo kỳ lập ngân sách',
     createTitle: 'Tạo kỳ lập ngân sách',
@@ -189,6 +281,8 @@ export const financeBudget = {
     priorities: 'Định hướng ưu tiên',
     department: 'Phòng',
     baseline: {
+      emergencySeats: 'Ghế quản trị khẩn cấp',
+      emergencyCost: 'Chi phí năm của ghế khẩn cấp',
       computedAt: 'Tính lúc {{time}}',
       poolCost: 'Chưa phân bổ — kho dùng chung (suất Trống)',
       poolIdle: 'Suất trống',

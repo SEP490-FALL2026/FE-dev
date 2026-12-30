@@ -128,6 +128,9 @@ export const financeSettings = {
   select: 'Chọn',
   unavailable: 'Chưa có',
   costCenterActions: {
+    openRequests: 'Yêu cầu có chi phí chưa kết thúc ({{count}})',
+    heldCommitments: 'Cam kết đang giữ ({{count}})',
+    moreObligations: 'Còn mục khác chưa hiển thị.',
     deactivate: 'Ngừng dùng trung tâm chi phí',
     deactivateTitle: 'Ngừng hoạt động {{code}}',
     deactivateHint:
@@ -276,6 +279,7 @@ export const financeSettings = {
     followUp: 'Còn theo dõi với nhà cung cấp',
     noOutcome: 'Chưa ghi kết quả.',
     adjustment: {
+      emergencySeats: 'Ghế quản trị khẩn cấp',
       title: 'Điểm điều chỉnh của kỳ',
       deadline: 'Hạn',
       deadlineKinds: {

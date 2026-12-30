@@ -1,6 +1,7 @@
 import { ArrowLeft, FileSearch, History, Landmark } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { BudgetCarriedOver } from '~/entities/request/components/budget-carried-over'
 import { useBudgetVersionGet } from '~/shared/api/generated/operations/budget-versions/budget-version-get'
 import { useMeGet } from '~/shared/api/generated/operations/me/me-get'
 import { ApprovalsButton, ApprovalsEmpty, ApprovalsPage, ApprovalsStatus } from '../../shared/components/approvals-ui'
@@ -18,6 +19,7 @@ import { ApprovalBudgetAttachments } from './approval-budget-attachments'
 export function ApprovalAnnualBudgetDetail({ itemId, onSelectTab }: ApprovalBudgetViewProps & { itemId: string }) {
   const { t: translate } = useTranslation('approvalsBudget')
   const { t: translateApprovals } = useTranslation('approvals')
+  const { t: translateBudget } = useTranslation('financeBudget')
   const [decisionDenial, setDecisionDenial] = useState<BudgetVersionDecisionDenial | null>(null)
   const query = useBudgetVersionGet(itemId)
   const identity = useMeGet()
@@ -93,7 +95,26 @@ export function ApprovalAnnualBudgetDetail({ itemId, onSelectTab }: ApprovalBudg
               </p>
             )}
             <ApprovalAnnualBudgetSummary version={version} />
-            <ApprovalBudgetAttachments target='version' ownerId={itemId} />
+            <BudgetCarriedOver key={itemId} year={version.year} costCenterId={version.costCenter.id} />
+            {!!version.formCheck?.warnings.length && (
+              <ul className='list-inside list-disc space-y-1 text-sm text-warning-ink'>
+                {version.formCheck.warnings.map((warning, index) => (
+                  <li key={index}>
+                    {translateBudget(`formCheck.warningKinds.${warning.code}`, { defaultValue: warning.code })}
+                    {warning.lineCode && <span> · {warning.lineCode}</span>}
+                    {warning.reason && <span> · {warning.reason}</span>}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <ApprovalBudgetAttachments
+              source={{ target: 'version', id: itemId }}
+              checkedAttachmentId={version.formCheck?.attachmentId}
+            />
+            <ApprovalBudgetAttachments
+              source={{ target: 'cycle', year: version.year }}
+              checkedAttachmentId={version.formCheck?.attachmentId}
+            />
             {canDecide && (
               <ApprovalAnnualBudgetDecision
                 itemId={itemId}

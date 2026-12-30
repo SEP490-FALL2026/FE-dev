@@ -11,5 +11,9 @@ export type BudgetAttachmentMinePageResponseDtoDataItemsItemTarget =
 
 export const BudgetAttachmentMinePageResponseDtoDataItemsItemTarget = {
   PROPOSAL: 'PROPOSAL',
-  VERSION: 'VERSION'
+  VERSION: 'VERSION',
+  ADJUSTMENT_REQUEST: 'ADJUSTMENT_REQUEST',
+  CYCLE: 'CYCLE',
+  CYCLE_FORM: 'CYCLE_FORM',
+  REVIEW_EXPLANATION: 'REVIEW_EXPLANATION'
 } as const

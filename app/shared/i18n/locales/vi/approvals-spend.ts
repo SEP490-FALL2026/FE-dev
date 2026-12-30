@@ -122,6 +122,8 @@ export const approvalsSpend = {
   nextYearApproved: 'Đã duyệt',
   nextYearRemaining: 'Còn lại trước yêu cầu',
   nextYearRemainingAfter: 'Còn lại sau yêu cầu',
+  nextYearCeilingRemaining: 'Trần năm sau còn lại sau yêu cầu',
+  nextYearCeilingWarning: 'Phần chi năm {{year}} vượt Trần năm. Đây là cảnh báo.',
   nextYearNoBudget: 'Năm {{year}} chưa có ngân sách đã duyệt nên chưa so sánh được phần năm sau.',
   nextYearWarning: 'Phần năm sau vượt ngân sách năm {{year}} đã duyệt. Đây chỉ là cảnh báo, vẫn duyệt được.',
   term: 'Thời gian dùng',

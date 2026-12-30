@@ -5,14 +5,19 @@
  * Internal software license and technology cost API. A text field whose description says it is trimmed has its leading and trailing whitespace removed before it is checked; for the other text fields the description makes no such promise. Localized user-facing text follows the Accept-Language header (vi or en; defaults to vi) and sets Content-Language; success envelopes preserve the machine key in message and include the localized text (or null when untranslated) in messageText.
  * OpenAPI spec version: 1.0
  */
-import type { DecideAdjustmentBodyDtoDecision } from './decideAdjustmentBodyDtoDecision'
+import type { VersionFormCheckResponseDtoDataWarningsItemCode } from './versionFormCheckResponseDtoDataWarningsItemCode'
 
-export interface DecideAdjustmentBodyDto {
-  decision: DecideAdjustmentBodyDtoDecision
+export type VersionFormCheckResponseDtoDataWarningsItem = {
+  code: VersionFormCheckResponseDtoDataWarningsItemCode
+  /** @nullable */
+  lineCode: string | null
+  /** @nullable */
+  expected: string | null
+  /** @nullable */
+  actual: string | null
   /**
-   * Required when the decision is REJECT.
-   * @minLength 1
-   * @maxLength 1000
+   * @maxLength 500
+   * @nullable
    */
-  reason?: string
+  reason: string | null
 }

@@ -10,7 +10,9 @@ import { recordFinanceRetry } from './use-finance-retry'
 const detailFields: Partial<Record<FinanceErrorKey, readonly [string, `errors.${FinanceErrorKey}`]>> = {
   cycleReserveOverShareCap: ['capPercent', 'errors.reserveCapDetail'],
   cycleReserveOverAllocation: ['available', 'errors.reserveAllocationDetail'],
-  adjustmentOverPoolRemaining: ['poolRemaining', 'errors.poolRemainingDetail']
+  adjustmentOverPoolRemaining: ['poolRemaining', 'errors.poolRemainingDetail'],
+  belowCarriedOver: ['shortfallMinor', 'errors.carriedOverShortfallDetail'],
+  belowCarriedOverWithPending: ['shortfallMinor', 'errors.carriedOverShortfallDetail']
 }
 
 export function useFinanceFeedback(queryKeys: readonly QueryKey[], onSuccess?: () => void) {
