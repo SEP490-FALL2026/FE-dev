@@ -20,7 +20,9 @@ export const catalogW3 = {
   workspaceFlags: {
     ADMINS_BELOW_MINIMUM: 'Thiếu quản trị viên đang làm việc',
     NO_OWNER_EMAIL: 'Chưa có email chủ sở hữu',
-    NO_RESPONSIBLE: 'Chưa có IT phụ trách'
+    NO_RESPONSIBLE: 'Chưa có IT phụ trách',
+    EMERGENCY_LINE_NOT_CHOSEN: 'Chưa chọn dòng thuê bao khẩn cấp',
+    EMERGENCY_HOLDER_NOT_WORKING: 'Người giữ tài khoản khẩn cấp không còn làm việc'
   },
   lines: 'Các dòng thuê bao',
   monthlyPrice: 'Giá mỗi suất/tháng',

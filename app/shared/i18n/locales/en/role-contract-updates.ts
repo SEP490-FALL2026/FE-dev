@@ -20,7 +20,9 @@ export const catalogW3 = {
   workspaceFlags: {
     ADMINS_BELOW_MINIMUM: 'Too few working administrators',
     NO_OWNER_EMAIL: 'Owner email missing',
-    NO_RESPONSIBLE: 'No responsible IT administrator'
+    NO_RESPONSIBLE: 'No responsible IT administrator',
+    EMERGENCY_LINE_NOT_CHOSEN: 'Emergency subscription line not selected',
+    EMERGENCY_HOLDER_NOT_WORKING: 'Emergency account holder is no longer working'
   },
   lines: 'Subscription lines · open a line to view its seat ledger',
   monthlyPrice: 'Monthly price per seat',
