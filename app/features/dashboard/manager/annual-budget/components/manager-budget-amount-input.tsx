@@ -10,14 +10,16 @@ const digitsOf = (text: string) => text.replace(/[^0-9]/g, '')
 export function ManagerBudgetAmountInput({
   name,
   defaultValue = '',
+  onAmountChange,
   onPaste,
   onKeyDown,
   ...props
 }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'value' | 'onChange' | 'defaultValue'> & {
   name: string
   defaultValue?: string
+  onAmountChange?: (amount: string) => void
 }) {
-  const { t, i18n } = useTranslation('manager')
+  const { t: translate, i18n } = useTranslation('manager')
   const [edit, setEdit] = useState<{ amount: string; caret: number | null }>({ amount: defaultValue, caret: null })
   const [compositionValue, setCompositionValue] = useState<string | null>(null)
   const composing = useRef(false)
@@ -32,8 +34,8 @@ export function ManagerBudgetAmountInput({
   const invalid = !isOptionalMoneyAmount(rawAmount)
 
   useLayoutEffect(() => {
-    inputRef.current?.setCustomValidity(invalid ? t('ui.amountFormat') : '')
-  }, [invalid, t])
+    inputRef.current?.setCustomValidity(invalid ? translate('ui.amountFormat') : '')
+  }, [invalid, translate])
 
   useLayoutEffect(() => {
     const input = inputRef.current
@@ -50,6 +52,7 @@ export function ManagerBudgetAmountInput({
   const commit = (digits: string, caret: number) => {
     if (!/^\d{0,16}$/.test(digits)) return
     const normalized = digits.replace(/^0+(?=\d)/, '')
+    onAmountChange?.(normalized)
     setEdit({
       amount: normalized,
       caret: normalized === '0' && caret > 0 ? 1 : Math.max(0, caret - (digits.length - normalized.length))
@@ -141,13 +144,13 @@ export function ManagerBudgetAmountInput({
         inputMode='numeric'
         autoComplete='off'
         pattern={amount.length > 16 ? '(?!)' : integerPattern}
-        title={t('ui.amountFormat')}
+        title={translate('ui.amountFormat')}
       />
       <span
         aria-hidden
         className='pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-muted-foreground'
       >
-        {t('ui.currency')}
+        {translate('ui.currency')}
       </span>
     </span>
   )

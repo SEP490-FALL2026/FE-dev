@@ -6,6 +6,7 @@ import { ManagerPageHeader } from '../../shared/components/manager-page-header'
 import { ManagerOverviewBudget } from '../components/manager-overview-budget'
 import { ManagerOverviewWork } from '../components/manager-overview-work'
 import { ManagerDashboardSummary } from '../components/manager-dashboard-summary'
+import { useManagerOverviewBudget } from '../hooks/use-manager-overview-budget'
 
 type SelectTab = (tab: ManagerTabKey, params?: Record<string, string>) => void
 
@@ -19,6 +20,7 @@ export function ManagerLiveOverview({
   onSelectTab: SelectTab
 }) {
   const { t: translate } = useTranslation('manager')
+  const source = useManagerOverviewBudget()
   return (
     <div className='space-y-6'>
       {departmentId ? (
@@ -26,9 +28,9 @@ export function ManagerLiveOverview({
       ) : (
         <ManagerPageHeader title={translate('overview')} description={name} icon={LayoutDashboard} />
       )}
-      <ManagerDashboardSummary onSelectTab={onSelectTab} />
+      <ManagerDashboardSummary onSelectTab={onSelectTab} source={source} />
       <ManagerOverviewWork onSelectTab={onSelectTab} />
-      <ManagerOverviewBudget />
+      <ManagerOverviewBudget source={source} />
     </div>
   )
 }

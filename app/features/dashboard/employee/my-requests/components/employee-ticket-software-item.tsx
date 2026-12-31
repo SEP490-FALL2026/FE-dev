@@ -20,7 +20,7 @@ export function EmployeeTicketSoftwareItem({
   const { t } = useTranslation('employee')
   const { t: flow } = useTranslation('requestFlow')
   const { formatDate } = useDashboardFormat()
-  const name = request.plan?.applicationName ?? request.proposal?.softwareName ?? t('requestDetail')
+  const name = request.plan?.applicationName ?? t('requestDetail')
   return (
     <article className='min-w-0 space-y-4 rounded-xl border border-border/60 bg-surface p-4 sm:p-5'>
       <div className='flex flex-wrap items-start justify-between gap-3'>
@@ -34,7 +34,7 @@ export function EmployeeTicketSoftwareItem({
           <div className='min-w-0'>
             <h3 className='font-semibold [overflow-wrap:anywhere]'>{name}</h3>
             <p className='text-sm text-muted-foreground [overflow-wrap:anywhere]'>
-              {request.plan?.planName ?? t('proposal')}
+              {request.plan?.planName ?? t('noValue')}
             </p>
           </div>
         </div>

@@ -74,9 +74,16 @@ export const requestFlow = {
   indefinite: 'Không có ngày dự kiến kết thúc',
   termMonths: 'Thời gian dùng (tháng)',
   longTerm: 'Dùng lâu dài',
-  termHint: 'Nhập từ 1 đến {{max}} tháng, hoặc chọn dùng lâu dài (chỉ dành cho nhân viên chính thức).',
+  blockedParty: {
+    UNPLACED: 'Người tham gia yêu cầu chưa được xếp phòng ban.',
+    SPENDING_APPROVER: 'Người duyệt chi không thể là người gửi hoặc người thụ hưởng.'
+  },
+  previewUnavailable: 'Chưa thể gửi yêu cầu này. Hãy kiểm tra lại gói và điều kiện cấp quyền.',
+  yearEnd: 'Đến hết năm (31/12)',
+  withdrawalAfterDecision: 'Đã có quyết định nên bạn không thể rút yêu cầu này.',
+  termHint: 'Nhập từ 1 đến {{max}} tháng hoặc chọn đến hết năm.',
   termHintRequired: 'Bắt buộc, từ 1 đến {{max}} tháng.',
-  termHintK1: 'Gói K1: nhập từ 1 đến 12 tháng. Thời gian dùng còn phụ thuộc thời hạn hợp đồng nhân sự.',
+  termHintK1: 'Gói tháng cho phép chọn đến hết năm. Gói cam kết năm yêu cầu đúng 12 tháng.',
   planBoundToDevice: 'Phần mềm này đi theo máy công ty. Hãy liên hệ IT Admin để được hỗ trợ.',
   employeeNotStarted: 'Nhân viên chưa tới ngày bắt đầu làm việc nên chưa thể thực hiện thao tác này.',
   vendorChargeUntilRenewal: 'Nhà cung cấp thu tới {{date}} (ước tính)',
@@ -89,8 +96,7 @@ export const requestFlow = {
     TERM_REQUIRED: 'Vui lòng nhập thời gian sử dụng (số tháng).',
     TERM_MONTHS_OUT_OF_RANGE: 'Thời gian sử dụng phải là số nguyên từ 1 đến 12 tháng.',
     TERM_NOT_ASKED: 'Gói này mua một lần nên không cần nhập thời gian sử dụng.',
-    TERM_LONG_TERM_NOT_ALLOWED:
-      'Nhà thầu, cộng tác viên hoặc thực tập sinh chỉ được cấp quyền theo số tháng. Vui lòng nhập số tháng sử dụng.',
+    TERM_LONG_TERM_NOT_ALLOWED: 'Thời hạn không hợp lệ. Kiểm tra loại gói và ngày hết hạn hợp đồng.',
     TERM_CONTRACT_ENDED: 'Hợp đồng của người này đã kết thúc nên không thể cấp quyền.',
     K1_ANNUAL_TERM_FIXED: 'Gói K1 năm yêu cầu thời gian sử dụng đúng 12 tháng.',
     K1_ANNUAL_CONTRACT_TOO_SHORT: 'Hợp đồng nhân sự còn dưới 12 tháng nên không thể xin gói K1 năm.'

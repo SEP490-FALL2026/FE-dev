@@ -9,10 +9,32 @@ import {
 import { budgetAttachmentDiscard } from '~/shared/api/generated/operations/budgets/budget-attachment-discard'
 import { getManagerError } from '../../shared/hooks/manager-errors'
 import { BUDGET_ATTACHMENT_STATUS, BUDGET_ATTACHMENT_TARGET } from '../enums/attachment-status'
-import { budgetAttachmentErrorCode, completeBudgetUpload, uploadBudgetFile } from './budget-file-upload'
-import { BUDGET_PROPOSAL_FILE_LIMIT, BUDGET_DRAFT_FILE_LIMIT } from '../budget-limits'
+import {
+  budgetAttachmentErrorCode,
+  completeBudgetUpload,
+  uploadBudgetFile,
+  isBudgetWorkbook,
+  type ManagerUploadTarget
+} from './budget-file-upload'
+import {
+  BUDGET_PROPOSAL_FILE_LIMIT,
+  BUDGET_DRAFT_FILE_LIMIT,
+  ADJUSTMENT_FILE_LIMIT,
+  REVIEW_EVIDENCE_LIMIT
+} from '../budget-limits'
 
-export function useBudgetAttachments() {
+export function useBudgetAttachments(
+  target: ManagerUploadTarget = BUDGET_ATTACHMENT_TARGET.PROPOSAL,
+  requiresForm = true,
+  enabled = true
+) {
+  const limit =
+    target === BUDGET_ATTACHMENT_TARGET.PROPOSAL
+      ? BUDGET_PROPOSAL_FILE_LIMIT
+      : target === BUDGET_ATTACHMENT_TARGET.ADJUSTMENT_REQUEST
+        ? ADJUSTMENT_FILE_LIMIT
+        : REVIEW_EVIDENCE_LIMIT + Number(requiresForm)
+  const [chosenWorkbook, chooseWorkbook] = useState<string>()
   const { t: translate } = useTranslation('manager')
   const client = useQueryClient()
   const [selected, setSelected] = useState<string[]>([])
@@ -20,12 +42,14 @@ export function useBudgetAttachments() {
   const [retryAt, setRetryAt] = useState(0)
   const [now, setNow] = useState(Date.now)
   useEffect(() => {
+    if (!enabled) return
     const timer = window.setInterval(() => setNow(Date.now()), 1000)
     return () => window.clearInterval(timer)
-  }, [])
+  }, [enabled])
   const lock = useRef(false)
   const query = useQuery({
-    queryKey: [...getBudgetAttachmentMineListQueryKey(), 'proposal-form'],
+    queryKey: [...getBudgetAttachmentMineListQueryKey(), 'manager-files', target],
+    enabled,
     queryFn: async ({ signal }) => {
       const first = await budgetAttachmentMineList({ page: 1, pageSize: 100 }, undefined, signal)
       const items = [...(first.data?.items ?? [])]
@@ -33,13 +57,13 @@ export function useBudgetAttachments() {
         const next = await budgetAttachmentMineList({ page, pageSize: 100 }, undefined, signal)
         items.push(...(next.data?.items ?? []))
       }
-      return items.filter((item) => item.target === BUDGET_ATTACHMENT_TARGET.PROPOSAL)
+      return items.filter((item) => item.target === target)
     }
   })
   const operation = useMutation({
     retry: false,
     mutationFn: async (input: { kind: 'upload'; file: File } | { kind: 'complete' | 'discard'; id: string }) => {
-      if (input.kind === 'upload') return uploadBudgetFile(input.file)
+      if (input.kind === 'upload') return uploadBudgetFile(input.file, target)
       if (input.kind === 'complete') return completeBudgetUpload(input.id)
       await budgetAttachmentDiscard(input.id)
       return input.id
@@ -48,7 +72,7 @@ export function useBudgetAttachments() {
       setSelected((previous) =>
         input.kind === 'discard'
           ? previous.filter((item) => item !== id)
-          : [...new Set([...previous, id])].slice(0, BUDGET_PROPOSAL_FILE_LIMIT)
+          : [...new Set([...previous, id])].slice(0, limit)
       )
       toast.success(translate('saved'), { id: 'budget-file' })
     },
@@ -85,6 +109,13 @@ export function useBudgetAttachments() {
     }
   })
   const items = !query.isError ? (query.data ?? []) : []
+  const workbooks = items.filter((item) => selected.includes(item.id) && isBudgetWorkbook(item))
+  const formAttachmentId = requiresForm
+    ? workbooks.length === 1
+      ? workbooks[0].id
+      : workbooks.find((item) => item.id === chosenWorkbook)?.id
+    : undefined
+
   const ready = selected.every((id) =>
     items.some(
       (file) =>
@@ -93,17 +124,17 @@ export function useBudgetAttachments() {
   )
   const run: typeof operation.mutate = (input) => {
     if (lock.current || Date.now() < retryAt || (input.kind === 'upload' && uncertain)) return
-    if (
-      input.kind === 'upload' &&
-      (selected.length >= BUDGET_PROPOSAL_FILE_LIMIT || items.length >= BUDGET_DRAFT_FILE_LIMIT)
-    )
-      return
+    if (input.kind === 'upload' && (selected.length >= limit || items.length >= BUDGET_DRAFT_FILE_LIMIT)) return
     lock.current = true
     operation.mutate(input)
   }
   return {
     query,
     items,
+    limit,
+    requiresForm,
+    formAttachmentId,
+    chooseWorkbook,
     selected,
     setSelected,
     operation,
@@ -123,6 +154,10 @@ export function useBudgetAttachments() {
       }
     },
     busy: operation.isPending,
-    blocked: operation.isPending || (selected.length > 0 && (query.isFetching || !ready))
+    blocked:
+      operation.isPending ||
+      selected.length > limit ||
+      (requiresForm && !formAttachmentId) ||
+      (selected.length > 0 && (query.isFetching || !ready))
   }
 }

@@ -76,10 +76,10 @@ export function useNotificationInbox() {
     ],
     mutation,
     retrySeconds,
-    markRead: (id?: string) => {
+    markRead: (id?: string, afterRead?: () => void) => {
       if (locked.current || mutation.isPending || retrySeconds) return
       locked.current = true
-      mutation.mutate({ id })
+      mutation.mutate({ id }, { onSuccess: afterRead })
     }
   }
 }

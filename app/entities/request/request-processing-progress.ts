@@ -1,7 +1,7 @@
 import type { RequestTimingsResponseDtoDataTimings } from '~/shared/api/generated/model/access-requests/requestTimingsResponseDtoDataTimings'
 import { ACCESS_REQUEST_STATE, type AccessRequestState } from './enums/access-request-state'
 
-const segmentOrder = ['NEED', 'IT_ASSESSMENT', 'QUEUE_WAIT', 'SPEND_DECISION', 'GRANT'] as const
+const segmentOrder = ['NEED', 'QUEUE_WAIT', 'SPEND_DECISION', 'GRANT'] as const
 export type RequestProgressKind = 'SUBMITTED' | (typeof segmentOrder)[number]
 export type RequestProgressPhase =
   'closed' | 'active' | 'recorded' | 'rejected' | 'failed' | 'stopped' | 'revision' | 'closing'
@@ -37,7 +37,7 @@ export function requestProcessingSteps(
     }))
   ]
   const last = steps[steps.length - 1]
-  if (state === ACCESS_REQUEST_STATE.REJECTED || state === ACCESS_REQUEST_STATE.IT_REJECTED) last.phase = 'rejected'
+  if (state === ACCESS_REQUEST_STATE.REJECTED) last.phase = 'rejected'
   else if (state === ACCESS_REQUEST_STATE.FAILED) last.phase = 'failed'
   else if (state === ACCESS_REQUEST_STATE.WITHDRAWN || state === ACCESS_REQUEST_STATE.CANCELLED) last.phase = 'stopped'
   else if (state === ACCESS_REQUEST_STATE.AWAITING_REQUESTER_REVISION) last.phase = 'revision'
@@ -49,7 +49,6 @@ export function requestProcessingSteps(
     [
       ACCESS_REQUEST_STATE.COMPLETED,
       ACCESS_REQUEST_STATE.REJECTED,
-      ACCESS_REQUEST_STATE.IT_REJECTED,
       ACCESS_REQUEST_STATE.FAILED,
       ACCESS_REQUEST_STATE.WITHDRAWN,
       ACCESS_REQUEST_STATE.CANCELLED,

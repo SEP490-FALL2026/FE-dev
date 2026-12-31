@@ -19,10 +19,18 @@ import {
   EmployeeStatus
 } from '../../shared/components/employee-api-ui'
 import { useEmployeeFeedback } from '../../shared/hooks/use-employee-feedback'
-import { canOfferLineWithdrawal } from '../enums/request-actions'
+import { canWithdrawLine } from '~/entities/request/enums/withdrawal'
 import { useFormValidation } from '~/shared/hooks/use-form-validation'
 
-export function LiveRequestLines({ id, isRequester }: { id: string; isRequester: boolean }) {
+export function LiveRequestLines({
+  id,
+  isRequester,
+  revising
+}: {
+  id: string
+  isRequester: boolean
+  revising: boolean
+}) {
   const { t: translate } = useTranslation('employee')
   const { page, pageSize, onPage } = useEmployeePage('linesPage')
   const query = useAccessRequestLineList(id, { page, pageSize })
@@ -55,7 +63,7 @@ export function LiveRequestLines({ id, isRequester }: { id: string; isRequester:
               {line.employee.fullName}
             </span>
             <EmployeeStatus value={line.state} />
-            {isRequester && canOfferLineWithdrawal(line.state) && (
+            {isRequester && canWithdrawLine(line.state, revising) && (
               <EmployeeButton
                 disabled={mutation.isPending || feedback.blocked}
                 onClick={() => {

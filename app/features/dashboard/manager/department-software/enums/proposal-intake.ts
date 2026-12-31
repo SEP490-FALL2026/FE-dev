@@ -1,0 +1,2 @@
+export { DepartmentSoftwareProposalListResponseDtoDataItemsItemIntakeDataClass as DATA_CLASS } from '~/shared/api/generated/model/department-software-proposals/departmentSoftwareProposalListResponseDtoDataItemsItemIntakeDataClass'
+export { DepartmentSoftwareProposalListResponseDtoDataItemsItemKind as PROPOSAL_KIND } from '~/shared/api/generated/model/department-software-proposals/departmentSoftwareProposalListResponseDtoDataItemsItemKind'

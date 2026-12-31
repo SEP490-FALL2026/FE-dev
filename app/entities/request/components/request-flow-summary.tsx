@@ -12,7 +12,7 @@ export function RequestFlowSummary({ request }: { request: AccessRequestResponse
   const hasContent =
     !!request.spend ||
     request.needStep.waitingReason === REQUEST_WAITING_REASON.NO_DEPARTMENT_HEAD ||
-    request.limitExemption === REQUEST_LIMIT_EXEMPTION.TRANSFER_GRACE ||
+    request.limitExemption === REQUEST_LIMIT_EXEMPTION.ROLE_ENDED ||
     !!request.cancellation ||
     !!vendorCharge
   if (!hasContent) return null
@@ -48,7 +48,7 @@ export function RequestFlowSummary({ request }: { request: AccessRequestResponse
           {translate('personnel.waitingHead')}
         </p>
       )}
-      {request.limitExemption === REQUEST_LIMIT_EXEMPTION.TRANSFER_GRACE && (
+      {request.limitExemption === REQUEST_LIMIT_EXEMPTION.ROLE_ENDED && (
         <p className='text-sm text-primary-ink'>{translate('personnel.exemption')}</p>
       )}
       {request.cancellation && (

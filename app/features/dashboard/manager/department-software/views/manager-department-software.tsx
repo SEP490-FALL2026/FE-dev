@@ -16,23 +16,36 @@ import { ManagerDataTable } from '../../shared/components/manager-data-table'
 import { ManagerSoftwareProposalForm } from '../components/manager-software-proposal-form'
 import { PROPOSAL_STATE, proposalStateLabels } from '../enums/proposal-status'
 
-export function ManagerDepartmentSoftware({
-  departmentId,
-  proposals = false
-}: {
-  departmentId: string
-  proposals?: boolean
-}) {
+import { ManagerNewApplication } from './manager-new-application'
+
+export function ManagerDepartmentSoftware({ departmentId }: { departmentId: string }) {
   const { t } = useTranslation('requestFlow')
   const { t: translate } = useTranslation('manager')
   const { formatDate } = useWorkspaceFormat()
   const [params, setParams] = useSearchParams()
   const [creating, setCreating] = useState(false)
+  const view = params.get('proposalView')
+  const proposals = view === 'history'
+  const newApplication = view === 'new'
+  const navigate = (target: 'history' | 'new' | 'list', pending = false) => {
+    const next = new URLSearchParams(params)
+    if (target === 'list') next.delete('proposalView')
+    else next.set('proposalView', target)
+    next.delete('proposalPage')
+    if (pending) next.set('softwareProposalState', PROPOSAL_STATE.PENDING)
+    else next.delete('softwareProposalState')
+    setCreating(false)
+    setParams(next)
+  }
   const pageKey = proposals ? 'proposalPage' : 'softwarePage'
   const pageValue = Number(params.get(pageKey))
   const page = Number.isSafeInteger(pageValue) && pageValue > 0 ? pageValue : 1
   const state = Object.values(PROPOSAL_STATE).find((value) => value === params.get('softwareProposalState'))
-  const list = useDepartmentSoftwareList(departmentId, { page, pageSize: 20 }, { query: { enabled: !proposals } })
+  const list = useDepartmentSoftwareList(
+    departmentId,
+    { page, pageSize: 20 },
+    { query: { enabled: !proposals && !newApplication } }
+  )
   const proposalList = useDepartmentSoftwareProposalList(
     { departmentId, page, pageSize: 20, ...(state ? { state } : {}) },
     { query: { enabled: proposals } }
@@ -44,16 +57,35 @@ export function ManagerDepartmentSoftware({
     next.set(pageKey, String(value))
     setParams(next)
   }
+  if (newApplication)
+    return (
+      <ManagerNewApplication
+        departmentId={departmentId}
+        onCancel={() => navigate('list')}
+        onSubmitted={() => navigate('history')}
+        onPending={() => navigate('history', true)}
+        onCatalog={() => {
+          navigate('list')
+          setCreating(true)
+        }}
+      />
+    )
   return (
     <>
       <ManagerSection
         title={t(proposals ? 'departmentSoftware.proposals' : 'departmentSoftware.department')}
-        description={t('departmentSoftware.hint')}
+        description={t(proposals ? 'departmentSoftware.historyHint' : 'departmentSoftware.hint')}
         action={
-          <ManagerButton primary onClick={() => setCreating(true)}>
-            <Plus aria-hidden strokeWidth={1.5} className='size-4' />
-            {t('departmentSoftware.propose')}
-          </ManagerButton>
+          <div className='flex flex-wrap gap-2'>
+            <ManagerButton onClick={() => navigate(proposals ? 'list' : 'history')}>
+              {t(proposals ? 'departmentSoftware.department' : 'departmentSoftware.history')}
+            </ManagerButton>
+            <ManagerButton onClick={() => setCreating(true)}>{t('departmentSoftware.catalogProposal')}</ManagerButton>
+            <ManagerButton primary onClick={() => navigate('new')}>
+              <Plus aria-hidden strokeWidth={1.5} className='size-4' />
+              {t('departmentSoftware.newProposal')}
+            </ManagerButton>
+          </div>
         }
       >
         {proposals ? (
@@ -97,11 +129,14 @@ export function ManagerDepartmentSoftware({
                       label: t('departmentSoftware.department'),
                       render: (item) => (
                         <div className='max-w-sm'>
-                          <p className='truncate font-medium' title={item.applicationName}>
-                            {item.applicationName}
+                          <p className='truncate font-medium' title={item.applicationName ?? item.intake?.softwareName}>
+                            {item.applicationName ?? item.intake?.softwareName ?? t('unknown')}
                           </p>
-                          <p className='mt-1 truncate text-xs text-muted-foreground' title={item.planName ?? undefined}>
-                            {item.planName ?? t('departmentSoftware.allPlans')}
+                          <p
+                            className='mt-1 truncate text-xs text-muted-foreground'
+                            title={item.planName ?? item.intake?.vendorName}
+                          >
+                            {item.planName ?? item.intake?.vendorName ?? t('departmentSoftware.allPlans')}
                           </p>
                           <p className='mt-2 whitespace-pre-wrap text-sm [overflow-wrap:anywhere]'>{item.reason}</p>
                         </div>
@@ -195,7 +230,15 @@ export function ManagerDepartmentSoftware({
           </>
         )}
       </ManagerSection>
-      {creating && <ManagerSoftwareProposalForm departmentId={departmentId} onClose={() => setCreating(false)} />}
+      {creating && (
+        <ManagerSoftwareProposalForm
+          departmentId={departmentId}
+          onClose={() => setCreating(false)}
+          onSubmitted={() => navigate('history')}
+          onPending={() => navigate('history', true)}
+          onNew={() => navigate('new')}
+        />
+      )}
     </>
   )
 }

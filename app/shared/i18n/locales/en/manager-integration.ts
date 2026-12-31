@@ -1,5 +1,10 @@
 export const managerIntegration = {
   personalSoftware: 'My software',
+  expiry: 'Expiry reminders',
+  expiryHint:
+    'This list only includes reminders sent to you seven days before access expires. Employees can request their own renewals.',
+  noExpiry: 'No expiry reminders for your team yet',
+  expiryDate: 'Expiry date',
   personalSoftwareViews: { current: 'Current rights', ended: 'Ended rights' },
   personalSoftwareStates: {
     UPCOMING: 'Upcoming',

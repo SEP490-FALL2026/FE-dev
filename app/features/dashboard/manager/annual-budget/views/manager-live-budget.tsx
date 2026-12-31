@@ -29,6 +29,7 @@ import {
 import { ManagerBudgetContext } from '../components/manager-budget-context'
 import { useBudgetContext } from '../hooks/use-budget-context'
 import { ManagerCurrentBudget } from '../components/manager-current-budget'
+import { ManagerBudgetLines } from '../components/manager-budget-lines'
 import { ManagerBudgetFiles } from '../components/manager-budget-files'
 import { ManagerBudgetVersions } from '../components/manager-budget-versions'
 import { ManagerVersionFiles } from '../components/manager-version-files'
@@ -206,6 +207,7 @@ function ProposalDetail({
             </div>
           )}
           <ProposalAmount money={proposal.requestedAmount} note={proposal.note} />
+          {proposal.formLines && <ManagerBudgetLines {...proposal.formLines} />}
           <ManagerBudgetFiles id={id} />
           <div className='flex flex-wrap justify-end gap-3'>
             {cycleOpen && proposal.state === PROPOSAL_STATE.SUBMITTED && (

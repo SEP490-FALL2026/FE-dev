@@ -4,12 +4,13 @@ export const requestPlanSwitch = {
   selectPlaceholder: 'Chọn gói đang sử dụng',
   confirm: 'Xác nhận đổi gói và cập nhật xem trước',
   refresh: 'Tải lại xem trước đổi gói',
-  confirmHint: 'Gói mới thay cho {{name}}. IT sẽ thu hồi gói cũ trong 2 ngày làm việc sau khi cấp quyền mới.',
+  confirmHint: 'Gói mới sẽ thay cho {{name}}. Nếu cùng kỳ thuê bao, gói được đổi tại chỗ khi cấp xong.',
   revocationUnderWay: 'Gói này đang có tác vụ thu hồi.',
   replaces: 'Thay cho gói {{name}}',
   selectionUnavailable: 'Gói được chọn chưa thay được lúc này. Tải lại xem trước hoặc chọn gói khác.',
   detailOutcomes: {
     PENDING: 'Gói cũ tiếp tục dùng đến khi cấp xong gói mới.',
+    IN_PLACE: 'Đã đổi gói trong cùng kỳ thuê bao, không cần thu hồi riêng.',
     REVOKE_AFTER_GRANT: 'Đã mở tác vụ thu hồi gói cũ.',
     NOTHING_TO_REVOKE: 'Quyền cũ đã kết thúc trước khi cấp gói mới.',
     NOT_REVOKED: 'Quyền cũ cần IT kiểm tra và xử lý thủ công.'
@@ -57,6 +58,7 @@ export const requestPlanSwitch = {
   resubmitNew: 'Yêu cầu bị trả về không đổi được nguồn thay thế. Rút yêu cầu rồi gửi yêu cầu đổi gói mới.',
   outcomes: {
     PENDING: 'Gói cũ tiếp tục dùng đến khi cấp xong gói mới.',
+    IN_PLACE: 'Đã đổi gói trong cùng kỳ thuê bao, không cần thu hồi riêng.',
     REVOKE_AFTER_GRANT: 'Gói cũ đã được đưa vào hàng thu hồi.',
     NOTHING_TO_REVOKE: 'Quyền của gói cũ đã kết thúc.',
     NOT_REVOKED: 'Gói cũ cần được kiểm tra và thu hồi thủ công.'

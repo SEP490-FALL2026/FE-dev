@@ -17,7 +17,7 @@ export function EmployeeCatalogPlanDetails({
       <EmployeeQueryState query={query} empty={!details} emptyTitle={translate('catalog.noDetails')} />
       {details && (
         <>
-          <dl className='soft-panel grid gap-4 p-4 text-sm sm:grid-cols-2'>
+          <dl className='soft-panel grid gap-4 p-4 text-sm'>
             <div>
               <dt className='text-xs text-muted-foreground'>{translate('requestExtras.plan.sharing')}</dt>
               <dd className='mt-1'>
@@ -26,12 +26,6 @@ export function EmployeeCatalogPlanDetails({
                       defaultValue: translate('unknownStatus')
                     })
                   : translate('noValue')}
-              </dd>
-            </div>
-            <div>
-              <dt className='text-xs text-muted-foreground'>{translate('requestExtras.plan.dataLoss')}</dt>
-              <dd className='mt-1'>
-                {translate(details.dataLossOnRemoval ? 'requestExtras.plan.yes' : 'requestExtras.plan.no')}
               </dd>
             </div>
           </dl>

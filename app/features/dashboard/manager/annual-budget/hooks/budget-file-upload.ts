@@ -1,7 +1,16 @@
 import axios from 'axios'
 import { budgetProposalAttachmentDeclare } from '~/shared/api/generated/operations/budgets/budget-proposal-attachment-declare'
 import { budgetAttachmentComplete } from '~/shared/api/generated/operations/budgets/budget-attachment-complete'
-import { BUDGET_ATTACHMENT_STATUS } from '../enums/attachment-status'
+import { budgetAdjustmentRequestAttachmentDeclare } from '~/shared/api/generated/operations/budgets/budget-adjustment-request-attachment-declare'
+import { budgetReviewExplanationAttachmentDeclare } from '~/shared/api/generated/operations/budgets/budget-review-explanation-attachment-declare'
+import { BUDGET_ATTACHMENT_STATUS, BUDGET_ATTACHMENT_TARGET } from '../enums/attachment-status'
+
+const declareUpload = {
+  [BUDGET_ATTACHMENT_TARGET.PROPOSAL]: budgetProposalAttachmentDeclare,
+  [BUDGET_ATTACHMENT_TARGET.ADJUSTMENT_REQUEST]: budgetAdjustmentRequestAttachmentDeclare,
+  [BUDGET_ATTACHMENT_TARGET.REVIEW_EXPLANATION]: budgetReviewExplanationAttachmentDeclare
+}
+export type ManagerUploadTarget = keyof typeof declareUpload
 
 const fileTypes: Record<string, string> = {
   pdf: 'application/pdf',
@@ -11,6 +20,9 @@ const fileTypes: Record<string, string> = {
   png: 'image/png',
   jpg: 'image/jpeg',
   jpeg: 'image/jpeg'
+}
+export function isBudgetWorkbook(file: { fileName: string; contentType: string }) {
+  return /\.xlsx$/i.test(file.fileName) && file.contentType === fileTypes.xlsx
 }
 export const budgetFileAccept = Object.keys(fileTypes)
   .map((extension) => `.${extension}`)
@@ -39,10 +51,10 @@ export async function completeBudgetUpload(id: string) {
     }
   }
 }
-export async function uploadBudgetFile(file: File) {
+export async function uploadBudgetFile(file: File, purpose: ManagerUploadTarget) {
   const contentType = budgetFileType(file)
   if (!contentType) throw new Error('INVALID_BUDGET_FILE')
-  const result = await budgetProposalAttachmentDeclare({ fileName: file.name, contentType, sizeBytes: file.size })
+  const result = await declareUpload[purpose]({ fileName: file.name, contentType, sizeBytes: file.size })
   const upload = result.data?.upload
   const id = result.data?.attachment.id
   if (!upload || !id) throw new Error('UPLOAD_RESPONSE_EMPTY')
