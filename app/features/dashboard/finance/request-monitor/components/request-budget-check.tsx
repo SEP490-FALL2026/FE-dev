@@ -85,6 +85,18 @@ export function RequestBudgetCheck({ requestId }: { requestId: string }) {
                     })}
               </p>
             )}
+            {check.nextYearBudget?.ceilingRemainingAfter && (
+              <p className='text-sm'>
+                {translate('check.nextYearCeilingRemaining', {
+                  amount: money(check.nextYearBudget.ceilingRemainingAfter)
+                })}
+              </p>
+            )}
+            {check.nextYearBudget?.ceilingWarning && (
+              <p role='status' className='text-sm text-warning-ink'>
+                {translate('check.nextYearCeilingWarning', { year: check.nextYearBudget.year })}
+              </p>
+            )}
           </div>
         ) : (
           <FinanceEmpty message={translate('check.none')} />

@@ -10,6 +10,7 @@ export const common = {
     format: 'Enter an amount in the required numeric format.'
   },
   budgetCosts: {
+    emergencySeat: 'Emergency admin seat cost',
     ...budgetCostLabels,
     runningUncommitted: 'Running uncommitted cost',
     noPriceRights_one: '{{count}} right has no price and is excluded from cost.',

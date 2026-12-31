@@ -7,7 +7,8 @@ export function AnchoredPopover({
   labelId,
   onClose,
   children,
-  compact = false
+  compact = false,
+  placement = 'below'
 }: {
   anchor: RefObject<HTMLButtonElement | null>
   id: string
@@ -15,6 +16,7 @@ export function AnchoredPopover({
   onClose: () => void
   children: ReactNode
   compact?: boolean
+  placement?: 'below' | 'above'
 }) {
   const panel = useRef<HTMLDivElement>(null)
 
@@ -23,11 +25,18 @@ export function AnchoredPopover({
       if (!anchor.current || !panel.current) return
       const bounds = anchor.current.getBoundingClientRect()
       const margin = 16
+      panel.current.style.left = `${Math.max(margin, Math.min(bounds.right - panel.current.offsetWidth, window.innerWidth - panel.current.offsetWidth - margin))}px`
+      if (placement === 'above') {
+        panel.current.style.top = 'auto'
+        panel.current.style.bottom = `${window.innerHeight - bounds.top + 12}px`
+        panel.current.style.maxHeight = `${Math.max(0, bounds.top - 12 - margin)}px`
+        return
+      }
       const below = bounds.bottom + 12
       const height = panel.current.scrollHeight
       const top =
         compact && below + height + margin > window.innerHeight ? Math.max(margin, bounds.top - height - 8) : below
-      panel.current.style.left = `${Math.max(margin, Math.min(bounds.right - panel.current.offsetWidth, window.innerWidth - panel.current.offsetWidth - margin))}px`
+      panel.current.style.bottom = ''
       panel.current.style.top = `${top}px`
       panel.current.style.maxHeight = `${Math.max(0, window.innerHeight - top - margin)}px`
     }
@@ -38,7 +47,7 @@ export function AnchoredPopover({
       window.removeEventListener('resize', position)
       window.removeEventListener('scroll', position, true)
     }
-  }, [anchor, compact])
+  }, [anchor, compact, placement])
 
   useEffect(() => {
     panel.current?.focus()

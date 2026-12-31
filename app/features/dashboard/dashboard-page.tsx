@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'motion/react'
-import { lazy, Suspense, useState, useSyncExternalStore } from 'react'
+import { lazy, Suspense, useRef, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 
@@ -16,6 +16,7 @@ import { DashboardHeader } from './components/dashboard-header'
 import { DashboardLed } from './components/dashboard-led'
 import { SharedProfileView } from './components/shared-profile-view'
 import { DashboardSidebar } from './components/dashboard-sidebar'
+import { FinanceWorkAlerts, SpendingWorkAlerts } from './components/dashboard-work-alerts'
 import './components/dashboard-shell.css'
 
 // Role views
@@ -47,6 +48,7 @@ export function DashboardPage({ role }: { role: UserRole }) {
   const { t: tErrors } = useTranslation('errors')
   const shouldReduceMotion = useReducedMotion()
   const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false)
+  const main = useRef<HTMLElement>(null)
   const auth = useSyncExternalStore(subscribeAuthSession, getAuthState, getAuthState)
   const fullName = auth.session?.user.employee.fullName ?? ''
   const profile = {
@@ -239,8 +241,9 @@ export function DashboardPage({ role }: { role: UserRole }) {
         />
 
         <motion.main
+          ref={main}
           animate={{ opacity: 1, y: 0 }}
-          className={`dashboard-main mx-auto min-h-0 w-full max-w-[100rem] flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 lg:px-8 lg:pt-4 lg:pb-8 ${isManager ? 'manager-workspace' : ''}`}
+          className={`dashboard-main mx-auto min-h-0 w-full max-w-[100rem] flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 lg:px-8 lg:pt-4 ${isFinance || isApprover ? 'pb-24 sm:pb-24' : 'lg:pb-8'} ${isManager ? 'manager-workspace' : ''}`}
           initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
           key={
             isItAdmin
@@ -300,6 +303,22 @@ export function DashboardPage({ role }: { role: UserRole }) {
             )}
           </PolicyAcknowledgementGate>
         </motion.main>
+        {!mobileNavigationOpen && isFinance && (
+          <FinanceWorkAlerts
+            onSelectTab={(tab, params) => {
+              main.current?.scrollTo({ top: 0 })
+              handleSelectFinanceTab(tab, params)
+            }}
+          />
+        )}
+        {!mobileNavigationOpen && isApprover && (
+          <SpendingWorkAlerts
+            onSelectTab={(tab, params) => {
+              main.current?.scrollTo({ top: 0 })
+              handleSelectApprovalTab(tab, params)
+            }}
+          />
+        )}
       </div>
     </div>
   )

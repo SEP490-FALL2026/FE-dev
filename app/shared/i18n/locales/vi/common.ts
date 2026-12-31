@@ -10,6 +10,7 @@ export const common = {
     format: 'Nhập số tiền đúng định dạng số được yêu cầu.'
   },
   budgetCosts: {
+    emergencySeat: 'Chi phí ghế quản trị khẩn cấp',
     ...budgetCostLabels,
     runningUncommitted: 'Chi phí đang chạy chưa có cam kết',
     noPriceRights_one: '{{count}} quyền chưa có giá, chưa được tính vào chi phí.',

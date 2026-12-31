@@ -280,6 +280,18 @@ export function SpendRequestFacts({ approval, isGroup }: { approval: SpendApprov
               {translate('nextYearWarning', { year: nextYearBudget.year })}
             </p>
           )}
+          {nextYearBudget.ceilingRemainingAfter && (
+            <ApprovalsStat
+              label={translate('nextYearCeilingRemaining')}
+              value={formatMoney(nextYearBudget.ceilingRemainingAfter, i18n.language)}
+            />
+          )}
+          {nextYearBudget.ceilingWarning && (
+            <p role='status' className={`${noticeClass} border-warning/30 bg-warning/10 text-warning-ink`}>
+              <AlertTriangle aria-hidden className='mt-0.5 size-4 shrink-0' strokeWidth={1.5} />
+              {translate('nextYearCeilingWarning', { year: nextYearBudget.year })}
+            </p>
+          )}
         </ApprovalsSection>
       )}
       <ApprovalsSection title={translate('requestInfo')}>

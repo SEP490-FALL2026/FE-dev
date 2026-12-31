@@ -88,6 +88,8 @@ export const approvalsBudget = {
     unknown: 'This version is waiting for a condition the system has not described yet.'
   },
   attachments: {
+    cycleTitle: 'Budget cycle attachments',
+    checkedForm: 'BM-12 used for submission',
     title: 'Supporting documents',
     empty: 'No supporting documents attached.',
     download: 'Download {{name}}',

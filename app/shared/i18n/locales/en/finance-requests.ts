@@ -86,6 +86,8 @@ export const financeRequests = {
     }
   },
   check: {
+    nextYearCeilingRemaining: 'Next-year ceiling remaining after this request · {{amount}}',
+    nextYearCeilingWarning: 'The amount for {{year}} exceeds the annual ceiling.',
     title: 'Budget check',
     none: 'No budget check was recorded for this Request.',
     notReviewed: 'This Request has not been budget-checked yet (not submitted in a batch).',

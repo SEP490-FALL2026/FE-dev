@@ -1,10 +1,20 @@
 import { useRef, useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
+import { isAxiosError } from 'axios'
 import { useTranslation } from 'react-i18next'
 import type { CostCenterPageResponseDtoDataItemsItem } from '~/shared/api/generated/model/cost-centers'
 import { AdminFormDialog } from '~/shared/ui/form-dialog'
 import { FinanceButton, FinanceField, financeInputClass } from '../../shared/components/finance-ui'
 import { useCostCenterActions } from '../hooks/use-cost-center-actions'
 import { CostCenterListStatus } from '../enums/cost-center-status'
+
+type OpenItem = { id: string; label: string }
+type DeactivationError = {
+  error?: {
+    code?: string
+    details?: { requests?: OpenItem[]; commitments?: OpenItem[]; totalRequests?: number; totalCommitments?: number }
+  }
+}
 
 /** Rename one cost center. */
 export function CostCenterManageActions({
@@ -26,6 +36,8 @@ export function CostCenterManageActions({
     }
   )
   const busy = rename.isPending || deactivate.isPending
+  const failure = isAxiosError<DeactivationError>(deactivate.error) ? deactivate.error.response?.data?.error : undefined
+  const obligations = failure?.code === 'COST_CENTER.IN_USE' ? failure.details : undefined
   const nameValue = name.trim()
   const renameValid = nameValue.length >= 1 && nameValue.length <= 1000 && nameValue !== item.name
 
@@ -47,7 +59,14 @@ export function CostCenterManageActions({
         {translate('costCenterActions.rename')}
       </FinanceButton>
       {item.status === CostCenterListStatus.ACTIVE && (
-        <FinanceButton variant='danger' disabled={busy} onClick={() => setDialog('deactivate')}>
+        <FinanceButton
+          variant='danger'
+          disabled={busy}
+          onClick={() => {
+            deactivate.reset()
+            setDialog('deactivate')
+          }}
+        >
           {translate('costCenterActions.deactivate')}
         </FinanceButton>
       )}
@@ -78,6 +97,37 @@ export function CostCenterManageActions({
           <p className='text-sm leading-relaxed'>
             {translate('costCenterActions.deactivateHint', { code: item.code, name: item.name })}
           </p>
+          {obligations && (
+            <div className='space-y-2 text-sm'>
+              {(
+                [
+                  ['request-monitor', obligations.requests, obligations.totalRequests, 'openRequests'],
+                  ['commitment-detail', obligations.commitments, obligations.totalCommitments, 'heldCommitments']
+                ] as const
+              ).map(([tab, entries, count, label]) => {
+                if (!count) return null
+                return (
+                  <section key={tab} className='space-y-1'>
+                    <h3 className='font-medium'>{translate(`costCenterActions.${label}`, { count })}</h3>
+                    <ul className='list-inside list-disc'>
+                      {Array.isArray(entries) &&
+                        entries.map((entry) => (
+                          <li key={entry.id}>
+                            <Link
+                              className='text-primary-ink underline'
+                              to={`?${new URLSearchParams({ tab, id: entry.id })}`}
+                            >
+                              {entry.label || entry.id}
+                            </Link>
+                          </li>
+                        ))}
+                    </ul>
+                    {count > (entries?.length ?? 0) && <p>{translate('costCenterActions.moreObligations')}</p>}
+                  </section>
+                )
+              })}
+            </div>
+          )}
         </AdminFormDialog>
       )}
       {dialog === 'rename' && (

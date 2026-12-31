@@ -85,6 +85,15 @@ export const financePurchases = {
     closedReasons: { INVOICED: 'Invoice submitted', ENDED: 'Period no longer payable' }
   },
   invoice: {
+    reconciliation: {
+      title: 'Invoice reconciliation',
+      field: 'Field',
+      entered: 'Entered by IT',
+      approved: 'Approved or committed',
+      file: 'On the document',
+      noFileValues: 'No verified figures from the invoice file are available for comparison.',
+      mismatch: 'Mismatch'
+    },
     noWarnings: 'No warnings',
     poolExpected: 'Expected shared-pool amount',
     poolVariance: 'Shared-pool invoice variance',

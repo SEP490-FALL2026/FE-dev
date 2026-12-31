@@ -1,9 +1,20 @@
+import { useQuery } from '@tanstack/react-query'
+import { isAxiosError } from 'axios'
 import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import {
+  getBudgetCycleGetQueryKey,
+  useBudgetCycleGet
+} from '~/shared/api/generated/operations/budget-cycles/budget-cycle-get'
 import { useBudgetProposalGet } from '~/shared/api/generated/operations/budget-proposals/budget-proposal-get'
 import { useBudgetProposalReturn } from '~/shared/api/generated/operations/budget-proposals/budget-proposal-return'
 import { useBudgetVersionCreate } from '~/shared/api/generated/operations/budget-versions/budget-version-create'
+import { budgetVersionGet } from '~/shared/api/generated/operations/budget-versions/budget-version-get'
+import {
+  budgetVersionList,
+  getBudgetVersionListQueryKey
+} from '~/shared/api/generated/operations/budget-versions/budget-version-list'
 import { AdminFormDialog as FinanceFormDialog } from '~/shared/ui/form-dialog'
 import {
   FinanceButton,
@@ -17,31 +28,118 @@ import {
   financeInputClass
 } from '../../shared/components/finance-ui'
 import { useFinanceFeedback } from '../../shared/hooks/use-finance-feedback'
+import { getFinanceErrorCode } from '../../shared/finance-errors'
 import { formatMoney } from '../../shared/finance-money'
 import { budgetQueryKeys } from '../budget-query-keys'
 import type { BudgetViewProps } from '../budget-view-props'
 import { proposalState } from '../enums/proposal-state'
+import { versionState } from '../enums/version-state'
 import { BudgetVersionForm } from './budget-version-form'
 import { BudgetAttachments } from './budget-attachments'
+
+const blockingStates: ReadonlySet<string> = new Set([
+  versionState.DRAFT,
+  versionState.SENT,
+  versionState.CHANGES_REQUESTED,
+  versionState.APPROVED_AWAITING_ISSUE,
+  versionState.APPROVED
+])
+
+async function findBlockingVersion(year: number, costCenterId: string, signal: AbortSignal) {
+  let totalPages = 1
+  for (let page = 1; page <= totalPages; page++) {
+    const { data } = await budgetVersionList({ year, page, pageSize: 100 }, undefined, signal)
+    if (!data) throw new Error('Missing budget version list')
+    for (const version of data.items) {
+      if (version.costCenter.id !== costCenterId || !blockingStates.has(version.state)) continue
+      if (version.state !== versionState.DRAFT) return version
+      // A detached draft still appears in the list but does not block a new version.
+      const draft = (await budgetVersionGet(version.id, undefined, signal)).data?.version
+      if (!draft) throw new Error('Missing budget version detail')
+      if (draft.detachedAt === null && blockingStates.has(draft.state)) return draft
+    }
+    totalPages = data.pagination.totalPages
+  }
+  return null
+}
 
 export function BudgetProposalDetail({ itemId, onSelectTab }: BudgetViewProps & { itemId: string }) {
   const { t: translate, i18n } = useTranslation('financeBudget')
   const [dialog, setDialog] = useState<'return' | 'create'>()
   const [reason, setReason] = useState('')
+  const [conflictingVersionId, setConflictingVersionId] = useState<string>()
+  const [returnCycleLocked, setReturnCycleLocked] = useState(false)
   const query = useBudgetProposalGet(itemId)
+  const proposal = query.data?.data?.proposal
+  const year = proposal?.year
+  const costCenterId = proposal?.costCenter.id
+  const cycleQuery = useBudgetCycleGet(year ?? 0, {
+    query: { enabled: year !== undefined && proposal?.state === proposalState.SUBMITTED, retry: false }
+  })
+  const canReturn =
+    !returnCycleLocked &&
+    !query.isError &&
+    proposal?.state === proposalState.SUBMITTED &&
+    cycleQuery.isSuccess &&
+    cycleQuery.data?.data?.status === 'OPEN'
+  const returnRefreshing = query.isFetching || cycleQuery.isFetching
+  const blockerQuery = useQuery({
+    queryKey: [...getBudgetVersionListQueryKey(), 'creation-blocker', year, costCenterId],
+    enabled: year !== undefined && !!costCenterId,
+    queryFn: ({ signal }) => findBlockingVersion(year ?? 0, costCenterId ?? '', signal),
+    retry: false
+  })
+  const existingVersionId = conflictingVersionId ?? blockerQuery.data?.id
+  const canCreate =
+    proposal?.state === proposalState.SUBMITTED &&
+    !existingVersionId &&
+    !query.isError &&
+    !query.isFetching &&
+    blockerQuery.isSuccess &&
+    !blockerQuery.isFetching
   const feedback = useFinanceFeedback(budgetQueryKeys(undefined, itemId), () => setDialog(undefined))
-  const returnMutation = useBudgetProposalReturn({ mutation: feedback })
+  const returnFeedback = useFinanceFeedback(
+    [...budgetQueryKeys(undefined, itemId), ...(year === undefined ? [] : [getBudgetCycleGetQueryKey(year)])],
+    () => setDialog(undefined)
+  )
+  const returnMutation = useBudgetProposalReturn({
+    mutation: {
+      ...returnFeedback,
+      onError: async (error) => {
+        const code = getFinanceErrorCode(error)
+        if (code === 'BUDGET_CYCLE.LOCKED') setReturnCycleLocked(true)
+        if (
+          code === 'BUDGET_CYCLE.LOCKED' ||
+          code === 'BUDGET_CYCLE.NOT_OPEN' ||
+          code === 'BUDGET.PROPOSAL_CANNOT_RETURN' ||
+          code === 'BUDGET.YEAR_ENDED'
+        ) {
+          setDialog(undefined)
+        }
+        await returnFeedback.onError(error)
+      }
+    }
+  })
   const createMutation = useBudgetVersionCreate({
     mutation: {
-      onError: feedback.onError,
+      onError: async (error) => {
+        const failure = isAxiosError<{ error?: { code?: string; details?: { versionId?: unknown } } }>(error)
+          ? error.response?.data?.error
+          : undefined
+        if (failure?.code === 'BUDGET.VERSION_IN_FLIGHT' || failure?.code === 'BUDGET.CURRENT_EXISTS') {
+          const versionId = failure.details?.versionId
+          if (typeof versionId === 'string' && versionId) setConflictingVersionId(versionId)
+          setDialog(undefined)
+        }
+        await feedback.onError(error)
+      },
       onSuccess: async (result) => {
         await feedback.onSuccess(result)
         if (result.data?.version) onSelectTab?.('budget-negotiation', { id: result.data.version.id })
       }
     }
   })
-  const proposal = query.data?.data?.proposal
-  if (proposal && dialog === 'create')
+  if (proposal && dialog === 'create' && !existingVersionId)
     return (
       <BudgetVersionForm
         initial={{
@@ -50,7 +148,7 @@ export function BudgetProposalDetail({ itemId, onSelectTab }: BudgetViewProps & 
         currency={proposal.total.currency}
         budgetYear={proposal.year}
         pending={createMutation.isPending}
-        disabled={query.isError || query.isFetching || proposal.state !== proposalState.SUBMITTED}
+        disabled={!canCreate}
         onClose={() => setDialog(undefined)}
         onSubmit={(figures) =>
           createMutation.mutate({
@@ -159,12 +257,30 @@ export function BudgetProposalDetail({ itemId, onSelectTab }: BudgetViewProps & 
                 )}
               </div>
             )}
-            {proposal.state === proposalState.SUBMITTED && (
+            {(proposal.state === proposalState.SUBMITTED || existingVersionId) && (
               <div className='flex flex-wrap gap-2'>
-                <FinanceButton variant='primary' onClick={() => setDialog('create')}>
-                  {translate('actions.create')}
-                </FinanceButton>
-                <FinanceButton onClick={() => setDialog('return')}>{translate('actions.return')}</FinanceButton>
+                {existingVersionId ? (
+                  <>
+                    {!conflictingVersionId && blockerQuery.data && <FinanceStatus value={blockerQuery.data.state} />}
+                    <FinanceButton
+                      variant='primary'
+                      onClick={() => onSelectTab?.('budget-negotiation', { id: existingVersionId })}
+                    >
+                      {translate('actions.openExistingVersion')}
+                    </FinanceButton>
+                  </>
+                ) : (
+                  <FinanceQueryState query={blockerQuery} skeletonRows={1}>
+                    <FinanceButton variant='primary' disabled={!canCreate} onClick={() => setDialog('create')}>
+                      {translate('actions.create')}
+                    </FinanceButton>
+                  </FinanceQueryState>
+                )}
+                {canReturn && (
+                  <FinanceButton disabled={returnRefreshing} onClick={() => setDialog('return')}>
+                    {translate('actions.return')}
+                  </FinanceButton>
+                )}
               </div>
             )}
             <BudgetAttachments target='proposal' ownerId={itemId} />
@@ -173,18 +289,18 @@ export function BudgetProposalDetail({ itemId, onSelectTab }: BudgetViewProps & 
           <FinanceEmpty />
         )}
       </FinanceQueryState>
-      {dialog === 'return' && (
+      {dialog === 'return' && canReturn && (
         <FinanceFormDialog
           title={translate('actions.return')}
           pending={returnMutation.isPending}
           onClose={() => setDialog(undefined)}
           submitLabel={translate('actions.confirmReturn')}
-          submitDisabled={
-            !reason.trim() || query.isError || query.isFetching || proposal?.state !== proposalState.SUBMITTED
-          }
+          submitDisabled={!reason.trim() || returnRefreshing}
           onSubmit={(event) => {
             event.preventDefault()
-            if (reason.trim()) returnMutation.mutate({ id: itemId, data: { reason: reason.trim() } })
+            if (canReturn && !returnRefreshing && !returnMutation.isPending && reason.trim()) {
+              returnMutation.mutate({ id: itemId, data: { reason: reason.trim() } })
+            }
           }}
         >
           <FinanceField required label={translate('fields.reason')} hint={translate('returnHint')}>

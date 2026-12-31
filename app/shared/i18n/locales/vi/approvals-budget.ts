@@ -86,6 +86,8 @@ export const approvalsBudget = {
     unknown: 'Phiên bản đang chờ một điều kiện hệ thống chưa mô tả.'
   },
   attachments: {
+    cycleTitle: 'Tệp chung của kỳ',
+    checkedForm: 'BM-12 đã dùng khi gửi duyệt',
     title: 'Hồ sơ đính kèm',
     empty: 'Chưa có hồ sơ đính kèm.',
     download: 'Tải xuống {{name}}',

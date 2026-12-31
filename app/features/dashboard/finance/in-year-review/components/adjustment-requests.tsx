@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
   BudgetAdjustmentRequestListState,
   type AdjustmentRequestListResponseDtoDataItemsItem as Request
 } from '~/shared/api/generated/model/budget-adjustment-requests'
 import {
+  budgetAdjustmentRequestList,
   getBudgetAdjustmentRequestListQueryKey,
   useBudgetAdjustmentRequestDecline,
   useBudgetAdjustmentRequestList
@@ -27,15 +29,32 @@ import { formatMoney } from '../../shared/finance-money'
 import { useFinanceFeedback } from '../../shared/hooks/use-finance-feedback'
 import { AdjustmentCreateDialog } from './adjustment-create-dialog'
 
-export function AdjustmentRequests() {
+export function AdjustmentRequests({ initialRequestId }: { initialRequestId?: string }) {
   const { t: translate, i18n } = useTranslation('financeReview')
   const [page, setPage] = useState(1)
   const [state, setState] = useState<BudgetAdjustmentRequestListState | ''>(BudgetAdjustmentRequestListState.SUBMITTED)
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [selectedId, setSelectedId] = useState<string | null>(initialRequestId ?? null)
   const [action, setAction] = useState<{ kind: 'transfer' | 'decline'; request: Request } | null>(null)
   const query = useBudgetAdjustmentRequestList({ page, pageSize: 20, ...(state ? { state } : {}) })
   const result = query.data?.data
-  const selected = result?.items.find((item) => item.id === selectedId)
+  const selectedOnPage = result?.items.find((item) => item.id === selectedId)
+  const isLinkedRequest = !!initialRequestId && selectedId === initialRequestId
+  const linkedRequest = useQuery({
+    queryKey: [...getBudgetAdjustmentRequestListQueryKey(), 'linked-request', initialRequestId],
+    enabled: isLinkedRequest && !selectedOnPage,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      let totalPages = 1
+      for (let page = 1; page <= totalPages; page++) {
+        const { data } = await budgetAdjustmentRequestList({ page, pageSize: 100 }, undefined, signal)
+        const request = data?.items.find((item) => item.id === initialRequestId)
+        if (request) return request
+        totalPages = data?.pagination.totalPages ?? 0
+      }
+      return null
+    }
+  })
+  const selected = selectedOnPage ?? (isLinkedRequest ? linkedRequest.data : undefined)
   const money = (request: Request) => formatMoney(request.amount, i18n.language)
 
   return (
@@ -99,6 +118,13 @@ export function AdjustmentRequests() {
         )}
         <FinancePagination pagination={result?.pagination} onPageChange={setPage} />
       </FinanceQueryState>
+      {isLinkedRequest && !selected && !action && (
+        <FinanceDrawer title={translate('adjustments.requests.title')} onClose={() => setSelectedId(null)}>
+          <FinanceQueryState query={linkedRequest}>
+            <FinanceEmpty message={translate('adjustments.requests.empty')} />
+          </FinanceQueryState>
+        </FinanceDrawer>
+      )}
       {selected && !action && (
         <FinanceDrawer title={selected.costCenter.name} onClose={() => setSelectedId(null)}>
           <div className='space-y-1 text-sm'>

@@ -10,6 +10,35 @@ import { spendDashboard } from './dashboard-spend'
 import { teamRequests } from './team-requests'
 
 export const dashboard = {
+  workAlerts: {
+    title: 'Việc cần xử lý',
+    countLabel: 'Việc cần xử lý ({{count}})',
+    countOverflow: '99+',
+    close: 'Đóng danh sách việc',
+    empty: 'Bạn không có việc nào đang chờ xử lý.',
+    failed: 'Không tải được nhóm công việc này.',
+    retry: 'Thử lại',
+    loading: 'Đang tải công việc…',
+    previous: 'Trang trước',
+    next: 'Trang sau',
+    dueOn: 'Hạn {{date}}',
+    overdue: 'Quá hạn',
+    dueToday: 'Đến hạn hôm nay',
+    invoice: 'Hóa đơn {{number}}',
+    version: 'Năm {{year}} · Phiên bản {{number}}',
+    request: 'Yêu cầu duyệt chi',
+    groups: {
+      overdueInvoices: 'Hóa đơn quá hạn ký',
+      invoices: 'Hóa đơn chờ ký',
+      discrepancies: 'Sai lệch hóa đơn đang mở',
+      proposals: 'Đề xuất ngân sách chờ xử lý',
+      issueVersions: 'Ngân sách chờ ban hành',
+      reviseVersions: 'Ngân sách bị trả về cần sửa',
+      transfers: 'Đề nghị chuyển ngân sách chờ xử lý',
+      spendRequests: 'Yêu cầu chờ duyệt chi',
+      reviewVersions: 'Ngân sách chờ duyệt'
+    }
+  },
   teamRequests,
   alerts: {
     expiring: {

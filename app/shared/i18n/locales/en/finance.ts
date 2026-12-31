@@ -332,6 +332,10 @@ export const finance = {
     MANUAL: 'Manually recorded'
   },
   errors: {
+    belowCarriedOver: 'The budget is below the approved carried-over costs.',
+    belowCarriedOverWithPending: 'The budget is below carried-over costs including requests awaiting spend approval.',
+    versionFormInvalid: 'BM-12 is invalid. Check the workbook before sending.',
+    carriedOverShortfallDetail: 'Shortfall · {{value}}',
     cycleExists: 'This year already has a budget cycle.',
     cycleYearPast: 'Only the current year or a later year can have a cycle.',
     cycleDeadlinesInvalid: 'The decision deadline must be on or after the submission deadline.',

@@ -18,13 +18,7 @@ export const MONITOR_STATE_GROUPS = {
   revision: [RequestState.AWAITING_REQUESTER_REVISION],
   running: [RequestState.AWAITING_EXECUTION, RequestState.EXECUTING, RequestState.AWAITING_IT_CLOSE],
   done: [RequestState.COMPLETED],
-  stopped: [
-    RequestState.REJECTED,
-    RequestState.IT_REJECTED,
-    RequestState.FAILED,
-    RequestState.WITHDRAWN,
-    RequestState.CANCELLED
-  ]
+  stopped: [RequestState.REJECTED, RequestState.FAILED, RequestState.WITHDRAWN, RequestState.CANCELLED]
 } as const
 export type MonitorStateGroup = keyof typeof MONITOR_STATE_GROUPS
 const STATE_GROUP_KEYS = Object.keys(MONITOR_STATE_GROUPS) as MonitorStateGroup[]
