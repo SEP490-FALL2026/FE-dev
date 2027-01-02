@@ -94,7 +94,9 @@ export const adminOversight = {
       toolStatus: 'Collect AI tool status',
       accountIdentity: 'Collect and send AI account email addresses from the device to the system',
       reacknowledge: 'Require device holders to acknowledge again',
-      publish: 'Publish',
+      review: 'I checked the draft against the latest version ({{version}}).',
+      forced: 'Device holders must acknowledge the notice again when you collect new types of data.',
+      publish: 'Publish notice',
       changed: 'The current notice has changed. Review the draft before publishing.',
       cancel: 'Cancel draft'
     },

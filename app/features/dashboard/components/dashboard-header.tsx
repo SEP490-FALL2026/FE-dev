@@ -1,5 +1,5 @@
 import { CalendarDays, Contact, Menu, X } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { UserRole } from '~/entities/user-role/user-role'
 import { LanguageSwitch } from '~/shared/ui/language-switch'
@@ -9,6 +9,7 @@ import type { RoleProfile } from '../dashboard-data'
 import { DashboardNotificationBell } from './dashboard-notification-bell'
 
 export interface DashboardHeaderProps {
+  navigationSearch?: ReactNode
   profileActive: boolean
   personalWorkspace?: boolean
   employeeAvatarUrl: string | null
@@ -21,6 +22,7 @@ export interface DashboardHeaderProps {
 }
 
 export function DashboardHeader({
+  navigationSearch,
   profileActive,
   personalWorkspace,
   employeeAvatarUrl,
@@ -71,20 +73,33 @@ export function DashboardHeader({
         </button>
 
         <div className='hidden shrink-0 sm:block'>
-          <SentryMascot interactive={{ label: translate('shell.mascot.label'), messages: mascotMessages }} size={60} />
+          <SentryMascot
+            interactive={{ label: translate('shell.mascot.label'), messages: mascotMessages }}
+            size={navigationSearch ? 44 : 60}
+          />
         </div>
 
-        <div className='hidden min-w-0 sm:block'>
-          <p className='truncate text-lg leading-tight font-semibold tracking-tight'>
-            {displayName
-              ? translate('shell.greetingNamed', { greeting: translate(greetingKey), name: displayName })
-              : translate(greetingKey)}
-          </p>
-          <p className='mt-1 flex items-center gap-2 text-xs text-muted-foreground'>
-            <CalendarDays aria-hidden='true' className='size-3.5 shrink-0' strokeWidth={1.5} />
-            <span className='truncate first-letter:uppercase'>{today}</span>
-          </p>
-        </div>
+        {navigationSearch ? (
+          <>
+            <div className='hidden min-w-0 max-w-sm flex-1 lg:block'>{navigationSearch}</div>
+            <div className='hidden shrink-0 items-center gap-2 text-sm text-muted-foreground sm:flex lg:hidden xl:flex'>
+              <CalendarDays aria-hidden strokeWidth={1.5} className='size-4' />
+              <span className='first-letter:uppercase'>{today}</span>
+            </div>
+          </>
+        ) : (
+          <div className='hidden min-w-0 sm:block'>
+            <p className='truncate text-lg leading-tight font-semibold tracking-tight'>
+              {displayName
+                ? translate('shell.greetingNamed', { greeting: translate(greetingKey), name: displayName })
+                : translate(greetingKey)}
+            </p>
+            <p className='mt-1 flex items-center gap-2 text-xs text-muted-foreground'>
+              <CalendarDays aria-hidden='true' className='size-3.5 shrink-0' strokeWidth={1.5} />
+              <span className='truncate first-letter:uppercase'>{today}</span>
+            </p>
+          </div>
+        )}
 
         <div className='ml-auto flex items-center gap-2 sm:gap-2.5'>
           <ThemeSwitch />

@@ -18,6 +18,7 @@ import {
   UserRound,
   type LucideIcon
 } from 'lucide-react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import type { UserRole } from '~/entities/user-role/user-role'
@@ -52,6 +53,7 @@ const roleIcons: Record<UserRole, LucideIcon> = {
 }
 
 export interface DashboardSidebarProps {
+  navigationSearch?: ReactNode
   employeeCanRequest?: boolean
   employeeSelfServiceOnly?: boolean
   managerSelfService?: boolean
@@ -81,6 +83,7 @@ export interface DashboardSidebarProps {
 }
 
 export function DashboardSidebar({
+  navigationSearch,
   employeeCanRequest = true,
   employeeSelfServiceOnly = false,
   managerSelfService = false,
@@ -120,12 +123,21 @@ export function DashboardSidebar({
   const isManager = role === 'manager'
   const isApprover = role === 'spending-approver'
   const isSuperAdmin = role === 'super-admin'
+  const closeMenu = useRef<HTMLButtonElement>(null)
+  const adminDrawerOpen = !!navigationSearch && mobileNavigationOpen
+  useEffect(() => {
+    if (!adminDrawerOpen) return
+    const trigger = document.querySelector<HTMLButtonElement>('button[aria-controls="dashboard-sidebar"]')
+    closeMenu.current?.focus()
+    return () => trigger?.focus()
+  }, [adminDrawerOpen])
 
   return (
     <>
       {mobileNavigationOpen && (
         <button
           aria-label={t('mobile.closeMenu')}
+          tabIndex={navigationSearch ? -1 : undefined}
           className='fixed inset-0 z-40 bg-foreground/35 backdrop-blur-[2px] lg:hidden'
           onClick={onCloseMobileNavigation}
           type='button'
@@ -137,16 +149,24 @@ export function DashboardSidebar({
           mobileNavigationOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
         id='dashboard-sidebar'
+        onKeyDown={
+          adminDrawerOpen
+            ? (event) => {
+                if (event.key === 'Escape') onCloseMobileNavigation()
+              }
+            : undefined
+        }
       >
-        <div className='flex h-20 items-center justify-between px-5'>
+        <div className='dashboard-brand flex h-20 items-center justify-between px-5'>
           <div className='flex items-center gap-3'>
-            <span className='relative grid size-11 place-items-center overflow-hidden rounded-2xl bg-primary text-primary-foreground shadow-[0_10px_28px_var(--theme-primary-soft)]'>
+            <span className='dashboard-brand-mark relative grid size-11 place-items-center overflow-hidden rounded-2xl bg-primary text-primary-foreground shadow-[0_10px_28px_var(--theme-primary-soft)]'>
               <span aria-hidden='true' className='absolute -top-2 -right-2 size-5 rounded-full bg-white/20' />
               <BrandMark className='size-6' />
             </span>
             <p className='font-bold tracking-[-0.02em]'>{tCommon('brand')}</p>
           </div>
           <button
+            ref={closeMenu}
             aria-label={t('mobile.closeMenu')}
             className='grid size-11 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-surface-subtle lg:hidden'
             onClick={onCloseMobileNavigation}
@@ -156,9 +176,13 @@ export function DashboardSidebar({
           </button>
         </div>
 
-        <p className='px-6 pt-1 pb-2 text-[11px] font-semibold tracking-widest text-muted-foreground/80 uppercase'>
-          {t('shell.menu')}
-        </p>
+        {navigationSearch ? (
+          <div className='px-4 pb-4 lg:hidden'>{navigationSearch}</div>
+        ) : (
+          <p className='px-6 pt-1 pb-2 text-[11px] font-semibold tracking-widest text-muted-foreground/80 uppercase'>
+            {t('shell.menu')}
+          </p>
+        )}
         <nav aria-label={t('navigation.label')} className='flex-1 overflow-y-auto px-4 pb-5'>
           {isItAdmin && !personalWorkspace ? (
             <ItSidebarNav

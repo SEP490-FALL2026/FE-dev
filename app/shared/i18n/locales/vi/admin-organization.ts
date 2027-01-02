@@ -1,6 +1,9 @@
 import { adminDepartmentEditor } from './admin-department-editor'
 
 export const adminOrganization = {
+  backToWarnings: 'Về danh sách cảnh báo',
+  staffingWarnings: 'Phòng ban thiếu người phụ trách',
+  noStaffingWarnings: 'Các phòng ban đều đã có trưởng phòng và người phụ trách IT.',
   itCoverage: 'IT Admin xử lý hiện tại',
   itSubstitute: 'IT Admin được chỉ định làm thay',
   itAdminUnavailable: 'IT Admin phụ trách hiện không khả dụng.',
@@ -92,7 +95,7 @@ export const adminOrganization = {
   },
   warnings: {
     MISSING_HEAD: 'Chưa có trưởng phòng',
-    MISSING_IT_ADMIN: 'Chưa có IT Admin phụ trách khả dụng',
+    MISSING_IT_ADMIN: 'Chưa có IT Admin sẵn sàng nhận việc',
     MISSING_COST_CENTER: 'Chưa có trung tâm chi phí'
   },
   actions: {

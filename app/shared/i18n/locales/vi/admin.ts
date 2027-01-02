@@ -249,8 +249,7 @@ export const admin = {
     publish: 'Ban hành',
     publishTitle: 'Ban hành chính sách {{code}}',
     publishConfirm: 'Xác nhận ban hành',
-    publishNotice:
-      'Chính sách sẽ có hiệu lực ngay lập tức sau khi ban hành. Mọi phê duyệt phát sinh sau thời điểm này sẽ áp dụng phiên bản mới.',
+    publishNotice: 'Chính sách có hiệu lực ngay khi ban hành. Các lượt phê duyệt sau đó sẽ áp dụng bản mới.',
     changeNote: 'Căn cứ ban hành',
     changeNotePlaceholder: 'Ghi rõ quyết định, số hiệu, ngày ban hành và người ký…',
     requiresReacknowledgement: 'Yêu cầu nhân sự xác nhận lại (người đã đọc bản cũ phải xác nhận lại)',

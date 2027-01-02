@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { appUserList, getAppUserListQueryKey } from '~/shared/api/generated/operations/app-users/app-user-list'
@@ -7,18 +6,23 @@ import { AdminQueryState } from '../../shared/components/admin-query-state'
 import { AdminSelect, type SearchableOption } from '../../shared/components/admin-select'
 
 export function DepartmentHeadPicker({
+  selected,
+  onSelect,
   departmentId,
   effectiveFrom,
   errorId
 }: {
+  selected: SearchableOption | null
+  onSelect: (option: SearchableOption | null) => void
   departmentId: string
   effectiveFrom: string
   errorId?: string
 }) {
   const { t: translate } = useTranslation('adminOrganization')
-  const [selected, setSelected] = useState<SearchableOption | null>(null)
   const params = {
     role: 'MANAGER' as const,
+    selected,
+    onSelect,
     departmentId,
     memberOn: effectiveFrom,
     status: 'ACTIVE' as const,
@@ -60,7 +64,7 @@ export function DepartmentHeadPicker({
           value={selected?.value ?? ''}
           invalid={Boolean(errorId)}
           aria-describedby={errorId}
-          onChange={(_, option) => setSelected(option)}
+          onChange={(_, option) => onSelect(option)}
           options={options}
           selectedLabel={selected?.label}
           loading={query.isFetching}

@@ -26,7 +26,10 @@ export function useApprovalsFeedback(queryKeys: readonly QueryKey[], onSuccess?:
       if (failure.key === 'forbidden') {
         await queryClient.fetchQuery({ ...getMeGetQueryOptions(), staleTime: 0, retry: false }).catch(() => undefined)
       }
-      const contractKey = requestContractErrorKey(error)
+      const contractKey =
+        failure.key === 'recheckedHead' || failure.key === 'recheckedRequester'
+          ? undefined
+          : requestContractErrorKey(error)
       toast.error(
         (failure.ambiguous ? undefined : localizedErrorMessage(error)) ??
           (contractKey ? flow(contractKey) : translate(`errors.${failure.ambiguous ? 'ambiguous' : failure.key}`)),

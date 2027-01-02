@@ -1,0 +1,166 @@
+{
+  "date": "2027-01-02",
+  "environment": "dev",
+  "browser": "Edge",
+  "baseline": "2027-01-01-six-role-live-matrix.md",
+  "scope": "Chỉ bổ sung các mục còn thiếu. Số liệu HTTP từ thao tác giao diện, tách khỏi các bài mô phỏng.",
+  "matrix": {
+    "employee": {
+      "total": 32,
+      "before": 31,
+      "new": 0,
+      "after": 31
+    },
+    "manager": {
+      "total": 20,
+      "before": 20,
+      "new": 0,
+      "after": 20
+    },
+    "it-admin": {
+      "total": 43,
+      "before": 40,
+      "new": 1,
+      "after": 41
+    },
+    "finance": {
+      "total": 33,
+      "before": 33,
+      "new": 0,
+      "after": 33
+    },
+    "spending-approver": {
+      "total": 17,
+      "before": 17,
+      "new": 0,
+      "after": 17
+    },
+    "super-admin": {
+      "total": 35,
+      "before": 28,
+      "new": 4,
+      "after": 32
+    }
+  },
+  "gaps": [
+    {
+      "role": "employee",
+      "operationId": "authRedeemInvitation",
+      "method": "POST",
+      "uiHttp": [],
+      "reason": "Cần liên kết mời còn hiệu lực và chưa dùng."
+    },
+    {
+      "role": "it-admin",
+      "operationId": "subscriptionRenewalPropose",
+      "method": "POST",
+      "uiHttp": [],
+      "reason": "Chưa tới ngày điều chỉnh. Mốc sớm nhất đã thấy là 04/01/2027."
+    },
+    {
+      "role": "it-admin",
+      "operationId": "seatBaselineImportUpload",
+      "method": "POST",
+      "uiHttp": [],
+      "reason": "Đã chốt số suất ban đầu của toàn công ty."
+    },
+    {
+      "role": "it-admin",
+      "operationId": "onboardingChecklistGet",
+      "method": "GET",
+      "uiHttp": [200],
+      "checks": {
+        "assignments": 37,
+        "baselineClosed": true,
+        "csvTemplateVisible": false
+      }
+    },
+    {
+      "role": "super-admin",
+      "operationId": "superAdminDashboardGet",
+      "method": "GET",
+      "uiHttp": [200],
+      "checks": {
+        "departmentsWithoutHead": 1,
+        "departmentsWithoutItAdmin": 1
+      }
+    },
+    {
+      "role": "super-admin",
+      "operationId": "departmentHeadAssign",
+      "method": "POST",
+      "uiHttp": [],
+      "reason": "ITO không có ứng viên đủ điều kiện trong danh sách trả về."
+    },
+    {
+      "role": "super-admin",
+      "operationId": "departmentWarningList",
+      "method": "GET",
+      "uiHttp": [200],
+      "checks": {
+        "warningRows": 2,
+        "departmentsOnPage": 1,
+        "detailIdMatched": true
+      }
+    },
+    {
+      "role": "super-admin",
+      "operationId": "policyDraftPublish",
+      "method": "POST",
+      "uiHttp": [],
+      "reason": "Chưa ban hành chính sách chung trên dev."
+    },
+    {
+      "role": "super-admin",
+      "operationId": "monitoringNoticeVersionCreate",
+      "method": "POST",
+      "uiHttp": [],
+      "reason": "Chưa phát hành thông báo chung trên dev."
+    },
+    {
+      "role": "super-admin",
+      "operationId": "subscriptionResponsibleItAdminChange",
+      "method": "POST",
+      "uiHttp": [200, 200, 200],
+      "checks": {
+        "changed": [false, true, true],
+        "targetAndResourceMatched": true,
+        "restoredAndReadBack": true
+      }
+    },
+    {
+      "role": "super-admin",
+      "operationId": "applicationResponsibilityTransfer",
+      "method": "POST",
+      "uiHttp": [200, 200],
+      "checks": {
+        "changed": [true, true],
+        "targetAndResourceMatched": true,
+        "restoredAndReadBack": true
+      }
+    }
+  ],
+  "outsideMatrix": [
+    {
+      "role": "it-admin",
+      "operationId": "licenseAssignmentList",
+      "uiHttp": [200, 200],
+      "filteredTotals": [6, 4],
+      "totalBeforeFilter": 45
+    },
+    {
+      "role": "it-admin",
+      "operationId": "licenseAssignmentSetMachineAccount",
+      "uiHttp": [200, 200],
+      "flagUnchanged": true,
+      "noteRestoredAndReadBack": true
+    }
+  ],
+  "additionalDistinctOperations": [
+    "superAdminDashboardGet",
+    "subscriptionResponsibleItAdminChange",
+    "applicationResponsibilityTransfer",
+    "licenseAssignmentList",
+    "licenseAssignmentSetMachineAccount"
+  ]
+}

@@ -5,6 +5,7 @@ export const financeSettings = {
   centerIdCopied: 'Đã sao chép ID trung tâm chi phí.',
   copyCenterIdManually: 'Không thể sao chép tự động. Hãy chọn và sao chép ID này.',
   vendorTax: {
+    save: 'Lưu hồ sơ thuế',
     estimate: {
       title: 'Ước tính thuế cho {{name}}',
       label: 'Ước tính thuế',

@@ -6,19 +6,17 @@ export const adminDepartmentEditor = {
     namePlaceholder: 'Nhập tên phòng ban',
     functionPlaceholder: 'Mô tả chức năng, nhiệm vụ của phòng ban',
     headChoice: 'Thay đổi trưởng phòng',
-    keepHead: 'Giữ nguyên trưởng phòng hiện tại',
+    keepHead: 'Giữ nguyên',
     assignHead: 'Chọn trưởng phòng mới',
     vacateHead: 'Để trống vị trí trưởng phòng',
     chooseHead: 'Chọn trưởng phòng mới',
     chooseHeadPlaceholder: 'Chọn thành viên có vai trò Quản lý trong phòng',
     managerHelp:
-      'Chỉ hiển thị thành viên của phòng có tài khoản vai trò Quản lý đã kích hoạt. Nếu chưa có, hãy cấp vai trò Quản lý ở mục Tài khoản trước.',
+      'Chỉ những thành viên có tài khoản Quản lý đang hoạt động vào ngày đã chọn mới có tên trong danh sách.',
     vacateHelp:
       'Từ ngày hiệu lực, các yêu cầu của phòng sẽ tạm chờ đến khi có trưởng phòng mới. Trưởng phòng cũ vẫn giữ vai trò Quản lý cho tới khi được thay đổi.',
-    partialSave:
-      'Đã lưu thông tin phòng ban, nhưng chưa đổi được trưởng phòng. Vui lòng sửa mục được đánh dấu rồi lưu lại.',
-    unknownOutcome:
-      'Chưa xác định được trạng thái lưu. Vui lòng đối chiếu thông tin đã nhập với dữ liệu phòng ban mới nhất trước khi thử lại. Trưởng phòng có lịch hiệu lực trong tương lai có thể chưa hiển thị ngay.',
+    partialSave: 'Đã lưu thông tin phòng ban. Kiểm tra lại phần trưởng phòng rồi lưu tiếp.',
+    unknownOutcome: 'Chưa rõ thay đổi đã được lưu chưa. Hãy đối chiếu với thông tin mới nhất trước khi lưu lại.',
     latestTitle: 'Dữ liệu phòng ban mới nhất',
     review: 'Tôi đã đối chiếu với dữ liệu phòng ban mới nhất',
     readLatest: 'Tải lại dữ liệu phòng ban',

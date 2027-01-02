@@ -1,4 +1,6 @@
+import { useExpired } from '~/shared/lib/use-expired'
 import { SeatImportResponseDtoDataStatus } from '~/shared/api/generated/model/seat-baseline-imports'
+import { getOnboardingChecklistGetQueryKey } from '~/shared/api/generated/operations/onboarding/onboarding-checklist-get'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -32,6 +34,7 @@ export function CatalogSeatPreview({
   const rows = useSeatBaselineImportRows(id, { page, pageSize: 20 })
   const feedback = useItMutationFeedback([
     getSeatBaselineImportGetQueryKey(id),
+    getOnboardingChecklistGetQueryKey(),
     rows.queryKey,
     getSubscriptionListQueryKey(),
     ...(subscriptionId ? [getSubscriptionSeatUsageQueryKey(subscriptionId)] : [])
@@ -40,12 +43,21 @@ export function CatalogSeatPreview({
   const cancel = useSeatBaselineImportCancel({ mutation: feedback })
   const data = preview.data?.data
   const pending = confirm.isPending || cancel.isPending
+  const expired = useExpired(data?.expiresAt)
+  const canConfirm =
+    !pending &&
+    !closed &&
+    !expired &&
+    !preview.isFetching &&
+    rows.isSuccess &&
+    !rows.isFetching &&
+    !!data?.summary.valid
   return (
     <div className='space-y-4'>
       <ItQueryState query={preview}>
         {data && (
           <>
-            <h3 className='font-semibold [text-wrap:balance]'>{data.fileName}</h3>
+            <h3 className='break-all font-semibold [text-wrap:balance]'>{data.fileName}</h3>
             <p>{translate(`importStates.${data.status}`, { defaultValue: translate('unknown') })}</p>
             <dl className='flex flex-wrap gap-5'>
               {(['totalRows', 'valid', 'errors'] as const).map((key) => (
@@ -68,21 +80,24 @@ export function CatalogSeatPreview({
             {data.result && (
               <p>{translate('import.result', { count: data.result.created, errors: data.result.errors })}</p>
             )}
-            {data.status !== SeatImportResponseDtoDataStatus.PREVIEW && onReset && (
+            {(data.status !== SeatImportResponseDtoDataStatus.PREVIEW || expired) && onReset && (
               <button className={itButtonClass} onClick={onReset}>
                 {translate('import.another')}
               </button>
             )}
-            {data.status === SeatImportResponseDtoDataStatus.PREVIEW && (
+            {data.status === SeatImportResponseDtoDataStatus.PREVIEW && expired && !closed && (
+              <p role='status'>{translate('import.expired')}</p>
+            )}
+            {data.status === SeatImportResponseDtoDataStatus.PREVIEW && !expired && !closed && (
               <>
                 <p className='text-sm text-muted-foreground'>{translate('import.confirmHint')}</p>
                 <div className='flex flex-wrap gap-3'>
                   <button
                     className={itButtonClass}
                     aria-busy={confirm.isPending}
-                    disabled={pending || closed || data.summary.valid === 0 || preview.isFetching}
+                    disabled={!canConfirm}
                     onClick={() => {
-                      if (pending || closed || preview.isFetching) return
+                      if (!canConfirm || !(Date.parse(data.expiresAt) > Date.now())) return
                       let idempotencyKey = intentKeys.current.get(data.previewVersion)
                       if (!idempotencyKey) {
                         idempotencyKey = crypto.randomUUID()
@@ -118,7 +133,9 @@ export function CatalogSeatPreview({
               <dl className='grid gap-2 sm:grid-cols-2'>
                 {Object.entries(row.cells).map(([key, value]) => (
                   <div key={key}>
-                    <dt className='text-xs text-muted-foreground'>{key}</dt>
+                    <dt className='text-xs text-muted-foreground'>
+                      {translate(`import.columns.${key}`, { defaultValue: key })}
+                    </dt>
                     <dd className='break-words text-sm'>{value}</dd>
                   </div>
                 ))}

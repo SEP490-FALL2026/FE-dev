@@ -21,7 +21,7 @@ export function PolicyPublishDialog({
   onClose: () => void
   onPublished: () => void
 }) {
-  const { t } = useTranslation('admin')
+  const { t: translate } = useTranslation('admin')
   const { roleName } = usePolicyPresentation()
   const [changeNote, setChangeNote] = useState('')
   const [applicableRoles, setApplicableRoles] = useState<PublishBodyDtoApplicableRolesItem[]>(
@@ -33,10 +33,10 @@ export function PolicyPublishDialog({
   const valid = !!changeNote.trim() && applicableRoles.length >= 1 && applicableRoles.length <= 5
   return (
     <AdminFormDialog
-      title={t('policies.publish')}
+      title={translate('policies.publishTitle', { code })}
       onClose={onClose}
       pending={mutation.isPending}
-      submitLabel={t('policies.publishConfirm')}
+      submitLabel={translate('policies.publishConfirm')}
       submitDisabled={!valid}
       onSubmit={(event) => {
         event.preventDefault()
@@ -47,13 +47,13 @@ export function PolicyPublishDialog({
         })
       }}
     >
-      <p className='text-sm text-muted-foreground'>{t('policies.publishNotice')}</p>
-      <AdminField required label={t('policies.changeNote')} description={t('policies.issuingHelp')}>
+      <p className='text-sm text-muted-foreground'>{translate('policies.publishNotice')}</p>
+      <AdminField required label={translate('policies.changeNote')} description={translate('policies.issuingHelp')}>
         <textarea
           required
           rows={3}
           maxLength={1000}
-          placeholder={t('policies.changeNotePlaceholder')}
+          placeholder={translate('policies.changeNotePlaceholder')}
           className={adminInputClass}
           value={changeNote}
           onChange={(event) => setChangeNote(event.target.value)}
@@ -61,13 +61,13 @@ export function PolicyPublishDialog({
       </AdminField>
       <fieldset className='space-y-3' aria-describedby='policy-role-help'>
         <legend className='text-sm font-medium'>
-          {t('policies.applicableRoles')}
+          {translate('policies.applicableRoles')}
           <span aria-hidden className='ml-1 text-danger'>
             *
           </span>
         </legend>
         <p id='policy-role-help' className='text-xs text-muted-foreground'>
-          {t('policies.rolesHelp')}
+          {translate('policies.rolesHelp')}
         </p>
         <div className='grid gap-2 sm:grid-cols-2'>
           {ROLE_OPTIONS.map((role) => (
@@ -86,16 +86,16 @@ export function PolicyPublishDialog({
           ))}
         </div>
       </fieldset>
-      <AdminField required label={t('policies.reackLabel')} description={t('policies.reackHelp')}>
+      <AdminField required label={translate('policies.reackLabel')} description={translate('policies.reackHelp')}>
         <AdminSelect
           required
           value={reack}
           onChange={setReack}
           options={[
-            { value: 'yes', label: t('policies.reackYes') },
-            { value: 'no', label: t('policies.reackNo') }
+            { value: 'yes', label: translate('policies.reackYes') },
+            { value: 'no', label: translate('policies.reackNo') }
           ]}
-          placeholder={t('ui.pickReack')}
+          placeholder={translate('ui.pickReack')}
         />
       </AdminField>
     </AdminFormDialog>

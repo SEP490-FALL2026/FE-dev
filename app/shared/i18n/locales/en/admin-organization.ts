@@ -1,6 +1,9 @@
 import { adminDepartmentEditor } from './admin-department-editor'
 
 export const adminOrganization = {
+  backToWarnings: 'Back to staffing gaps',
+  staffingWarnings: 'Department staffing gaps',
+  noStaffingWarnings: 'All departments have a head and an IT administrator.',
   itCoverage: 'Current IT coverage',
   itSubstitute: 'Appointed substitute IT Admin',
   itAdminUnavailable: 'The responsible IT Admin is currently unavailable.',

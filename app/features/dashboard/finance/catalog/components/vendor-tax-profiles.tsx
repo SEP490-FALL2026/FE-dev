@@ -141,7 +141,7 @@ function VendorTaxForm({
   initialLines: DeclareTaxProfileBodyDtoLinesItem[]
   onClose: () => void
 }) {
-  const { t } = useTranslation('financeSettings')
+  const { t, i18n } = useTranslation('financeSettings')
   const [group, setGroup] = useState(initialGroup)
   const [lines, setLines] = useState<TaxLine[]>(() => initialLines.map((line, key) => ({ ...line, key })))
   const [nextKey, setNextKey] = useState(initialLines.length)
@@ -149,7 +149,7 @@ function VendorTaxForm({
   const save = useVendorTaxProfileSet({ mutation: feedback })
   const data = lines.map(({ taxType, ratePercent, deductible }) => ({
     taxType: taxType.trim().replace(/\s+/g, ' '),
-    ratePercent: ratePercent.trim(),
+    ratePercent: i18n.language.startsWith('vi') ? ratePercent.trim().replace(',', '.') : ratePercent.trim(),
     deductible
   }))
   const valid =
@@ -166,6 +166,7 @@ function VendorTaxForm({
       title={t('vendorTax.edit', { name: vendor.name })}
       onClose={onClose}
       pending={save.isPending}
+      submitLabel={t('vendorTax.save')}
       submitDisabled={!valid}
       onSubmit={(event) => {
         event.preventDefault()

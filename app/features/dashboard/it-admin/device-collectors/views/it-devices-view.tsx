@@ -59,6 +59,10 @@ export function ItDevicesView({ initialId }: { initialId?: string }) {
           onChange={(value) =>
             setParams((previous) => {
               const next = new URLSearchParams(previous)
+              next.delete('returnToQueue')
+              if (value !== 'returns') {
+                for (const key of ['returnScope', 'returnState', 'returnOverdue', 'returnPage']) next.delete(key)
+              }
               if (value === 'registry') next.delete('deviceView')
               else next.set('deviceView', value)
               return next
@@ -74,7 +78,8 @@ export function ItDevicesView({ initialId }: { initialId?: string }) {
           onOpenDevice={(deviceId) =>
             setParams((previous) => {
               const next = new URLSearchParams(previous)
-              next.delete('deviceView')
+              for (const key of ['deviceView', 'deviceSection', 'deviceRegistration', 'deviceBack']) next.delete(key)
+              next.set('returnToQueue', 'true')
               next.set('deviceId', deviceId)
               return next
             })
@@ -115,6 +120,10 @@ function Registry({ initialId, active }: { initialId?: string; active: boolean }
       if (registrationId) next.set('deviceRegistration', registrationId)
       if (credentialBack) next.set('deviceBack', credentialBack)
       if (!id) {
+        if (next.get('returnToQueue') === 'true') {
+          next.set('deviceView', 'returns')
+          next.delete('returnToQueue')
+        }
         next.delete('id')
         next.set('deviceList', 'true')
       }
@@ -174,6 +183,7 @@ function Registry({ initialId, active }: { initialId?: string; active: boolean }
   if (selected)
     return (
       <DeviceDetail
+        fromReturns={params.get('returnToQueue') === 'true'}
         key={selected}
         id={selected}
         section={section}

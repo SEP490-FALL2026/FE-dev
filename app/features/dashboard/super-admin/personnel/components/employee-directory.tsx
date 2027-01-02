@@ -1,3 +1,4 @@
+import { DirectoryAvatar } from './directory-avatar'
 import { useId, useState, type ReactNode } from 'react'
 import { ListFilter, Search, UsersRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -228,14 +229,7 @@ export function EmployeeDirectory({
                   const avatar = profile?.avatar
                   return (
                     <div className='flex min-w-0 items-center gap-2'>
-                      {avatar && (
-                        <img
-                          className='size-9 rounded-full object-cover'
-                          src={avatar.url}
-                          alt=''
-                          referrerPolicy='no-referrer'
-                        />
-                      )}
+                      {avatar && <DirectoryAvatar url={avatar.url} expiresAt={avatar.expiresAt} />}
                       <div className='min-w-0'>
                         <button
                           type='button'

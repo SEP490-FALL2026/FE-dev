@@ -1,8 +1,8 @@
 export const overviewMetrics = {
   title: 'Tình hình vận hành',
   asOf: 'Dữ liệu ngày {{date}}',
-  calendarRange: 'Trong 10 ngày làm việc tới: {{from}} – {{to}}',
-  atSource: 'Xem chi tiết danh sách',
+  calendarRange: '10 ngày làm việc tới · {{from}} – {{to}}',
+  atSource: 'Tại nguồn',
   unavailable: 'Chưa khả dụng',
   noSource: 'Chưa có nguồn dữ liệu',
   reasons: {
@@ -13,28 +13,31 @@ export const overviewMetrics = {
   missing: 'Chưa có số liệu tổng quan',
   review: 'Xem {{name}}',
   sections: {
-    congestion: 'bước phê duyệt chậm hoặc tồn đọng',
-    backgroundJobs: 'tác vụ nền',
+    congestion: 'bước duyệt chậm hoặc tồn đọng',
+    backgroundJobs: 'tác vụ chạy nền',
     approverConfiguration: 'người duyệt chi',
-    superAdminRole: 'tình trạng tài khoản Quản trị cấp cao',
+    superAdminRole: 'tài khoản Quản trị cấp cao',
     departmentsWithoutHead: 'phòng ban chưa có trưởng phòng',
-    departmentsWithoutItAdmin: 'phòng ban chưa có IT Admin phụ trách',
+    departmentsWithoutItAdmin: 'phòng ban chưa có IT Admin',
     accountCandidates: 'nhân viên có thể cấp tài khoản',
     personnelNotices: 'thông báo biến động nhân sự',
-    workspacesBelowVendorAdminMinimum: 'Workspace thiếu quản trị viên nhà cung cấp',
-    plansBelowVendorAdminMinimum: 'gói phần mềm thiếu quản trị viên nhà cung cấp'
+    workspacesBelowVendorAdminMinimum: 'không gian làm việc thiếu quản trị viên',
+    plansBelowVendorAdminMinimum: 'gói phần mềm thiếu quản trị viên'
   },
   groups: {
+    organization: 'Phòng ban và nhân sự',
+    access: 'Phê duyệt và phân quyền',
+    platform: 'Quản trị dịch vụ',
     departures: 'Nhân sự nghỉ việc',
     transfers: 'Điều chuyển phòng ban',
-    seatsReturned: 'Suất dùng chung đã thu hồi'
+    seatsReturned: 'Suất dùng chung'
   },
   departures: {
-    upcoming: 'Sắp nghỉ (10 ngày làm việc tới)',
+    upcoming: 'Sắp nghỉ trong 10 ngày làm việc',
     awaitingRevocation: 'Đang chờ thu hồi quyền',
     revocationOverdue: 'Quá hạn thu hồi quyền',
     closedThisMonth: 'Đã đóng trong tháng',
-    itHandoverPending: 'Chờ bàn giao IT Admin',
+    itHandoverPending: 'Chờ IT bàn giao',
     mailboxLockPending: 'Chờ khóa hộp thư'
   },
   transfers: {

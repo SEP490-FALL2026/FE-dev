@@ -8,6 +8,9 @@ export const itAdmin = {
     activity: 'Uncovered activity from {{first}} to {{last}}'
   },
   machineSeat: {
+    mark: 'Confirm marking',
+    unmark: 'Confirm removal',
+    saveReason: 'Save reason',
     personal: 'Personal seats and machine accounts',
     filter: 'Filter by IT Admin seat holder',
     all: 'All seat holders',
@@ -84,6 +87,12 @@ export const itAdmin = {
     asOf: 'As of {{date}}',
     refresh: 'Refresh',
     workload: 'Operations at a glance',
+    all: 'All',
+    attention: 'Needs attention',
+    noAlerts: 'No alerts in the items with reported counts.',
+    exceptions: 'Overdue tasks and exceptions',
+    queues: 'Open work',
+    departments: 'By department',
     serverScope: 'Your assigned scope',
     atSource: 'View at source',
     notAvailable: 'Not available',

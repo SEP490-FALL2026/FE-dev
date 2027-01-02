@@ -28,9 +28,25 @@ export const itCatalog = {
     choose: 'Choose a service line to accept. If it is missing, add it to the group first.'
   },
   baseline: 'Seat baseline',
+  viewApplicationId: 'View application ID',
+  copyApplicationId: 'Copy application ID',
+  applicationCopied: 'Application ID copied',
+  handoverId: 'Subscription ID',
+  handoverManual: 'Select the ID and copy it manually.',
+  handoverCopied: 'Subscription ID copied',
+  handoverCopy: 'Copy subscription ID',
+  baselineAssignments: '{{count}} software assignments recorded company-wide.',
   baselineOpen: 'Open',
   baselineClosed: 'Closed',
   import: {
+    expired: 'This preview has expired. Upload the CSV again to check current seat availability.',
+    columns: {
+      employee_code: 'Employee code',
+      account_identifier: 'Software account',
+      kind: 'Access type',
+      granted_on: 'Date granted',
+      expected_end_date: 'Expected end date'
+    },
     rowError: 'Row error {{code}}',
     another: 'Import another file',
     subscription: 'Baseline subscription',

@@ -8,21 +8,14 @@ import {
   useDepartmentCreate
 } from '~/shared/api/generated/operations/departments'
 import { AdminField, AdminFormDialog, adminInputClass } from '../../shared/components/admin-form'
-import { AdminSelect } from '../../shared/components/admin-select'
+import { AdminSelect, type SearchableOption } from '../../shared/components/admin-select'
 import { useAdminMutationFeedback } from '../../shared/hooks/use-admin-mutation-feedback'
 import { DepartmentItAdminSelect } from './department-it-admin-select'
 import { organizationSummaryQueryKeys } from '../hooks/organization-query-keys'
 import { useDepartmentEditor, type HeadChange } from '../hooks/use-department-editor'
 import { DepartmentHeadPicker } from './department-head-picker'
 
-function calendarToday() {
-  const current = new Date()
-  return [
-    current.getFullYear(),
-    String(current.getMonth() + 1).padStart(2, '0'),
-    String(current.getDate()).padStart(2, '0')
-  ].join('-')
-}
+import { organizationToday } from '~/shared/lib/organization-today'
 
 function readItAdminLoad(result: unknown): {
   inChargeCount: number
@@ -62,10 +55,11 @@ export function DepartmentForm({
   onClose: () => void
 }) {
   const { t: translate } = useTranslation('adminOrganization')
+  const [selectedHead, setSelectedHead] = useState<SearchableOption | null>(null)
   const [headChange, setHeadChange] = useState<HeadChange>('keep')
   const [itAdminReady, setItAdminReady] = useState(false)
-  const [effectiveFrom, setEffectiveFrom] = useState(calendarToday)
-  const minimumDate = calendarToday()
+  const [effectiveFrom, setEffectiveFrom] = useState(organizationToday)
+  const minimumDate = organizationToday()
   const editor = useDepartmentEditor(department, onClose)
   const errorId = useId()
   const feedback = useAdminMutationFeedback(
@@ -102,7 +96,11 @@ export function DepartmentForm({
       title={translate(department ? 'editDepartment' : 'createDepartment')}
       onClose={onClose}
       pending={create.isPending || editor.pending}
-      submitDisabled={(!department && !itAdminReady) || (editor.reviewRequired && (!editor.reviewed || !editor.latest))}
+      submitDisabled={
+        (headChange === 'assign' && !selectedHead) ||
+        (!department && !itAdminReady) ||
+        (editor.reviewRequired && (!editor.reviewed || !editor.latest))
+      }
       onSubmit={(event) => {
         event.preventDefault()
         if (create.isPending || editor.pending) return
@@ -195,12 +193,15 @@ export function DepartmentForm({
             <AdminSelect
               value={headChange}
               onChange={(next) => {
+                if (next !== headChange) setSelectedHead(null)
                 if (next === 'keep' || next === 'assign' || next === 'vacate') setHeadChange(next)
               }}
-              options={(['keep', 'assign', 'vacate'] as const).map((choice) => ({
-                value: choice,
-                label: translate(`editor.${choice}Head`)
-              }))}
+              options={(['keep', 'assign', 'vacate'] as const)
+                .filter((choice) => choice !== 'vacate' || department.head)
+                .map((choice) => ({
+                  value: choice,
+                  label: translate(`editor.${choice}Head`)
+                }))}
               placeholder={translate('ui.pickHeadChange')}
             />
           </AdminField>
@@ -213,7 +214,10 @@ export function DepartmentForm({
                 className={`${adminInputClass} max-w-xs`}
                 value={effectiveFrom}
                 min={minimumDate}
-                onChange={(event) => setEffectiveFrom(event.target.value)}
+                onChange={(event) => {
+                  setSelectedHead(null)
+                  setEffectiveFrom(event.target.value)
+                }}
                 aria-invalid={
                   error?.code === 'DEPARTMENT.HEAD_DATE_IN_PAST' ||
                   editor.invalidFields.has('effectiveFrom') ||
@@ -230,6 +234,8 @@ export function DepartmentForm({
           {headChange === 'assign' && (
             <DepartmentHeadPicker
               key={effectiveFrom}
+              selected={selectedHead}
+              onSelect={setSelectedHead}
               departmentId={department.id}
               effectiveFrom={effectiveFrom}
               errorId={
