@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router'
 import { useState } from 'react'
 import { SuperAdminOverviewView } from './overview/views/super-admin-overview-view'
 import { SuperAdminAccountsView } from './accounts/views/super-admin-accounts-view'
+import { ResponsibilityTransfer } from './accounts/components/responsibility-transfer'
 import { AccountInviteDialog } from './accounts/components/account-invite-dialog'
 import { AccountDetailModal } from './accounts/components/account-detail-modal'
 import { SuperAdminDepartmentsView } from './departments/views/super-admin-departments-view'
@@ -59,6 +60,21 @@ function SuperAdminContent({ tab, onSelectTab }: { tab: SuperAdminTabKey; onSele
     case 'departments':
       return <SuperAdminDepartmentsView />
     case 'personnel':
+      if (searchParams.get('action') === 'handover')
+        return (
+          <ResponsibilityTransfer
+            onClose={() =>
+              setSearchParams(
+                (previous) => {
+                  const next = new URLSearchParams(previous)
+                  next.delete('action')
+                  return next
+                },
+                { replace: true }
+              )
+            }
+          />
+        )
       return (
         <>
           <SuperAdminPersonnelView

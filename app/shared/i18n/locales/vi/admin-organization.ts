@@ -95,7 +95,7 @@ export const adminOrganization = {
   },
   warnings: {
     MISSING_HEAD: 'Chưa có trưởng phòng',
-    MISSING_IT_ADMIN: 'Chưa có IT Admin phụ trách khả dụng',
+    MISSING_IT_ADMIN: 'Chưa có IT Admin sẵn sàng nhận việc',
     MISSING_COST_CENTER: 'Chưa có trung tâm chi phí'
   },
   actions: {

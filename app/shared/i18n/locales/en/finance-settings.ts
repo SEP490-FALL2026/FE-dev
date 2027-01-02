@@ -5,6 +5,7 @@ export const financeSettings = {
   centerIdCopied: 'Cost center ID copied.',
   copyCenterIdManually: 'Could not copy automatically. Select and copy this ID.',
   vendorTax: {
+    save: 'Save tax profile',
     estimate: {
       title: 'Tax estimate for {{name}}',
       label: 'Tax estimate',

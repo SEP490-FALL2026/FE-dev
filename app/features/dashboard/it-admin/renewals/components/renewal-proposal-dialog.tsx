@@ -1,3 +1,4 @@
+import { organizationToday } from '~/shared/lib/organization-today'
 import { readRenewalLines } from './renewal-line-fields'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -48,13 +49,9 @@ export function RenewalProposalDialog({
       ? undefined
       : adjustment?.suggestedChoice
   const choice = selectedChoice ?? suggestedChoice ?? undefined
-  const today = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Ho_Chi_Minh',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit'
-  }).format(new Date())
+  const today = organizationToday()
   const beforeAdjustment = !!adjustment && today < adjustment.adjustmentPointOn
+  const readOnly = !adjustment?.callerIsResponsible || beforeAdjustment || !!existingId
   const [outcome, setOutcome] = useState<RenewalOutcome>(RenewalOutcome.AS_DECIDED)
   const [checking, setChecking] = useState(false)
   const submitting = useRef(false)
@@ -106,7 +103,9 @@ export function RenewalProposalDialog({
   return (
     <ItFormDialog
       page
-      title={translate('recordOutcome')}
+      title={translate(readOnly ? 'propose' : 'recordOutcome')}
+      hideSubmit={readOnly}
+      cancelLabel={readOnly ? translate('back') : undefined}
       pending={checking || mutation.isPending || (needsEvidence && upload.pending)}
       submitLabel={translate('recordOutcome')}
       onClose={onClose}
@@ -200,7 +199,7 @@ export function RenewalProposalDialog({
       <ItQueryState query={query}>
         {adjustment && (
           <>
-            <p className='text-sm text-muted-foreground'>{translate('proposalHint')}</p>
+            {!readOnly && <p className='text-sm text-muted-foreground'>{translate('proposalHint')}</p>}
             {beforeAdjustment && (
               <p
                 role='status'
@@ -252,89 +251,105 @@ export function RenewalProposalDialog({
               </p>
             ))}
             {adjustment.recordedRenewalId && <p role='status'>{translate('alreadyRecorded')}</p>}
-            <fieldset className='grid gap-2 sm:grid-cols-2'>
-              <legend className='mb-2 text-sm font-medium'>{translate('choice')}</legend>
-              {Object.values(RenewalChoice).map((value) => (
-                <label
-                  key={value}
-                  className='flex min-h-11 items-center gap-2 rounded-md border border-border p-3 text-sm'
+            {!readOnly && (
+              <>
+                <fieldset className='grid gap-2 sm:grid-cols-2'>
+                  <legend className='mb-2 text-sm font-medium'>{translate('choice')}</legend>
+                  {Object.values(RenewalChoice).map((value) => (
+                    <label
+                      key={value}
+                      className='flex min-h-11 items-center gap-2 rounded-md border border-border p-3 text-sm'
+                    >
+                      <input
+                        type='radio'
+                        name='choice'
+                        checked={choice === value}
+                        disabled={value === RenewalChoice.CANCEL && !adjustment.canCancel}
+                        onChange={() => setChoice(value)}
+                      />
+                      {translate(`values.${value}`)}
+                    </label>
+                  ))}
+                </fieldset>
+                {!adjustment.canCancel && (
+                  <p className='text-sm text-muted-foreground'>{translate('cancellationRequirements')}</p>
+                )}
+                {adjustment.shortfall > 0 && choice !== RenewalChoice.CANCEL && (
+                  <ItChoiceSelect
+                    label={translate('minimumHolder', { count: adjustment.shortfall })}
+                    required
+                    value={minimumHolder}
+                    options={adjustment.lines.map((line) => ({
+                      value: line.subscriptionLineId,
+                      label: line.plan.name
+                    }))}
+                    onChange={setMinimumHolder}
+                  />
+                )}
+                <ItField
+                  label={translate('note')}
+                  hint={adjustment.shortfall > 0 ? translate('minimumEvidenceHint') : undefined}
                 >
-                  <input
-                    type='radio'
-                    name='choice'
-                    checked={choice === value}
-                    disabled={value === RenewalChoice.CANCEL && !adjustment.canCancel}
-                    onChange={() => setChoice(value)}
+                  <textarea
+                    placeholder={translate('notePlaceholder')}
+                    value={note}
+                    onChange={(event) => setNote(event.target.value)}
+                    maxLength={2000}
+                    className={itInputClass}
                   />
-                  {translate(`values.${value}`)}
-                </label>
-              ))}
-            </fieldset>
-            {!adjustment.canCancel && (
-              <p className='text-sm text-muted-foreground'>{translate('cancellationRequirements')}</p>
-            )}
-            {adjustment.shortfall > 0 && choice !== RenewalChoice.CANCEL && (
-              <ItChoiceSelect
-                label={translate('minimumHolder', { count: adjustment.shortfall })}
-                required
-                value={minimumHolder}
-                options={adjustment.lines.map((line) => ({ value: line.subscriptionLineId, label: line.plan.name }))}
-                onChange={setMinimumHolder}
-              />
-            )}
-            <ItField
-              label={translate('note')}
-              hint={adjustment.shortfall > 0 ? translate('minimumEvidenceHint') : undefined}
-            >
-              <textarea
-                value={note}
-                onChange={(event) => setNote(event.target.value)}
-                maxLength={2000}
-                className={itInputClass}
-              />
-            </ItField>
-            <ItChoiceSelect
-              label={translate('outcome')}
-              value={outcome}
-              options={Object.values(RenewalOutcome).map((value) => ({ value, label: translate(`values.${value}`) }))}
-              onChange={(value) => {
-                const next = Object.values(RenewalOutcome).find((item) => item === value)
-                if (next) setOutcome(next)
-              }}
-            />
-            <ItField label={translate('outcomeNote')}>
-              <textarea
-                value={outcomeNote}
-                onChange={(event) => setOutcomeNote(event.target.value)}
-                maxLength={2000}
-                className={itInputClass}
-              />
-            </ItField>
-            {needsEvidence && <ItEvidenceUpload upload={upload} disabled={checking || mutation.isPending} />}
-            {cancel && (
-              <fieldset className='space-y-2'>
-                <label className='flex min-h-11 items-center gap-2 text-sm'>
-                  <input type='checkbox' checked={exported} onChange={(event) => setExported(event.target.checked)} />
-                  {translate('dataExported')}
-                </label>
-                <label className='flex min-h-11 items-center gap-2 text-sm'>
-                  <input
-                    type='checkbox'
-                    checked={transferred}
-                    onChange={(event) => setTransferred(event.target.checked)}
+                </ItField>
+                <ItChoiceSelect
+                  label={translate('outcome')}
+                  value={outcome}
+                  options={Object.values(RenewalOutcome).map((value) => ({
+                    value,
+                    label: translate(`values.${value}`)
+                  }))}
+                  onChange={(value) => {
+                    const next = Object.values(RenewalOutcome).find((item) => item === value)
+                    if (next) setOutcome(next)
+                  }}
+                />
+                <ItField label={translate('outcomeNote')}>
+                  <textarea
+                    placeholder={translate('outcomeNotePlaceholder')}
+                    value={outcomeNote}
+                    onChange={(event) => setOutcomeNote(event.target.value)}
+                    maxLength={2000}
+                    className={itInputClass}
                   />
-                  {translate('adminsTransferred')}
-                </label>
-              </fieldset>
-            )}
-            {needsPeriod && (
-              <RenewalPeriodFields
-                key={adjustment.renewalOn}
-                lines={adjustment.lines}
-                quantity={adjustment.target}
-                renewalOn={adjustment.renewalOn}
-                annual={adjustment.commitment === 'ANNUAL'}
-              />
+                </ItField>
+                {needsEvidence && <ItEvidenceUpload upload={upload} disabled={checking || mutation.isPending} />}
+                {cancel && (
+                  <fieldset className='space-y-2'>
+                    <label className='flex min-h-11 items-center gap-2 text-sm'>
+                      <input
+                        type='checkbox'
+                        checked={exported}
+                        onChange={(event) => setExported(event.target.checked)}
+                      />
+                      {translate('dataExported')}
+                    </label>
+                    <label className='flex min-h-11 items-center gap-2 text-sm'>
+                      <input
+                        type='checkbox'
+                        checked={transferred}
+                        onChange={(event) => setTransferred(event.target.checked)}
+                      />
+                      {translate('adminsTransferred')}
+                    </label>
+                  </fieldset>
+                )}
+                {needsPeriod && (
+                  <RenewalPeriodFields
+                    key={adjustment.renewalOn}
+                    lines={adjustment.lines}
+                    quantity={adjustment.target}
+                    renewalOn={adjustment.renewalOn}
+                    annual={adjustment.commitment === 'ANNUAL'}
+                  />
+                )}
+              </>
             )}
           </>
         )}

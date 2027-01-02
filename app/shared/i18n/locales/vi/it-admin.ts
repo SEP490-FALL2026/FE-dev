@@ -8,13 +8,16 @@ export const itAdmin = {
     activity: 'Chưa được cấp suất nhưng có hoạt động từ {{first}} đến {{last}}'
   },
   machineSeat: {
+    mark: 'Xác nhận đánh dấu',
+    unmark: 'Xác nhận bỏ đánh dấu',
+    saveReason: 'Lưu lý do',
     personal: 'Quyền cá nhân và tài khoản máy',
     filter: 'Lọc theo IT Admin giữ quyền',
     all: 'Tất cả người giữ quyền',
     flag: 'Tài khoản máy',
     enable: 'Đánh dấu tài khoản máy',
     edit: 'Sửa lý do dùng tài khoản máy',
-    disable: 'Bỏ cờ tài khoản máy',
+    disable: 'Bỏ đánh dấu tài khoản máy',
     reason: 'Lý do dùng tài khoản máy'
   },
   vendorReconciliation: {

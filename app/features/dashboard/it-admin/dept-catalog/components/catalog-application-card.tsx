@@ -1,3 +1,4 @@
+import { HandoverIdentifier } from './handover-identifier'
 import { ChevronDown } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { ApplicationPageResponseDtoDataItemsItem } from '~/shared/api/generated/model/applications'
@@ -73,6 +74,7 @@ export function CatalogApplicationCard({
         </div>
       </div>
       <CatalogApplicationPlans query={plans} />
+      <HandoverIdentifier kind='application' id={item.id} />
     </article>
   )
 }

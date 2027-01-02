@@ -8,6 +8,9 @@ export const itAdmin = {
     activity: 'Uncovered activity from {{first}} to {{last}}'
   },
   machineSeat: {
+    mark: 'Confirm marking',
+    unmark: 'Confirm removal',
+    saveReason: 'Save reason',
     personal: 'Personal seats and machine accounts',
     filter: 'Filter by IT Admin seat holder',
     all: 'All seat holders',

@@ -88,7 +88,7 @@ export const auth = {
     passwordPolicy: 'Mật khẩu mới cần từ 12 đến 128 ký tự và khác email đăng nhập.',
     invalidLink: 'Liên kết không hợp lệ hoặc đã hết hạn.',
     requestNewLink: 'Yêu cầu liên kết mới',
-    contactAdmin: 'Liên hệ quản trị viên để được gửi lại lời mời kích hoạt.',
+    contactAdmin: 'Bạn có thể nhờ quản trị viên gửi lại lời mời.',
     validation: 'Thông tin nhập chưa hợp lệ. Vui lòng kiểm tra các ô được đánh dấu.',
     currentPasswordInvalid: 'Mật khẩu hiện tại không đúng.',
     rateLimited: 'Bạn đã thử quá nhiều lần. Vui lòng chờ rồi thử lại.',
@@ -109,13 +109,12 @@ export const auth = {
     },
     activate: {
       title: 'Kích hoạt tài khoản',
-      description: 'Đặt mật khẩu để hoàn tất lời mời tham gia.',
+      description: 'Đặt mật khẩu để đăng nhập lần đầu.',
       submit: 'Kích hoạt tài khoản',
       success: 'Tài khoản đã được kích hoạt. Bạn có thể đăng nhập.',
       uncertainResult:
-        'Chưa xác định được tài khoản đã kích hoạt hay chưa. Hãy thử đăng nhập bằng mật khẩu vừa đặt. Nếu chưa đăng nhập được, bạn có thể thử kích hoạt lại.',
-      alreadySubmitted:
-        'Nếu đã gửi yêu cầu kích hoạt, hãy thử đăng nhập bằng mật khẩu vừa đặt trước khi nhờ gửi lại lời mời.'
+        'Chưa rõ tài khoản đã được kích hoạt chưa. Thử đăng nhập bằng mật khẩu vừa đặt trước khi kích hoạt lại.',
+      alreadySubmitted: 'Nếu đã đặt mật khẩu, hãy thử đăng nhập trước.'
     },
     change: {
       title: 'Đổi mật khẩu',

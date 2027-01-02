@@ -58,6 +58,19 @@ export function SuperAdminPersonnelView({
         actions={
           showDirectoryActions && (
             <>
+              <button
+                type='button'
+                className={adminButtonClass}
+                onClick={() =>
+                  setSearchParams((previous) => {
+                    const next = new URLSearchParams(previous)
+                    next.set('action', 'handover')
+                    return next
+                  })
+                }
+              >
+                {translateAccounts('applicationHandover.title')}
+              </button>
               {onInviteAccount && (
                 <button type='button' className={adminButtonClass} onClick={onInviteAccount}>
                   <MailPlus aria-hidden strokeWidth={1.5} className='size-4' />

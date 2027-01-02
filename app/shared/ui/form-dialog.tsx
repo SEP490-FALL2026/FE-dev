@@ -89,6 +89,7 @@ export function AdminFormDialog({
   cancelLabel,
   submitDisabled = false,
   hideCancel = false,
+  hideSubmit = false,
   page = false,
   wide = false,
   size = 'default',
@@ -103,6 +104,7 @@ export function AdminFormDialog({
   cancelLabel?: string
   submitDisabled?: boolean
   hideCancel?: boolean
+  hideSubmit?: boolean
   page?: boolean
   wide?: boolean
   size?: 'default' | 'large'
@@ -177,7 +179,7 @@ export function AdminFormDialog({
             className='flex min-h-0 flex-1 flex-col'
             onSubmit={(event) => {
               event.stopPropagation()
-              if (pending || submitDisabled || retrySeconds > 0 || submittingRef.current) {
+              if (hideSubmit || pending || submitDisabled || retrySeconds > 0 || submittingRef.current) {
                 event.preventDefault()
                 return
               }
@@ -199,19 +201,21 @@ export function AdminFormDialog({
                   {cancelLabel ?? translate('cancel')}
                 </button>
               )}
-              <button
-                type='submit'
-                disabled={pending || submitDisabled || retrySeconds > 0}
-                aria-busy={pending}
-                className={danger ? adminDangerClass : adminPrimaryClass}
-              >
-                {pending && <LoaderCircle aria-hidden className='size-4 animate-spin' strokeWidth={1.5} />}
-                {pending
-                  ? translate('saving')
-                  : retrySeconds > 0
-                    ? translate('retryIn', { count: retrySeconds })
-                    : (submitLabel ?? translate('save'))}
-              </button>
+              {!hideSubmit && (
+                <button
+                  type='submit'
+                  disabled={pending || submitDisabled || retrySeconds > 0}
+                  aria-busy={pending}
+                  className={danger ? adminDangerClass : adminPrimaryClass}
+                >
+                  {pending && <LoaderCircle aria-hidden className='size-4 animate-spin' strokeWidth={1.5} />}
+                  {pending
+                    ? translate('saving')
+                    : retrySeconds > 0
+                      ? translate('retryIn', { count: retrySeconds })
+                      : (submitLabel ?? translate('save'))}
+                </button>
+              )}
             </footer>
           </form>
         </div>
