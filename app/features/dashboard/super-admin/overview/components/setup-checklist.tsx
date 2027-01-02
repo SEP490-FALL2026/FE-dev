@@ -38,33 +38,32 @@ function SetupStage({ step, onSelectTab }: { step: SetupStep; onSelectTab: Super
       [translate('overview.facts.departmentsWithoutCostCenter'), facts.departmentsWithoutCostCenter]
     )
   return (
-    <li className='relative pb-3 pl-11 last:pb-0'>
-      <span
-        aria-hidden
-        className={`absolute top-1 left-0 z-10 grid size-8 place-items-center rounded-md border ${done ? 'border-success/25 bg-success/10 text-success-ink' : unavailable ? 'border-border bg-surface-subtle text-muted-foreground' : 'border-primary/25 bg-primary-soft text-primary-ink'}`}
-      >
-        <Icon strokeWidth={1.5} className='size-4' />
-      </span>
+    <li>
       <button
         type='button'
         id={triggerId}
         aria-expanded={open}
         aria-controls={open ? sectionId : undefined}
         onClick={() => setOpen(!open)}
-        className='flex min-h-11 w-full items-start justify-between gap-3 rounded-md py-1 text-left outline-offset-4 hover:text-primary-ink focus-visible:outline-2 focus-visible:outline-primary'
+        className='admin-overview-row flex min-h-12 w-full items-center gap-3 px-5 py-3 text-left hover:bg-surface-subtle'
       >
-        <span>
-          <span id={`${triggerId}-title`} className='block text-sm font-medium'>
+        <Icon
+          aria-hidden
+          strokeWidth={1.75}
+          className={`size-4 shrink-0 ${done ? 'text-success-ink' : unavailable ? 'text-muted-foreground' : 'text-primary-ink'}`}
+        />
+        <span className='min-w-0 flex-1 text-sm'>
+          <span id={`${triggerId}-title`} className={done ? '' : 'font-medium'}>
             {translate(`overview.stepNames.${step.step}`, { defaultValue: translate('overview.unknownStep') })}
           </span>
-          <span className={`mt-1 block text-xs ${done ? 'text-success-ink' : 'text-muted-foreground'}`}>
+          <span className={done ? 'sr-only' : 'mt-0.5 block text-xs text-muted-foreground'}>
             {translate(`overview.setupStates.${step.status}`, { defaultValue: translate('unknown') })}
           </span>
         </span>
         <ChevronDown
           aria-hidden
           strokeWidth={1.5}
-          className={`mt-1 size-4 shrink-0 text-muted-foreground motion-safe:transition-transform motion-safe:duration-150 ${open ? 'rotate-180' : ''}`}
+          className={`size-4 shrink-0 text-muted-foreground motion-safe:transition-transform motion-safe:duration-150 ${open ? 'rotate-180' : ''}`}
         />
       </button>
       {open && (
@@ -72,14 +71,14 @@ function SetupStage({ step, onSelectTab }: { step: SetupStep; onSelectTab: Super
           role='region'
           id={sectionId}
           aria-labelledby={`${triggerId}-title`}
-          className='mt-3 space-y-3 rounded-md bg-surface-subtle/70 p-4'
+          className='mx-3 mb-3 space-y-3 rounded-md bg-surface-subtle px-3 py-4'
         >
           {!!stats.length && (
-            <dl className='grid gap-3 sm:grid-cols-2'>
+            <dl className='grid gap-2'>
               {stats.map(([label, value]) => (
                 <div key={label} className='flex items-start justify-between gap-4 text-sm'>
                   <dt className='text-muted-foreground'>{label}</dt>
-                  <dd className='text-right font-mono font-medium tabular-nums'>{formatNumber(value)}</dd>
+                  <dd className='text-right font-medium tabular-nums'>{formatNumber(value)}</dd>
                 </div>
               ))}
             </dl>
@@ -144,12 +143,9 @@ function SetupStage({ step, onSelectTab }: { step: SetupStep; onSelectTab: Super
 export function SetupChecklist({ steps, onSelectTab }: { steps: SetupStep[]; onSelectTab: SuperAdminSelectTab }) {
   const { t: translate } = useTranslation('admin')
   return (
-    <section className='p-4' aria-labelledby='admin-setup-checklist'>
-      <h2 id='admin-setup-checklist' className='text-base font-semibold'>
-        {translate('overview.checklist')}
-      </h2>
+    <section className='border-t border-border/70' aria-label={translate('overview.checklist')}>
       {steps.length ? (
-        <ol className='relative mt-4 before:absolute before:top-4 before:bottom-6 before:left-4 before:border-l before:border-border'>
+        <ol className='divide-y divide-border/60'>
           {steps.map((step) => (
             <SetupStage key={step.step} step={step} onSelectTab={onSelectTab} />
           ))}

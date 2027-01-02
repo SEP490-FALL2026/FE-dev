@@ -1,6 +1,14 @@
 export const operationPresentation = {
   requester: 'Người yêu cầu',
-  controlledWaits: 'Bước chờ người giữ hợp lệ',
+  groups: {
+    approvals: 'Yêu cầu và phê duyệt',
+    licenses: 'Phần mềm và bản quyền',
+    staffing: 'Nhân sự và thu hồi',
+    controls: 'Quyền và kiểm toán'
+  },
+  controlledWaits: 'Bước chờ người phụ trách',
+  stepAndReason: 'Bước xử lý và lý do chờ',
+  recordCount: '{{count}} bản ghi',
   waitingReason: 'Lý do chờ',
   alertedAt: 'Thời điểm thông báo',
   waitingReasons: {

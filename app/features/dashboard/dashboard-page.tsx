@@ -39,7 +39,7 @@ import {
 } from './manager'
 import './manager/manager-workspace.css'
 
-import { isValidSuperAdminTab, type SuperAdminTabKey, SuperAdminScreen } from './super-admin'
+import { isValidSuperAdminTab, SUPER_ADMIN_PATH, type SuperAdminTabKey, SuperAdminScreen } from './super-admin'
 
 const DefaultDashboardView = lazy(() =>
   import('./components/default-dashboard-view').then((module) => ({ default: module.DefaultDashboardView }))
@@ -77,8 +77,9 @@ export function DashboardPage({ role }: { role: UserRole }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const location = useLocation()
   const navigate = useNavigate()
-  const tabParam = searchParams.get('tab')
-  const personalWorkspace = !isEmployee && searchParams.get('workspace') === 'personal'
+  const personnelFormPage = isSuperAdmin && location.pathname.startsWith(`${SUPER_ADMIN_PATH}/personnel/`)
+  const tabParam = personnelFormPage ? null : searchParams.get('tab')
+  const personalWorkspace = !isEmployee && !personnelFormPage && searchParams.get('workspace') === 'personal'
 
   // IT Admin Tabs
   const activeTab: ItAdminTabKey = isItAdmin && isValidItAdminTab(tabParam) ? tabParam : 'overview'
@@ -119,7 +120,6 @@ export function DashboardPage({ role }: { role: UserRole }) {
   const activeFinanceTab: FinanceTabKey = isFinance && isValidFinanceTab(tabParam) ? tabParam : 'overview'
 
   // Super Admin Tabs
-  const personnelFormPage = isSuperAdmin && location.pathname.startsWith('/dashboard/super-admin/personnel/')
   const activeSuperAdminTab: SuperAdminTabKey = personnelFormPage
     ? 'personnel'
     : isSuperAdmin && isValidSuperAdminTab(tabParam)
@@ -158,7 +158,7 @@ export function DashboardPage({ role }: { role: UserRole }) {
     if (extraParams) {
       Object.entries(extraParams).forEach(([k, v]) => nextParams.set(k, v))
     }
-    if (personnelFormPage) void navigate({ pathname: '/dashboard/super-admin', search: nextParams.toString() })
+    if (personnelFormPage) void navigate({ pathname: SUPER_ADMIN_PATH, search: nextParams.toString() })
     else if (isManager && location.pathname !== '/dashboard/manager')
       void navigate({ pathname: '/dashboard/manager', search: nextParams.toString() })
     else setSearchParams(nextParams)

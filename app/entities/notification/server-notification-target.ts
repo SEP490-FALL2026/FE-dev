@@ -217,7 +217,7 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
         case 'departmentItSubstituteList':
           return { tab: 'departments', params: id ? { departmentId: id } : {} }
         case 'unplacedWorkDesignationList':
-          return { tab: 'departments', params: {} }
+          return { tab: 'operations', params: { view: 'unplacedWork' } }
         case 'provisioningTaskEvidenceFileList':
           return undefined
       }

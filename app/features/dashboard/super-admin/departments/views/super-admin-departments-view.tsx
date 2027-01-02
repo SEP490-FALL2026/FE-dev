@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { Building2, Plus, Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -14,13 +13,10 @@ import { DepartmentWarnings } from '../components/department-warnings'
 import { DepartmentCard } from '../components/department-card'
 import { DepartmentForm } from '../components/department-form'
 import { DepartmentDetailView } from '../components/department-detail-view'
-import type { SuperAdminTabKey } from '../../super-admin-nav'
 import { useAdminSearch } from '../../shared/hooks/use-admin-search'
 import { useDepartmentByCode } from '../hooks/use-department-by-code'
 
-export function SuperAdminDepartmentsView(_props: { onSelectTab?: (tab: SuperAdminTabKey) => void } = {}) {
-  // Kept for the role shell's existing view contract.
-  void _props.onSelectTab
+export function SuperAdminDepartmentsView() {
   const { t: translate } = useTranslation('adminOrganization')
   const [searchParams, setSearchParams] = useSearchParams()
   const requestedDepartmentCode = searchParams.get('departmentCode')
@@ -33,7 +29,7 @@ export function SuperAdminDepartmentsView(_props: { onSelectTab?: (tab: SuperAdm
   const requestedStatus = searchParams.get('status')
   const status =
     requestedStatus === DepartmentStatus.ACTIVE || requestedStatus === DepartmentStatus.INACTIVE ? requestedStatus : ''
-  const [create, setCreate] = useState(searchParams.get('action') === 'create')
+  const create = searchParams.get('action') === 'create'
   const query = useDepartmentList(
     { page, pageSize: 20, search: debouncedSearch || undefined, status: status || undefined },
     { query: { enabled: !warnings && !selectedId && !requestedDepartmentCode } }
@@ -86,7 +82,6 @@ export function SuperAdminDepartmentsView(_props: { onSelectTab?: (tab: SuperAdm
   return (
     <div className='grid gap-6'>
       <AdminPageHeader
-        icon={Building2}
         title={translate('title')}
         subtitle={translate('subtitle')}
         actions={
@@ -100,7 +95,7 @@ export function SuperAdminDepartmentsView(_props: { onSelectTab?: (tab: SuperAdm
             >
               {translate('staffingWarnings')}
             </button>
-            <button className={adminPrimaryClass} type='button' onClick={() => setCreate(true)}>
+            <button className={adminPrimaryClass} type='button' onClick={() => updateParameters({ action: 'create' })}>
               <Plus aria-hidden strokeWidth={1.5} className='size-4' />
               {translate('createDepartment')}
             </button>
@@ -171,7 +166,7 @@ export function SuperAdminDepartmentsView(_props: { onSelectTab?: (tab: SuperAdm
           />
         </AdminQueryState>
       </section>
-      {create && <DepartmentForm onClose={() => setCreate(false)} />}
+      {create && <DepartmentForm onClose={() => updateParameters({ action: null }, true)} />}
     </div>
   )
 }

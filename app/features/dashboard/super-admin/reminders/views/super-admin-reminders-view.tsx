@@ -81,11 +81,7 @@ export function SuperAdminRemindersView() {
     return <ParameterHistory parameter={historyParameter} onClose={() => setHistoryParameter(null)} />
   return (
     <div className='space-y-6'>
-      <AdminPageHeader
-        icon={SlidersHorizontal}
-        title={translate('parameters.title')}
-        subtitle={translate('parameters.futureOnly')}
-      />
+      <AdminPageHeader title={translate('parameters.title')} subtitle={translate('parameters.futureOnly')} />
       <AdminQueryState query={reportingCurrency}>
         {reportingCurrency.data?.data && (
           <p className='text-sm text-muted-foreground'>

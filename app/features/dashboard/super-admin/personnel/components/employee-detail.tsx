@@ -1,6 +1,6 @@
 import { useId, useState, type ReactNode } from 'react'
 import { BriefcaseBusiness, History, ShieldCheck, UserRound } from 'lucide-react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { EmployeeDetailResponseDtoDataAccountRolesItem } from '~/shared/api/generated/model/employees'
 import { AccountDetailResponseDtoDataInvitationDeliveryStatus } from '~/shared/api/generated/model/app-users'
@@ -32,7 +32,6 @@ export function EmployeeDetail({
   const { t: translate } = useTranslation('adminPersonnel')
   const { t: translateAccounts } = useTranslation('adminAccounts')
   const { formatDate } = useWorkspaceFormat()
-  const navigate = useNavigate()
   const query = useEmployeeGet(employeeId, { query: { retry: false } })
   const employee = query.data?.data
   const self = useSelfPersonnel(employeeId)
@@ -42,7 +41,7 @@ export function EmployeeDetail({
   const [placing, setPlacing] = useState(false)
   const [eventKind, setEventKind] = useState<EmployeeEventKind | null>(null)
   const [searchParams, setSearchParams] = useSearchParams()
-  const transferHistory = searchParams.get('personnelView') === 'transfers' || searchParams.has('transferId')
+  const transferHistory = searchParams.get('personnelView') === 'transfers'
   const setTransferHistory = (open: boolean) =>
     setSearchParams((previous) => {
       const next = new URLSearchParams(previous)
@@ -327,16 +326,8 @@ export function EmployeeDetail({
                           </>
                         )}
                       </AdminQueryState>
-                      {accountId && (
-                        <button
-                          type='button'
-                          className={adminButtonClass}
-                          onClick={() =>
-                            renderAccountDetail
-                              ? setManagingAccount(true)
-                              : void navigate(`/dashboard/super-admin?tab=accounts&id=${encodeURIComponent(accountId)}`)
-                          }
-                        >
+                      {accountId && renderAccountDetail && (
+                        <button type='button' className={adminButtonClass} onClick={() => setManagingAccount(true)}>
                           {translate('directory.openAccount')}
                         </button>
                       )}

@@ -23,7 +23,6 @@ export const admin = {
   retryIn: 'Thử lại sau {{count}} giây',
   navigation: {
     overview: 'Tổng quan',
-    accounts: 'Tài khoản & Phân quyền',
     departments: 'Phòng ban',
     personnel: 'Nhân sự',
     reminders: 'Tham số vận hành',
@@ -159,7 +158,6 @@ export const admin = {
     checklist: 'Danh sách thiết lập',
     watch: 'Tình trạng tài khoản Quản trị cấp cao',
     departments: 'Phòng ban',
-    accounts: 'Tài khoản & Phân quyền',
     personnel: 'Nhân sự',
     operations: 'Giám sát quy trình',
     steps: {
@@ -317,7 +315,6 @@ export const admin = {
       sla: 'Đánh giá thời gian thu hồi quyền so với cam kết theo từng nhóm.',
       auditFlags: 'Các yêu cầu cần được rà soát về kiểm soát quy trình.',
       unplacedWork: 'Phân công IT Admin xử lý công việc đang mở của nhân sự chưa thuộc phòng ban nào.',
-      responsibilities: 'Chuyển giao IT Admin phụ trách cho ứng dụng, thuê bao, Workspace và lô bản quyền.',
       workspaces: 'Tra cứu danh sách Workspace từ nhà cung cấp và cảnh báo quản trị (chỉ xem).',
       licenseLots: 'Tra cứu các lô bản quyền vĩnh viễn và lịch sử biến động suất bản quyền (chỉ xem).',
       deviceReturns: 'Tra cứu các tác vụ thu hồi thiết bị khi nhân sự nghỉ việc, nổi bật các tác vụ đang chờ (chỉ xem).'

@@ -1,9 +1,16 @@
 import { useTranslation } from 'react-i18next'
 import type { ReactNode } from 'react'
-import { useLocation, useNavigate, useSearchParams } from 'react-router'
-import { MailPlus, UserPlus, UsersRound } from 'lucide-react'
+import { useNavigate, useSearchParams } from 'react-router'
+import { MailPlus, UserPlus } from 'lucide-react'
 import { adminButtonClass, adminPrimaryClass } from '../../shared/components/admin-form'
 import { AdminPageHeader, AdminSegmented } from '../../shared/components/admin-page-header'
+import {
+  personnelSection,
+  personnelSections,
+  type PersonnelSection,
+  type PersonnelFormRoute
+} from '../personnel-navigation'
+import { NEW_EMPLOYEE_PATH, personnelHandoverParams } from '../../super-admin-nav'
 import { EmployeePanel } from '../components/employee-panel'
 import { ImportPanel } from '../components/import-panel'
 import { LeavePanel } from '../components/leave-panel'
@@ -18,41 +25,29 @@ const panels = {
   notices: NoticePanel
 }
 export function SuperAdminPersonnelView({
+  form,
+  handover,
   onInviteAccount,
   renderAccountDetail
 }: {
+  form?: PersonnelFormRoute
+  handover?: ReactNode
   onInviteAccount?: () => void
   renderAccountDetail?: (id: string, onClose: () => void) => ReactNode
 }) {
   const { t: translate } = useTranslation('adminPersonnel')
   const { t: translateAccounts } = useTranslation('adminAccounts')
   const navigate = useNavigate()
-  const formPage = useLocation().pathname.startsWith('/dashboard/super-admin/personnel/')
+  const formPage = Boolean(form)
   const [searchParams, setSearchParams] = useSearchParams()
-  const requestedPanel = searchParams.get('section')
-  const tab: keyof typeof panels =
-    requestedPanel === 'imports' ||
-    requestedPanel === 'leaves' ||
-    requestedPanel === 'offboarding' ||
-    requestedPanel === 'notices'
-      ? requestedPanel
-      : 'employees'
+  const tab = personnelSection(searchParams.get('section')) ?? 'employees'
   const Selected = panels[tab]
   const showDirectoryActions = !formPage && tab === 'employees' && !searchParams.get('employeeId')
-  const selectSection = (key: keyof typeof panels) =>
-    setSearchParams((previous) => {
-      const next = new URLSearchParams(previous)
-      next.set('tab', 'personnel')
-      next.set('section', key)
-      if (key !== 'employees') next.delete('employeeId')
-      for (const field of ['importId', 'noticeId', 'offboardingId', 'longLeaveId', 'transferId', 'personnelView'])
-        next.delete(field)
-      return next
-    })
+  const selectSection = (key: PersonnelSection) => setSearchParams({ tab: 'personnel', section: key })
+  if (handover) return handover
   return (
     <div className='space-y-6'>
       <AdminPageHeader
-        icon={UsersRound}
         title={translate('title')}
         subtitle={!formPage && tab === 'notices' ? translate('ui.sectionHint.notices') : undefined}
         actions={
@@ -63,8 +58,9 @@ export function SuperAdminPersonnelView({
                 className={adminButtonClass}
                 onClick={() =>
                   setSearchParams((previous) => {
-                    const next = new URLSearchParams(previous)
-                    next.set('action', 'handover')
+                    const next = personnelHandoverParams()
+                    const role = previous.get('role')
+                    if (role) next.set('role', role)
                     return next
                   })
                 }
@@ -77,11 +73,7 @@ export function SuperAdminPersonnelView({
                   {translateAccounts('invite')}
                 </button>
               )}
-              <button
-                type='button'
-                className={adminPrimaryClass}
-                onClick={() => void navigate('/dashboard/super-admin/personnel/new')}
-              >
+              <button type='button' className={adminPrimaryClass} onClick={() => void navigate(NEW_EMPLOYEE_PATH)}>
                 <UserPlus aria-hidden strokeWidth={1.5} className='size-4' />
                 {translate('createEmployee')}
               </button>
@@ -94,11 +86,15 @@ export function SuperAdminPersonnelView({
             label={translate('title')}
             value={tab}
             onChange={selectSection}
-            items={(Object.keys(panels) as (keyof typeof panels)[]).map((key) => ({ key, label: translate(key) }))}
+            items={personnelSections.map((key) => ({ key, label: translate(key) }))}
           />
         )}
       </AdminPageHeader>
-      {formPage || tab === 'employees' ? <EmployeePanel renderAccountDetail={renderAccountDetail} /> : <Selected />}
+      {formPage || tab === 'employees' ? (
+        <EmployeePanel form={form} renderAccountDetail={renderAccountDetail} />
+      ) : (
+        <Selected />
+      )}
     </div>
   )
 }

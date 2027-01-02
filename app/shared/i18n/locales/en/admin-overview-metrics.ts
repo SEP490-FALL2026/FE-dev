@@ -1,5 +1,15 @@
 export const overviewMetrics = {
   title: 'Operational overview',
+  display: 'Overview display',
+  priority: 'Needs attention',
+  all: 'All metrics',
+  noPriority: 'No alerts in the reported metrics.',
+  shortcuts: 'Shortcuts',
+  links: {
+    accountCandidates: 'Invite employees',
+    congestion: 'View approval queue',
+    approverConfiguration: 'View spending approvers'
+  },
   asOf: 'As of {{date}}',
   calendarRange: 'Next 10 working days · {{from}} – {{to}}',
   atSource: 'At source',

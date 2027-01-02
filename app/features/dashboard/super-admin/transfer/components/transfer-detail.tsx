@@ -26,10 +26,12 @@ import { recordAdminRetryDelay } from '../../shared/hooks/use-admin-retry-delay'
 import { useSelfPersonnel } from '../../shared/hooks/use-self-personnel'
 
 export function TransferDetail({
+  employeeId,
   id,
   onClose,
   onAction
 }: {
+  employeeId: string
   id: string
   onClose: () => void
   onAction: (kind: 'reschedule' | 'cancel') => void
@@ -42,7 +44,8 @@ export function TransferDetail({
   const [handoverOpen, setHandoverOpen] = useState(false)
   const [handoverResult, setHandoverResult] = useState<ItHandoverResultResponseDtoData>(null)
   const query = useDepartmentTransferGet(id, { query: { retry: false } })
-  const changes = useDepartmentTransferChangeList(id, { page, pageSize: 20 })
+  const data = query.data?.data?.employee.id === employeeId ? query.data.data : null
+  const changes = useDepartmentTransferChangeList(id, { page, pageSize: 20 }, { query: { enabled: !!data } })
   const handoverMutation = useDepartmentTransferItAdminHandover({
     mutation: {
       retry: false,
@@ -78,7 +81,6 @@ export function TransferDetail({
       }
     }
   })
-  const data = query.data?.data
   const self = useSelfPersonnel(data?.employee.id ?? '')
   const code = (value: string) =>
     translate(`eventCodes.${value}`, {
@@ -97,7 +99,7 @@ export function TransferDetail({
       </header>
       <AdminQueryState query={query}>
         {!data ? (
-          <p>{translate('directory.notFound')}</p>
+          <p role='alert'>{translate('details.transferNotFound')}</p>
         ) : (
           <>
             <PersonnelCard
@@ -230,30 +232,32 @@ export function TransferDetail({
           </>
         )}
       </AdminQueryState>
-      <section className='space-y-3' aria-label={translate('details.changes')}>
-        <h3 className='font-semibold'>{translate('details.changes')}</h3>
-        <AdminQueryState query={changes}>
-          <PersonnelList empty={!changes.data?.data?.items.length}>
-            {changes.data?.data?.items.map((change) => (
-              <PersonnelCard key={change.id} title={code(change.kind)}>
-                <p className='font-mono tabular-nums'>{formatDateTime(change.changedAt)}</p>
-                <p>
-                  {formatDate(change.oldEffectiveOn)}
-                  {change.newEffectiveOn && <> → {formatDate(change.newEffectiveOn)}</>}
-                </p>
-                <p className='whitespace-pre-wrap break-words'>{change.reason}</p>
-                <p className='whitespace-pre-wrap break-words'>{change.groundsNote}</p>
-                <p>{translate(change.changedByProcedure ? 'details.byProcedure' : 'details.byAdmin')}</p>
-              </PersonnelCard>
-            ))}
-          </PersonnelList>
-          <AdminPagination
-            pagination={changes.data?.data?.pagination}
-            onPageChange={setPage}
-            disabled={changes.isFetching}
-          />
-        </AdminQueryState>
-      </section>
+      {data && (
+        <section className='space-y-3' aria-label={translate('details.changes')}>
+          <h3 className='font-semibold'>{translate('details.changes')}</h3>
+          <AdminQueryState query={changes}>
+            <PersonnelList empty={!changes.data?.data?.items.length}>
+              {changes.data?.data?.items.map((change) => (
+                <PersonnelCard key={change.id} title={code(change.kind)}>
+                  <p className='font-mono tabular-nums'>{formatDateTime(change.changedAt)}</p>
+                  <p>
+                    {formatDate(change.oldEffectiveOn)}
+                    {change.newEffectiveOn && <> → {formatDate(change.newEffectiveOn)}</>}
+                  </p>
+                  <p className='whitespace-pre-wrap break-words'>{change.reason}</p>
+                  <p className='whitespace-pre-wrap break-words'>{change.groundsNote}</p>
+                  <p>{translate(change.changedByProcedure ? 'details.byProcedure' : 'details.byAdmin')}</p>
+                </PersonnelCard>
+              ))}
+            </PersonnelList>
+            <AdminPagination
+              pagination={changes.data?.data?.pagination}
+              onPageChange={setPage}
+              disabled={changes.isFetching}
+            />
+          </AdminQueryState>
+        </section>
+      )}
     </section>
   )
 }

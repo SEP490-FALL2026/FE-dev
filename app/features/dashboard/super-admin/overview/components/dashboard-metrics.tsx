@@ -1,20 +1,11 @@
-import {
-  Building2,
-  CalendarDays,
-  ChevronRight,
-  CircleAlert,
-  Layers,
-  ShieldCheck,
-  TriangleAlert,
-  UserMinus,
-  ArrowLeftRight,
-  type LucideIcon
-} from 'lucide-react'
+import { useId, useRef, useState } from 'react'
+import { ChevronDown, ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type {
   SuperAdminDashboardResponseDtoDataCalendar,
   SuperAdminDashboardResponseDtoDataSections
 } from '~/shared/api/generated/model/dashboards'
+import { AnchoredPopover } from '~/shared/ui/anchored-popover'
 import { useDashboardFormat } from '../../../dashboard-ui'
 import type { SuperAdminSelectTab, SuperAdminTabKey } from '../../super-admin-nav'
 
@@ -60,107 +51,142 @@ function focusAccountHealth() {
 type Metric = {
   name: string
   section?: CountSection
-  severity?: 'warning' | 'danger'
+  severity?: 'warning' | 'danger' | 'notice'
   sourceKey?: FlatMetricKey
 }
 
-function MetricGroup({
-  title,
-  icon: Icon,
-  rows,
-  onSelectTab
-}: {
-  title: string
-  icon: LucideIcon
-  rows: Metric[]
-  onSelectTab: SuperAdminSelectTab
-}) {
+function readCount(section?: CountSection) {
+  const count = section?.count
+  return section?.state === 'COUNTED' && typeof count === 'number' && Number.isSafeInteger(count) && count >= 0
+    ? count
+    : null
+}
+
+function MetricRow({ metric, onSelectTab }: { metric: Metric; onSelectTab: SuperAdminSelectTab }) {
   const { t: translate } = useTranslation('admin')
   const { formatNumber } = useDashboardFormat()
-  if (!rows.some((row) => row.section)) return null
-
+  const { section, name, sourceKey, severity } = metric
+  if (!section) return null
+  const count = readCount(section)
+  const atSource = section.state === 'AT_SOURCE'
+  const target =
+    (atSource || (count ?? 0) > 0) && sourceKey ? sourceTarget(sourceKey, section.sourceOperationId) : undefined
+  const watch = (atSource || count !== null) && section.sourceOperationId === 'superAdminWatchGet'
+  const actionable = !!target || watch
+  const value =
+    count !== null
+      ? formatNumber(count)
+      : atSource
+        ? translate(actionable ? 'details' : 'overview.metrics.atSource')
+        : translate(`overview.metrics.reasons.${section.reason}`, {
+            defaultValue: translate('overview.metrics.noSource')
+          })
+  const tone =
+    count && severity === 'danger'
+      ? 'text-danger-ink'
+      : count && severity === 'warning'
+        ? 'text-warning-ink'
+        : actionable
+          ? 'text-primary-ink'
+          : count === null
+            ? 'text-muted-foreground'
+            : ''
+  const content = (
+    <>
+      <span className='min-w-0 flex-1 text-pretty first-letter:uppercase'>{name}</span>
+      <span
+        className={`max-w-[45%] text-right tabular-nums [overflow-wrap:anywhere] ${count === null ? 'text-sm' : 'text-base font-semibold'} ${tone}`}
+      >
+        {value}
+      </span>
+      <span className='w-4 shrink-0'>
+        {actionable && <ChevronRight aria-hidden strokeWidth={1.5} className='size-4 text-muted-foreground' />}
+      </span>
+    </>
+  )
+  const row = 'flex min-h-12 w-full items-center gap-2 px-4 py-2 text-left text-sm @lg:px-5'
   return (
-    <section className='min-w-0'>
-      <h2 className='flex min-h-10 items-center gap-2 bg-surface-subtle/70 px-4 py-2 text-sm font-semibold text-balance'>
-        <Icon aria-hidden strokeWidth={1.5} className='size-4 shrink-0 text-primary-ink' />
-        {title}
-      </h2>
-      <ul className='divide-y divide-border/60'>
-        {rows.map(({ section, name, severity, sourceKey }) => {
-          if (!section) return null
-          const count =
-            section.state === 'COUNTED' &&
-            typeof section.count === 'number' &&
-            Number.isSafeInteger(section.count) &&
-            section.count >= 0
-              ? section.count
-              : null
-          const atSource = section.state === 'AT_SOURCE'
-          const alert = (count ?? 0) > 0 && severity
-          const canReview = atSource || (count ?? 0) > 0
-          const target = canReview && sourceKey ? sourceTarget(sourceKey, section.sourceOperationId) : undefined
-          const watch = (atSource || count !== null) && section.sourceOperationId === 'superAdminWatchGet'
-          const actionable = !!target || watch
-          const value =
-            count !== null
-              ? formatNumber(count)
-              : atSource
-                ? translate(actionable ? 'details' : 'overview.metrics.atSource')
-                : translate(`overview.metrics.reasons.${section.reason}`, {
-                    defaultValue: translate('overview.metrics.noSource')
-                  })
-          const content = (
-            <>
-              <span className='min-w-0 text-left text-pretty first-letter:uppercase'>{name}</span>
-              <span
-                className={`ml-auto flex shrink-0 items-center gap-1.5 text-right ${count === null ? 'max-w-[42%] text-xs' : 'font-mono text-base font-semibold tabular-nums'} ${alert === 'danger' ? 'text-danger-ink' : alert === 'warning' ? 'text-warning-ink' : actionable ? 'text-primary-ink' : count === null ? 'text-muted-foreground' : ''}`}
+    <li>
+      {actionable ? (
+        <button
+          type='button'
+          className={`admin-overview-row hover:bg-surface-subtle ${row}`}
+          aria-label={translate('overview.metrics.review', { name })}
+          aria-description={value}
+          onClick={() => (target ? onSelectTab(target.tab, target.parameters) : focusAccountHealth())}
+        >
+          {content}
+        </button>
+      ) : (
+        <div className={row}>{content}</div>
+      )}
+    </li>
+  )
+}
+
+function Shortcuts({ sections, onSelectTab }: { sections: Sections; onSelectTab: SuperAdminSelectTab }) {
+  const { t: translate } = useTranslation('admin')
+  const [open, setOpen] = useState(false)
+  const anchor = useRef<HTMLButtonElement>(null)
+  const labelId = useId()
+  const panelId = useId()
+  const links = (['accountCandidates', 'congestion', 'approverConfiguration'] as const).flatMap((key) => {
+    const section = sections[key]
+    if (section?.state !== 'AT_SOURCE') return []
+    const target = sourceTarget(key, section.sourceOperationId)
+    return target ? [{ key, target }] : []
+  })
+  if (!links.length) return null
+  return (
+    <>
+      <button
+        type='button'
+        ref={anchor}
+        id={labelId}
+        aria-haspopup='dialog'
+        aria-expanded={open}
+        aria-controls={open ? panelId : undefined}
+        className='ml-auto flex min-h-11 shrink-0 items-center gap-1 text-sm font-medium text-primary-ink hover:underline underline-offset-4'
+        onClick={() => setOpen(!open)}
+      >
+        {translate('overview.metrics.shortcuts')}
+        <ChevronDown aria-hidden strokeWidth={1.5} className='size-4' />
+      </button>
+      {open && (
+        <AnchoredPopover compact anchor={anchor} id={panelId} labelId={labelId} onClose={() => setOpen(false)}>
+          <div className='p-1'>
+            {links.map(({ key, target }) => (
+              <button
+                key={key}
+                type='button'
+                className='flex min-h-11 w-full cursor-pointer items-center rounded-md px-3 text-left text-sm hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-primary'
+                onClick={() => {
+                  setOpen(false)
+                  onSelectTab(target.tab, target.parameters)
+                }}
               >
-                {alert === 'danger' && <CircleAlert aria-hidden strokeWidth={1.5} className='size-4' />}
-                {alert === 'warning' && <TriangleAlert aria-hidden strokeWidth={1.5} className='size-4' />}
-                <span>{value}</span>
-              </span>
-              {actionable && (
-                <ChevronRight aria-hidden strokeWidth={1.5} className='size-4 shrink-0 text-primary-ink' />
-              )}
-            </>
-          )
-          return (
-            <li key={name}>
-              {actionable ? (
-                <button
-                  type='button'
-                  className='admin-overview-row flex min-h-11 w-full items-center gap-2 px-4 py-2 text-sm hover:bg-primary-soft/60 md:min-h-10'
-                  aria-label={translate('overview.metrics.review', { name })}
-                  aria-description={value}
-                  onClick={() => (target ? onSelectTab(target.tab, target.parameters) : focusAccountHealth())}
-                >
-                  {content}
-                </button>
-              ) : (
-                <div className='flex min-h-10 items-center gap-2 py-2 pr-10 pl-4 text-sm'>{content}</div>
-              )}
-            </li>
-          )
-        })}
-      </ul>
-    </section>
+                {translate(`overview.metrics.links.${key}`)}
+              </button>
+            ))}
+          </div>
+        </AnchoredPopover>
+      )}
+    </>
   )
 }
 
 export function DashboardMetrics({
   sections,
-  asOf,
   calendar,
   onSelectTab
 }: {
-  sections: SuperAdminDashboardResponseDtoDataSections
-  asOf: string
+  sections: Sections
   calendar?: SuperAdminDashboardResponseDtoDataCalendar
   onSelectTab: SuperAdminSelectTab
 }) {
   const { t: translate } = useTranslation('admin')
-
   const { formatDate } = useDashboardFormat()
+  const [showAll, setShowAll] = useState(false)
   function metric(sourceKey: FlatMetricKey, severity?: Metric['severity']): Metric {
     return {
       name: translate(`overview.metrics.sections.${sourceKey}`),
@@ -169,93 +195,141 @@ export function DashboardMetrics({
       severity
     }
   }
+
+  const groups = [
+    {
+      key: 'departures',
+      rows: (
+        [
+          'revocationOverdue',
+          'awaitingRevocation',
+          'itHandoverPending',
+          'mailboxLockPending',
+          'closedThisMonth',
+          'upcoming'
+        ] as const
+      ).map((key) => ({
+        name: translate(`overview.metrics.departures.${key}`),
+        section: sections.departures?.[key],
+        ...(key === 'revocationOverdue' && {
+          severity: 'danger' as const
+        })
+      }))
+    },
+    {
+      key: 'transfers',
+      rows: (['revocationFailed', 'revoking'] as const).map((key) => ({
+        name: translate(`overview.metrics.transfers.${key}`),
+        section: sections.transfers?.[key],
+        ...(key === 'revocationFailed' && {
+          severity: 'danger' as const
+        })
+      }))
+    },
+    {
+      key: 'organization',
+      rows: [
+        metric('departmentsWithoutHead', 'warning'),
+        metric('departmentsWithoutItAdmin', 'warning'),
+        metric('personnelNotices', 'notice'),
+        metric('accountCandidates')
+      ]
+    },
+    {
+      key: 'platform',
+      rows: [
+        metric('workspacesBelowVendorAdminMinimum', 'warning'),
+        metric('plansBelowVendorAdminMinimum', 'warning'),
+        metric('backgroundJobs')
+      ]
+    },
+    {
+      key: 'access',
+      rows: [metric('congestion', 'warning'), metric('approverConfiguration'), metric('superAdminRole')]
+    },
+    {
+      key: 'seatsReturned',
+      rows: (['thisMonth', 'reusedThisMonth'] as const).map((key) => ({
+        name: translate(`overview.metrics.seatsReturned.${key}`),
+        section: sections.seatsReturned?.[key]
+      }))
+    }
+  ] as const
+  const reported = (item: Metric) => (item.severity ? readCount(item.section) : null)
+  const visibleGroups = groups
+    .map(({ key, rows }) => ({
+      key,
+      rows: rows.filter((item) => item.section && (showAll || (reported(item) ?? 0) > 0))
+    }))
+    .filter((group) => group.rows.length)
+  const hasCounts = groups.some((group) => group.rows.some((item) => reported(item) !== null))
+
   return (
-    <section aria-label={translate('overview.metrics.title')} className='admin-overview-surface rounded-lg'>
-      <div className='grid grid-cols-1 gap-px overflow-hidden rounded-[inherit] bg-border/70 @2xl:grid-cols-2 @min-[59rem]:grid-cols-[1.12fr_1fr_1fr]'>
-        <div className='min-w-0 bg-surface'>
-          <MetricGroup
-            title={translate('overview.metrics.groups.organization')}
-            icon={Building2}
-            rows={[
-              metric('departmentsWithoutHead', 'warning'),
-              metric('departmentsWithoutItAdmin', 'warning'),
-              metric('personnelNotices'),
-              metric('accountCandidates')
-            ]}
-            onSelectTab={onSelectTab}
-          />
-          <MetricGroup
-            title={translate('overview.metrics.groups.access')}
-            icon={ShieldCheck}
-            rows={[metric('congestion', 'warning'), metric('approverConfiguration'), metric('superAdminRole')]}
-            onSelectTab={onSelectTab}
-          />
-        </div>
-        <div className='min-w-0 bg-surface'>
-          <MetricGroup
-            title={translate('overview.metrics.groups.platform')}
-            icon={Layers}
-            rows={[
-              metric('workspacesBelowVendorAdminMinimum', 'warning'),
-              metric('plansBelowVendorAdminMinimum', 'warning'),
-              metric('backgroundJobs')
-            ]}
-            onSelectTab={onSelectTab}
-          />
-          <MetricGroup
-            title={translate('overview.metrics.groups.transfers')}
-            icon={ArrowLeftRight}
-            rows={(['revocationFailed', 'revoking'] as const).map((key) => ({
-              name: translate(`overview.metrics.transfers.${key}`),
-              section: sections.transfers?.[key],
-              severity: key === 'revocationFailed' ? 'danger' : undefined
-            }))}
-            onSelectTab={onSelectTab}
-          />
-          <MetricGroup
-            title={translate('overview.metrics.groups.seatsReturned')}
-            icon={Layers}
-            rows={(['thisMonth', 'reusedThisMonth'] as const).map((key) => ({
-              name: translate(`overview.metrics.seatsReturned.${key}`),
-              section: sections.seatsReturned?.[key]
-            }))}
-            onSelectTab={onSelectTab}
-          />
-        </div>
-        <div className='min-w-0 bg-surface @2xl:col-span-2 @min-[59rem]:col-span-1'>
-          <MetricGroup
-            title={translate('overview.metrics.groups.departures')}
-            icon={UserMinus}
-            rows={(
-              [
-                'revocationOverdue',
-                'awaitingRevocation',
-                'itHandoverPending',
-                'mailboxLockPending',
-                'closedThisMonth',
-                'upcoming'
-              ] as const
-            ).map((key) => ({
-              name: translate(`overview.metrics.departures.${key}`),
-              section: sections.departures?.[key],
-              severity: key === 'revocationOverdue' ? 'danger' : undefined
-            }))}
-            onSelectTab={onSelectTab}
-          />
-          {calendar && (
-            <p className='flex items-start gap-2 border-t border-border/60 px-4 py-3 text-xs text-pretty text-muted-foreground'>
-              <CalendarDays aria-hidden strokeWidth={1.5} className='size-4 shrink-0' />
-              {translate('overview.metrics.calendarRange', {
-                from: formatDate(calendar.from),
-                to: formatDate(calendar.to)
-              })}
-            </p>
-          )}
-          <p className='px-4 py-2 text-right text-xs text-muted-foreground @2xl:hidden'>
-            {translate('overview.metrics.asOf', { date: formatDate(asOf) })}
-          </p>
-        </div>
+    <section className='admin-overview-surface @container' aria-label={translate('overview.metrics.title')}>
+      <div
+        role='group'
+        aria-label={translate('overview.metrics.display')}
+        className='flex flex-wrap items-center gap-x-3 border-b border-border px-4 @lg:gap-x-6 @lg:px-5'
+      >
+        {(['priority', 'all'] as const).map((key) => (
+          <button
+            key={key}
+            type='button'
+            className='overview-mode min-h-14 py-3 text-left text-sm font-semibold text-muted-foreground hover:text-foreground'
+            aria-pressed={showAll === (key === 'all')}
+            onClick={() => setShowAll(key === 'all')}
+          >
+            {translate(`overview.metrics.${key}`)}
+          </button>
+        ))}
+        <Shortcuts sections={sections} onSelectTab={onSelectTab} />
       </div>
+      {visibleGroups.length ? (
+        <div className='divide-y divide-border'>
+          {visibleGroups.map(({ key, rows }) => {
+            const title = translate(`overview.metrics.groups.${key}`)
+            const content = (
+              <>
+                <ul className='divide-y divide-border/60'>
+                  {rows.map((item) => (
+                    <MetricRow key={item.name} metric={item} onSelectTab={onSelectTab} />
+                  ))}
+                </ul>
+                {showAll && key === 'departures' && calendar && (
+                  <p className='px-4 pb-4 text-xs text-muted-foreground @lg:px-5'>
+                    {translate('overview.metrics.calendarRange', {
+                      from: formatDate(calendar.from),
+                      to: formatDate(calendar.to)
+                    })}
+                  </p>
+                )}
+              </>
+            )
+            return showAll ? (
+              <details key={key} name='overview-groups' className='group'>
+                <summary className='flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-semibold hover:bg-surface-subtle @lg:px-5'>
+                  {title}
+                  <ChevronDown
+                    aria-hidden
+                    strokeWidth={1.5}
+                    className='size-4 text-muted-foreground group-open:rotate-180 motion-safe:transition-transform'
+                  />
+                </summary>
+                {content}
+              </details>
+            ) : (
+              <section key={key} className='py-2 @lg:grid @lg:grid-cols-[30%_minmax(0,1fr)]'>
+                <h2 className='px-4 pt-2 pb-1 text-sm font-semibold @lg:px-0 @lg:pt-3.5 @lg:pl-5'>{title}</h2>
+                {content}
+              </section>
+            )
+          })}
+        </div>
+      ) : (
+        <p role='status' className='px-5 py-6 text-sm text-muted-foreground'>
+          {translate(!showAll && hasCounts ? 'overview.metrics.noPriority' : 'overview.metrics.missing')}
+        </p>
+      )}
     </section>
   )
 }
