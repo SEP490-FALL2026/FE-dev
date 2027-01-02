@@ -16,7 +16,7 @@ export const auth = {
   },
   roles: {
     employee: {
-      description: 'Xem phần mềm được cấp và gửi yêu cầu seat.',
+      description: 'Xem phần mềm đang dùng và yêu cầu cấp quyền.',
       label: 'Nhân viên'
     },
     finance: {
@@ -51,7 +51,6 @@ export const auth = {
   formDescription: 'Dùng tài khoản được cấp để truy cập không gian làm việc.',
   accountNotice: 'Chưa có tài khoản? Liên hệ quản trị viên của tổ chức.',
   forgotPassword: 'Quên mật khẩu?',
-  securityNote: 'Phiên làm việc được bảo vệ bằng mã truy cập ngắn hạn.',
   session: {
     checking: 'Đang kiểm tra phiên đăng nhập…',
     unavailable: 'Chưa thể kiểm tra phiên. Vui lòng thử lại khi kết nối ổn định.',

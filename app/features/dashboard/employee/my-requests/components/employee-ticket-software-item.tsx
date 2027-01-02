@@ -1,3 +1,4 @@
+import { ACCESS_REQUEST_ROUTING } from '~/entities/request/enums/access-request-routing'
 import type { ReactNode } from 'react'
 import { Boxes } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -57,12 +58,14 @@ export function EmployeeTicketSoftwareItem({
             {request.beneficiary?.fullName ?? t('requestList.recipientInDetails')}
           </dd>
         </div>
-        <div>
-          <dt className='text-xs text-muted-foreground'>{t('currentAssignee')}</dt>
-          <dd className='mt-1 font-medium [overflow-wrap:anywhere]'>
-            {request.needStep.assignee?.fullName ?? t('awaitingAssignment')}
-          </dd>
-        </div>
+        {request.routing.mode === ACCESS_REQUEST_ROUTING.VIA_HEAD && (
+          <div>
+            <dt className='text-xs text-muted-foreground'>{t('currentAssignee')}</dt>
+            <dd className='mt-1 font-medium [overflow-wrap:anywhere]'>
+              {request.needStep.assignee?.fullName ?? t('awaitingAssignment')}
+            </dd>
+          </div>
+        )}
       </dl>
       <RequestReply reply={request.latestReply} />
       <RequestPlanSwitch value={request.planSwitch} />

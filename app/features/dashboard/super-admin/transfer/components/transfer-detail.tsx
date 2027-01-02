@@ -134,18 +134,6 @@ export function TransferDetail({
                   <dt>{translate('fields.effectiveOn')}</dt>
                   <dd className='font-mono tabular-nums'>{formatDate(data.effectiveOn)}</dd>
                 </div>
-                {data.grace && (
-                  <>
-                    <div>
-                      <dt>{translate('impact.graceEndsOn')}</dt>
-                      <dd className='font-mono tabular-nums'>{formatDate(data.grace.endsOn)}</dd>
-                    </div>
-                    <div>
-                      <dt>{translate('impact.graceReminderOn')}</dt>
-                      <dd className='font-mono tabular-nums'>{formatDate(data.grace.reminderOn)}</dd>
-                    </div>
-                  </>
-                )}
                 <div>
                   <dt>{translate('fields.groundsNote')}</dt>
                   <dd className='whitespace-pre-wrap break-words'>{data.groundsNote ?? translate('directory.none')}</dd>
@@ -197,7 +185,6 @@ export function TransferDetail({
                         {translate('details.revocation')}: {code(right.revocation.status)}
                       </p>
                     )}
-                    {right.regranted && <p>{translate('details.regranted')}</p>}
                   </PersonnelCard>
                 ))}
               </PersonnelList>

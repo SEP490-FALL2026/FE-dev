@@ -14,13 +14,14 @@ import { FinancePurchaseInvoicesView } from './purchase-invoices/views/finance-p
 import { FinanceDiscrepanciesView } from './reconciliation/views/finance-discrepancies-view'
 import { FinanceCommitmentReleaseView } from './commitments/views/finance-commitment-release-view'
 import { FinanceCommitmentDetailView } from './commitments/views/finance-commitment-detail-view'
-import { FinanceCatalogView } from './catalog/views/finance-catalog-view'
+import { FinanceCatalogView, financeCatalogParts } from './catalog/views/finance-catalog-view'
 import { FinanceOverviewView } from './overview/views/finance-overview-view'
 import { FinanceReviewPeriodsView } from './in-year-review/views/finance-review-periods-view'
 import { FinanceUnavailable } from './shared/components/finance-unavailable'
 import { FinanceAdjustmentsView } from './in-year-review/views/finance-adjustments-view'
 import { FinanceSeatChargesView } from './in-year-review/views/finance-seat-charges-view'
 import { FinanceStockView } from './stock/finance-stock-view'
+import { FinanceBudgetParametersView } from './budget-parameters/views/finance-budget-parameters-view'
 
 interface FinanceScreenProps {
   formatCurrency?: (value: number) => string
@@ -73,6 +74,8 @@ export function FinanceScreen({ itemId, onSelectTab, tab }: FinanceScreenProps) 
       return <FinanceReviewPeriodsView {...details} />
     case 'budget-adjustments':
       return <FinanceAdjustmentsView {...details} />
+    case 'budget-parameters':
+      return <FinanceBudgetParametersView />
     case 'seat-charges':
       return <FinanceSeatChargesView />
     case 'stock-review':
@@ -105,9 +108,7 @@ export function FinanceScreen({ itemId, onSelectTab, tab }: FinanceScreenProps) 
               return next
             })
           }
-          view={(['applications', 'contracts', 'workspaces', 'renewals'] as const).find(
-            (value) => params.get('catalogView') === value
-          )}
+          view={financeCatalogParts.find((value) => params.get('catalogView') === value)}
           onViewChange={(view) =>
             setParams((previous) => {
               const next = new URLSearchParams(previous)

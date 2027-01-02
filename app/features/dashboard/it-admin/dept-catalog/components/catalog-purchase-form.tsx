@@ -138,7 +138,7 @@ export function CatalogPurchaseForm({
       >
         {mode === 'plan' ? (
           <>
-            <ItField label={translate('planName')} hint={translate('help.planName')}>
+            <ItField label={translate('planName')}>
               <input
                 placeholder={translate('placeholders.plan')}
                 name='name'
@@ -147,31 +147,35 @@ export function CatalogPurchaseForm({
                 className={itInputClass}
               />
             </ItField>
-            <fieldset>
-              <legend>
-                {translate('provisioning')}{' '}
-                <span aria-hidden='true' className='text-danger'>
-                  *
-                </span>
-              </legend>
-              <p className='text-xs font-normal text-muted-foreground'>{translate('help.provisioning')}</p>
-              {Object.values(CatalogProvisioningType)
-                .filter((value) =>
-                  applicationKind === 'INTERNAL' ? value === 'K5' : value === 'K1' || value === 'K2' || value === 'K4'
-                )
-                .map((value) => (
-                  <label key={value} className='flex min-h-11 items-center gap-2'>
-                    <input
-                      type='radio'
-                      required
-                      name='provisioning'
-                      value={value}
-                      onChange={() => setSelectedType(value)}
-                    />
-                    {translate(`enums.${value}`)}
-                  </label>
-                ))}
-            </fieldset>
+            {applicationKind === 'INTERNAL' ? (
+              <div>
+                {translate('provisioning')} · {translate('enums.K5')}
+                <input type='hidden' name='provisioning' value='K5' />
+              </div>
+            ) : (
+              <fieldset>
+                <legend>
+                  {translate('provisioning')}{' '}
+                  <span aria-hidden='true' className='text-danger'>
+                    *
+                  </span>
+                </legend>
+                {Object.values(CatalogProvisioningType)
+                  .filter((value) => value === 'K1' || value === 'K2' || value === 'K4')
+                  .map((value) => (
+                    <label key={value} className='flex min-h-11 items-center gap-2'>
+                      <input
+                        type='radio'
+                        required
+                        name='provisioning'
+                        value={value}
+                        onChange={() => setSelectedType(value)}
+                      />
+                      {translate(`enums.${value}`)}
+                    </label>
+                  ))}
+              </fieldset>
+            )}
             {selectedType && <CatalogPlanRules key={selectedType} provisioningType={selectedType} />}
           </>
         ) : (

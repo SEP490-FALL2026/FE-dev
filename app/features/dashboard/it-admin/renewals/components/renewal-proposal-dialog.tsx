@@ -217,6 +217,7 @@ export function RenewalProposalDialog({
             <dl className='grid gap-4 rounded-lg border border-border bg-surface-subtle p-4 sm:grid-cols-3'>
               {Object.entries({
                 target: adjustment.target,
+                totalNeeded: adjustment.seatsNeeded.total,
                 heldPastRenewal: adjustment.seatsNeeded.heldPastRenewal,
                 pendingContinuations: adjustment.seatsNeeded.pendingContinuations,
                 approvedAwaitingGrant: adjustment.seatsNeeded.approvedAwaitingGrant,
@@ -235,6 +236,21 @@ export function RenewalProposalDialog({
                 </div>
               ))}
             </dl>
+            <p className='text-sm'>
+              {translate('emergencySeats')}:{' '}
+              {typeof adjustment.seatsNeeded.emergencySeats === 'number'
+                ? formatNumber(adjustment.seatsNeeded.emergencySeats)
+                : translate('emergencySeatsUnavailable')}
+            </p>
+            <p className='text-xs text-muted-foreground'>{translate('emergencySeatsIncluded')}</p>
+            {adjustment.lines.map((line) => (
+              <p key={line.subscriptionLineId} className='text-sm'>
+                {line.plan.name} · {translate('emergencySeats')}:{' '}
+                {typeof line.emergencySeats === 'number'
+                  ? formatNumber(line.emergencySeats)
+                  : translate('emergencySeatsUnavailable')}
+              </p>
+            ))}
             {adjustment.recordedRenewalId && <p role='status'>{translate('alreadyRecorded')}</p>}
             <fieldset className='grid gap-2 sm:grid-cols-2'>
               <legend className='mb-2 text-sm font-medium'>{translate('choice')}</legend>

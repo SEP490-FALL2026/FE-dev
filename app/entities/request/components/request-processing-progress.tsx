@@ -9,10 +9,12 @@ import { requestProcessingSteps, type RequestProgressKind } from '../request-pro
 export function RequestProcessingProgress({
   timings,
   state,
+  routingMode,
   hideTimestamps = []
 }: {
   timings: RequestTimingsResponseDtoDataTimings
   state?: AccessRequestState
+  routingMode?: string
   hideTimestamps?: RequestProgressKind[]
 }) {
   const { t, i18n } = useTranslation('requestFlow')
@@ -21,7 +23,7 @@ export function RequestProcessingProgress({
     hour: '2-digit',
     minute: '2-digit'
   })
-  const steps = requestProcessingSteps(timings, state)
+  const steps = requestProcessingSteps(timings, state, routingMode)
   return (
     <div className='@container'>
       <ol

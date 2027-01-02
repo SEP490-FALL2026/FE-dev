@@ -32,7 +32,7 @@ export const financePurchases: Translation<typeof english> = {
     costCenterPlaceholder: 'Chọn trung tâm chi phí chịu khoản chi (gõ tên hoặc mã để tìm)',
     costCenterEmpty: 'Không có trung tâm chi phí phù hợp',
     notePlaceholder: 'Ví dụ: Nhân viên tự mua gói cá nhân, đã xác minh qua trang quản trị của nhà cung cấp',
-    outcomePlaceholder: 'Chọn kết cục đóng hồ sơ (gõ để tìm)',
+    outcomePlaceholder: 'Chọn kết quả xử lý',
     statePlaceholder: 'Chọn trạng thái (gõ để tìm)',
     labelPlaceholder: 'Chọn loại hóa đơn (gõ để tìm)',
     discrepancyEmpty: 'Không có hồ sơ sai lệch nào ở trạng thái này.'
@@ -216,8 +216,8 @@ export const financePurchases: Translation<typeof english> = {
     closeSubmit: 'Đóng hồ sơ',
     closeOutcome: 'Kết quả xử lý',
     differenceAmount: 'Phần chênh (VND)',
-    differenceHint: 'Phần hóa đơn tốn hơn số đã duyệt hoặc đã mua. Chỉ ghi nhận: tiền đã nằm trong thực chi từ lúc ký.',
-    reasonHint: 'Vì sao hồ sơ kết thúc như vậy (1–1000 ký tự).',
+    differenceHint: 'Nhập số tiền vượt mức đã duyệt. Khoản này đã tính vào thực chi khi ký hóa đơn.',
+    reasonHint: 'Nêu lý do đóng hồ sơ trong tối đa 1.000 ký tự.',
     states: { OPEN: 'Đang mở', CLOSED: 'Đã đóng' },
     outcomes: {
       EXCHANGE_RATE_LINE_PRICE_UPDATED: 'Kiểm tra lại giá thuê bao do tỷ giá',
@@ -227,7 +227,7 @@ export const financePurchases: Translation<typeof english> = {
     outcomeHints: {
       EXCHANGE_RATE_LINE_PRICE_UPDATED:
         'Nhờ IT phụ trách kiểm tra lại giá tháng của dòng thuê bao nếu chênh lệch do tỷ giá hoặc phí thẻ.',
-      EXPLAINED: 'Có lý do: mua thêm có căn cứ, nhà cung cấp đổi giá, hoặc nhà cung cấp tính sai đã xử lý.',
+      EXPLAINED: 'Chọn khi đã xác minh nguyên nhân chênh lệch.',
       OUT_OF_PROCESS_SUSPECTED: 'Có dấu hiệu mua phần mềm ngoài quy trình. Quản trị viên IT sẽ nhận hồ sơ để rà soát.'
     },
     unknown: 'Chưa biết',
@@ -239,7 +239,7 @@ export const financePurchases: Translation<typeof english> = {
     quantityRow: 'Số lượng',
     unitPriceRow: 'Đơn giá gốc',
     vndNote:
-      'Hóa đơn K2 so ngưỡng lệch trên tiền hàng chưa thuế. Nếu lệch do tỷ giá hoặc phí thẻ, chọn rà soát giá tháng của dòng.',
+      'Đối chiếu tiền hàng trước thuế. Nếu chênh lệch do tỷ giá hoặc phí thẻ, hãy yêu cầu IT kiểm tra lại giá thuê bao.',
     closedAt: 'Đóng lúc',
     suspectedNote: 'Đã gửi hồ sơ cho quản trị viên IT rà soát.',
     mismatchNames: { EXPECTED_AMOUNT: 'Số tiền dự kiến', QUANTITY: 'Số lượng', UNIT_PRICE: 'Đơn giá' }

@@ -6,6 +6,7 @@ import { useUsageImportList } from '~/shared/api/generated/operations/usage-impo
 import { itButtonClass } from '../../shared/components/it-form'
 import { ImportForm } from './usage-import-form'
 import { ImportDetail } from './usage-import-detail'
+import { UsageSources } from './usage-sources'
 
 export function UsageImports({ onBack }: { onBack: () => void }) {
   const { t } = useTranslation('itDepartmentWork')
@@ -13,10 +14,12 @@ export function UsageImports({ onBack }: { onBack: () => void }) {
   const selected = params.get('importId') || undefined
   const setSelected = (id?: string) => update({ importId: id, rowPage: undefined, rowOutcome: undefined })
   const adding = params.get('importNew') === 'true'
+  const sources = params.get('manageSources') === 'true'
   const setAdding = (value: boolean) => update({ importNew: value ? 'true' : undefined })
   const page = readPage('importPage')
   const setPage = (value: number) => update({ importPage: String(value) })
-  const query = useUsageImportList({ page, pageSize: 20 }, { query: { enabled: !selected && !adding } })
+  const query = useUsageImportList({ page, pageSize: 20 }, { query: { enabled: !selected && !adding && !sources } })
+  if (sources) return <UsageSources onBack={() => update({ manageSources: undefined })} />
   if (selected) return <ImportDetail id={selected} onBack={() => setSelected(undefined)} />
   if (adding)
     return (
@@ -34,9 +37,14 @@ export function UsageImports({ onBack }: { onBack: () => void }) {
       </button>
       <header className='flex flex-wrap items-center justify-between gap-3'>
         <h1 className='text-2xl font-semibold'>{t('usageImport.history')}</h1>
-        <button type='button' className={itButtonClass} onClick={() => setAdding(true)}>
-          {t('usageImport.new')}
-        </button>
+        <div className='flex flex-wrap gap-2'>
+          <button type='button' className={itButtonClass} onClick={() => update({ manageSources: 'true' })}>
+            {t('usageSources.title')}
+          </button>
+          <button type='button' className={itButtonClass} onClick={() => setAdding(true)}>
+            {t('usageImport.new')}
+          </button>
+        </div>
       </header>
       <ItQueryState query={query}>
         {query.data?.data?.items.length ? (

@@ -121,7 +121,6 @@ export const adminOrganization = {
   noHistory: 'No head history',
   historyLimited: 'Only recent department head history is available here.',
   ongoing: 'Ongoing',
-  membersHelp: 'Membership is read from the personnel record. Record a personnel event to change departments.',
   hasEmail: 'Work email recorded',
   noEmail: 'No work email',
   avatarUpload: 'Change photo',

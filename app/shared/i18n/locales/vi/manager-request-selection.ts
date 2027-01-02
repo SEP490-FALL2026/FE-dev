@@ -7,7 +7,7 @@ export const managerNeedSelection = {
   title: 'Duyệt {{count}} yêu cầu',
   title_one: 'Duyệt {{count}} yêu cầu',
   title_other: 'Duyệt {{count}} yêu cầu',
-  hint: 'Checklist và quyết định áp dụng cho mọi yêu cầu đã chọn. Với yêu cầu nhóm, quyết định áp dụng cho tất cả người còn chờ đang giao cho bạn.',
+  hint: 'Câu trả lời và quyết định áp dụng cho mọi mục đã chọn, kể cả thành viên nhóm đang chờ bạn duyệt.',
   commonDecision: 'Quyết định cho các yêu cầu đã chọn',
   saved: 'Đã xử lý các yêu cầu đã chọn'
 } as const

@@ -5,9 +5,9 @@ import { useFinanceDepartments } from '../hooks/use-finance-departments'
 const NAMES_SHOWN = 3
 
 /** A department Super Admin has just created has no Cost Center yet; Finance sees it here and can add one at once. */
-export function MissingCostCentersNotice({ onAdd }: { onAdd: () => void }) {
+export function MissingCostCentersNotice({ year, onAdd }: { year: number; onAdd: () => void }) {
   const { t: translate } = useTranslation('financeSettings')
-  const { departments } = useFinanceDepartments()
+  const { departments } = useFinanceDepartments(year)
   if (departments.length === 0) return null
   const shown = departments.slice(0, NAMES_SHOWN).map((department) => department.departmentName)
   const names = departments.length > NAMES_SHOWN ? `${shown.join(', ')}…` : shown.join(', ')

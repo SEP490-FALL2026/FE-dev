@@ -25,6 +25,20 @@ export function ParameterRow({
   const presentation = useParameterPresentation()
   const { formatDateTime } = useDashboardFormat()
   const name = presentation.name(parameter.key, parameter.label)
+  const historyButton = (
+    <button
+      className={adminButtonClass}
+      type='button'
+      disabled={disabled}
+      aria-busy={historyLoading}
+      onClick={onHistory}
+    >
+      {historyLoading && (
+        <LoaderCircle aria-hidden className='size-4 animate-spin motion-reduce:animate-none' strokeWidth={1.5} />
+      )}
+      {translate(historyLoading ? 'loading' : 'parameters.history')}
+    </button>
+  )
   const editable =
     ['int', 'enum', 'int-list'].includes(parameter.constraints?.kind) &&
     !['K2_INVOICE_VARIANCE_THRESHOLD_PERCENT', 'FX_CARD_FEE_BP'].includes(parameter.key)
@@ -88,32 +102,21 @@ export function ParameterRow({
             onChange={onToggle}
           />
         )}
-        <details className='relative justify-self-end'>
-          <summary className={`${adminButtonClass} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
-            {translate('actions')}
-          </summary>
-          <div className='absolute right-0 z-10 mt-1 grid min-w-36 gap-1 rounded-md border border-border bg-surface p-2 shadow-lg'>
-            <button className={adminButtonClass} type='button' disabled={disabled || !editable} onClick={onEdit}>
-              {translate('edit')}
-            </button>
-            <button
-              className={adminButtonClass}
-              type='button'
-              disabled={disabled}
-              aria-busy={historyLoading}
-              onClick={onHistory}
-            >
-              {historyLoading && (
-                <LoaderCircle
-                  aria-hidden
-                  className='size-4 animate-spin motion-reduce:animate-none'
-                  strokeWidth={1.5}
-                />
-              )}
-              {translate(historyLoading ? 'loading' : 'parameters.history')}
-            </button>
-          </div>
-        </details>
+        {!editable ? (
+          historyButton
+        ) : (
+          <details className='relative justify-self-end'>
+            <summary className={`${adminButtonClass} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
+              {translate('actions')}
+            </summary>
+            <div className='absolute right-0 z-10 mt-1 grid min-w-36 gap-1 rounded-md border border-border bg-surface p-2 shadow-lg'>
+              <button className={adminButtonClass} type='button' disabled={disabled} onClick={onEdit}>
+                {translate('edit')}
+              </button>
+              {historyButton}
+            </div>
+          </details>
+        )}
       </div>
     </article>
   )

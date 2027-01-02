@@ -50,6 +50,7 @@ export function ManagerGroupSoftwareItem({
         </div>
       )}
       <ManagerCatalogPicker
+        group
         heading={
           position === 1 ? (
             <h3 className='section-accent text-sm font-semibold'>{translate('ui.create.softwareStep')}</h3>

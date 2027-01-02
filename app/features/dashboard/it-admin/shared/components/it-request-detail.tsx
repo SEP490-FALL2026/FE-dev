@@ -44,7 +44,7 @@ export function ItRequestDetail({
         {request && (
           <>
             <h1 className='break-words text-xl font-semibold'>
-              {request.plan?.applicationName ?? request.proposal?.softwareName ?? t('selfService.detail')}
+              {request.plan?.applicationName ?? t('selfService.detail')}
             </h1>
             <p>{employee(`statuses.${request.state}`, { defaultValue: employee('unknownStatus') })}</p>
             <p className='whitespace-pre-wrap break-words text-sm'>{request.businessReason}</p>

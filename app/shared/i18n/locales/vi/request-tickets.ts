@@ -89,7 +89,7 @@ export const requestTickets = {
   discard: 'Bỏ các mục đã nhập',
   reviewAgain: 'Xem chính sách mới và quyết lại',
   replyLabel: 'Ghi chú trả lời người duyệt',
-  replyHint: 'Giải thích cách bạn đã bổ sung theo góp ý. Cần ghi chú khi người duyệt trả yêu cầu về.',
+  replyHint: 'Nêu rõ thông tin bạn đã bổ sung.',
   latestReply: 'Ghi chú trả lời mới nhất',
   replyRequired: 'Thêm ghi chú trả lời trước khi gửi lại yêu cầu này.',
   replyBatchHint: 'Trình lại mục này qua lô kèm ghi chú trả lời và xác nhận dự phòng nếu cần.',

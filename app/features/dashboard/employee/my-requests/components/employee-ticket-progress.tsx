@@ -37,7 +37,9 @@ export function EmployeeTicketProgress({
   const pending = loading || queries.some((query) => query.isPending || query.isFetching)
   const available = !pending && !incomplete && requests.every(Boolean) && timings.every(Boolean) && timings.length > 0
   const allSteps = available
-    ? timings.map((timing, index) => requestProcessingSteps(timing!, requests[index]!.state))
+    ? timings.map((timing, index) =>
+        requestProcessingSteps(timing!, requests[index]!.state, ticket.items[index].routingMode)
+      )
     : []
   const common =
     allSteps.length > 0 &&
@@ -57,7 +59,12 @@ export function EmployeeTicketProgress({
   return (
     <EmployeeSection title={t('timeline')}>
       {common ? (
-        <RequestProcessingProgress timings={timings[0]!} state={requests[0]!.state} hideTimestamps={hiddenTimes} />
+        <RequestProcessingProgress
+          timings={timings[0]!}
+          state={requests[0]!.state}
+          routingMode={ticket.items[0].routingMode}
+          hideTimestamps={hiddenTimes}
+        />
       ) : (
         <div className='@container'>
           <ol aria-label={t('timeline')} className='grid gap-5 @min-[48rem]:grid-cols-2 @min-[48rem]:gap-0'>
@@ -84,13 +91,15 @@ export function EmployeeTicketProgress({
               </div>
             </li>
           </ol>
-          <p className='mt-5 text-sm text-muted-foreground' role={pending ? 'status' : undefined}>
-            {pending
-              ? t('loading')
-              : available
-                ? t('requestBundle.progressMixed')
-                : t('requestBundle.progressUnavailable')}
-          </p>
+          {(!available || ticket.status !== 'DONE') && (
+            <p className='mt-5 text-sm text-muted-foreground' role={pending ? 'status' : undefined}>
+              {pending
+                ? t('loading')
+                : available
+                  ? t('requestBundle.progressMixed')
+                  : t('requestBundle.progressUnavailable')}
+            </p>
+          )}
           {!pending && !available && (
             <EmployeeButton
               onClick={() => {

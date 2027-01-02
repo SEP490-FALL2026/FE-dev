@@ -60,7 +60,6 @@ function PlanFields({
   onReload: () => void
 }) {
   const { t: translate, i18n } = useTranslation('itCatalog')
-  const [dataLoss, setDataLoss] = useState(plan.dataLossOnRemoval)
   const [referencePrice, setReferencePrice] = useState(plan.referencePrice?.amount ?? '')
   const [keyBinding, setKeyBinding] = useState<UpdatePlanBodyDtoKeyBinding>(
     (plan.keyBinding as UpdatePlanBodyDtoKeyBinding | null) ?? UpdatePlanBodyDtoKeyBinding.ACCOUNT
@@ -96,7 +95,7 @@ function PlanFields({
           id: plan.id,
           data: {
             name,
-            dataLossOnRemoval: dataLoss,
+            tier: String(values.get('tier') ?? '').trim() || null,
             revocationNote: String(values.get('note') ?? '').trim() || null,
             ...(plan.provisioningType === 'K4' && keyBinding !== (plan.keyBinding ?? 'ACCOUNT') ? { keyBinding } : {}),
             ...(plan.provisioningType !== 'K5' && !isBundled && referenceAmount !== (plan.referencePrice?.amount ?? '')
@@ -127,7 +126,7 @@ function PlanFields({
         </div>
       )}
       <fieldset disabled={isLegacyK3} className='contents' onChange={onDirty}>
-        <ItField label={translate('planName')} hint={translate('help.planName')}>
+        <ItField label={translate('planName')}>
           <input
             placeholder={translate('placeholders.plan')}
             name='name'
@@ -136,6 +135,9 @@ function PlanFields({
             className={itInputClass}
             defaultValue={plan.name}
           />
+        </ItField>
+        <ItField label={translate('planTier')}>
+          <input name='tier' maxLength={100} className={itInputClass} defaultValue={plan.tier ?? ''} />
         </ItField>
         <p className='text-sm text-muted-foreground'>
           {translate(`enums.${plan.provisioningType}`, { defaultValue: translate('unknown') })}
@@ -202,15 +204,10 @@ function PlanFields({
               </fieldset>
             )
           )}
-        <label className='flex min-h-11 items-center gap-2'>
-          <input type='checkbox' checked={dataLoss} onChange={(event) => setDataLoss(event.target.checked)} />
-          {translate('dataLoss')}
-        </label>
         <ItField label={translate('revocationNote')} hint={translate('help.revocationNote')}>
           <textarea
             placeholder={translate('placeholders.note')}
             name='note'
-            required={dataLoss}
             maxLength={5000}
             defaultValue={plan.revocationNote ?? ''}
             className={itInputClass}

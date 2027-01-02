@@ -8,6 +8,7 @@ import type { RequestablePlanResponseDtoData } from '~/shared/api/generated/mode
 import type { WorkspaceChoice } from '~/shared/ui/workspace-choice-select'
 import { ManagerQueryState } from './manager-api-ui'
 import { ManagerCatalogPlans } from './manager-catalog-plans'
+import { isGroupPlan } from '~/entities/request/is-group-plan'
 import { isCatalogSensitivity } from '../enums/catalog-sensitivity'
 import { useDepartmentSoftware } from '~/entities/request/use-department-software'
 import { ManagerField } from './manager-api-ui'
@@ -19,6 +20,7 @@ export function ManagerCatalogPicker({
   onChange,
   disabled,
   invalid,
+  group = false,
   initialPlanId,
   heading
 }: {
@@ -26,6 +28,7 @@ export function ManagerCatalogPicker({
   onChange: (plan: ManagerCatalogPlan | null) => void
   disabled: boolean
   invalid?: boolean
+  group?: boolean
   initialPlanId?: string
   heading?: ReactNode
 }) {
@@ -44,6 +47,7 @@ export function ManagerCatalogPicker({
   const details = !applicationQuery.isError ? applicationQuery.data?.data : null
   const listed =
     !!plan &&
+    (!group || isGroupPlan(plan)) &&
     !!department.data?.items.some(
       (entry) => entry.applicationId === plan.application.id && (!entry.planId || entry.planId === plan.id)
     )
@@ -85,6 +89,7 @@ export function ManagerCatalogPicker({
           />
         </ManagerField>
         <ManagerCatalogPlans
+          group={group}
           key={application?.value ?? 'none'}
           applicationId={application?.value ?? ''}
           disabled={disabled || !details}

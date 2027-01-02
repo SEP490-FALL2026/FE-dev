@@ -181,11 +181,7 @@ export const auditTransfer: NonNullable<TransferDetailResponseDtoData> = {
   },
   effectiveOn: '2026-11-16',
   status: 'EFFECTIVE',
-  phase: 'IN_GRACE',
-  grace: {
-    endsOn: '2026-11-20',
-    reminderOn: '2026-11-18'
-  },
+  phase: 'REVOKING',
   groundsNote: null,
   headSuccessor: null,
   recordedByAppUserId: null,
@@ -207,11 +203,11 @@ export const auditTransfer: NonNullable<TransferDetailResponseDtoData> = {
       },
       provisioningType: 'K2',
       state: 'HELD',
-      revocation: null,
-      regranted: false
+      revocation: null
     }
   ],
   commitmentsReleased: [],
+  moneyBack: null,
   snapshot: null,
   itHandover: null
 }

@@ -60,6 +60,7 @@ export function SpendDecisionAnalysis({
       ? getRequestTicketDecisionAnalysisGetQueryKey(id)
       : getAccessRequestDecisionAnalysisGetQueryKey(id, params),
     enabled: open,
+    staleTime: 0,
     retry: false,
     queryFn: ({ signal }) =>
       ticket
@@ -106,8 +107,7 @@ export function SpendDecisionAnalysis({
         }))
       ]
     : []
-  const activeTarget =
-    feedbackTargets.find((target) => target.value === selectedTarget) ?? feedbackTargets[0] ?? null
+  const activeTarget = feedbackTargets.find((target) => target.value === selectedTarget) ?? feedbackTargets[0] ?? null
 
   return (
     <section className='space-y-3 rounded-lg bg-surface-subtle p-4' aria-label={translate('decisionAnalysis.result')}>

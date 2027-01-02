@@ -2,6 +2,54 @@ import { notificationMessages } from './notification-messages'
 import { budgetCostLabels } from './role-contract-updates'
 import { formValidation } from './form-validation'
 export const common = {
+  ghostRuns: {
+    skipDetails: 'Lý do bỏ qua bản ghi',
+    noSkips: 'Không có bản ghi bị bỏ qua.',
+    coverage: 'Có dữ liệu {{days}} ngày. Yêu cầu ít nhất {{minimum}} ngày.',
+    subjects: { SUBSCRIPTION: 'Thuê bao', ASSIGNMENT: 'Suất' },
+    gates: {
+      PER_SEAT: 'Gói không tính giá theo suất',
+      INTERNAL_SOFTWARE: 'Phần mềm nội bộ',
+      OPEN_RECOMMENDATION: 'Đã có khuyến nghị đang mở',
+      SERVICE_ACCOUNT: 'Tài khoản máy',
+      LEAVE_OR_HANDOVER: 'Đang nghỉ hoặc bàn giao',
+      NOT_USABLE: 'Người giữ suất không còn hoạt động',
+      NEW_ASSIGNMENT: 'Suất mới cấp',
+      COVERAGE: 'Chưa đủ ngày có dữ liệu',
+      STALE_SOURCE: 'Báo cáo sử dụng đã cũ',
+      EXEMPT: 'Đang được miễn trừ',
+      TIME_BOUND_ENDING: 'Suất có thời hạn sắp hết hạn',
+      REVOCATION_IN_PROGRESS: 'Đang thu hồi',
+      NO_DATA: 'Chưa có dữ liệu sử dụng',
+      UNMATCHED_IDENTITY: 'Chưa khớp định danh',
+      INSUFFICIENT_EVIDENCE: 'Chưa đủ bằng chứng'
+    },
+    title: 'Các lượt quét suất không sử dụng',
+    history: 'Xem lịch sử quét',
+    hide: 'Ẩn lịch sử quét',
+    run: 'Chạy quét ngay',
+    loading: 'Đang tải lịch sử quét',
+    empty: 'Chưa có lượt quét.',
+    confirm: 'Chạy cả hai bộ quy tắc để tìm các suất chưa sử dụng?',
+    states: { RUNNING: 'Đang chạy', COMPLETED: 'Hoàn tất', FAILED: 'Thất bại' },
+    counts: 'Tạo {{created}} · Cập nhật {{updated}} · Đóng {{closed}} · Bỏ qua {{skipped}} · Lỗi {{failed}}'
+  },
+  saasConversation: {
+    title: 'Trao đổi về phiếu báo lỗi',
+    loading: 'Đang tải trao đổi',
+    loadFailed: 'Không tải được nội dung trao đổi.',
+    empty: 'Chưa có nội dung trao đổi.',
+    system: 'Hệ thống',
+    previous: 'Trang trước',
+    next: 'Trang sau',
+    message: 'Nội dung trả lời',
+    noSecrets: 'Giữ mật khẩu, token và khóa bản quyền ngoài nội dung trao đổi.',
+    send: 'Gửi trả lời',
+    sending: 'Đang gửi',
+    reopen: 'Mở lại phiếu',
+    reason: 'Lý do mở lại',
+    reopenExpired: 'Đã hết hạn mở lại. Gửi phiếu mới nếu lỗi vẫn còn.'
+  },
   formValidation,
   moneyInput: {
     range: 'Nhập số tiền từ 1 đến dưới 1.000.000.000.000 VND.',
@@ -10,7 +58,7 @@ export const common = {
     format: 'Nhập số tiền đúng định dạng số được yêu cầu.'
   },
   budgetCosts: {
-    emergencySeat: 'Chi phí ghế quản trị khẩn cấp',
+    emergencySeat: 'Chi phí suất quản trị khẩn cấp',
     ...budgetCostLabels,
     runningUncommitted: 'Chi phí đang chạy chưa có cam kết',
     noPriceRights_one: '{{count}} quyền chưa có giá, chưa được tính vào chi phí.',

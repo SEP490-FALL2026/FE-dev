@@ -23,9 +23,6 @@ export function InvoiceSavedLinks({
       {sourceId && (
         <section className='space-y-3 rounded-lg border border-border p-4'>
           <h2 className='font-semibold'>{t('link')}</h2>
-          <p className='truncate text-right font-mono text-sm tabular-nums' title={sourceId}>
-            {sourceId}
-          </p>
           {invoice.seatPurchaseId && (
             <dl className='flex min-w-0 flex-wrap justify-between gap-2 text-sm'>
               <dt>{t('seatPurchase')}</dt>

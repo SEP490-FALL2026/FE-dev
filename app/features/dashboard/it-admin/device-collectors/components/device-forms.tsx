@@ -12,7 +12,7 @@ import { deviceCreate } from '~/shared/api/generated/operations/devices/device-c
 import { deviceHolderChange } from '~/shared/api/generated/operations/devices/device-holder-change'
 import { deviceRetire } from '~/shared/api/generated/operations/devices/device-retire'
 import { usePlanList } from '~/shared/api/generated/operations/plans/plan-list'
-import { ItDateInput, ItField, ItFormDialog, itInputClass } from '../../shared/components/it-form'
+import { ItDateInput, ItField, ItFormDialog, itButtonClass, itInputClass } from '../../shared/components/it-form'
 import { ItDirectoryLookup } from '../../shared/components/it-directory-lookup'
 import { useDeviceFeedback } from '../hooks/use-device-feedback'
 import { useDeviceAccess } from '../hooks/use-device-access'
@@ -183,6 +183,7 @@ export function DeviceActionDialog({
   const upload = useItEvidenceUpload('DEVICE_EVIDENCE')
   const { t: translatePlaceholder } = useTranslation('itPlaceholders')
   const [value, setValue] = useState('')
+  const [useOfficialId, setUseOfficialId] = useState(false)
   const [departmentId, setDepartmentId] = useState('')
   const [collectorInstalled, setCollectorInstalled] = useState(false)
   const [removal, setRemoval] = useState<HolderChangeBodyDtoSoftwareRemovalOutcome>()
@@ -200,7 +201,8 @@ export function DeviceActionDialog({
     keyedActivations.every((item) => !!decisions[item.id])
   const blocked =
     !upload.ready ||
-    (action === 'holder' && !value) ||
+    (action === 'holder' &&
+      (!value || (useOfficialId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)))) ||
     !detail.data?.data ||
     detail.isError ||
     detail.isFetching ||
@@ -263,16 +265,39 @@ export function DeviceActionDialog({
       <p className='text-sm text-muted-foreground'>{translate(`hints.${action}`)}</p>
       {action === 'holder' ? (
         <>
-          <ItDirectoryLookup
-            departments={needsRemoval ? undefined : access.managedDepartments}
-            onSelectDepartment={setDepartmentId}
-            mode='employee'
-            required
-            label={translate('holderEmployeeId')}
-            hint={translate('hints.holderEmployeeId')}
-            value={value}
-            onSelect={setValue}
-          />
+          {!useOfficialId ? (
+            <ItDirectoryLookup
+              departments={needsRemoval ? undefined : access.managedDepartments}
+              onSelectDepartment={setDepartmentId}
+              mode='employee'
+              required
+              label={translate('holderEmployeeId')}
+              hint={translate('hints.holderEmployeeId')}
+              value={value}
+              onSelect={setValue}
+            />
+          ) : (
+            <ItField label={translate('officialHolderId')} hint={translate('officialHolderIdHint')}>
+              <input
+                required
+                className={itInputClass}
+                value={value}
+                onChange={(event) => setValue(event.target.value.trim())}
+              />
+            </ItField>
+          )}
+          {needsRemoval && (
+            <button
+              type='button'
+              className={itButtonClass}
+              onClick={() => {
+                setValue('')
+                setUseOfficialId((current) => !current)
+              }}
+            >
+              {translate(useOfficialId ? 'chooseHolderFromDirectory' : 'enterOfficialHolderId')}
+            </button>
+          )}
           <label className='flex min-h-11 items-center gap-2 text-sm'>
             <input
               type='checkbox'

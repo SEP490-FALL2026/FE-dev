@@ -17,19 +17,23 @@ export function EmployeeCatalogPlanDetails({
       <EmployeeQueryState query={query} empty={!details} emptyTitle={translate('catalog.noDetails')} />
       {details && (
         <>
-          <dl className='soft-panel grid gap-4 p-4 text-sm'>
-            <div>
-              <dt className='text-xs text-muted-foreground'>{translate('requestExtras.plan.sharing')}</dt>
-              <dd className='mt-1'>
-                {details.sharingPolicy
-                  ? translate(`requestExtras.plan.sharingValues.${details.sharingPolicy}`, {
-                      defaultValue: translate('unknownStatus')
-                    })
-                  : translate('noValue')}
-              </dd>
-            </div>
-          </dl>
-          <p className='text-xs text-muted-foreground'>{translate('requestExtras.plan.sharingHint')}</p>
+          {details.provisioningType !== 'K5' && (
+            <>
+              <dl className='soft-panel grid gap-4 p-4 text-sm'>
+                <div>
+                  <dt className='text-xs text-muted-foreground'>{translate('requestExtras.plan.sharing')}</dt>
+                  <dd className='mt-1'>
+                    {details.sharingPolicy
+                      ? translate(`requestExtras.plan.sharingValues.${details.sharingPolicy}`, {
+                          defaultValue: translate('unknownStatus')
+                        })
+                      : translate('noValue')}
+                  </dd>
+                </div>
+              </dl>
+              <p className='text-xs text-muted-foreground'>{translate('requestExtras.plan.sharingHint')}</p>
+            </>
+          )}
           {!details.canSubmit && plan.canSubmit && (
             <p className='text-sm text-warning-ink'>
               {translate(allowDraft ? 'catalog.draftOnly' : 'requestExtras.serviceAccount.blocked')}

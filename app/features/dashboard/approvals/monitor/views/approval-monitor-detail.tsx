@@ -75,7 +75,7 @@ function MonitorDetailContent({ requestId }: { requestId: string }) {
           <RequestPlanSwitch request={request} />
           <TicketReference reference={request.ticketRef} />
           <RequestReply reply={request.latestReply} />
-          <RequestProgressPanel id={requestId} state={request.state} />
+          <RequestProgressPanel id={requestId} state={request.state} routingMode={request.routing.mode} />
           <ApprovalsStatGrid>
             <ApprovalsStat label={translate('monitor.state')} value={<ApprovalsStatus value={request.state} />} />
             <ApprovalsStat

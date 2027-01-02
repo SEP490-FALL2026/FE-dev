@@ -1,12 +1,30 @@
 export const itOptimization = {
+  scanData: {
+    summary: 'Khuyến nghị chưa đóng theo nhóm',
+    counts: '{{unclosedCount}} chưa đóng · {{reclaimUnderWayCount}} đang thu hồi',
+    limitation: 'Phần mềm nội bộ chưa có nguồn sử dụng cho G2–G4. Nhóm G1 không áp dụng cho phần mềm nội bộ.',
+    seats: 'Trạng thái sử dụng suất',
+    lastActive: 'Hoạt động gần nhất {{date}}',
+    inactiveDays: '{{count}} ngày có dữ liệu và ghi nhận không hoạt động',
+    status: {
+      ACTIVE: 'Có hoạt động',
+      INACTIVE: 'Không hoạt động',
+      NO_DATA: 'Chưa có dữ liệu',
+      UNMATCHED_IDENTITY: 'Chưa khớp định danh',
+      INSUFFICIENT_EVIDENCE: 'Chưa đủ bằng chứng',
+      EXCLUDED: 'Ngoài phạm vi quét'
+    }
+  },
+  otherAccountLabel: 'Dùng tài khoản khác',
+  otherAccountDescription: 'Có hoạt động bằng tài khoản ngoài công ty trên máy công ty.',
+  otherAccountDays: 'Số ngày dùng tài khoản ngoài công ty',
   viewRevocationTask: 'Xem tác vụ thu hồi',
   viewOffboarding: 'Mở hồ sơ nghỉ việc',
   offboardingRouteHint: 'Mở hồ sơ nghỉ việc để chọn quyền cần thu hồi và theo dõi các bước xử lý.',
   noOffboardingCase:
     'Chưa tìm thấy hồ sơ nghỉ việc trong phạm vi được xem. Cần Super Admin kiểm tra hồ sơ của nhân viên này.',
   reopenRevocation: 'Mở lại thu hồi',
-  reopenHint:
-    'Tạo lại tác vụ theo quyết định thu hồi đã có của trưởng phòng. Quyết định và thời gian ân hạn được giữ nguyên; quyền chưa được thu hồi ở bước này.',
+  reopenHint: 'Tạo lại tác vụ vẫn giữ quyết định và thời gian ân hạn. Quyền chỉ được thu hồi khi tác vụ hoàn tất.',
   reopenUnavailable:
     'Không có quyết định G3/G4 còn cho phép mở lại từ tác vụ này. Với thu hồi do nghỉ việc, kiểm tra danh sách quyền trong hồ sơ nghỉ việc.',
   evidenceSources: 'Nguồn bằng chứng',
@@ -38,7 +56,7 @@ export const itOptimization = {
   escalate: 'Gửi đến trưởng phòng',
   selectionHint:
     'Chỉ chọn khuyến nghị đang mở ở mức Theo dõi để gửi sớm. Các khuyến nghị đã gửi hoặc đã đóng không thể chọn.',
-  vacantHolder: 'Ghế trống · chưa có người giữ',
+  vacantHolder: 'Suất trống · chưa có người giữ',
   holderUnavailable: 'Chưa có mã nhân viên',
   escalateHint:
     'Chỉ gửi khuyến nghị đang theo dõi. Trả lời đủ câu hỏi trước khi gửi. Thao tác này yêu cầu xem xét, không thu hồi quyền.',
@@ -78,6 +96,7 @@ export const itOptimization = {
   LEAVE_OR_HANDOVER: 'Đang nghỉ hoặc bàn giao',
   NO_DEPARTMENT: 'Chưa được xếp phòng',
   NOT_IN_CHARGE: 'Bạn không được phân công xử lý phòng ban này.',
+  TRANSFER_REVOKING: 'Quyền đang được thu hồi do chuyển phòng.',
   NOT_FOUND: 'Không tìm thấy khuyến nghị',
   details: 'Chi tiết',
   confirm: 'Xác nhận',

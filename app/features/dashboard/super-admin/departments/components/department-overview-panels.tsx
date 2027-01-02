@@ -5,6 +5,7 @@ import type { DepartmentResponseDtoData } from '~/shared/api/generated/model'
 import { useDashboardFormat } from '../../../dashboard-ui'
 import { DepartmentWarning } from '../enums/department-warning'
 import { DepartmentSection } from './department-section'
+import { DepartmentItSubstitutePanel } from './department-it-substitute-panel'
 import { adminButtonClass } from '../../shared/components/admin-form'
 
 export function DepartmentOverviewPanels({
@@ -71,7 +72,7 @@ export function DepartmentOverviewPanels({
             ))}
           </dl>
           <dl className='mt-3 grid gap-3 border-t border-border/70 pt-3 text-sm'>
-            {department.itCoverage && department.itCoverage !== 'SUBSTITUTE' && (
+            {department.itCoverage && (
               <div>
                 <dt className='text-muted-foreground'>{translate('itCoverage')}</dt>
                 <dd className='mt-1 font-medium'>{translate(`coverageStates.${department.itCoverage}`)}</dd>
@@ -99,6 +100,7 @@ export function DepartmentOverviewPanels({
           </button>
         </DepartmentSection>
       </div>
+      <DepartmentItSubstitutePanel department={department} />
       {!!department.warnings.length && (
         <DepartmentSection title={translate('needsAttention')} icon={TriangleAlert}>
           <ul className='grid gap-2 text-sm text-warning-ink'>

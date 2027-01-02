@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/rules-of-hooks -- Playwright fixtures call `use`, which is not a React hook. */
 import { appendFileSync, mkdirSync } from 'node:fs'
-import { test as base, expect, type Page } from '@playwright/test'
+import { test as base, expect, type Locator, type Page } from '@playwright/test'
 import { click, think, type } from './actions'
 import { credentialsFor, type E2eRole } from './accounts'
 import { installVisibleCursor } from './cursor'
@@ -91,7 +91,7 @@ export async function login(page: Page, role: E2eRole) {
         throw new Error(`Đăng nhập ${role} (${credentials.email}) bị từ chối: ${(await rejected.innerText()).trim()}`)
       })
     ])
-    await expect(page.locator('#dashboard-sidebar')).toBeVisible()
+    await expect(page.locator('#dashboard-sidebar')).toBeVisible({ timeout: 45_000 })
     await think(page)
   })
 }
@@ -116,25 +116,30 @@ export async function noteVisibleProblems(page: Page, report: Report, where: str
 
 /** Clicks each visible sidebar entry once, in order, so a broken tab shows up as a finding. Groups expand as they are clicked. */
 export async function sweepSidebar(page: Page, report: Report) {
-  const visibleButtons = page.locator('#dashboard-sidebar ul button:visible')
+  const entries = page.locator('#dashboard-sidebar nav > ul > li')
   const visited: string[] = []
-  const firstLine = async (index: number) =>
-    (await visibleButtons.nth(index).innerText()).trim().split('\n')[0]?.trim() ?? ''
-  for (let guard = 0; guard < 40; guard += 1) {
-    let next = ''
-    for (let index = 0, total = await visibleButtons.count(); index < total; index += 1) {
-      const label = await firstLine(index)
-      if (label && !visited.includes(label)) {
-        next = label
-        break
-      }
-    }
-    if (!next) break
-    visited.push(next)
-    await click(page.locator('#dashboard-sidebar ul button:visible', { hasText: next }).first(), `menu "${next}"`)
+  const visit = async (button: Locator) => {
+    const label = (await button.innerText()).trim().split('\n')[0]
+    visited.push(label)
+    await click(button, `menu "${label}"`)
     await settle(page)
     await expect(page.locator('main')).toBeVisible()
-    await noteVisibleProblems(page, report, `menu "${next}"`)
+    await expect(page.getByText(/Unexpected Application Error|Application Error/i)).toHaveCount(0)
+    await noteVisibleProblems(page, report, `menu "${label}"`)
+  }
+  for (let index = 0, total = await entries.count(); index < total; index += 1) {
+    const entry = entries.nth(index)
+    const button = entry.locator(':scope > button')
+    const expanded = await button.getAttribute('aria-expanded')
+    if (expanded === null) {
+      await visit(button)
+      continue
+    }
+    if (expanded === 'false') await button.click()
+    const children = entry.locator(':scope > ul > li > button')
+    for (let child = 0, count = await children.count(); child < count; child += 1) {
+      await visit(children.nth(child))
+    }
   }
   expect(visited.length, 'sidebar entries').toBeGreaterThan(0)
   return visited

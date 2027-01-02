@@ -63,7 +63,8 @@ export const adminOrganization = {
   costCenter: 'Trung tâm chi phí',
   members: 'Thành viên',
   addEmployee: 'Thêm nhân viên',
-  addEmployeeHelp: 'Chọn nhân viên chưa xếp phòng. Với nhân viên đã thuộc phòng ban khác, vui lòng thực hiện điều chuyển.',
+  addEmployeeHelp:
+    'Chọn nhân viên chưa xếp phòng. Với nhân viên đã thuộc phòng ban khác, vui lòng thực hiện điều chuyển.',
   chooseEmployee: 'Chọn nhân viên',
   unassigned: 'Chưa chỉ định',
   unknown: 'Chưa xác định',
@@ -122,7 +123,6 @@ export const adminOrganization = {
   noHistory: 'Chưa có lịch sử trưởng phòng',
   historyLimited: 'Chỉ hiển thị lịch sử trưởng phòng gần đây.',
   ongoing: 'Đang hiệu lực',
-  membersHelp: 'Danh sách thành viên được đồng bộ từ hồ sơ nhân sự. Để đổi phòng ban, vui lòng ghi nhận điều chuyển nhân sự.',
   hasEmail: 'Đã có email công việc',
   noEmail: 'Chưa có email công việc',
   avatarUpload: 'Đổi ảnh',

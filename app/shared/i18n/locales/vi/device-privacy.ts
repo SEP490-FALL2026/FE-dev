@@ -50,7 +50,7 @@ export const devicePrivacy = {
   backToUsage: 'Quay lại số liệu theo ngày',
   unattributedResponses: 'Câu trả lời chưa xác định tài khoản',
   accountCountHint:
-    'Mỗi số là mức cao nhất từng ghi nhận trong ngày. Tổng theo tài khoản và phần chưa xác định có thể lớn hơn số câu trả lời trong ngày.',
+    'Mỗi số là mức cao nhất trong ngày. Cộng các tài khoản và mục chưa xác định có thể vượt tổng số câu trả lời.',
   emptyAccounts: 'Chưa có dữ liệu theo tài khoản cho ngày và công cụ này.',
   emailUnavailable: 'Chưa xác định được email',
   accountGroups: {

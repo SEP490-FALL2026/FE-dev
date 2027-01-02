@@ -49,7 +49,7 @@ export const itNewSoftware = {
     title: 'Gói đã đăng ký trong danh mục',
     action: 'Nối gói danh mục đã lưu',
     linked: 'Gói đã nối: {{plan}}',
-    hint: 'Sau duyệt chi, chọn ứng dụng và gói đã đăng ký để thực hiện yêu cầu này. Bản thẩm định trả phí phải hoàn tất và yêu cầu đang chờ thực hiện.',
+    hint: 'Chọn ứng dụng và gói đã đăng ký khi yêu cầu đang chờ thực hiện, đã được duyệt chi và hoàn tất thẩm định trả phí.',
     suggestion: 'Công cụ thay thế từ thẩm định (chỉ tham khảo): {{application}} · {{plan}}',
     searchApplication: 'Tìm ứng dụng đã đăng ký',
     searchPlaceholder: 'Ví dụ: Figma, Jira',

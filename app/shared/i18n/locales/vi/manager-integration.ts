@@ -2,7 +2,7 @@ export const managerIntegration = {
   personalSoftware: 'Phần mềm của tôi',
   expiry: 'Nhắc hết hạn',
   expiryHint:
-    'Danh sách này chỉ gồm lời nhắc gửi cho bạn 7 ngày trước khi quyền hết hạn. Nhân viên tự gửi yêu cầu gia hạn nếu cần dùng tiếp.',
+    'Bạn nhận nhắc nhở 7 ngày trước khi quyền hết hạn. Nhân viên cần tự gửi yêu cầu gia hạn nếu muốn dùng tiếp.',
   noExpiry: 'Chưa có lời nhắc hết hạn cho phòng',
   expiryDate: 'Ngày hết hạn',
   personalSoftwareViews: { current: 'Quyền hiện tại', ended: 'Quyền đã kết thúc' },
@@ -55,7 +55,7 @@ export const managerIntegration = {
   noReturns: 'Chưa có yêu cầu hoàn trả',
   returnTitle: 'Hoàn trả quyền đang cấp',
   returnDetail: 'Chi tiết yêu cầu hoàn trả',
-  returnHint: 'Yêu cầu hoàn trả được chuyển IT thu hồi. Quyền truy cập vẫn còn đến khi IT hoàn tất thu hồi.',
+  returnHint: 'IT sẽ nhận yêu cầu thu hồi. Quyền truy cập kết thúc theo ngày hệ thống ghi nhận.',
   alreadyRevoking: 'Quyền này đang được thu hồi.',
   submitReturn: 'Yêu cầu hoàn trả',
   requestedOn: 'Ngày yêu cầu',

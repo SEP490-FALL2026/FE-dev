@@ -123,7 +123,18 @@ export function FinanceTable<Item>({
                 <tr
                   key={rowKey(item)}
                   className={`group transition-colors duration-150 hover:bg-surface-subtle/60 ${onOpen ? 'cursor-pointer' : ''}`}
-                  onClick={onOpen ? () => onOpen(item) : undefined}
+                  onClick={
+                    onOpen
+                      ? (event) => {
+                          if (
+                            event.target instanceof Element &&
+                            event.target.closest('input, label, button, a, select, textarea, summary, [role="button"]')
+                          )
+                            return
+                          onOpen(item)
+                        }
+                      : undefined
+                  }
                 >
                   {columns.map((column) => (
                     <td key={column.key} className={`px-3 py-3 align-middle ${cellClass(column)}`}>

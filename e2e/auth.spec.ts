@@ -26,4 +26,38 @@ test.describe('đăng nhập và phân quyền', () => {
     await page.goto('/dashboard/manager')
     await expect(page).toHaveURL(/\/login/)
   })
+
+  test('tải lại trang khôi phục phiên bằng refresh token trong tab', async ({ page }) => {
+    await login(page, 'employee')
+    const [refresh] = await Promise.all([
+      page.waitForResponse((response) => response.url().endsWith('/auth/refresh')),
+      page.reload()
+    ])
+    expect(refresh.status()).toBe(200)
+    await expect(page.locator('#dashboard-sidebar')).toBeVisible()
+    const storage = await page.evaluate(() => ({
+      hasRefresh: Boolean(sessionStorage.getItem('saas-sentry.refresh-token')),
+      hasOldPair: localStorage.getItem('saas-sentry.auth-tokens') !== null
+    }))
+    expect(storage).toEqual({ hasRefresh: true, hasOldPair: false })
+  })
+
+  test('tab mở từ tab đã đăng nhập không dùng lại refresh token của tab gốc', async ({ page }) => {
+    await login(page, 'employee')
+    const [duplicate] = await Promise.all([
+      page.waitForEvent('popup'),
+      page.evaluate(() => {
+        window.open('/dashboard/employee', '_blank')
+      })
+    ])
+    const refreshes: string[] = []
+    duplicate.on('request', (request) => {
+      if (request.url().endsWith('/auth/refresh')) refreshes.push(request.method())
+    })
+    await expect(duplicate).toHaveURL(/\/login/)
+    expect(refreshes).toHaveLength(0)
+    await duplicate.close()
+    await page.reload()
+    await expect(page.locator('#dashboard-sidebar')).toBeVisible()
+  })
 })

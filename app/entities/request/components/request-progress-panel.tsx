@@ -4,7 +4,7 @@ import { ACCESS_REQUEST_STATE, type AccessRequestState } from '../enums/access-r
 import { RequestProcessingProgress } from './request-processing-progress'
 
 /** Timings are supplementary: a failed lookup must not block the request's own actions. */
-export function RequestProgressPanel({ id, state }: { id: string; state?: string }) {
+export function RequestProgressPanel({ id, state, routingMode }: { id: string; state?: string; routingMode: string }) {
   const { t } = useTranslation('requestFlow')
   const query = useAccessRequestTimingsGet(id, { query: { retry: false } })
   const timings = !query.isError ? query.data?.data?.timings : undefined
@@ -32,7 +32,7 @@ export function RequestProgressPanel({ id, state }: { id: string; state?: string
         </div>
       )}
       {query.isSuccess && !timings && <p className='text-sm text-muted-foreground'>{t('unknown')}</p>}
-      {timings && <RequestProcessingProgress timings={timings} state={knownState} />}
+      {timings && <RequestProcessingProgress timings={timings} state={knownState} routingMode={routingMode} />}
     </section>
   )
 }

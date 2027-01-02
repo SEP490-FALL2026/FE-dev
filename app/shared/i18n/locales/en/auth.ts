@@ -51,7 +51,6 @@ export const auth = {
   formDescription: 'Use your assigned account to access your workspace.',
   accountNotice: 'Need an account? Contact your organization’s administrator.',
   forgotPassword: 'Forgot password?',
-  securityNote: 'Your session is protected by short-lived access credentials.',
   session: {
     checking: 'Checking your session…',
     unavailable: 'Could not check your session. Please try again when the connection is stable.',

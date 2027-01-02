@@ -22,7 +22,11 @@ export function useItManagedDepartments() {
         totalPages = result.data.pagination.totalPages
         page++
       }
-      return items.filter((item) => item.itAdmin?.usable && item.itAdmin.employeeId === employeeId)
+      return items.filter(
+        (item) =>
+          (item.itAdmin?.usable && item.itAdmin.employeeId === employeeId) ||
+          item.itSubstitute?.employee.id === employeeId
+      )
     },
     enabled: authorized && !!employeeId
   })

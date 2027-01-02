@@ -26,7 +26,7 @@ import {
 } from '../../shared/components/manager-api-ui'
 import { useManagerAction } from '../../shared/hooks/use-manager-action'
 import { GHOST_CHOICE, GHOST_CLOSE_REASON, GHOST_STATE } from '../enums/ghost-seat'
-import { canDecideGhostSeat, canSubmitGhostDecision } from '../ghost-seat-decision'
+import { canDecideGhostSeat, canSubmitGhostDecision, ghostExemptionRange } from '../ghost-seat-decision'
 import { ManagerGhostEvidence } from '../components/manager-ghost-evidence'
 
 export function ManagerGhostSeatDetail({ id, onBack }: { id: string; onBack: () => void }) {
@@ -50,7 +50,7 @@ export function ManagerGhostSeatDetail({ id, onBack }: { id: string; onBack: () 
         !item ||
         !canDecideGhostSeat(item.state) ||
         !checklist.matches(body.checklist) ||
-        !canSubmitGhostDecision(body.choice, checklist.hasNo, checklist.body, body.reason)
+        !canSubmitGhostDecision(body.choice, checklist.hasNo, checklist.body, body.reason, body.exemptUntil)
       )
         throw new Error('Decision changed')
       return ghostSeatDecisionCreate(body)
@@ -99,7 +99,7 @@ export function ManagerGhostSeatDetail({ id, onBack }: { id: string; onBack: () 
                     event.preventDefault()
                     if (
                       busy ||
-                      !canSubmitGhostDecision(effectiveChoice, checklist.hasNo, checklist.body, reason) ||
+                      !canSubmitGhostDecision(effectiveChoice, checklist.hasNo, checklist.body, reason, until) ||
                       !checklist.body
                     )
                       return
@@ -138,6 +138,8 @@ export function ManagerGhostSeatDetail({ id, onBack }: { id: string; onBack: () 
                         <input
                           type='date'
                           name='exemptUntil'
+                          {...ghostExemptionRange()}
+                          aria-describedby='exemption-hint'
                           placeholder={translate('ui.placeholders.date')}
                           required
                           className={managerInputClass}
@@ -161,7 +163,9 @@ export function ManagerGhostSeatDetail({ id, onBack }: { id: string; onBack: () 
                     </ManagerField>
                   </fieldset>
                   {effectiveChoice === GHOST_CHOICE.EXEMPT && (
-                    <p className='text-sm text-muted-foreground'>{translate('ghost.exemptionHint')}</p>
+                    <p id='exemption-hint' className='text-sm text-muted-foreground'>
+                      {translate('ghost.exemptionHint')}
+                    </p>
                   )}
                   {effectiveChoice === GHOST_CHOICE.RECLAIM && (
                     <p className='text-sm text-muted-foreground'>{translate('ghost.reclaimHint')}</p>
@@ -171,9 +175,7 @@ export function ManagerGhostSeatDetail({ id, onBack }: { id: string; onBack: () 
                     primary
                     busy={action.isPending}
                     disabled={
-                      busy ||
-                      !canSubmitGhostDecision(effectiveChoice, checklist.hasNo, checklist.body, reason) ||
-                      (effectiveChoice === GHOST_CHOICE.EXEMPT && !until)
+                      busy || !canSubmitGhostDecision(effectiveChoice, checklist.hasNo, checklist.body, reason, until)
                     }
                   >
                     {action.retrySeconds

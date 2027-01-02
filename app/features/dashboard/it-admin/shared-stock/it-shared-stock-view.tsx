@@ -15,11 +15,15 @@ import { ItPagination } from '../shared/components/it-pagination'
 import { itButtonClass } from '../shared/components/it-form'
 import { StockSubscriptions } from './stock-subscriptions'
 import { StockMetrics } from './stock-metrics'
+import { RoleRightsView } from './role-rights-view'
+import { StockHolders } from './stock-holders'
 
 export function ItSharedStockView({ onOpenGrants }: { onOpenGrants?: () => void }) {
   const { t } = useTranslation('itAdmin')
   const [page, setPage] = useState(1)
   const [selected, setSelected] = useState<PlanPageResponseDtoDataItemsItem>()
+  const [roleRightsOpen, setRoleRightsOpen] = useState(false)
+  const [personalOpen, setPersonalOpen] = useState(false)
   const plans = useQuery({
     queryKey: [...getPlanListQueryKey(), 'shared-stock-plans'],
     queryFn: async ({ signal }) => {
@@ -55,15 +59,36 @@ export function ItSharedStockView({ onOpenGrants }: { onOpenGrants?: () => void 
       return items
     }
   })
+  if (roleRightsOpen) return <RoleRightsView onBack={() => setRoleRightsOpen(false)} />
+  if (personalOpen)
+    return (
+      <section className='space-y-5'>
+        <ItPageHeader
+          icon={Boxes}
+          title={t('machineSeat.personal')}
+          actions={
+            <button type='button' className={itButtonClass} onClick={() => setPersonalOpen(false)}>
+              {t('back')}
+            </button>
+          }
+        />
+        <StockHolders />
+      </section>
+    )
   if (selected)
     return <StockSubscriptions plan={selected} onBack={() => setSelected(undefined)} onOpenGrants={onOpenGrants} />
   return (
     <section className='space-y-6'>
-      <ItPageHeader icon={Boxes} title={t('stock.title')} subtitle={t('stock.catalogHint')} />
-      <div className='space-y-1'>
-        <h2 className='section-accent text-lg font-semibold tracking-tight'>{t('stock.choosePlan')}</h2>
-        <p className='text-sm text-muted-foreground'>{t('stock.choosePlanHint')}</p>
+      <ItPageHeader icon={Boxes} title={t('stock.title')} />
+      <div className='flex flex-wrap gap-2'>
+        <button type='button' className={itButtonClass} onClick={() => setPersonalOpen(true)}>
+          {t('machineSeat.personal')}
+        </button>
+        <button type='button' className={itButtonClass} onClick={() => setRoleRightsOpen(true)}>
+          {t('roleRights.title')}
+        </button>
       </div>
+      <h2 className='section-accent text-lg font-semibold tracking-tight'>{t('stock.choosePlan')}</h2>
       {stock.isError && (
         <div role='status' className='flex flex-wrap items-center gap-3 text-sm text-muted-foreground'>
           <p>{t('stock.summaryUnavailable')}</p>

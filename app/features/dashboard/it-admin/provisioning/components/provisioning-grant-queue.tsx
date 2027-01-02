@@ -56,6 +56,7 @@ function GrantDialog({
   const [purchaseConfirmed, setPurchaseConfirmed] = useState(false)
   const [overlapTaskId, setOverlapTaskId] = useState('')
   const [rejectedSubscription, setRejectedSubscription] = useState<string | undefined>()
+  const [uncertain, setUncertain] = useState(false)
   const requestQuery = useAccessRequestGet(request.requestId, {
     query: { retry: false, staleTime: 0, refetchOnMount: 'always' }
   })
@@ -77,6 +78,7 @@ function GrantDialog({
   const isNoStockPlan = request.stock?.kind === 'NONE'
   const canSubmit =
     requestReady &&
+    !uncertain &&
     !!request.beneficiary.workEmail?.trim() &&
     decision.allowed &&
     (!needsPurchase || purchaseConfirmed) &&
@@ -103,6 +105,10 @@ function GrantDialog({
       }),
     onError: async (error) => {
       const failure = getItError(error)
+      if (failure.key === 'unknownOutcome') {
+        setUncertain(true)
+        await requestQuery.refetch()
+      }
       if (failure.code === 'LICENSE_ASSIGNMENT.OVERLAP' && failure.revocationTaskId) {
         setOverlapTaskId(failure.revocationTaskId)
       }
@@ -139,7 +145,12 @@ function GrantDialog({
       }}
       submitLabel={translate('confirm')}
     >
-      <p className='text-sm text-muted-foreground'>{translate('grantHint')}</p>
+      {!isNoStockPlan && <p className='text-sm text-muted-foreground'>{translate('grantHint')}</p>}
+      {uncertain && (
+        <p role='status' className='text-sm text-warning'>
+          {translate('grantUnknownOutcome')}
+        </p>
+      )}
       <ItQueryState query={requestQuery}>
         {requestReady && detail ? (
           <PlanSwitchSummary
@@ -241,6 +252,7 @@ function GrantDialog({
       <ItField label={translate('accountEmail')} hint={translate('accountEmailHint')}>
         <input
           className={itInputClass}
+          type='email'
           maxLength={254}
           placeholder={translate('placeholders.account')}
           value={accountEmail}

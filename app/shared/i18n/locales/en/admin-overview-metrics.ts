@@ -5,6 +5,11 @@ export const overviewMetrics = {
   atSource: 'View at source',
   unavailable: 'Not available',
   noSource: 'No data source yet',
+  reasons: {
+    FINANCE_FIGURES_NOT_DELIVERED: 'Financial data is not available',
+    USAGE_DATA_NOT_DELIVERED: 'Usage data is not available',
+    NO_DATA_SOURCE: 'No data source yet'
+  },
   missing: 'Dashboard figures are unavailable',
   review: 'Review {{name}}',
   sections: {

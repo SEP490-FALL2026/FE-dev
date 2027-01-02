@@ -21,6 +21,21 @@ export function notificationTarget(
     }
     const destination = serverNotificationTarget(target, role)
     if (
+      role === 'super-admin' &&
+      target?.operationId === 'departmentTransferGet' &&
+      uuid(target.pathParams.id) &&
+      uuid(notification.params.employeeId)
+    ) {
+      return {
+        tab: 'personnel',
+        params: {
+          employeeId: notification.params.employeeId,
+          personnelView: 'transfers',
+          transferId: target.pathParams.id
+        }
+      }
+    }
+    if (
       role === 'manager' &&
       target?.operationId === 'meDepartmentSoftwareList' &&
       notification.code === 'DEPARTMENT_SOFTWARE_PROPOSAL_DECIDED' &&

@@ -61,9 +61,8 @@ export const itAdminLicenseOptimizationExtra = {
       lastUsed: '28 ngày trước (02/09/2026)',
       usageStats: 'Chỉ mở 1 phiên, thời lượng thao tác 4 phút',
       tokens: '120 tokens ghi nhận (Thụt lùi 46.5%)',
-      dataSource: 'OpenAI Audit Log qua Tool Endpoint',
-      reclaimRefundText:
-        'Quyền sử dụng thuộc dạng Seat/Tài khoản có thể tái cấp. Sau khi thu hồi, hệ thống cộng +1 vào Còn có thể cấp của ChatGPT Plus.'
+      dataSource: 'Nhật ký hoạt động OpenAI',
+      reclaimRefundText: 'Sau khi thu hồi, bạn có thể cấp lại một suất ChatGPT Plus.'
     },
     'ALT-OPT-02': {
       threshold: 'Không có hoạt động kích hoạt hoặc thao tác IDE trên 60 ngày',
@@ -79,7 +78,7 @@ export const itAdminLicenseOptimizationExtra = {
       threshold: 'Nhân sự đã nghỉ việc quá 7 ngày nhưng chưa thu hồi tài khoản',
       observationPeriod: 'Từ ngày nghỉ việc 05/10/2026 đến nay',
       lastUsed: '04/10/2026',
-      usageStats: 'Đã vô hiệu hóa email công ty, seat Figma vẫn đang trả phí định kỳ',
+      usageStats: 'Đã vô hiệu hóa email công ty, suất Figma vẫn đang trả phí định kỳ',
       tokens: 'N/A',
       dataSource: 'Hồ sơ nhân sự nghỉ việc Super Admin',
       reclaimRefundText: 'Tài khoản Editor được thu hồi về kho công ty và có thể phân bổ ngay cho nhân sự mới.'

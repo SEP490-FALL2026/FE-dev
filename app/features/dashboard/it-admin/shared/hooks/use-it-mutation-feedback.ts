@@ -4,7 +4,6 @@ import { toast } from 'sonner'
 import { recordAdminRetryDelay } from '~/shared/lib/use-retry-delay'
 import { getMeGetQueryOptions } from '~/shared/api/generated/operations/me/me-get'
 import { getItAdminDashboardGetQueryKey } from '~/shared/api/generated/operations/dashboards/it-admin-dashboard-get'
-import { getAssessmentQueueListQueryKey } from '~/shared/api/generated/operations/access-requests/assessment-queue-list'
 import { getSubscriptionRenewalListQueryKey } from '~/shared/api/generated/operations/subscription-renewals/subscription-renewal-list'
 import { getPlanWarningListQueryKey } from '~/shared/api/generated/operations/plan-terms/plan-warning-list'
 import { localizedErrorMessage, localizedSuccessMessage } from '~/shared/api/localized-messages'
@@ -14,9 +13,6 @@ import { refreshItWorkAccess } from './use-it-work-access'
 export function useItMutationFeedback(queryKeys: readonly QueryKey[], onSuccess?: () => void) {
   const queryClient = useQueryClient()
   const { t: translate } = useTranslation('itAdmin')
-  const changesAssessment = queryKeys.some((key) =>
-    key.some((part) => typeof part === 'string' && /\/api\/v1\/access-requests\//.test(part))
-  )
   const changesRenewals = queryKeys.some((key) =>
     key.some((part) => typeof part === 'string' && /\/api\/v1\/subscription-renewals(\/|$)/.test(part))
   )
@@ -39,7 +35,6 @@ export function useItMutationFeedback(queryKeys: readonly QueryKey[], onSuccess?
     queryClient.invalidateQueries({
       predicate: (query) =>
         matchQuery({ queryKey: getItAdminDashboardGetQueryKey() }, query) ||
-        (changesAssessment && matchQuery({ queryKey: getAssessmentQueueListQueryKey() }, query)) ||
         (changesCatalog &&
           [getSubscriptionRenewalListQueryKey(), getPlanWarningListQueryKey()].some((queryKey) =>
             matchQuery({ queryKey }, query)

@@ -9,6 +9,15 @@ import { policyLibrary } from './admin-policy-library'
 import { operatingDefinitions } from './admin-operating-definitions'
 
 export const admin = {
+  nonWorkingDates: {
+    title: 'Non-working dates',
+    upcoming: 'Today and future dates',
+    date: 'Date',
+    add: 'Add a non-working date',
+    edit: 'Edit the reason',
+    remove: 'Remove non-working date',
+    removeConfirm: 'Count {{date}} as a working day again?'
+  },
   ...adminFormHelp,
   ...adminOversight,
   retryIn: 'Try again in {{count}}s',
@@ -43,6 +52,8 @@ export const admin = {
   remove: 'Remove',
   create: 'Create',
   errors: {
+    outsideBudgetPeriod:
+      'Create a department after next year’s budget cycle opens and before Finance submits the first version for approval.',
     activeDepartureBlock: 'The departure case is still active. Cancel the departure before releasing its access block.',
     itAdminLimit:
       'This technology administrator already manages the maximum number of departments. Choose another person.',
@@ -97,6 +108,9 @@ export const admin = {
     substituteIsInCharge: 'The chosen person is already the responsible IT Admin for this department.',
     departmentInactive: 'Cannot appoint a substitute for a retired department.',
     notUsableItAdmin: 'Choose an active IT Admin with an activated, unlocked account.',
+    internalThreshold: 'Thresholds do not apply to internal software.',
+    thresholdAppMissing: 'Application not found. Check the application ID.',
+    thresholdOrder: 'Monitoring, review and action days must be in increasing order.',
     substituteAlreadyEnded: 'This substitute appointment has already ended.',
     unplacedEmployeePlaced:
       'This employee is already placed in a department and does not need an unplaced-work designation.',
@@ -112,10 +126,13 @@ export const admin = {
       2: 'Application catalog',
       3: 'Plans and subscriptions',
       4: 'Seat baseline',
-      5: 'Usage data'
+      5: 'Usage data',
+      6: 'Initial company device records'
     },
     setupStates: { DONE: 'Complete', INCOMPLETE: 'Incomplete', BLOCKED: 'Blocked', NOT_AVAILABLE: 'Not available' },
     setupReasons: {
+      NO_INITIAL_DEVICE: 'IT Admin must record at least one company device.',
+      SIGNATURES_MISSING: 'Some company device records still need signatures.',
       NO_DEPARTMENT: 'Create an active department.',
       NO_EMPLOYEE: 'Create or import employees.',
       NO_APPLICATION: 'An information technology administrator must configure the application catalog.',
@@ -129,6 +146,8 @@ export const admin = {
       MISSING_COST_CENTER: 'Finance has not configured a cost center'
     },
     facts: {
+      initialRecords: 'Devices recorded',
+      signaturesMissing: 'Devices with missing signatures',
       activeDepartments: 'Active departments',
       activeEmployees: 'Active employees',
       departmentsWithoutCostCenter: 'Departments without cost center'
@@ -168,6 +187,7 @@ export const admin = {
     }
   },
   parameters: {
+    reportingCurrency: 'Reporting currency · {{currency}}',
     additionalDefinitions: operatingDefinitions,
     options: {
       SIMULATED: 'Simulated — not AI',
@@ -285,9 +305,14 @@ export const admin = {
     allDeadlineKinds: 'All deadline types',
     operationsEyebrow: 'Operations monitoring',
     operationsHint: {
+      monitoringNotice: 'Manage the device monitoring notice.',
+      roleRights: 'Monitor rights granted by role.',
       workflow: 'Track waiting and overdue steps and congested responsibilities.',
       sla: 'Compare handling time against commitments by group.',
       auditFlags: 'Control flags that need review.',
+      auditTrail: 'Look up recorded changes and who made them.',
+      requestTiming: 'Track median processing time through approval and grant.',
+      ghostSeats: 'Review department decisions and manage unused-seat thresholds.',
       unplacedWork: 'Designate an IT Admin to handle open works belonging to employees not placed in any department.',
       workspaces: 'Read-only monitoring of vendor workspaces and administrator risk flags.',
       licenseLots: 'Read-only view of perpetual license lots and subscription line seat ledger changes.',

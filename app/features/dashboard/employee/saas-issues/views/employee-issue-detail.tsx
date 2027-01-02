@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { ArrowLeft, Boxes, CheckCircle2, MessageSquare } from 'lucide-react'
 import { EmployeePageHeader } from '../../shared/components/employee-page-header'
 import { ISSUE_STATE } from '../enums/issue-status'
+import { SaasIssueConversation } from '~/entities/request/components/saas-issue-conversation'
 import { EmployeeIssueEvidence } from '../components/employee-issue-evidence'
 import { useSaasIssueGet } from '~/shared/api/generated/operations/saas-issues/saas-issue-get'
 import { useDashboardFormat } from '../../../dashboard-ui'
@@ -12,7 +13,15 @@ import {
   EmployeeStatus
 } from '../../shared/components/employee-api-ui'
 
-export function EmployeeIssueDetail({ id, onBack }: { id: string; onBack: () => void }) {
+export function EmployeeIssueDetail({
+  id,
+  employeeId,
+  onBack
+}: {
+  id: string
+  employeeId: string
+  onBack: () => void
+}) {
   const { t: translate } = useTranslation('employee')
   const { t: flow } = useTranslation('requestFlow')
   const { formatDateTime } = useDashboardFormat()
@@ -91,10 +100,13 @@ export function EmployeeIssueDetail({ id, onBack }: { id: string; onBack: () => 
                 )}
 
                 {/* Issue Details List */}
-                <EmployeeIssueEvidence key={issue.id} issueId={issue.id} />
-                {issue.state === ISSUE_STATE.WAITING_REPORTER && (
-                  <p className='text-sm text-muted-foreground'>{translate('issueFollowUpOutsideApp')}</p>
-                )}
+                <EmployeeIssueEvidence key={`evidence-${issue.id}`} issueId={issue.id} />
+                <SaasIssueConversation
+                  key={`conversation-${issue.id}`}
+                  issue={issue}
+                  reporter={issue.reporter.employeeId === employeeId}
+                  canWrite={issue.reporter.employeeId === employeeId}
+                />
                 {issue.duplicateOf && (
                   <dl className='space-y-2 border-t border-border/60 pt-4 text-sm'>
                     <dt className='text-muted-foreground'>{translate('issueDuplicateOf')}</dt>

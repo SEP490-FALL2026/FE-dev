@@ -3,6 +3,26 @@ import { adminImportImpact } from './admin-import-impact'
 import { adminPersonnelHelp } from './admin-personnel-help'
 
 export const adminPersonnel = {
+  successorCandidates: {
+    enterDate: 'Choose a date to load eligible successors.',
+    unavailable: 'The candidate list was unavailable. Please try again.',
+    choose: 'Select a successor',
+    empty: 'No eligible successors.',
+    notRequired: 'A successor is not required for this date.'
+  },
+  roleFlagFilter: 'Related role',
+  allRoleFlags: 'All roles',
+  markLeftAutomaticHint:
+    'The system records departure automatically after the last working day; use this action as a fallback.',
+  roleFlags: {
+    SUPER_ADMIN_HOLDER: 'Super Admin holder',
+    FINANCE: 'Finance',
+    SPENDING_APPROVER: 'Spending approver',
+    IT_ADMIN_IN_CHARGE: 'Responsible IT Admin',
+    DEPARTMENT_HEAD: 'Department head',
+    WORKSPACE_OWNER: 'Workspace owner',
+    EMERGENCY_ACCOUNT_HOLDER: 'Emergency account holder'
+  },
   ...adminEmployeeDirectory,
   ...adminImportImpact,
   ...adminPersonnelHelp,
@@ -148,6 +168,10 @@ export const adminPersonnel = {
   importIdPlaceholder: 'Enter the ID of a previous employee import',
   refreshPreview: 'Refresh preview',
   confirmImport: 'Confirm import',
+  importQuestion: 'Import employees from “{{file}}”?',
+  cancelQuestion: 'Cancel the import of “{{file}}”?',
+  backToPreview: 'Go back',
+  importResultTitle: 'Import result',
   cancelImport: 'Cancel import',
   importSummary: '{{valid}} valid · {{errors}} errors · {{same}} unchanged · {{different}} different',
   importResult: '{{created}} employees created · {{errors}} errors',

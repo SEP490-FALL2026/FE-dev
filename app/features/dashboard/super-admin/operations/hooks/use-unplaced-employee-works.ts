@@ -10,14 +10,14 @@ import {
 
 export function useUnplacedEmployeeWorks(employeeId: string | undefined) {
   const offboardingsQuery = useQuery({
-    queryKey: [...getOffboardingCaseListQueryKey({ state: 'HANDING_OVER' }), 'all-pages'],
+    queryKey: [...getOffboardingCaseListQueryKey({ employeeId }), 'all-pages'],
     enabled: Boolean(employeeId),
     queryFn: async ({ signal }) => {
       const items = []
       let page = 1
       let totalPages = 1
       while (page <= totalPages) {
-        const response = await offboardingCaseList({ page, pageSize: 100, state: 'HANDING_OVER' }, undefined, signal)
+        const response = await offboardingCaseList({ page, pageSize: 100, employeeId }, undefined, signal)
         const data = response.data
         if (!data) break
         items.push(...data.items)
@@ -55,7 +55,7 @@ export function useUnplacedEmployeeWorks(employeeId: string | undefined) {
     offboardingsQuery,
     deviceReturnTasksQuery,
     matchingOffboardings: (offboardingsQuery.data ?? []).filter(
-      (item) => employeeId && item.employee.id === employeeId
+      (item) => employeeId && item.employee.id === employeeId && item.state !== 'CANCELLED' && !item.closed
     ),
     matchingDeviceTasks: (deviceReturnTasksQuery.data ?? []).filter(
       (item) => employeeId && item.employee.id === employeeId

@@ -2,6 +2,54 @@ import { notificationMessages } from './notification-messages'
 import { budgetCostLabels } from './role-contract-updates'
 import { formValidation } from './form-validation'
 export const common = {
+  ghostRuns: {
+    skipDetails: 'Reasons for skipped records',
+    noSkips: 'No skipped records.',
+    coverage: '{{days}} days covered. Minimum {{minimum}} days.',
+    subjects: { SUBSCRIPTION: 'Subscription', ASSIGNMENT: 'Seat' },
+    gates: {
+      PER_SEAT: 'Not priced per seat',
+      INTERNAL_SOFTWARE: 'Internal software',
+      OPEN_RECOMMENDATION: 'Recommendation already open',
+      SERVICE_ACCOUNT: 'Machine account',
+      LEAVE_OR_HANDOVER: 'Leave or handover in progress',
+      NOT_USABLE: 'Seat holder no longer active',
+      NEW_ASSIGNMENT: 'Recently assigned',
+      COVERAGE: 'Insufficient coverage',
+      STALE_SOURCE: 'Usage report is out of date',
+      EXEMPT: 'Exemption in effect',
+      TIME_BOUND_ENDING: 'Time-limited seat expires soon',
+      REVOCATION_IN_PROGRESS: 'Revocation in progress',
+      NO_DATA: 'No usage data',
+      UNMATCHED_IDENTITY: 'Unmatched identity',
+      INSUFFICIENT_EVIDENCE: 'Insufficient evidence'
+    },
+    title: 'Unused-seat scans',
+    history: 'Show scan history',
+    hide: 'Hide scan history',
+    run: 'Run a scan now',
+    loading: 'Loading scans',
+    empty: 'There are no scans yet.',
+    confirm: 'Run both rule sets now to refresh unused-seat recommendations?',
+    states: { RUNNING: 'Running', COMPLETED: 'Completed', FAILED: 'Failed' },
+    counts: 'Created {{created}} · Updated {{updated}} · Closed {{closed}} · Skipped {{skipped}} · Failed {{failed}}'
+  },
+  saasConversation: {
+    title: 'Report conversation',
+    loading: 'Loading the conversation',
+    loadFailed: 'Could not load the conversation.',
+    empty: 'No conversation entries yet.',
+    system: 'System',
+    previous: 'Previous page',
+    next: 'Next page',
+    message: 'Message',
+    noSecrets: 'Keep passwords, tokens and license keys out of messages.',
+    send: 'Send reply',
+    sending: 'Sending',
+    reopen: 'Reopen report',
+    reason: 'Reason for reopening',
+    reopenExpired: 'The reopening deadline has passed. Submit a new report if the issue persists.'
+  },
   formValidation,
   moneyInput: {
     range: 'Enter an amount from 1 to less than 1,000,000,000,000 VND.',

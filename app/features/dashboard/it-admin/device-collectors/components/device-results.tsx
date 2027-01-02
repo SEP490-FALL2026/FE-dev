@@ -118,6 +118,38 @@ function Usage({ id, mine }: { id: string; mine: boolean }) {
                     </div>
                   </dl>
                 )}
+                {Array.isArray(item.accounts) && (
+                  <section className='space-y-2 rounded-md border border-border p-3'>
+                    <h3 className='font-medium'>{translate('accountUsage.title')}</h3>
+                    {item.accounts.length ? (
+                      item.accounts.map((account, accountIndex) => (
+                        <div
+                          key={`${account.group}-${account.email ?? accountIndex}`}
+                          className='flex flex-wrap justify-between gap-2'
+                        >
+                          <span>
+                            {translate(`accountUsage.groups.${account.group}`, {
+                              defaultValue: translate('accountUsage.groups.UNKNOWN')
+                            })}{' '}
+                            · {account.email ?? translate('accountUsage.noEmail')}
+                          </span>
+                          <span className='font-mono tabular-nums'>
+                            {translate('responses')}: {formatNumber(account.responses)} · {translate('tokens')}:{' '}
+                            {formatNumber(account.totalTokens)}
+                          </span>
+                        </div>
+                      ))
+                    ) : (
+                      <p className='text-muted-foreground'>{translate('accountUsage.empty')}</p>
+                    )}
+                    {typeof item.unattributedResponses === 'number' && (
+                      <p>
+                        {translate('accountUsage.unattributed')}: {formatNumber(item.unattributedResponses)}
+                      </p>
+                    )}
+                    <p className='text-xs text-muted-foreground'>{translate('accountUsage.independentCounts')}</p>
+                  </section>
+                )}
               </article>
             ))}
           </div>

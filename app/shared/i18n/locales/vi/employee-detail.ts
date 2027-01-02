@@ -80,7 +80,7 @@ export const employeeDetail = {
   quickActions: 'Thao tác nhanh',
   createRequest: 'Tạo yêu cầu cho nhân viên',
   startReview: 'Bắt đầu rà soát quyền truy cập',
-  workflowUnavailable: 'Quy trình này chưa khả dụng cho đến khi tích hợp hợp đồng backend.',
+  workflowUnavailable: 'Chưa thể thực hiện thao tác này.',
   reviewDate: 'Hoàn thành ngày {{date}}',
   reviewSample: 'Mẫu có một sự kiện rà soát đã hoàn thành; chưa cung cấp quyết định cho từng quyền truy cập.'
 } as const

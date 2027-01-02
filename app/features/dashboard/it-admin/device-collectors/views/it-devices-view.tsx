@@ -52,7 +52,7 @@ export function ItDevicesView({ initialId }: { initialId?: string }) {
         <ItSegmented
           label={translate('title')}
           value={view}
-          items={(['registry', 'returns', 'mine'] as const).map((key) => ({
+          items={(['registry', 'returns', 'stopRequests', 'allowlist', 'mine'] as const).map((key) => ({
             key,
             label: translate(key)
           }))}

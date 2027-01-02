@@ -16,6 +16,7 @@ import {
 import { FinanceTable } from '../../shared/components/finance-table'
 import { formatMoney } from '../../shared/finance-money'
 import type { FinanceTabKey } from '../../enums'
+import { ReleaseReason } from '../enums/release-reason'
 import {
   useCommitmentInvoices,
   useCommitmentLookup,
@@ -229,8 +230,9 @@ export function FinanceCommitmentDetailView({
                 key: 'reason',
                 label: translate('commitmentRelease.reasonLabel'),
                 render: (release) =>
-                  release.reasonText ??
-                  translate(`commitmentRelease.reasons.${release.reason}`, { defaultValue: release.reason })
+                  release.reason === ReleaseReason.REMAINDER && release.reasonText?.trim()
+                    ? release.reasonText
+                    : translate(`commitmentRelease.reasons.${release.reason}`)
               },
               {
                 key: 'by',

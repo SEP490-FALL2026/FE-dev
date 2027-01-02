@@ -33,9 +33,15 @@ import { useAdminMutationFeedback } from '../../shared/hooks/use-admin-mutation-
 const RESOURCE_TABS = ['applications', 'subscriptions', 'workspaces', 'licenseLots'] as const
 type ResourceTab = (typeof RESOURCE_TABS)[number]
 
-export function ResponsibilityTransfer({ onClose }: { onClose: () => void }) {
+export function ResponsibilityTransfer({
+  onClose,
+  initialWorkspace
+}: {
+  onClose: () => void
+  initialWorkspace?: { id: string; name: string }
+}) {
   const { t: translate } = useTranslation('adminAccounts')
-  const [resourceTab, setResourceTab] = useState<ResourceTab>('applications')
+  const [resourceTab, setResourceTab] = useState<ResourceTab>('workspaces')
 
   const [appPage, setAppPage] = useState(1)
   const [adminPage, setAdminPage] = useState(1)
@@ -47,7 +53,7 @@ export function ResponsibilityTransfer({ onClose }: { onClose: () => void }) {
   const [subscriptionPage, setSubscriptionPage] = useState(1)
   const [subscription, setSubscription] = useState<{ id: string; name: string } | null>(null)
   const [workspacePage, setWorkspacePage] = useState(1)
-  const [workspace, setWorkspace] = useState<{ id: string; name: string } | null>(null)
+  const [workspace, setWorkspace] = useState<{ id: string; name: string } | null>(initialWorkspace ?? null)
   const [licenseLotPage, setLicenseLotPage] = useState(1)
   const [licenseLot, setLicenseLot] = useState<{ id: string; name: string } | null>(null)
   const [reason, setReason] = useState('')
@@ -58,12 +64,9 @@ export function ResponsibilityTransfer({ onClose }: { onClose: () => void }) {
       pageSize: 20,
       ...(debouncedAppSearch ? { search: debouncedAppSearch } : {})
     },
-    { query: { enabled: resourceTab === 'applications' } }
+    { query: { enabled: false } }
   )
-  const subscriptions = useSubscriptionList(
-    { page: subscriptionPage, pageSize: 20 },
-    { query: { enabled: resourceTab === 'subscriptions' } }
-  )
+  const subscriptions = useSubscriptionList({ page: subscriptionPage, pageSize: 20 }, { query: { enabled: false } })
   const workspaces = useWorkspaceList(
     { page: workspacePage, pageSize: 20 },
     { query: { enabled: resourceTab === 'workspaces' } }
@@ -158,6 +161,12 @@ export function ResponsibilityTransfer({ onClose }: { onClose: () => void }) {
             type='button'
             role='tab'
             aria-selected={resourceTab === tab}
+            disabled={tab === 'applications' || tab === 'subscriptions'}
+            title={
+              tab === 'applications' || tab === 'subscriptions'
+                ? translate('applicationHandover.lookupUnavailable')
+                : undefined
+            }
             className='min-h-9 shrink-0 rounded-md px-3 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-surface hover:text-foreground aria-selected:bg-primary-soft aria-selected:text-primary-ink'
             onClick={() => setResourceTab(tab)}
           >
@@ -166,6 +175,7 @@ export function ResponsibilityTransfer({ onClose }: { onClose: () => void }) {
         ))}
       </div>
 
+      <p className='text-sm text-muted-foreground'>{translate('applicationHandover.lookupUnavailable')}</p>
       <p className='text-sm text-muted-foreground'>
         {translate(resourceTab === 'applications' ? 'applicationHandover.help' : 'applicationHandover.resourceHelp')}
       </p>

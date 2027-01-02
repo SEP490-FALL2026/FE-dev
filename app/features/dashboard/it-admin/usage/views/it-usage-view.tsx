@@ -12,6 +12,7 @@ import { ItPagination } from '../../shared/components/it-pagination'
 import { itButtonClass } from '../../shared/components/it-form'
 import { UsageImports } from '../components/usage-imports'
 import { ItDepartmentCards } from '../../shared/components/it-department-cards'
+import { UsageIdentities } from '../components/usage-identities'
 
 export function ItUsageView() {
   const { t } = useTranslation('itDepartmentWork')
@@ -26,6 +27,7 @@ export function ItUsageView() {
     ? { id: params.get('application')!, name: params.get('applicationName') ?? t('application') }
     : undefined
   const imports = params.get('usageView') === 'imports'
+  const identities = params.get('usageView') === 'identities'
   const setDepartment = (item?: { id: string; name: string }) =>
     update({
       department: item?.id,
@@ -41,6 +43,7 @@ export function ItUsageView() {
     update({ application: item?.id, applicationName: item?.name })
   const setImports = (open: boolean) => update({ usageView: open ? 'imports' : undefined })
   if (imports) return <UsageImports onBack={() => setImports(false)} />
+  if (identities) return <UsageIdentities onBack={() => update({ usageView: undefined })} />
   if (department && employee && application)
     return <UsageDetail employeeId={employee.id} application={application} onBack={() => setApplication(undefined)} />
   if (department && employee)
@@ -50,17 +53,23 @@ export function ItUsageView() {
   return (
     <section className='space-y-5'>
       <ItPageHeader icon={Activity} title={t('usage.title')} />
-      <Departments onOpen={setDepartment} onOpenImports={() => setImports(true)} />
+      <Departments
+        onOpen={setDepartment}
+        onOpenImports={() => setImports(true)}
+        onOpenIdentities={() => update({ usageView: 'identities' })}
+      />
     </section>
   )
 }
 
 function Departments({
   onOpen,
-  onOpenImports
+  onOpenImports,
+  onOpenIdentities
 }: {
   onOpen: (item: { id: string; name: string }) => void
   onOpenImports: () => void
+  onOpenIdentities: () => void
 }) {
   const { t } = useTranslation('itDepartmentWork')
   const { page: readPage, update } = useUsageNavigation()
@@ -73,9 +82,14 @@ function Departments({
     <section className='space-y-4'>
       <div className='flex flex-wrap items-center justify-between gap-3'>
         <h2 className='section-accent text-lg font-semibold tracking-tight'>{t('usage.chooseDepartment')}</h2>
-        <button type='button' className={itButtonClass} onClick={onOpenImports}>
-          {t('usageImport.history')}
-        </button>
+        <div className='flex flex-wrap gap-2'>
+          <button type='button' className={itButtonClass} onClick={onOpenIdentities}>
+            {t('usageIdentities.title')}
+          </button>
+          <button type='button' className={itButtonClass} onClick={onOpenImports}>
+            {t('usageImport.history')}
+          </button>
+        </div>
       </div>
       <ItQueryState query={me}>
         <ItQueryState query={query}>
@@ -119,10 +133,7 @@ function Members({
             {query.data.data.items.map((item) => (
               <article key={item.id} className='flex flex-wrap items-center justify-between gap-4 p-4'>
                 <div className='min-w-0'>
-                  <p className='truncate font-medium' title={item.fullName}>
-                    {item.fullName}
-                  </p>
-                  <p className='font-mono text-xs text-muted-foreground'>{item.code}</p>
+                  <p className='font-mono font-medium'>{item.code}</p>
                 </div>
                 <button type='button' className={itButtonClass} onClick={() => onOpen(item)}>
                   {t('usage.open')}

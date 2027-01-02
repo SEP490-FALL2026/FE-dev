@@ -114,7 +114,7 @@ export function CycleFiles({ cycle }: { cycle: NonNullable<CycleDetailResponseDt
           items={files?.items ?? []}
           rowKey={(file) => file.id}
           columns={[
-            { key: 'name', label: t('formCheck.file'), render: (file) => file.fileName },
+            { key: 'name', label: t('cycleFiles.fileName'), render: (file) => file.fileName },
             { key: 'purpose', label: t('cycleFiles.type'), render: (file) => t(`cycleFiles.purpose.${file.purpose}`) },
             { key: 'status', label: t('fields.state'), render: (file) => t(`cycleFiles.status.${file.status}`) },
             {

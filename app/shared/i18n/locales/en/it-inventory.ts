@@ -1,4 +1,31 @@
 export const itInventory = {
+  emergencyAccount: {
+    keepDraft: 'Keep the draft and use the latest version',
+    errors: {
+      withoutSeat: 'Select a line only when the account occupies a seat.',
+      notFound: 'Subscription line not found.',
+      notServing: 'This line does not serve the workspace.',
+      full: 'The line has no free seats. Refresh and choose another line.'
+    },
+    title: 'Emergency administrator account',
+    add: 'Add emergency account',
+    remove: 'Remove emergency account',
+    none: 'No emergency account',
+    identity: 'Account identity',
+    holder: 'Account holder',
+    reviewedOn: 'Last reviewed on',
+    occupiesSeat: 'Account occupies a seat',
+    subscription: 'Active subscription',
+    line: 'Subscription line',
+    choose: 'Choose',
+    noLine: 'No line selected',
+    seatState: 'Seat status',
+    states: {
+      NOT_OCCUPYING: 'Not occupying a seat',
+      LINE_NOT_CHOSEN: 'No subscription line selected',
+      OCCUPYING: 'Occupying a seat'
+    }
+  },
   workspaceSubscriptions: 'Subscriptions in this workspace',
   noSubscriptions: 'No subscriptions in this workspace.',
   subscriptionPeriod: '{{start}} → {{end}}',
@@ -25,6 +52,8 @@ export const itInventory = {
   readOnly: 'Only the responsible IT administrator can edit this record.',
   flag: 'Workspace flag',
   flags: {
+    EMERGENCY_LINE_NOT_CHOSEN: 'Emergency subscription line not selected',
+    EMERGENCY_HOLDER_NOT_WORKING: 'Emergency account holder is no longer working',
     ADMINS_BELOW_MINIMUM: 'Fewer than two working administrators',
     NO_OWNER_EMAIL: 'Owner email missing',
     NO_RESPONSIBLE: 'Responsible IT administrator missing'

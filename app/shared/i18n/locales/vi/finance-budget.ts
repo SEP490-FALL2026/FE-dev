@@ -126,6 +126,7 @@ export const financeBudget = {
     group: { APPROVED: 'Đã duyệt chi', PENDING_SPEND: 'Đang chờ duyệt chi' }
   },
   cycleFiles: {
+    fileName: 'Tên tệp',
     title: 'Tệp của kỳ ngân sách',
     downloadCeiling: 'Tải mẫu BM-13',
     downloadForm: 'Tải BM-12 chung của kỳ',
@@ -134,7 +135,7 @@ export const financeBudget = {
     checkWorkbook: 'Kiểm tra Excel',
     checkPdf: 'Đọc PDF',
     xlsxResult: 'Excel · Năm {{year}} · Trần {{ceiling}} · Dự phòng {{reserve}}',
-    ceilingWorkbookHint: 'Với tệp Excel BM-13, điền Trần ngân sách ở ô B4 và Dự phòng kho ở ô B5 trước khi đính kèm.',
+    ceilingWorkbookHint: 'Trong mẫu Excel, nhập trần ngân sách vào ô B4 và dự phòng kho vào ô B5.',
     pdfResult: 'Số liệu đọc từ PDF',
     simulated: 'Giả lập',
     signedOn: 'Ngày ký',
@@ -170,7 +171,7 @@ export const financeBudget = {
     }
   },
   formCheck: {
-    hint: 'Tải mẫu BM-12, điền và đính vào phiên bản hoặc kỳ ngân sách, sau đó kiểm tra tệp trước khi gửi.',
+    hint: 'Điền từng khoản chi vào BM-12, đính kèm tệp rồi kiểm tra trước khi gửi.',
     download: 'Tải mẫu BM-12',
     file: 'Tệp BM-12',
     select: 'Chọn tệp Excel',
@@ -206,7 +207,7 @@ export const financeBudget = {
   },
   flags: {
     zbb: 'Có giải trình ZBB',
-    overCeiling: 'Vượt Trần của phòng'
+    overCeiling: 'Vượt trần ngân sách của phòng'
   },
   zbb: {
     purpose: 'Mục đích',
@@ -221,8 +222,8 @@ export const financeBudget = {
     ADJUSTMENT: 'Từ điều chỉnh ngân sách'
   },
   budgetCycle: {
-    raiseCeiling: 'Nâng Trần năm',
-    raiseCeilingHint: 'Chỉ áp dụng khi Trần hiện tại không đủ cho chi phí đã duyệt chuyển sang năm.',
+    raiseCeiling: 'Tăng trần ngân sách năm',
+    raiseCeilingHint: 'Chỉ tăng trần khi chi phí đã duyệt chuyển từ năm trước vượt trần hiện tại.',
     title: 'Kỳ lập ngân sách',
     create: 'Tạo kỳ lập ngân sách',
     createTitle: 'Tạo kỳ lập ngân sách',
@@ -230,7 +231,7 @@ export const financeBudget = {
     open: 'Mở kỳ',
     delete: 'Xóa bản nháp',
     available: 'Phần dành cho các phòng',
-    draftHint: 'Bản nháp: trưởng phòng chưa nhận thông báo. Mở kỳ để các phòng nộp đề xuất.',
+    draftHint: 'Các phòng có thể nộp đề xuất sau khi bạn mở kỳ.',
     lockedHint: 'Kỳ tự khóa sau ngày cuối nộp đề xuất. Bạn không thể sửa thông tin kỳ đã khóa.',
     lockedReserveHint: 'Đã qua ngày cuối nộp đề xuất. Bạn vẫn có thể sửa dự phòng kho chung.',
     editReserve: 'Sửa dự phòng kho chung',
@@ -242,7 +243,7 @@ export const financeBudget = {
     unallocatedForEntry: 'Ngân sách chưa phân bổ',
     proposalsEntryHint: 'Tổng đề xuất đang được xem xét của các phòng, không phải số tiền còn lại.',
     unallocatedEntryHint:
-      'Số tham khảo sau khi trừ dự phòng kho và ngân sách các phòng đã gửi duyệt hoặc phê duyệt. Chưa trừ các bản nháp, kể cả số tiền đang nhập.',
+      'Đã trừ dự phòng kho và các khoản đã trình hoặc được duyệt. Chưa trừ bản nháp, kể cả số tiền đang nhập.',
     unallocatedUnavailable: 'Không tải được số tiền',
     unallocatedLoading: 'Đang tải...',
     unallocatedRetry: 'Thử lại',
@@ -276,7 +277,7 @@ export const financeBudget = {
     deadlinePast: 'Kỳ đang mở. Hãy chọn ngày cuối nộp đề xuất từ hôm nay trở đi.',
     datePast: 'Vui lòng chọn ngày từ hôm nay trở đi.',
     openedAt: 'Bắt đầu nhận đề xuất lúc {{time}}',
-    openConfirm: 'Mở kỳ cho năm {{year}}? Trưởng phòng của mọi phòng sẽ nhận thông báo và bắt đầu nộp đề xuất.',
+    openConfirm: 'Mở kỳ ngân sách năm {{year}} và thông báo cho tất cả trưởng phòng?',
     deleteConfirm: 'Xóa bản nháp kỳ năm {{year}}? Không hoàn tác được.',
     yearPast: 'Chỉ tạo được kỳ của năm hiện tại hoặc các năm sau.',
     deadlineOrder: 'Hạn duyệt phải cùng ngày hoặc sau hạn nộp đề xuất.',
@@ -284,8 +285,8 @@ export const financeBudget = {
     priorities: 'Định hướng ưu tiên',
     department: 'Phòng',
     baseline: {
-      emergencySeats: 'Ghế quản trị khẩn cấp',
-      emergencyCost: 'Chi phí năm của ghế khẩn cấp',
+      emergencySeats: 'Suất quản trị khẩn cấp',
+      emergencyCost: 'Chi phí năm của suất khẩn cấp',
       computedAt: 'Tính lúc {{time}}',
       poolCost: 'Chưa phân bổ — kho dùng chung (suất Trống)',
       poolIdle: 'Suất trống',
@@ -305,7 +306,7 @@ export const financeBudget = {
     packageTitle: 'Tổng hợp ngân sách các phòng',
     proposalsTotal: 'Tổng đề xuất',
     versionsTotal: 'Tổng phiên bản',
-    proposalsOverAvailable: 'Tổng đề xuất vượt phần Trần dành cho các phòng.',
+    proposalsOverAvailable: 'Tổng đề xuất vượt ngân sách dành cho các phòng.',
     proposal: 'Đề xuất',
     version: 'Phiên bản',
     noProposal: 'Chưa nộp',
@@ -388,10 +389,8 @@ export const financeBudget = {
   screen: {
     cyclesDescription:
       'Mỗi năm tài chính có một kỳ: đặt Trần năm, Dự phòng kho chung và hai hạn, rồi mở cho trưởng phòng nộp đề xuất.',
-    proposalsDescription:
-      'Đề xuất BM-10 trưởng phòng gửi cho từng trung tâm chi phí. Mở một đề xuất để lập phiên bản hoặc trả về khi kỳ còn mở.',
-    versionsDescription:
-      'Phiên bản ngân sách cả năm Tài chính lập cho từng trung tâm chi phí và gửi Người duyệt chi quyết.',
+    proposalsDescription: 'Bạn chỉ có thể trả đề xuất để chỉnh sửa khi kỳ còn mở.',
+    versionsDescription: 'Lập ngân sách từ đề xuất của phòng hoặc từ số liệu nền khi kỳ đã khóa.',
     historyDescription: 'Các thay đổi số liệu, tệp và trạng thái của phiên bản, mới nhất trước.',
     cycleList: 'Các kỳ ngân sách',
     proposalList: 'Danh sách đề xuất',

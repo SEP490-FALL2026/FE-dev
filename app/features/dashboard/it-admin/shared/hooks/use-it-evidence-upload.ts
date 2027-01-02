@@ -238,10 +238,17 @@ export function useItEvidenceUpload(purpose: EvidencePurpose, maximumFiles?: num
     },
     reject: (error: unknown) => {
       const failure = code(error) ?? ''
-      if (failure.includes('EVIDENCE_FILE') || failure === 'OUT_OF_PROCESS_CASE.DOCUMENT_INVALID') {
+      if (
+        failure.includes('EVIDENCE_FILE') ||
+        failure === 'OUT_OF_PROCESS_CASE.DOCUMENT_INVALID' ||
+        failure === 'ROLE_RIGHT.EVIDENCE_INVALID'
+      ) {
         setValidation(true)
         const details = axios.isAxiosError(error) ? error.response?.data?.error?.details : undefined
-        const problem = failure === 'OUT_OF_PROCESS_CASE.DOCUMENT_INVALID' ? details?.reason : details?.problem
+        const problem =
+          failure === 'OUT_OF_PROCESS_CASE.DOCUMENT_INVALID' || failure === 'ROLE_RIGHT.EVIDENCE_INVALID'
+            ? details?.reason
+            : details?.problem
         const knownProblem = evidenceProblems.find((value) => value === problem)
         if (knownProblem === 'NOT_APPLICABLE') setNotApplicable(true)
         setErrorKey(failure.endsWith('REQUIRED') ? 'required' : knownProblem ? `problems.${knownProblem}` : 'rejected')

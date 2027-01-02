@@ -1,8 +1,11 @@
+import { useState } from 'react'
+import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
 import { useCostCenterLabel } from '../../shared/hooks/use-cost-center-label'
 import { type CostCenterPageResponseDtoDataItemsItem } from '~/shared/api/generated/model/cost-centers'
 import type { FinanceTabKey } from '../../enums'
 import {
+  FinanceButton,
   FinanceDrawer,
   FinanceEmpty,
   FinanceQueryState,
@@ -19,6 +22,7 @@ import { CostCenterBudgetVersions } from './cost-center-budget-versions'
 import { CostCenterCommitments } from './cost-center-commitments'
 import { CostCenterEmployees } from './cost-center-employees'
 import { CostCenterManageActions } from './cost-center-manage-actions'
+import { CostCenterListStatus } from '../enums/cost-center-status'
 
 /** Read-only view of one cost center: its current budget figures, commitments/payment batches, and versions. */
 export function CostCenterDetail({
@@ -35,6 +39,16 @@ export function CostCenterDetail({
   const { t: translate, i18n } = useTranslation('financeSettings')
   const { t: translateCommon } = useTranslation('common')
   const label = useCostCenterLabel()
+  const [manualCopyId, setManualCopyId] = useState<string>()
+  async function copyCenterId() {
+    try {
+      await navigator.clipboard.writeText(item.id)
+      setManualCopyId(undefined)
+      toast.success(translate('centerIdCopied'))
+    } catch {
+      setManualCopyId(item.id)
+    }
+  }
   const budgets = useCurrentBudgetsByCostCenter(year)
   const budget = budgets.data?.byCostCenter.get(item.id)
 
@@ -49,9 +63,14 @@ export function CostCenterDetail({
           </span>
           <FinanceStatus value={item.status} />
         </p>
-        <span className='font-mono text-xs text-muted-foreground'>
-          {translate('budgetOfYear', { year: year ?? '—' })}
-        </span>
+        {item.status === CostCenterListStatus.ACTIVE && (
+          <FinanceButton onClick={copyCenterId}>{translate('copyCenterId')}</FinanceButton>
+        )}
+        {manualCopyId === item.id && (
+          <p role='status' className='w-full text-sm'>
+            {translate('copyCenterIdManually')} <code className='select-all break-all'>{item.id}</code>
+          </p>
+        )}
       </div>
 
       <CostCenterManageActions item={item} onDeactivated={onClose} />

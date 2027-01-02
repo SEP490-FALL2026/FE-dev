@@ -1,11 +1,21 @@
 export const itOffboarding = {
+  roleFilter: 'Vai trò cần bàn giao',
+  roleFlags: {
+    SUPER_ADMIN_HOLDER: 'Quản trị viên hệ thống',
+    FINANCE: 'Tài chính',
+    SPENDING_APPROVER: 'Người duyệt chi',
+    IT_ADMIN_IN_CHARGE: 'IT phụ trách',
+    DEPARTMENT_HEAD: 'Trưởng phòng',
+    WORKSPACE_OWNER: 'Chủ workspace',
+    EMERGENCY_ACCOUNT_HOLDER: 'Người giữ tài khoản quản trị khẩn cấp'
+  },
   unknown: 'Không có thông tin',
   title: 'Hồ sơ nghỉ việc',
   subtitle: 'Chặn tài khoản công ty, thu hồi quyền phần mềm và khóa hộp thư cho người nghỉ việc đúng hạn.',
   revocationDue: 'Hạn thu hồi',
   rightsWithoutCompletedTask: 'Quyền chưa thu hồi xong',
   revocationOverdue:
-    'Đã quá hạn thu hồi. Quản trị viên công nghệ thông tin phụ trách và quản trị viên hệ thống được nhắc mỗi ngày làm việc tới khi mọi quyền có tác vụ thu hồi hoàn tất.',
+    'Đã quá hạn. IT phụ trách và quản trị viên hệ thống sẽ nhận nhắc nhở mỗi ngày làm việc cho đến khi thu hồi đủ quyền.',
   revocationDueOn: 'Hạn thu hồi: {{date}}',
   revocationOverdueOn: 'Quá hạn thu hồi từ {{date}}',
   overdueFilter: 'Quá hạn thu hồi',
@@ -14,15 +24,15 @@ export const itOffboarding = {
   bySystem: 'Hệ thống ghi theo danh sách kiểm tra thu hồi tài khoản cá nhân cuối cùng',
   cancelledAt: 'Đã hủy lúc {{at}}',
   cancelledHint:
-    'Hủy hồ sơ vẫn giữ bằng chứng khóa tài khoản và hộp thư. Quản trị viên công nghệ thông tin kiểm tra riêng việc mở lại ngoài hệ thống.',
+    'Hủy hồ sơ vẫn giữ bằng chứng khóa tài khoản và hộp thư. IT cần kiểm tra riêng việc mở lại bên nhà cung cấp.',
   closedBySystem: 'Hệ thống đã đóng hồ sơ lúc {{at}}',
   closedAt: 'Đã đóng hồ sơ lúc {{at}}',
-  closureWaiting: 'Hệ thống tự đóng hồ sơ khi không còn mục nào dưới đây.',
+  closureWaiting: 'Hồ sơ sẽ tự đóng khi hoàn tất các mục sau.',
   closureSweep: 'Không còn mục nào. Hệ thống sẽ đóng hồ sơ ở lượt kiểm tra hằng giờ kế tiếp.',
   blockers: {
     ACCOUNT_LOCK_NOT_RECORDED: 'Chưa ghi nhận chặn tài khoản công ty',
     MAILBOX_LOCK_NOT_RECORDED: 'Chưa ghi nhận khóa hộp thư',
-    PERSONAL_RIGHTS_OPEN: '{{count}} quyền cá nhân chưa có tác vụ thu hồi hoàn tất'
+    PERSONAL_RIGHTS_OPEN: 'Còn {{count}} quyền cá nhân cần thu hồi'
   },
   filter: 'Lọc trạng thái',
   all: 'Tất cả',
@@ -47,7 +57,7 @@ export const itOffboarding = {
   openRequests: 'Yêu cầu còn mở',
   openGrants: 'Tác vụ cấp quyền còn mở',
   provisioning: 'Mở hàng đợi cấp phát',
-  noPermission: 'Chỉ quản trị viên công nghệ thông tin được ghi bằng chứng hoặc mở thu hồi cho hồ sơ này.',
+  noPermission: 'Bạn không được phân công xử lý hồ sơ này.',
   note: 'Bằng chứng / lý do',
   cancellationReason: 'Lý do',
   cancellationEvidence: 'Bằng chứng hoàn tác / thu lại lời mời (tùy chọn)',
@@ -60,7 +70,7 @@ export const itOffboarding = {
   revocation: 'Tác vụ thu hồi',
   dataLoss: 'Thu hồi quyền có thể làm mất dữ liệu.',
   actions: {
-    mailbox: 'Ghi khóa hộp thư (1b)',
+    mailbox: 'Ghi nhận khóa hộp thư',
     lock: 'Ghi nhận khóa tài khoản',
     revoke: 'Mở thu hồi các quyền đã chọn',
     cancel: 'Hủy yêu cầu do nghỉ việc',
@@ -68,7 +78,7 @@ export const itOffboarding = {
   },
   hints: {
     mailbox:
-      'Thường hệ thống tự ghi khi tác vụ thu hồi tài khoản cá nhân cuối hoàn tất bước khóa hộp thư. Chỉ ghi tay khi không còn tác vụ loại này cần hoàn tất, sau mục 1a.',
+      'Hệ thống thường tự ghi khi khóa hộp thư. Chỉ ghi tay sau bước 1a khi đã xong mọi tác vụ thu hồi tài khoản cá nhân.',
     noteRequired: 'Bắt buộc. Ghi bằng chứng hoặc lý do thực hiện thao tác, tối đa 1.000 ký tự.',
     noteOptional: 'Không bắt buộc. Bổ sung thông tin cho thao tác, tối đa 1.000 ký tự.',
     lock: 'Chỉ ghi bằng chứng sau khi đã khóa tài khoản công ty bên ngoài hệ thống. Thao tác này không khóa tài khoản.',
@@ -76,12 +86,12 @@ export const itOffboarding = {
     cancel: 'Đóng yêu cầu hoặc dòng nhóm còn mở của nhân viên nghỉ việc. Hệ thống kiểm tra điều kiện thực hiện.',
     closeLine: 'Yêu cầu của các thành viên khác vẫn tiếp tục. Chỉ đóng dòng của nhân viên nghỉ việc.',
     cancellationEvidence:
-      'Nếu đã bắt đầu cấp quyền, ghi kết quả kiểm tra nhà cung cấp và cách hoàn tác hoặc thu lại lời mời. Hệ thống quyết định khi nào bắt buộc có bằng chứng. Không nhập mật khẩu hoặc khóa.'
+      'Nếu đã bắt đầu cấp, ghi kết quả kiểm tra với nhà cung cấp và cách hoàn tác hoặc rút lời mời. Không ghi mật khẩu hay khóa.'
   },
   steps: {
     accountLock: 'Khóa tài khoản công ty',
     revokeAccess: 'Thu hồi quyền',
-    seatsReleased: 'Giải phóng ghế'
+    seatsReleased: 'Giải phóng suất'
   },
   states: {
     UNKNOWN: 'Trạng thái chưa xác định',

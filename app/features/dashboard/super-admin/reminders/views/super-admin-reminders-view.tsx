@@ -7,6 +7,7 @@ import {
 } from '~/shared/api/generated/operations/operating-parameters/operating-parameter-list'
 import { getOperatingParameterHistoryQueryKey } from '~/shared/api/generated/operations/operating-parameters/operating-parameter-history'
 import { useOperatingParameterSet } from '~/shared/api/generated/operations/operating-parameters/operating-parameter-set'
+import { useReportingCurrencyGet } from '~/shared/api/generated/operations/operating-parameters/reporting-currency-get'
 import { AdminQueryState } from '../../shared/components/admin-query-state'
 import { AdminPageHeader, AdminSectionTitle } from '../../shared/components/admin-page-header'
 import { WorkspaceEmptyState } from '~/shared/ui/workspace-empty-state'
@@ -17,11 +18,13 @@ import { ParameterHistory } from '../components/parameter-history'
 import { ParameterRow } from '../components/parameter-row'
 import { useParameterPresentation } from '../hooks/use-parameter-presentation'
 import { ParameterInput } from '../components/parameter-input'
+import { NonWorkingDates } from '../components/non-working-dates'
 import { parseParameterValue } from '../parameter-validation'
 
 export function SuperAdminRemindersView() {
   const { t: translate } = useTranslation('admin')
   const query = useOperatingParameterList()
+  const reportingCurrency = useReportingCurrencyGet()
   const presentation = useParameterPresentation()
   const [editing, setEditing] = useState<ParameterListResponseDtoDataItemsItem | null>(null)
   const [historyParameter, setHistoryParameter] = useState<ParameterListResponseDtoDataItemsItem | null>(null)
@@ -83,6 +86,13 @@ export function SuperAdminRemindersView() {
         title={translate('parameters.title')}
         subtitle={translate('parameters.futureOnly')}
       />
+      <AdminQueryState query={reportingCurrency}>
+        {reportingCurrency.data?.data && (
+          <p className='text-sm text-muted-foreground'>
+            {translate('parameters.reportingCurrency', { currency: reportingCurrency.data.data.currency })}
+          </p>
+        )}
+      </AdminQueryState>
       <AdminQueryState query={query}>
         {!items.length && <WorkspaceEmptyState icon={SlidersHorizontal} title={translate('ui.noParametersTitle')} />}
         {selectedGroup && (
@@ -136,6 +146,7 @@ export function SuperAdminRemindersView() {
           </div>
         )}
       </AdminQueryState>
+      <NonWorkingDates />
       {editing && (
         <AdminFormDialog
           title={translate('parameters.edit')}

@@ -223,7 +223,9 @@ export function Dialog({
     const first = panelRef.current?.querySelector<HTMLElement>(
       'input:not([disabled]), select:not([disabled]), textarea:not([disabled])'
     )
-    ;(first ?? panelRef.current)?.focus()
+    // Focusing a searchable select expands its options and shifts actions on the first click.
+    const target = first?.matches('[role="combobox"]') ? panelRef.current : first
+    ;(target ?? panelRef.current)?.focus()
     return () => previousFocus?.focus()
   }, [])
 

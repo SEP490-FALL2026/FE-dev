@@ -208,6 +208,10 @@ export function serverNotificationTarget(value: unknown, role: UserRole): Notifi
           return id ? { tab: 'personnel', params: { section: 'notices', noticeId: id } } : undefined
         case 'offboardingCaseGet':
           return id ? { tab: 'personnel', params: { section: 'offboarding', offboardingId: id } } : undefined
+        case 'longLeaveGet':
+          return id ? { tab: 'personnel', params: { section: 'leaves', longLeaveId: id } } : undefined
+        case 'workspaceGet':
+          return id ? { tab: 'operations', params: { view: 'workspaces', workspaceId: id } } : undefined
         case 'stepCongestionList':
           return { tab: 'operations', params: {} }
         case 'departmentItSubstituteList':

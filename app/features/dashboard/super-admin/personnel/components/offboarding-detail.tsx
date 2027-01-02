@@ -126,9 +126,16 @@ export function OffboardingDetail({
                         >
                           {translate('changeLastDay')}
                         </button>
-                        <button type='button' className={adminButtonClass} onClick={() => onAction('left')}>
-                          {translate('markLeft')}
-                        </button>
+                        {data.pastLastDay && (
+                          <button
+                            type='button'
+                            className={adminButtonClass}
+                            title={translate('markLeftAutomaticHint')}
+                            onClick={() => onAction('left')}
+                          >
+                            {translate('markLeft')}
+                          </button>
+                        )}
                         <button type='button' className={adminButtonClass} onClick={() => onAction('cancel')}>
                           {translate('cancelEvent')}
                         </button>
@@ -142,6 +149,10 @@ export function OffboardingDetail({
                 {code(data.state)} · {translate(data.closed ? 'details.closed' : 'details.open')}
               </p>
               <p>{data.department?.name ?? translate('directory.unplaced')}</p>
+              {data.roleFlags.EMERGENCY_ACCOUNT_HOLDER && <p>{translate('roleFlags.EMERGENCY_ACCOUNT_HOLDER')}</p>}
+              {canManageCase && data.pastLastDay && (
+                <p className='text-sm text-muted-foreground'>{translate('markLeftAutomaticHint')}</p>
+              )}
               {self && <p className='text-sm text-muted-foreground'>{translate('directory.selfChangeHint')}</p>}
               <dl className='grid gap-4 sm:grid-cols-2'>
                 <div>
@@ -261,7 +272,6 @@ export function OffboardingDetail({
                 {right.accessRunsOnUntil && (
                   <p>{translate('details.accessUntil', { date: formatDate(right.accessRunsOnUntil) })}</p>
                 )}
-                {right.dataLossOnRemoval && <p className='text-warning'>{translate('details.dataLoss')}</p>}
                 {right.revocationNote && <p className='whitespace-pre-wrap break-words'>{right.revocationNote}</p>}
               </PersonnelCard>
             ))}

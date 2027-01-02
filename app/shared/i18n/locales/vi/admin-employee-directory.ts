@@ -35,6 +35,7 @@ export const adminEmployeeDirectory = {
     historyEmpty: 'Chưa có lịch sử xếp phòng.',
     historyMore: 'Đang hiển thị 50 lần xếp phòng gần nhất.',
     current: 'Hiện tại',
+    scheduledFrom: 'Dự kiến từ {{date}}',
     roles: 'Vai trò đã gán',
     none: 'Chưa có thông tin',
     activeAccount: 'Tài khoản đang hoạt động',

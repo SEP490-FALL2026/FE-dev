@@ -25,7 +25,7 @@ export function ItTransfersView({ initialId }: { initialId?: string }) {
     pageSize: 20,
     status: Object.values(TransferStatus).find((value) => value === searchParams.get('status')),
     ...Object.fromEntries(
-      ['employeeId', 'effectiveFrom', 'effectiveTo', 'graceEndsFrom', 'graceEndsBefore']
+      ['employeeId', 'effectiveFrom', 'effectiveTo']
         .filter((key) => searchParams.get(key))
         .map((key) => [key, searchParams.get(key)!])
     )
@@ -44,15 +44,7 @@ export function ItTransfersView({ initialId }: { initialId?: string }) {
     setSearchParams((previous) => {
       const next = new URLSearchParams(previous)
       next.set('tab', 'transfers')
-      for (const key of [
-        'page',
-        'status',
-        'employeeId',
-        'effectiveFrom',
-        'effectiveTo',
-        'graceEndsFrom',
-        'graceEndsBefore'
-      ] as const) {
+      for (const key of ['page', 'status', 'employeeId', 'effectiveFrom', 'effectiveTo'] as const) {
         if (values[key]) next.set(key, String(values[key]))
         else next.delete(key)
       }
@@ -97,11 +89,6 @@ export function ItTransfersView({ initialId }: { initialId?: string }) {
                   <p className='text-right font-mono text-xs tabular-nums text-muted-foreground'>
                     {formatDate(item.effectiveOn)}
                   </p>
-                  {item.grace && (
-                    <p className='text-right font-mono text-xs tabular-nums text-muted-foreground'>
-                      {translate('graceUntil', { date: formatDate(item.grace.endsOn) })}
-                    </p>
-                  )}
                 </div>
                 <button type='button' className={itButtonClass} onClick={() => select(item.id)}>
                   {translate('details')}

@@ -1,4 +1,8 @@
 export const itRenewals = {
+  totalNeeded: 'Total seats needed',
+  emergencySeatsIncluded: 'Emergency seats are already included in held seats; do not add them to the total.',
+  emergencySeats: 'Emergency administrator seats',
+  emergencySeatsUnavailable: 'Data unavailable',
   minimumHolder_one: 'Line holding {{count}} seat for the workspace minimum',
   minimumHolder_other: 'Line holding {{count}} seats for the workspace minimum',
   minimumEvidenceHint: 'Attach proof files for the vendor minimum seat requirement. The note is optional.',

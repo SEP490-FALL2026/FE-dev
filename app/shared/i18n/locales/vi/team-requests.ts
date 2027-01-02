@@ -44,8 +44,7 @@ export const teamRequests = {
   actions: 'Thao tác',
   hoursLeft: 'Còn {{value}} giờ',
   daysLeft: 'Còn {{value}} ngày',
-  slaMismatch:
-    'Mẫu đánh dấu yêu cầu này quá hạn nhưng SLA ghi còn {{value}} giờ. Thời gian cần được xác nhận từ backend.',
+  slaMismatch: 'Mẫu ghi quá hạn nhưng vẫn còn {{value}} giờ xử lý. Hãy kiểm tra lại thời hạn.',
   review: 'Xem xét',
   reviewRequest: 'Xem xét {{id}}',
   details: 'Chi tiết yêu cầu',

@@ -28,6 +28,7 @@ type KpiCardConfig = {
     | 'grantTasks'
     | 'revocationTasks'
     | 'saasIssues'
+    | 'discrepancies'
   section: DashboardSection
   tab: ItAdminTabKey
   params?: Record<string, string>
@@ -40,6 +41,7 @@ export function ItOperationsOverview({
   onSelectTab?: (tab: ItAdminTabKey, extraParams?: Record<string, string>) => void
 } = {}) {
   const { t: translate } = useTranslation('itAdmin')
+  const { t: department } = useTranslation('itDepartmentWork')
   const { formatDate } = useDashboardFormat()
   const pageRef = useRef<HTMLElement>(null)
   const dashboard = useItAdminDashboardGet({ query: { retry: false } })
@@ -119,6 +121,12 @@ export function ItOperationsOverview({
           key: 'saasIssues',
           section: data.sections.saasIssues,
           tab: 'saas-issues'
+        },
+        {
+          key: 'discrepancies',
+          section: data.sections.discrepancies,
+          tab: 'reconciliation',
+          params: { source: 'NO_ASSIGNMENT' }
         }
       ]
     : []
@@ -142,15 +150,26 @@ export function ItOperationsOverview({
             </p>
           )}
         </div>
-        <button
-          type='button'
-          className={itButtonClass}
-          disabled={dashboard.isFetching}
-          onClick={() => void dashboard.refetch()}
-        >
-          <RefreshCw aria-hidden className='mr-1.5 inline size-4' strokeWidth={1.5} />
-          {translate('overview.refresh')}
-        </button>
+        <div className='flex flex-wrap gap-2'>
+          {onSelectTab && (
+            <button
+              type='button'
+              className={itButtonClass}
+              onClick={() => onSelectTab('overview', { view: 'departments' })}
+            >
+              {department('title')}
+            </button>
+          )}
+          <button
+            type='button'
+            className={itButtonClass}
+            disabled={dashboard.isFetching}
+            onClick={() => void dashboard.refetch()}
+          >
+            <RefreshCw aria-hidden className='mr-1.5 inline size-4' strokeWidth={1.5} />
+            {translate('overview.refresh')}
+          </button>
+        </div>
       </header>
 
       <ItUsageChart />

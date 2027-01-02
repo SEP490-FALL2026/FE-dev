@@ -1,7 +1,7 @@
 export const approvalsSpend = {
   decisionAnalysis: {
     queue: 'Hồ sơ cần chú ý',
-    queueHint: 'Chọn từng yêu cầu để xem đánh giá hỗ trợ duyệt chi.',
+    queueHint: 'Chọn yêu cầu để xem đánh giá.',
     openQueue: 'Phân tích',
     noRequests: 'Không có yêu cầu chờ duyệt chi.',
     filterLevel: 'Lọc theo mức đánh giá',
@@ -67,12 +67,12 @@ export const approvalsSpend = {
   batchRoute: 'Cách gửi duyệt chi',
   batchRequestState: 'Trạng thái yêu cầu',
   batchReturnScope: 'Khi trả về, trưởng phòng sẽ nhận lại cả đợt, kể cả yêu cầu bạn chưa chọn.',
-  batchPageScope: 'Bạn chỉ chọn được yêu cầu trên trang này. Chuyển trang sẽ bỏ lựa chọn.',
+  batchPageScope: 'Chuyển trang sẽ bỏ các lựa chọn hiện tại.',
   batchDepartment: 'Phòng ban',
   batchSender: 'Người gửi',
   batchSubmittedAt: 'Ngày gửi duyệt',
   batchItemCount: 'Số yêu cầu trong đợt',
-  batchIdHint: 'Nhập mã đợt đề nghị chi (UUID) lấy từ một yêu cầu trong hàng chờ.',
+  batchIdHint: 'Lấy ID đợt đề nghị chi từ một yêu cầu trong hàng chờ.',
   queue: 'Hàng chờ duyệt chi',
   pageSearch: 'Lọc trong trang',
   pagePlaceholder: 'Ví dụ: Figma, Nguyễn Văn A hoặc CC-ENG',
@@ -270,8 +270,7 @@ export const approvalsSpend = {
   outcome: 'Kết quả',
   note: 'Ghi chú',
   group: 'Người thụ hưởng trong nhóm',
-  groupHint:
-    'Quyết định cho từng người đã được xác nhận nhu cầu. Hệ thống tính lại chi phí theo những người được duyệt.',
+  groupHint: 'Chọn kết quả cho từng người. Tổng chi phí chỉ tính những người được duyệt.',
   linesUnavailable:
     'Danh sách người thụ hưởng chưa đầy đủ hoặc có trạng thái chưa xác định. Hãy tải lại trước khi quyết định.',
   lineReason: 'Lý do từ chối {{name}}',
@@ -283,8 +282,7 @@ export const approvalsSpend = {
   batchBack: 'Về danh sách yêu cầu',
   selected: 'Đã chọn {{count}} yêu cầu',
   selectRequest: 'Chọn yêu cầu thứ {{position}}',
-  batchHint:
-    'Chọn tối đa 50 yêu cầu trong đợt. Yêu cầu nhóm cần được quyết định riêng; yêu cầu thiếu ngân sách sẽ bị bỏ qua.',
+  batchHint: 'Mỗi lần duyệt tối đa 50 yêu cầu. Hãy duyệt riêng từng nhóm. Yêu cầu thiếu ngân sách sẽ được bỏ qua.',
   batchConfirm: 'Xác nhận quyết định cho đợt',
   batchResults: 'Kết quả từng yêu cầu',
   skippedReason: 'Lý do',

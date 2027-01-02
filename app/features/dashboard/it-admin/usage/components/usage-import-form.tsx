@@ -2,29 +2,80 @@ import { useTranslation } from 'react-i18next'
 import { ItEmpty, ItQueryState } from '../../shared/components/it-query-state'
 import { ItPagination } from '../../shared/components/it-pagination'
 import { useState } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import type { UsageImportUploadBody } from '~/shared/api/generated/model'
-import { useUsageSourceList } from '~/shared/api/generated/operations/usage-sources/usage-source-list'
+import {
+  getUsageSourceListQueryKey,
+  usageSourceList,
+  useUsageSourceList
+} from '~/shared/api/generated/operations/usage-sources/usage-source-list'
 import { useUsageSourceGet } from '~/shared/api/generated/operations/usage-sources/usage-source-get'
-import { getUsageImportListQueryKey } from '~/shared/api/generated/operations/usage-imports/usage-import-list'
+import {
+  getUsageImportListQueryKey,
+  useUsageImportList
+} from '~/shared/api/generated/operations/usage-imports/usage-import-list'
 import { usageImportUpload } from '~/shared/api/generated/operations/usage-imports/usage-import-upload'
 import { ItDateInput, ItField, itButtonClass, itInputClass } from '../../shared/components/it-form'
 import { useItMutationFeedback } from '../../shared/hooks/use-it-mutation-feedback'
 import { getItError } from '../../shared/hooks/it-errors'
 import { ItImportTemplateButton } from '../../shared/components/it-import-template-button'
+import { useItFormat } from '../../shared/hooks/use-it-format'
 
 export function ImportForm({ onBack, onUploaded }: { onBack: () => void; onUploaded: (id: string) => void }) {
   const { t } = useTranslation('itDepartmentWork')
+  const { formatDate } = useItFormat()
   const queryClient = useQueryClient()
   const [page, setPage] = useState(1)
   const [source, setSource] = useState('')
   const [file, setFile] = useState<File>()
   const [coverageFrom, setCoverageFrom] = useState('')
   const [coverageTo, setCoverageTo] = useState('')
+  const [rosterPage, setRosterPage] = useState(1)
+  const [roster, setRoster] = useState<{ id: string; to: string }>()
   const sourceDetail = useUsageSourceGet(source, { query: { enabled: !!source } })
+  const config = sourceDetail.data?.data
+  const requiresRoster =
+    config?.rowMeaning === 'ACTIVE_IN_WINDOW' && config.evidenceDirection === 'POSITIVE_AND_NEGATIVE'
+  const applicationId = config?.application.id
+  const rosterSources = useQuery({
+    queryKey: [...getUsageSourceListQueryKey(), 'roster-sources', applicationId],
+    enabled: requiresRoster && !!applicationId,
+    queryFn: async ({ signal }) => {
+      const ids = new Set<string>()
+      let current = 1
+      let lastPage: number
+      do {
+        const response = await usageSourceList({ applicationId, page: current, pageSize: 100 }, undefined, signal)
+        if (!response.data) throw new Error('Usage sources unavailable')
+        for (const item of response.data.items) {
+          if (item.rowMeaning === 'MEMBER_LIST') ids.add(item.id)
+        }
+        lastPage = response.data.pagination.totalPages
+        current += 1
+      } while (current <= lastPage)
+      return ids
+    }
+  })
+  const rosters = useUsageImportList(
+    { applicationId, status: 'COMPLETED', page: rosterPage, pageSize: 20 },
+    { query: { enabled: requiresRoster && !!applicationId } }
+  )
+  const selectableRosters =
+    rosters.data?.data?.items.filter(
+      (item) => rosterSources.data?.has(item.source.id) && (!coverageTo || coverageTo === item.coverage.to)
+    ) ?? []
   const validCoverage = (!coverageFrom && !coverageTo) || (!!coverageFrom && !!coverageTo && coverageFrom <= coverageTo)
   const [uncertain, setUncertain] = useState(false)
+  const validRoster = !requiresRoster || (!!roster && (!coverageTo || roster.to === coverageTo))
+  const canUpload =
+    !!config &&
+    !sourceDetail.isError &&
+    !!file?.size &&
+    file.size <= 10 * 1024 * 1024 &&
+    validCoverage &&
+    validRoster &&
+    !uncertain
   const sources = useUsageSourceList({ page, pageSize: 20 })
   const feedback = useItMutationFeedback([getUsageImportListQueryKey()])
   const upload = useMutation({
@@ -52,8 +103,13 @@ export function ImportForm({ onBack, onUploaded }: { onBack: () => void; onUploa
         className='space-y-5'
         onSubmit={(event) => {
           event.preventDefault()
-          if (source && file && file.size <= 10 * 1024 * 1024 && validCoverage && !upload.isPending && !uncertain)
-            upload.mutate({ sourceId: source, file, ...(coverageFrom ? { coverageFrom, coverageTo } : {}) })
+          if (canUpload && file && !upload.isPending)
+            upload.mutate({
+              sourceId: source,
+              file,
+              ...(coverageFrom ? { coverageFrom, coverageTo } : {}),
+              ...(requiresRoster && roster ? { rosterImportId: roster.id } : {})
+            })
         }}
       >
         <fieldset className='space-y-3' disabled={upload.isPending}>
@@ -73,7 +129,11 @@ export function ImportForm({ onBack, onUploaded }: { onBack: () => void; onUploa
                     name='source'
                     required
                     checked={source === item.id}
-                    onChange={() => setSource(item.id)}
+                    onChange={() => {
+                      setSource(item.id)
+                      setRoster(undefined)
+                      setRosterPage(1)
+                    }}
                   />
                   <span>
                     {item.application.name} · {item.name}
@@ -90,13 +150,13 @@ export function ImportForm({ onBack, onUploaded }: { onBack: () => void; onUploa
             total={sources.data?.data?.pagination.totalItems ?? 0}
             onChange={setPage}
           />
-          {sourceDetail.data?.data && (
+          {source && <ItQueryState query={sourceDetail}>{null}</ItQueryState>}
+          {config && (
             <div className='rounded-lg border border-border p-4'>
               <p className='font-medium'>{t('usageImport.activityDefinition')}</p>
-              <p className='text-sm'>{sourceDetail.data.data.activityDefinition}</p>
+              <p className='text-sm'>{config.activityDefinition}</p>
               <p className='mt-2 text-sm'>
-                {t('usageImport.configuration')}:{' '}
-                {Object.values(sourceDetail.data.data.template.columns).filter(Boolean).join(', ')}
+                {t('usageImport.configuration')}: {Object.values(config.template.columns).filter(Boolean).join(', ')}
               </p>
             </div>
           )}
@@ -119,6 +179,36 @@ export function ImportForm({ onBack, onUploaded }: { onBack: () => void; onUploa
               />
             </ItField>
           </div>
+          {requiresRoster && (
+            <fieldset className='space-y-2 rounded-md border border-border p-3'>
+              <legend className='text-sm font-medium'>{t('usageImport.roster')}</legend>
+              <p className='text-sm text-muted-foreground'>{t('usageImport.rosterHelp')}</p>
+              <ItQueryState query={rosterSources}>
+                <ItQueryState query={rosters}>
+                  {selectableRosters.length === 0 && <ItEmpty />}
+                  {selectableRosters.map((item) => (
+                    <label className='flex min-h-11 items-center gap-2' key={item.id}>
+                      <input
+                        type='radio'
+                        name='roster'
+                        checked={roster?.id === item.id}
+                        onChange={() => setRoster({ id: item.id, to: item.coverage.to })}
+                      />
+                      <span>
+                        {item.source.name} · {formatDate(item.coverage.to)} · {formatDate(item.createdAt)}
+                      </span>
+                    </label>
+                  ))}
+                  <ItPagination
+                    page={rosterPage}
+                    pageSize={20}
+                    total={rosters.data?.data?.pagination.totalItems ?? 0}
+                    onChange={setRosterPage}
+                  />
+                </ItQueryState>
+              </ItQueryState>
+            </fieldset>
+          )}
           <ItField label={t('usageImport.file')} hint={t('usageImport.fileHint')}>
             <input
               type='file'
@@ -127,13 +217,7 @@ export function ImportForm({ onBack, onUploaded }: { onBack: () => void; onUploa
               onChange={(event) => setFile(event.target.files?.[0])}
             />
           </ItField>
-          <button
-            type='submit'
-            className={itButtonClass}
-            disabled={
-              !source || !file || file.size > 10 * 1024 * 1024 || !validCoverage || upload.isPending || uncertain
-            }
-          >
+          <button type='submit' className={itButtonClass} disabled={!canUpload || upload.isPending}>
             {t('usageImport.upload')}
           </button>
         </fieldset>

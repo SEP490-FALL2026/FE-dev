@@ -30,10 +30,10 @@ const serverMessages: Partial<Record<string, { field: Field; message: ServerMess
 }
 
 /** A Cost Center is always of kind UNIT, so the kind is not asked. Its code and name come from the department. */
-export function CostCenterCreateDialog({ onClose }: { onClose: () => void }) {
+export function CostCenterCreateDialog({ year, onClose }: { year: number; onClose: () => void }) {
   const { t: translate } = useTranslation('financeSettings')
   const queryClient = useQueryClient()
-  const { departments, isPending, noCycle, year } = useFinanceDepartments()
+  const { departments, isPending, noCycle } = useFinanceDepartments(year)
   const [departmentId, setDepartmentId] = useState('')
   const [code, setCode] = useState('')
   const [name, setName] = useState('')
@@ -71,7 +71,7 @@ export function CostCenterCreateDialog({ onClose }: { onClose: () => void }) {
       ? translate(`costCenterActions.${serverError.message}`)
       : null
   const valid =
-    Boolean(departmentId) &&
+    departments.some((department) => department.departmentId === departmentId) &&
     codeValue.length >= 1 &&
     COST_CENTER_CODE_PATTERN.test(codeValue) &&
     nameValue.length >= 1 &&

@@ -7,6 +7,9 @@ import { DepartmentLookup } from './department-lookup'
 import { EmployeeDepartmentSelect } from './employee-department-select'
 import { NoticeEventLookup, type NoticeEventSource } from './notice-event-lookup'
 import { AdminSelect } from './admin-select'
+import { SuccessorCandidatePicker } from './successor-candidate-picker'
+import { organizationToday } from '~/shared/lib/organization-today'
+import { useDepartmentSuccessorCandidatesList } from '~/shared/api/generated/operations/departments/department-successor-candidates-list'
 
 export interface PersonnelField {
   name: string
@@ -67,7 +70,9 @@ export function PersonnelForm({
   onClose,
   onSubmit,
   children,
-  submitLabel
+  submitLabel,
+  cancelLabel,
+  successorContext
 }: {
   title: string
   fields: PersonnelField[]
@@ -80,6 +85,15 @@ export function PersonnelForm({
   onSubmit: (values: FormData) => void
   children?: ReactNode
   submitLabel?: string
+  cancelLabel?: string
+  successorContext?: {
+    departmentId: string
+    employeeId: string
+    dateField: string
+    blockNowField?: string
+    dayAfter?: boolean
+    optional?: boolean
+  }
 }) {
   const { t: translate } = useTranslation('adminPersonnel')
   const [validation, setValidation] = useState(false)
@@ -97,15 +111,44 @@ export function PersonnelForm({
   const [employmentType, setEmploymentType] = useState(
     fields.find((field) => field.name === 'employmentType')?.initial ?? ''
   )
+  const [dates, setDates] = useState<Record<string, string>>(() =>
+    Object.fromEntries(
+      fields.filter((field) => field.type === 'date').map((field) => [field.name, field.initial ?? ''])
+    )
+  )
+  const eventDate =
+    successorContext?.blockNowField && checkedFields[successorContext.blockNowField]
+      ? organizationToday()
+      : (dates[successorContext?.dateField ?? ''] ?? '')
+  const nextDay = /^\d{4}-\d{2}-\d{2}$/.test(eventDate) ? new Date(`${eventDate}T00:00:00Z`) : null
+  if (nextDay && !Number.isNaN(nextDay.valueOf())) nextDay.setUTCDate(nextDay.getUTCDate() + 1)
+  const successorDate =
+    successorContext?.dayAfter && nextDay && !Number.isNaN(nextDay.valueOf())
+      ? nextDay.toISOString().slice(0, 10)
+      : eventDate
+  const successorQuery = useDepartmentSuccessorCandidatesList(
+    successorContext?.departmentId ?? '',
+    { leavingEmployeeId: successorContext?.employeeId ?? '', on: successorDate },
+    { query: { enabled: Boolean(successorContext && successorDate), retry: false } }
+  )
+  const successorReady =
+    !successorContext ||
+    !successorDate ||
+    (successorQuery.isSuccess &&
+      Boolean(successorQuery.data?.data) &&
+      (!successorQuery.data?.data?.required ||
+        successorContext.optional ||
+        successorQuery.data.data.candidates.length > 0))
   return (
     <AdminFormDialog
       page={page ?? fields.length + (basis === 'note' ? 1 : basis ? basisFields.length : 0) > 10}
       title={title}
       wide={fields.length + (basis === 'note' ? 1 : basis ? basisFields.length : 0) > 6}
       pending={pending}
-      submitDisabled={fields.some((field) => field.name === 'departmentCode') && !departmentReady}
+      submitDisabled={(fields.some((field) => field.name === 'departmentCode') && !departmentReady) || !successorReady}
       onClose={onClose}
       submitLabel={submitLabel}
+      cancelLabel={cancelLabel}
       onSubmit={(event) => {
         event.preventDefault()
         const values = new FormData(event.currentTarget)
@@ -126,7 +169,11 @@ export function PersonnelForm({
               ? basisFields
               : [])
         ]
-          .filter((field) => field.name !== 'contractEndDate' || (employmentType !== 'STAFF' && employmentType !== ''))
+          .filter(
+            (field) =>
+              (field.name !== 'contractEndDate' || (employmentType !== 'STAFF' && employmentType !== '')) &&
+              !(field.name === 'lastWorkingDay' && checkedFields.blockAccessNow)
+          )
           .map((field) =>
             field.name === 'departmentCode' ? (
               <EmployeeDepartmentSelect
@@ -144,8 +191,12 @@ export function PersonnelForm({
                   !(field.optionalWhenChecked && checkedFields[field.optionalWhenChecked])
                 }
                 description={
-                  field.description ??
-                  translate(`fieldHelp.${field.name}`, { defaultValue: translate('fieldHelp.default') })
+                  field.fixed ||
+                  field.name === 'toDepartmentId' ||
+                  (field.name === 'successorEmployeeId' && successorContext)
+                    ? undefined
+                    : (field.description ??
+                      translate(`fieldHelp.${field.name}`, { defaultValue: translate('fieldHelp.default') }))
                 }
                 error={errors[field.name]}
               >
@@ -156,6 +207,13 @@ export function PersonnelForm({
                     disabled
                     readOnly
                     required={!field.optional}
+                  />
+                ) : field.name === 'successorEmployeeId' && successorContext ? (
+                  <SuccessorCandidatePicker
+                    departmentId={successorContext.departmentId}
+                    employeeId={successorContext.employeeId}
+                    on={successorDate}
+                    optional={successorContext.optional}
                   />
                 ) : field.name === 'employeeId' || field.name === 'successorEmployeeId' ? (
                   <EmployeeLookup
@@ -196,7 +254,9 @@ export function PersonnelForm({
                     pattern={field.type === 'uuid' ? uuidPattern : field.pattern}
                     minLength={field.minLength}
                     maxLength={field.maxLength}
-                    defaultValue={field.type === 'checkbox' ? undefined : field.initial}
+                    defaultValue={
+                      field.type === 'checkbox' ? undefined : field.type === 'date' ? dates[field.name] : field.initial
+                    }
                     defaultChecked={
                       field.type === 'checkbox'
                         ? field.initial === 'true' || field.initial === 'on' || Boolean(field.initial)
@@ -217,7 +277,9 @@ export function PersonnelForm({
                     onChange={
                       field.type === 'checkbox'
                         ? (event) => setCheckedFields((current) => ({ ...current, [field.name]: event.target.checked }))
-                        : undefined
+                        : field.type === 'date'
+                          ? (event) => setDates((current) => ({ ...current, [field.name]: event.target.value }))
+                          : undefined
                     }
                     className={field.type === 'checkbox' ? 'size-5 accent-primary' : adminInputClass}
                   />

@@ -39,6 +39,7 @@ import { ManagerBudgetNavigation } from '../components/manager-budget-navigation
 import { budgetView } from '../budget-navigation'
 import { ManagerInYearBudget } from './manager-in-year-budget'
 import { useBudgetScope } from '../hooks/use-budget-scope'
+import { ManagerBudgetCycleHistory } from '../components/manager-budget-cycle-history'
 
 export function managerBudgetYear(params: URLSearchParams) {
   const year = Number(params.get('year'))
@@ -138,6 +139,9 @@ export function ManagerLiveBudget() {
               />
             </ManagerSection>
           </div>
+          {!scope.isError && isResourceId(scope.departmentId) && (
+            <ManagerBudgetCycleHistory key={scope.departmentId} departmentId={scope.departmentId} />
+          )}
           {isResourceId(proposalId) && (
             <ProposalDetail
               key={proposalId}
@@ -237,7 +241,6 @@ function ProposalDetail({
         <Dialog
           presentation='sheet'
           title={translate('withdraw')}
-          hint={translate('confirmAction')}
           onClose={() => {
             if (!action.isPending) setConfirm(false)
           }}

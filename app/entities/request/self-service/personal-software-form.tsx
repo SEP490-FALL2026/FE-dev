@@ -15,6 +15,7 @@ import type {
 } from '~/shared/api/generated/model/requestable-software'
 import { TicketApplicationPicker } from '../tickets/ticket-application-picker'
 import { TicketPlanPicker } from '../tickets/ticket-plan-picker'
+import { isGroupPlan } from '../is-group-plan'
 import { TermMonthsField } from '../components/term-months-field'
 import { PlanSwitchSourcePicker } from '../components/plan-switch-source-picker'
 import { PlanSwitchConflict, planSwitchConflictId } from '../components/plan-switch-conflict'
@@ -50,6 +51,7 @@ export function PersonalSoftwareForm({
   const [members, setMembers] = useState<PersonalGroupMember[]>([])
   const [uncertain, setUncertain] = useState(false)
   const lock = useRef(false)
+  const formRef = useRef<HTMLFormElement>(null)
   const retrySeconds = useAdminRetryDelay()
   const detail = useRequestablePlanGet(plan?.id ?? '', { query: { enabled: !!plan, retry: false } })
   const body = {
@@ -137,11 +139,13 @@ export function PersonalSoftwareForm({
     detail.isSuccess &&
     !detail.isFetching &&
     detail.data?.data?.canSubmit === true &&
+    (!group || isGroupPlan(detail.data.data)) &&
     !!reason.trim() &&
     (!group || (members.length >= 2 && members.length <= 10))
   const checked = !preview.isError && preview.data?.fingerprint === fingerprint && preview.data.ready
   return (
     <form
+      ref={formRef}
       className='space-y-5'
       onChangeCapture={onDirty}
       onSubmit={(event) => {
@@ -168,6 +172,7 @@ export function PersonalSoftwareForm({
             }}
           />
           <TicketPlanPicker
+            group={group}
             paidOnly={false}
             key={application?.id ?? ''}
             applicationId={application?.id ?? ''}
@@ -232,6 +237,7 @@ export function PersonalSoftwareForm({
             className={ticketButtonClass}
             disabled={!valid || blocked}
             onClick={() => {
+              if (!formRef.current?.reportValidity()) return
               onBusyChange(true)
               preview.mutate(undefined, { onSettled: () => onBusyChange(false) })
             }}

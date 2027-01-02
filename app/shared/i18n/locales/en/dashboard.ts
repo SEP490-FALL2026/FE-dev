@@ -114,6 +114,7 @@ export const dashboard = {
     openMenu: 'Open menu'
   },
   shell: {
+    personalWorkspace: 'Personal workspace',
     greetingAfternoon: 'Good afternoon',
     greetingEvening: 'Good evening',
     greetingMorning: 'Good morning',

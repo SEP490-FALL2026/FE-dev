@@ -1,5 +1,6 @@
 export const adminAccounts = {
   applicationHandover: {
+    lookupUnavailable: 'Chưa có nguồn tra cứu ứng dụng và thuê bao dành cho Super Admin.',
     title: 'Bàn giao người phụ trách',
     submit: 'Lưu người phụ trách mới',
     help: 'Chuyển quyền quản lý ứng dụng sang một IT Admin đang làm việc. Thay đổi này áp dụng trên toàn công ty.',
@@ -34,14 +35,13 @@ export const adminAccounts = {
     resourceHelp:
       'Chỉ định một IT Admin đang làm việc phụ trách tài nguyên này. Bắt buộc nhập lý do để lưu vào nhật ký kiểm toán.'
   },
-  releaseDepartureBlock: 'Gỡ chặn truy cập (sau khi hủy nghỉ việc)',
-  roleHelp: 'Vai trò mới sẽ thay thế vai trò hiện tại và có hiệu lực ngay ở thao tác tiếp theo.',
-  inviteRoleHelp: 'Chọn vai trò ban đầu cho tài khoản được mời.',
+  releaseDepartureBlock: 'Gỡ chặn sau khi hủy nghỉ việc',
+  roleHelp: 'Vai trò mới thay thế vai trò hiện tại từ lần thao tác tiếp theo.',
+  invitationRecipient: 'Email nhận lời mời và đăng nhập: {{email}}',
+  missingWorkEmail: 'Chưa có email công việc',
+  updateProfile: 'Bổ sung email vào hồ sơ',
   spendingApproverInviteHelp:
-    'Để bổ nhiệm Người duyệt chi, trước tiên hãy mời nhân viên với vai trò Nhân viên. Sau khi họ kích hoạt tài khoản, hãy đổi sang vai trò Người duyệt chi.',
-  employeeHelp: 'Chọn nhân viên chưa có tài khoản. Email kích hoạt sẽ được gửi tới email công việc của nhân viên này.',
-  emailFromPersonnel:
-    'Email đăng nhập và nhận lời mời được lấy từ hồ sơ nhân viên. Nếu cần thay đổi, vui lòng cập nhật hồ sơ trước khi tạo tài khoản.',
+    'Để bổ nhiệm người duyệt chi, hãy mời với vai trò Nhân viên rồi đổi vai trò sau khi tài khoản được kích hoạt.',
   retryIn: 'Thử lại sau {{count}} giây',
   title: 'Tài khoản & Phân quyền',
   list: 'Danh sách tài khoản',
@@ -96,7 +96,7 @@ export const adminAccounts = {
   historyLimited: 'Chỉ hiển thị các bản ghi lịch sử gần nhất.',
   selfHint: 'Bạn không thể tự thay đổi tài khoản của chính mình tại đây.',
   derivedHint:
-    'Mỗi tài khoản giữ một vai trò chính (có thể đổi trong chi tiết tài khoản). Vai trò Quản lý cần được phân công làm trưởng phòng. Việc chuyển giao Quản trị cấp cao do bộ phận vận hành thực hiện.',
+    'Mỗi tài khoản có một vai trò. Quản lý cần được bổ nhiệm làm trưởng phòng. Bộ phận vận hành chuyển quyền quản trị cấp cao.',
   responsibilities: 'Người duyệt chi',
   assign: 'Phân công hoặc thay thế',
   unassigned: 'Chưa phân công',

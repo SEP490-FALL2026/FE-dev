@@ -76,7 +76,7 @@ export function SpendRequestFacts({ approval, isGroup }: { approval: SpendApprov
   }
   return (
     <div className='space-y-6'>
-      <RequestProgressPanel id={approval.requestId} state={request.state} />
+      <RequestProgressPanel id={approval.requestId} state={request.state} routingMode={routing.mode} />
       <div className='flex flex-wrap items-center gap-3'>
         <ApprovalsStatus value={step.state} />
       </div>

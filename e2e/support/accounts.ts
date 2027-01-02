@@ -14,7 +14,11 @@ export const ACCOUNTS: Record<E2eRole, E2eAccount> = {
     email: process.env.E2E_SUPER_ADMIN_EMAIL ?? '',
     passwordVariable: 'E2E_SUPER_ADMIN_PASSWORD'
   },
-  finance: { role: 'finance', email: 'phuc.trinh@saoviet.example', passwordVariable: 'E2E_SEED_PASSWORD' },
+  finance: {
+    role: 'finance',
+    email: process.env.E2E_FINANCE_EMAIL || 'phuc.trinh@saoviet.example',
+    passwordVariable: 'E2E_SEED_PASSWORD'
+  },
   'it-admin': { role: 'it-admin', email: 'quan.ly@saoviet.example', passwordVariable: 'E2E_SEED_PASSWORD' },
   manager: {
     role: 'manager',

@@ -9,6 +9,7 @@ import type { useRequestAssignments } from '../hooks/use-request-assignments'
 import type { RequestMode } from '../hooks/use-live-request-form'
 
 export function EmployeeRequestDetailsFields({
+  multiple,
   mode,
   assignments,
   assignmentId,
@@ -18,6 +19,7 @@ export function EmployeeRequestDetailsFields({
   invalidAssignment,
   onAssignment
 }: {
+  multiple: boolean
   mode: RequestMode
   assignments: ReturnType<typeof useRequestAssignments>
   assignmentId: string
@@ -32,7 +34,7 @@ export function EmployeeRequestDetailsFields({
     <EmployeeFormStep
       step={mode === 'group' ? 3 : mode === 'individual' ? 2 : 1}
       title={t('ui.create.detailsStep')}
-      hint={t(mode === 'individual' ? 'multipleSoftware.reasonHint' : 'ui.create.detailsStepHint')}
+      hint={multiple && mode === 'individual' ? t('multipleSoftware.reasonHint') : undefined}
     >
       <div className='grid items-start gap-5 sm:grid-cols-2'>
         {(mode === 'renewal' || mode === 'return') && (

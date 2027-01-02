@@ -23,6 +23,21 @@ export function EmployeeSoftwareActions({
   ] as const
   const available = actions.filter(({ mode }) => canSelectRequestAssignment(item, mode))
   if (!available.length) return null
+  const buttons = available.map(({ mode, icon: Icon }) => (
+    <button
+      key={mode}
+      type='button'
+      className='flex min-h-11 whitespace-nowrap items-center gap-2 rounded-md px-3 text-left text-sm hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-primary'
+      onClick={() => {
+        setOpen(false)
+        onSelectTab('create-request', { mode, assignmentId: item.assignmentId })
+      }}
+    >
+      <Icon aria-hidden strokeWidth={1.5} className='size-4' />
+      {t(mode)}
+    </button>
+  ))
+  if (buttons.length === 1) return buttons[0]
   return (
     <>
       <button
@@ -40,22 +55,7 @@ export function EmployeeSoftwareActions({
       </button>
       {open && (
         <AnchoredPopover compact anchor={anchor} id={id} labelId={`${id}-label`} onClose={() => setOpen(false)}>
-          <div className='p-1'>
-            {available.map(({ mode, icon: Icon }) => (
-              <button
-                key={mode}
-                type='button'
-                className='flex min-h-11 w-full items-center gap-2 rounded-md px-3 text-left text-sm hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-primary'
-                onClick={() => {
-                  setOpen(false)
-                  onSelectTab('create-request', { mode, assignmentId: item.assignmentId })
-                }}
-              >
-                <Icon aria-hidden strokeWidth={1.5} className='size-4' />
-                {t(mode)}
-              </button>
-            ))}
-          </div>
+          <div className='p-1'>{buttons}</div>
         </AnchoredPopover>
       )}
     </>

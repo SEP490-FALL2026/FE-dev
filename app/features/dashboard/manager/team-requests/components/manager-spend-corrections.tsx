@@ -73,7 +73,6 @@ function CorrectionDialog({
     <Dialog
       presentation='sheet'
       title={translate('supplement')}
-      hint={translate('confirmAction')}
       onClose={() => {
         if (!action.isPending) onClose()
       }}

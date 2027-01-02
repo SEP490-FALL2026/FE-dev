@@ -1,5 +1,78 @@
 export const adminOversight = {
   oversight: {
+    auditTrail: 'Nhật ký kiểm toán',
+    ghostSeats: 'Suất không sử dụng',
+    ghost: {
+      thresholds: 'Ngưỡng riêng theo ứng dụng',
+      nextRun: 'Thay đổi có hiệu lực từ lượt quét tuần tiếp theo.',
+      setThreshold: 'Đặt ngưỡng',
+      applicationId: 'ID ứng dụng',
+      monitorDays: 'Số ngày để theo dõi',
+      reviewDays: 'Số ngày để rà soát',
+      actionDays: 'Số ngày để xử lý',
+      order: 'Nhập ba số nguyên tăng dần từ 1 đến 365.',
+      reset: 'Dùng ngưỡng chung',
+      resetHint: 'Đưa {{name}} về ngưỡng chung của tổ chức?',
+      decisions: 'Quyết định của trưởng phòng',
+      selfOnly: 'Chỉ hiện quyết định về suất của chính trưởng phòng',
+      choices: { KEEP: 'Giữ', EXEMPT: 'Miễn trừ', RECLAIM: 'Thu hồi' },
+      kpi: 'Tỷ lệ khuyến nghị bị bác bỏ hoặc thay thế',
+      total: 'Tổng'
+    },
+    requestTiming: 'Thời gian xử lý yêu cầu',
+    timing: {
+      dateError: 'Ngày kết thúc không được trước ngày bắt đầu hoặc cách ngày bắt đầu quá 366 ngày.',
+      counted: 'Số yêu cầu cấp xong được tính',
+      medianTotal: 'Trung vị từ lúc gửi đến khi cấp xong',
+      medianApproval: 'Trung vị từ lúc gửi đến lần duyệt cuối',
+      medianGrant: 'Trung vị từ lần duyệt cuối đến khi cấp xong',
+      headWait: 'Thời gian chờ trưởng phòng đã trừ',
+      unclosed: 'Khoảng chờ chưa rõ thời điểm kết thúc',
+      becameHead: 'Bước bỏ qua vì người gửi trở thành trưởng phòng',
+      renewals: 'Duyệt yêu cầu gia hạn',
+      NEED: 'Duyệt nhu cầu',
+      QUEUE_WAIT: 'Chờ trình lô',
+      SPEND_DECISION: 'Duyệt chi',
+      GRANT: 'Cấp quyền',
+      days: '{{value}} ngày',
+      hours: '{{value}} giờ',
+      sample: '{{count}} bản ghi · {{duration}}'
+    },
+    audit: {
+      evidence: {
+        title: 'Tệp bằng chứng',
+        unavailable: 'Bạn không xem được tệp bằng chứng của hồ sơ này.',
+        failed: 'Không thể mở tệp. Hãy kiểm tra lại danh sách.',
+        empty: 'Hồ sơ chưa có tệp bằng chứng.',
+        download: 'Tải tệp'
+      },
+      ai: {
+        open: 'Đọc nội dung lần gọi AI',
+        hide: 'Ẩn nội dung lần gọi AI',
+        mode: 'Chế độ xử lý',
+        modes: { MODEL: 'Mô hình AI', SIMULATED: 'Giả lập' },
+        fields: {
+          context: 'Ngữ cảnh',
+          promptText: 'Prompt',
+          rawResponse: 'Phản hồi thô',
+          parsed: 'Phản hồi đã phân tích',
+          result: 'Kết quả kiểm của BE'
+        }
+      },
+      action: 'Hành động',
+      resource: 'Loại đối tượng',
+      resourceId: 'Mã đối tượng',
+      actor: 'Mã tài khoản thực hiện',
+      from: 'Từ ngày và giờ',
+      to: 'Trước ngày và giờ',
+      invalidDates: 'Thời điểm kết thúc phải sau thời điểm bắt đầu.',
+      apply: 'Áp dụng bộ lọc',
+      before: 'Trước thay đổi',
+      after: 'Sau thay đổi'
+    },
+    monitoringNotice: 'Thông báo theo dõi',
+    roleRights: 'Quyền theo vai trò',
+    roleRightsEmpty: 'Chưa có quyền theo vai trò.',
     choose: 'Nội dung theo dõi',
     workflow: 'Hàng đợi xử lý',
     sla: 'Thời hạn thu hồi quyền',
@@ -8,12 +81,45 @@ export const adminOversight = {
     workspaces: 'Workspace',
     licenseLots: 'Lô bản quyền & Biến động suất',
     deviceReturns: 'Thu hồi thiết bị',
+    notice: {
+      current: 'Thông báo đang hiệu lực',
+      empty: 'Chưa có thông báo được phát hành.',
+      version: 'Phiên bản {{version}}',
+      draft: 'Soạn phiên bản mới',
+      collected: 'Nội dung thu thập',
+      notCollected: 'Dữ liệu không thu thập',
+      purpose: 'Mục đích',
+      retention: 'Thời gian lưu giữ',
+      stopRight: 'Quyền dừng theo dõi',
+      toolStatus: 'Thu trạng thái công cụ AI',
+      accountIdentity: 'Thu và gửi lên hệ thống email tài khoản AI được dùng trên máy',
+      reacknowledge: 'Yêu cầu người giữ máy xác nhận lại',
+      publish: 'Phát hành',
+      changed: 'Thông báo hiện hành đã thay đổi. Vui lòng xem lại trước khi phát hành.',
+      cancel: 'Hủy soạn'
+    },
     readOnly: {
+      emergency: {
+        title: 'Tài khoản khẩn cấp',
+        identity: 'Danh tính',
+        holder: 'Người giữ',
+        seat: 'Trạng thái suất',
+        line: 'Dòng thuê bao',
+        none: 'Chưa có tài khoản khẩn cấp.',
+        states: {
+          NOT_OCCUPYING: 'Không dùng suất',
+          LINE_NOT_CHOSEN: 'Chưa chọn dòng thuê bao',
+          OCCUPYING: 'Đang dùng suất'
+        }
+      },
       readOnlyBadge: 'Chế độ chỉ xem',
+      changeResponsible: 'Đổi IT Admin phụ trách',
       flagFilter: 'Loại cảnh báo',
       allFlags: 'Tất cả Workspace',
       flags: {
         NO_RESPONSIBLE: 'Chưa có IT Admin phụ trách',
+        EMERGENCY_LINE_NOT_CHOSEN: 'Chưa chọn dòng thuê bao khẩn cấp',
+        EMERGENCY_HOLDER_NOT_WORKING: 'Người giữ tài khoản khẩn cấp không còn làm việc',
         ADMINS_BELOW_MINIMUM: 'Chưa đủ số quản trị viên tối thiểu',
         NO_OWNER_EMAIL: 'Thiếu email chủ sở hữu'
       },
@@ -36,7 +142,7 @@ export const adminOversight = {
       seatLedgerTitle: 'Lịch sử biến động suất bản quyền',
       seatLedgerHint: 'Nhập mã dòng thuê bao để xem lịch sử tăng giảm suất bản quyền đã ghi nhận.',
       subscriptionLineId: 'Mã dòng thuê bao',
-      subscriptionLinePlaceholder: 'Nhập hoặc dán mã dòng thuê bao (UUID)',
+      subscriptionLinePlaceholder: 'Dán ID dòng thuê bao',
       loadLedger: 'Xem lịch sử biến động',
       noSeatChanges: 'Chưa có biến động suất bản quyền nào cho dòng thuê bao này.',
       effectiveOn: 'Ngày hiệu lực',

@@ -30,7 +30,6 @@ export function DepartmentMembersPanel({ id, onAddEmployee }: { id: string; onAd
         )
       }
     >
-      <p className='mb-4 max-w-3xl text-sm leading-relaxed text-muted-foreground'>{translate('membersHelp')}</p>
       <AdminQueryState query={members}>
         {!members.data?.data?.items.length && (
           <WorkspaceEmptyState
@@ -62,13 +61,11 @@ export function DepartmentMembersPanel({ id, onAddEmployee }: { id: string; onAd
                     {member.employeeCode}
                   </p>
                   <p className='mt-1.5 text-xs text-muted-foreground'>
-                    {Object.values(MemberStatus).includes(member.status)
-                      ? translate(`memberStatus.${member.status}`)
-                      : translate('unknown')}
-                    <span aria-hidden> · </span>
                     {Object.values(MemberWorkState).includes(member.workState)
                       ? translate(`workState.${member.workState}`)
-                      : translate('unknown')}
+                      : Object.values(MemberStatus).includes(member.status)
+                        ? translate(`memberStatus.${member.status}`)
+                        : translate('unknown')}
                   </p>
                 </div>
               </div>

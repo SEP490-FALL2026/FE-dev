@@ -10,6 +10,14 @@ import { managerRequestForm } from './manager-request-form'
 import { managerBudgetForm } from './manager-budget-form'
 import { managerBudgetReviewV2 } from './manager-budget-review-v2'
 export const manager = {
+  cycleHistory: {
+    title: 'Các kỳ ngân sách của phòng',
+    empty: 'Phòng chưa có kỳ ngân sách đã mở.',
+    submission: 'Hạn nộp',
+    decision: 'Hạn duyệt',
+    proposal: 'Trạng thái đề xuất',
+    version: 'Trạng thái phiên bản mới nhất'
+  },
   budgetReviewV2: managerBudgetReviewV2,
   analysis: managerAnalysis,
   crossCheck: {
@@ -72,8 +80,8 @@ export const manager = {
   noSearchResults: 'Không có kết quả phù hợp',
   noSearchResultsHint: 'Thử tên hoặc mã khác, hoặc xóa tìm kiếm để xem lại danh sách.',
   needQueue: 'Yêu cầu chờ duyệt nhu cầu',
-  needQueueUnavailable: 'Chưa có API danh sách chờ duyệt',
-  needQueuePaginationGap: 'Phân trang sẽ hoạt động khi BE cung cấp API danh sách.',
+  needQueueUnavailable: 'Chưa tải được danh sách chờ duyệt.',
+  needQueuePaginationGap: 'Chưa thể xem các trang khác.',
   submittedAt: 'Ngày gửi',
   memberSearch: 'Tìm nhân sự phòng ban',
   memberSearchPlaceholder: 'Tìm theo tên hoặc mã nhân viên',
@@ -163,7 +171,7 @@ export const manager = {
   loading: 'Đang tải…',
   refreshing: 'Đang cập nhật…',
   empty: 'Chưa có bản ghi',
-  saved: 'Hệ thống đã xác nhận thao tác',
+  saved: 'Đã lưu thay đổi.',
   unknownStatus: 'Chưa rõ trạng thái',
   page: 'Trang {{page}} / {{total}}',
   pagination: 'Phân trang',
@@ -215,8 +223,11 @@ export const manager = {
   beneficiaries: 'Người được cấp',
   created: 'Các yêu cầu đã tạo',
   ready: 'Sẵn sàng trình',
+  previouslyBlocked: 'Lần trình trước bị chặn',
+  canResubmit: 'Có thể trình lại',
+  lastReserveCheck: 'Dự phòng ở lần trình gần nhất',
   notReady: 'Cần bổ sung',
-  batchHint: 'Chỉ trình các yêu cầu được hệ thống xác nhận sẵn sàng. Mỗi đơn có kết quả xử lý riêng.',
+  batchHint: 'Bạn có thể xem kết quả của từng yêu cầu sau khi gửi.',
   proposal: 'Đề xuất ngân sách',
   proposals: 'Lịch sử đề xuất',
   newProposal: 'Lập đề xuất',
@@ -253,7 +264,7 @@ export const manager = {
   usageGap:
     'Chưa có dữ liệu sử dụng, khuyến nghị suất lãng phí và rà soát quyền định kỳ. Rà soát sau điều chuyển có màn hình riêng.',
   validation: 'Kiểm tra các trường được đánh dấu',
-  confirmAction: 'Xác nhận gửi thao tác này đến hệ thống?',
+  reviewDecision: 'Xem lại quyết định',
   uncertain: 'Thao tác trước có thể đã được ghi nhận. Tải lại và kiểm tra bản ghi trước khi quyết định tiếp.',
   refreshOutcome: 'Tải lại để kiểm tra kết quả',
   profile: {
@@ -353,17 +364,17 @@ export const manager = {
     requestIdLabel: 'Mã yêu cầu',
     decisionTitle: 'Quyết định phê duyệt',
     decisionSubtitle: 'Duyệt, từ chối hoặc trả về người gửi để bổ sung',
-    returnLabel: 'Trả về',
+    returnLabel: 'Trả về bổ sung',
     returnReason: 'Nội dung cần bổ sung',
-    reasonPlaceholderReturn: 'Nêu rõ người gửi cần bổ sung gì (bắt buộc)...',
-    confirmReturnText: 'Bạn có chắc chắn muốn TRẢ VỀ yêu cầu này cho người gửi?',
-    reasonLabel: 'Ý kiến / Lý do quyết định',
-    reasonPlaceholderApprove: 'Nhập ghi chú hoặc ý kiến phê duyệt (không bắt buộc)...',
-    reasonPlaceholderReject: 'Nêu rõ lý do từ chối để nhân viên nắm được thông tin (bắt buộc)...',
+    reasonPlaceholderReturn: 'Người gửi cần bổ sung thông tin gì?',
+    confirmReturnText: 'Trả yêu cầu về để người gửi bổ sung?',
+    reasonLabel: 'Lý do quyết định',
+    reasonPlaceholderApprove: 'Ghi chú nếu cần',
+    reasonPlaceholderReject: 'Cho người gửi biết vì sao yêu cầu bị từ chối',
     termConfirmationLabel: 'Lý do xác nhận thời hạn vượt chính sách (nếu cần)',
-    termConfirmationPlaceholder: 'Nêu lý do chấp thuận thời hạn sử dụng dài hạn này...',
-    confirmApproveText: 'Bạn có chắc chắn muốn DUYỆT nhu cầu phần mềm này?',
-    confirmRejectText: 'Bạn có chắc chắn muốn TỪ CHỐI nhu cầu phần mềm này?'
+    termConfirmationPlaceholder: 'Vì sao cần dùng lâu hơn thời hạn quy định?',
+    confirmApproveText: 'Duyệt nhu cầu sử dụng phần mềm này?',
+    confirmRejectText: 'Từ chối nhu cầu sử dụng phần mềm này?'
   },
   errors: {
     ...managerBudgetReviewV2.errors,

@@ -25,21 +25,16 @@ export function readPlanRules(values: FormData, provisioningType: CreateApplicat
     (provisioningType === 'K1' || provisioningType === 'K2') && (rawCommitment === '1' || rawCommitment === '12')
       ? (Number(rawCommitment) as 1 | 12)
       : undefined
-  const dataLossOnRemoval = values.has('dataLossOnRemoval')
   const revocationNote = String(values.get('revocationNote') ?? '').trim()
+  const tier = String(values.get('tier') ?? '').trim()
   const referenceAmount = String(values.get('referencePrice') ?? '').trim()
   const isBundled = provisioningType === 'K4' && keyBinding === 'DEVICE_BUNDLED'
-  if (
-    (provisioningType !== 'K5' && !controlLevel) ||
-    (dataLossOnRemoval && !revocationNote) ||
-    !isOptionalMoneyAmount(referenceAmount)
-  )
-    return null
+  if ((provisioningType !== 'K5' && !controlLevel) || !isOptionalMoneyAmount(referenceAmount)) return null
   return {
     ...(provisioningType !== 'K5' && controlLevel ? { controlLevel } : {}),
     ...(sharingPolicy ? { sharingPolicy } : {}),
     ...(keyBinding ? { keyBinding } : {}),
-    dataLossOnRemoval,
+    ...(tier ? { tier } : {}),
     ...(revocationNote ? { revocationNote } : {}),
     ...(provisioningType !== 'K5' && !isBundled && referenceAmount
       ? { referencePrice: { amount: referenceAmount, currency: 'VND' } }
@@ -52,7 +47,6 @@ export function readPlanRules(values: FormData, provisioningType: CreateApplicat
 export function CatalogPlanRules({ provisioningType }: { provisioningType: string }) {
   const { t: translate, i18n } = useTranslation('itCatalog')
   const { t: translatePlaceholder } = useTranslation('itPlaceholders')
-  const [dataLoss, setDataLoss] = useState(false)
   const [referencePrice, setReferencePrice] = useState('')
   const [keyBinding, setKeyBinding] = useState<CreateApplicationBodyDtoPlanKeyBinding>(
     CreateApplicationBodyDtoPlanKeyBinding.ACCOUNT
@@ -61,6 +55,9 @@ export function CatalogPlanRules({ provisioningType }: { provisioningType: strin
   const isBundled = provisioningType === 'K4' && keyBinding === 'DEVICE_BUNDLED'
   return (
     <div className='space-y-4'>
+      <ItField label={translate('planTier')}>
+        <input name='tier' maxLength={100} className={itInputClass} />
+      </ItField>
       {provisioningType === 'K4' && (
         <ItField label={translate('keyBinding')} hint={translate('keyBindingHint')}>
           <select
@@ -134,26 +131,14 @@ export function CatalogPlanRules({ provisioningType }: { provisioningType: strin
           {translate('planRules.adminConsole')}
         </label>
       )}
-      <label className='flex min-h-11 items-center gap-2'>
-        <input
-          type='checkbox'
-          name='dataLossOnRemoval'
-          checked={dataLoss}
-          onChange={(event) => setDataLoss(event.target.checked)}
+      <ItField label={translate('planRules.note')} hint={translate('help.revocationNote')}>
+        <textarea
+          placeholder={translatePlaceholder('revocationNote')}
+          name='revocationNote'
+          maxLength={2000}
+          className={itInputClass}
         />
-        {translate('planRules.dataLoss')}
-      </label>
-      {dataLoss && (
-        <ItField label={translate('planRules.note')} hint={translate('help.revocationNote')}>
-          <textarea
-            placeholder={translatePlaceholder('revocationNote')}
-            name='revocationNote'
-            required
-            maxLength={2000}
-            className={itInputClass}
-          />
-        </ItField>
-      )}
+      </ItField>
     </div>
   )
 }

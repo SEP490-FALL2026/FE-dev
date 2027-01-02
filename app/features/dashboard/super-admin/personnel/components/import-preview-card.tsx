@@ -44,7 +44,7 @@ export function ImportPreviewCard({
           </span>
           <div className='min-w-0'>
             <p className='text-[11px] font-semibold tracking-widest text-primary-ink uppercase'>
-              {translate('ui.importStepPreview')}
+              {translate(data.status === previewImport ? 'ui.importStepPreview' : 'importResultTitle')}
             </p>
             <h2 className='mt-0.5 truncate text-lg font-semibold' title={data.fileName}>
               {data.fileName}

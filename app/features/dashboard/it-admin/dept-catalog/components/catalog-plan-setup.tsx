@@ -8,6 +8,7 @@ import { CatalogLicenseLots } from '../../shared/components/catalog-license-lots
 import { CatalogPlanEditor } from './catalog-plan-editor'
 import { usePlanGet } from '~/shared/api/generated/operations/plans/plan-get'
 import { ItQueryState } from '../../shared/components/it-query-state'
+import { CatalogSeatBaseline } from './catalog-seat-baseline'
 
 export type SetupPlan = Pick<
   NonNullable<PlanResponseDtoData>,
@@ -48,12 +49,18 @@ export function CatalogPlanSetup({
         </p>
       </header>
       <ItQueryState query={detail}>{null}</ItQueryState>
-      <p className='text-sm text-muted-foreground'>{translate('setup.intro')}</p>
       <button type='button' className={itButtonClass} onClick={() => setEditing(true)}>
         {translate('editPlan')}
       </button>
       {editing && <CatalogPlanEditor id={plan.id} onClose={() => setEditing(false)} />}
       {plan.provisioningType === 'K4' && !isBundled && <CatalogLicenseLots planId={plan.id} />}
+      {(plan.provisioningType === 'K1' || plan.provisioningType === 'K2' || plan.provisioningType === 'K5') && (
+        <CatalogSeatBaseline
+          applicationId={plan.applicationId}
+          planId={plan.id}
+          provisioningType={plan.provisioningType}
+        />
+      )}
       {plan.provisioningType === 'K2' && (
         <article className='space-y-2 rounded-lg border border-border bg-surface p-4'>
           <h2 className='font-semibold'>{translate('setup.subscription')}</h2>

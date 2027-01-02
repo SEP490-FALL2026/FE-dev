@@ -1,6 +1,8 @@
 import type { RequestTimingsResponseDtoDataTimings } from '~/shared/api/generated/model/access-requests/requestTimingsResponseDtoDataTimings'
 import { ACCESS_REQUEST_STATE, type AccessRequestState } from './enums/access-request-state'
 
+import { ACCESS_REQUEST_ROUTING } from './enums/access-request-routing'
+
 const segmentOrder = ['NEED', 'QUEUE_WAIT', 'SPEND_DECISION', 'GRANT'] as const
 export type RequestProgressKind = 'SUBMITTED' | (typeof segmentOrder)[number]
 export type RequestProgressPhase =
@@ -15,10 +17,13 @@ export interface RequestProgressStep {
 /** Segments are the latest recorded occurrence of each kind, not a list of future stages. */
 export function requestProcessingSteps(
   timings: RequestTimingsResponseDtoDataTimings,
-  state?: AccessRequestState
+  state?: AccessRequestState,
+  routingMode?: string
 ): RequestProgressStep[] {
   const segments = segmentOrder
     .flatMap((kind) => {
+      // ONE_STEP goes straight to spending approval even if the timings endpoint reports a NEED start.
+      if (routingMode === ACCESS_REQUEST_ROUTING.ONE_STEP && (kind === 'NEED' || kind === 'QUEUE_WAIT')) return []
       const segment = timings.segments[kind]
       return segment ? [{ kind, ...segment }] : []
     })

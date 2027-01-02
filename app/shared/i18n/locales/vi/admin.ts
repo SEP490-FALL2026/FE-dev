@@ -9,6 +9,15 @@ import { policyLibrary } from './admin-policy-library'
 import { operatingDefinitions } from './admin-operating-definitions'
 
 export const admin = {
+  nonWorkingDates: {
+    title: 'Ngày nghỉ',
+    upcoming: 'Từ hôm nay trở đi',
+    date: 'Ngày',
+    add: 'Thêm ngày nghỉ',
+    edit: 'Sửa lý do nghỉ',
+    remove: 'Bỏ ngày nghỉ',
+    removeConfirm: 'Tính lại ngày {{date}} là ngày làm việc?'
+  },
   ...adminFormHelp,
   ...adminOversight,
   retryIn: 'Thử lại sau {{count}} giây',
@@ -43,6 +52,7 @@ export const admin = {
   remove: 'Xóa',
   create: 'Tạo',
   errors: {
+    outsideBudgetPeriod: 'Chỉ có thể tạo phòng khi kỳ ngân sách năm sau đã mở và Tài chính chưa gửi bản nào để duyệt.',
     activeDepartureBlock: 'Hồ sơ nghỉ việc vẫn đang hiệu lực. Vui lòng hủy hồ sơ trước khi gỡ chặn truy cập.',
     itAdminLimit: 'IT Admin này đã phụ trách đủ số phòng ban tối đa. Vui lòng chọn người khác.',
     policyStepsFixed:
@@ -96,7 +106,10 @@ export const admin = {
       'Phòng ban này hiện đã có IT Admin làm thay đang hiệu lực. Vui lòng kết thúc phân công hiện tại trước.',
     substituteIsInCharge: 'Người được chọn hiện đã là IT Admin phụ trách của phòng ban này.',
     departmentInactive: 'Không thể chỉ định IT Admin làm thay cho phòng ban đã ngừng hoạt động.',
-    notUsableItAdmin: 'Vui lòng chọn IT Admin đang làm việc có tài khoản đã kích hoạt và không bị khóa.',
+    notUsableItAdmin: 'Chọn nhân viên IT đang làm việc, có tài khoản đã kích hoạt và không bị khóa.',
+    internalThreshold: 'Không áp dụng ngưỡng cho phần mềm nội bộ.',
+    thresholdAppMissing: 'Không tìm thấy ứng dụng. Hãy kiểm tra lại ID.',
+    thresholdOrder: 'Số ngày theo dõi, rà soát và xử lý phải tăng dần.',
     substituteAlreadyEnded: 'Phân công IT Admin làm thay này đã kết thúc trước đó.',
     unplacedEmployeePlaced: 'Nhân sự này đã thuộc một phòng ban, không cần phân công xử lý riêng.',
     unplacedAlreadyActive: 'Một hoặc nhiều công việc đã chọn hiện đã có IT Admin được chỉ định xử lý.',
@@ -111,7 +124,8 @@ export const admin = {
       2: 'Danh mục ứng dụng',
       3: 'Gói phần mềm và thuê bao',
       4: 'Hiện trạng suất bản quyền',
-      5: 'Dữ liệu sử dụng'
+      5: 'Dữ liệu sử dụng',
+      6: 'Ghi nhận ban đầu máy công ty'
     },
     setupStates: {
       DONE: 'Hoàn tất',
@@ -120,6 +134,8 @@ export const admin = {
       NOT_AVAILABLE: 'Chưa hỗ trợ'
     },
     setupReasons: {
+      NO_INITIAL_DEVICE: 'IT Admin cần ghi nhận ít nhất một máy công ty.',
+      SIGNATURES_MISSING: 'Cần bổ sung chữ ký trên biên bản ghi nhận máy công ty.',
       NO_DEPARTMENT: 'Cần tạo ít nhất một phòng ban đang hoạt động.',
       NO_EMPLOYEE: 'Cần thêm mới hoặc nhập danh sách nhân viên.',
       NO_APPLICATION: 'IT Admin cần thiết lập danh mục ứng dụng.',
@@ -133,6 +149,8 @@ export const admin = {
       MISSING_COST_CENTER: 'Bộ phận Tài chính chưa thiết lập trung tâm chi phí'
     },
     facts: {
+      initialRecords: 'Máy đã ghi nhận ban đầu',
+      signaturesMissing: 'Máy có biên bản còn thiếu chữ ký',
       activeDepartments: 'Phòng ban đang hoạt động',
       activeEmployees: 'Nhân sự đang làm việc',
       departmentsWithoutCostCenter: 'Phòng ban chưa có trung tâm chi phí'
@@ -172,6 +190,7 @@ export const admin = {
     }
   },
   parameters: {
+    reportingCurrency: 'Tiền tệ báo cáo · {{currency}}',
     additionalDefinitions: operatingDefinitions,
     options: {
       SIMULATED: 'Chế độ giả lập (không dùng AI)',
@@ -290,6 +309,11 @@ export const admin = {
     allDeadlineKinds: 'Mọi loại hạn xử lý',
     operationsEyebrow: 'Giám sát vận hành',
     operationsHint: {
+      auditTrail: 'Tra cứu thay đổi đã ghi và người thực hiện.',
+      requestTiming: 'Xem trung vị thời gian duyệt và cấp quyền.',
+      ghostSeats: 'Xem quyết định của trưởng phòng và quản lý ngưỡng suất không sử dụng.',
+      monitoringNotice: 'Quản lý nội dung thông báo theo dõi máy.',
+      roleRights: 'Theo dõi quyền được cấp theo vai trò.',
       workflow: 'Theo dõi các bước đang chờ, quá hạn và các điểm nghẽn phê duyệt.',
       sla: 'Đánh giá thời gian thu hồi quyền so với cam kết theo từng nhóm.',
       auditFlags: 'Các yêu cầu cần được rà soát về kiểm soát quy trình.',
@@ -321,9 +345,9 @@ export const admin = {
   },
   unplacedWork: {
     title: 'Phân công cho nhân sự chưa xếp phòng',
-    hint: 'Chỉ định IT Admin đang làm việc xử lý các công việc đang mở của nhân sự chưa thuộc phòng ban nào.',
+    hint: 'Chọn người phụ trách từng việc cho nhân viên chưa có phòng ban.',
     appoint: 'Chỉ định IT Admin',
-    appointTitle: 'Chỉ định IT Admin xử lý công việc chưa xếp phòng',
+    appointTitle: 'Phân công công việc cho IT',
     appointSubmit: 'Lưu chỉ định',
     end: 'Kết thúc chỉ định',
     endTitle: 'Kết thúc chỉ định xử lý',
@@ -365,7 +389,7 @@ export const admin = {
     manualWorkSection: 'Thêm mục công việc khác',
     workKindLabel: 'Loại công việc',
     workIdLabel: 'Mã công việc',
-    workIdPlaceholder: 'Nhập mã công việc (UUID)',
+    workIdPlaceholder: 'Nhập ID công việc',
     addWork: 'Thêm công việc',
     selectedWorks: 'Công việc đã chọn ({{count}})',
     removeWork: 'Bỏ chọn',

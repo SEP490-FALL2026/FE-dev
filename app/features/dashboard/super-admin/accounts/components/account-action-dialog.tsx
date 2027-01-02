@@ -29,7 +29,14 @@ export function AccountActionDialog({
   const { t: translate } = useTranslation('adminAccounts')
   const [reason, setReason] = useState('')
   const allowedRoles = directRoles.filter((role) => !account.roles.includes(role))
-  const [role, setRole] = useState<DirectRole | ''>(allowedRoles[0] ?? '')
+  const [role, setRole] = useState<DirectRole | ''>('')
+  const label =
+    action === 'grant'
+      ? 'changeRole'
+      : action === 'unlock' && account.status === 'ACTIVE'
+        ? 'releaseDepartureBlock'
+        : action
+  const needsReason = action === 'lock' || action === 'unlock' || action === 'removeAvatar'
   const feedback = useAdminMutationFeedback(accountWriteKeys(account.id, account.employee?.id), onClose)
   const guard = useAccountWriteGuard()
   const options = {
@@ -60,16 +67,21 @@ export function AccountActionDialog({
     (action !== 'removeAvatar' || !account.roles.includes('SUPER_ADMIN'))
   return (
     <AdminFormDialog
-      title={translate(action === 'grant' ? 'changeRole' : action)}
+      title={translate(label)}
       onClose={onClose}
       pending={pending}
-      submitLabel={guard.remaining ? translate('retryIn', { count: guard.remaining }) : translate('confirm')}
-      submitDisabled={!canAct || guard.remaining > 0 || (action === 'grant' && !role)}
+      submitLabel={guard.remaining ? translate('retryIn', { count: guard.remaining }) : translate(label)}
+      submitDisabled={
+        !canAct ||
+        guard.remaining > 0 ||
+        (needsReason && !reason.trim()) ||
+        (action === 'grant' && (!role || !allowedRoles.includes(role)))
+      }
       danger={action === 'lock' || action === 'removeAvatar'}
       onSubmit={(event) => {
         event.preventDefault()
         if (pending || !canAct) return
-        if ((action === 'lock' || action === 'unlock' || action === 'removeAvatar') && !reason.trim()) return
+        if (needsReason && !reason.trim()) return
         if (action === 'grant' && (!role || !allowedRoles.includes(role))) return
         if (!guard.acquire()) return
         if (action === 'lock' && reason.trim()) lock.mutate({ id: account.id, data: { reason: reason.trim() } })
@@ -82,11 +94,8 @@ export function AccountActionDialog({
     >
       <p className='text-sm text-muted-foreground'>{account.loginEmail}</p>
       {action === 'removeAvatar' && <p className='text-xs text-muted-foreground'>{translate('removeAvatarHint')}</p>}
-      {(action === 'lock' || action === 'unlock' || action === 'removeAvatar') && (
-        <AdminField
-          label={translate('reason')}
-          description={translate(action === 'removeAvatar' ? 'removeAvatarReasonPlaceholder' : 'reasonPlaceholder')}
-        >
+      {needsReason && (
+        <AdminField label={translate('reason')} required>
           <textarea
             required
             maxLength={action === 'removeAvatar' ? 500 : 1000}
@@ -98,22 +107,16 @@ export function AccountActionDialog({
         </AdminField>
       )}
       {action === 'grant' && (
-        <>
-          <AdminField label={translate('role')} required description={translate('roleHelp')}>
-            <AdminSelect
-              required
-              value={role}
-              onChange={(next) => {
-                const role = directRoles.find((value) => value === next)
-                if (role) setRole(role)
-              }}
-              options={allowedRoles.map((value) => ({ value, label: translate(`roles.${value}`) }))}
-              placeholder={translate('ui.pickRole')}
-              emptyText={translate('none')}
-            />
-          </AdminField>
-          <p className='text-xs text-muted-foreground'>{translate('singleRoleHint')}</p>
-        </>
+        <AdminField label={translate('role')} required description={translate('roleHelp')}>
+          <AdminSelect
+            required
+            value={role}
+            onChange={(next) => setRole(allowedRoles.find((value) => value === next) ?? '')}
+            options={allowedRoles.map((value) => ({ value, label: translate(`roles.${value}`) }))}
+            placeholder={translate('ui.pickRole')}
+            emptyText={translate('none')}
+          />
+        </AdminField>
       )}
       {action === 'resend' && <p className='text-sm'>{translate('resendHint')}</p>}
     </AdminFormDialog>

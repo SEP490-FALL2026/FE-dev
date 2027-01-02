@@ -61,8 +61,7 @@ export const accessReview = {
   emptyHint: 'Hãy thử xóa bộ lọc. Thiết kế chưa cung cấp chi tiết phân quyền đã rà soát hoặc được miễn.',
   details: 'Xem trước rà soát phân quyền',
   close: 'Đóng bản xem trước',
-  readOnly:
-    'Đây là dữ liệu mẫu chỉ để xem. Xác nhận, thu hồi hoặc miễn rà soát cần API kiểm tra quyền và quy trình từ backend. Mở bản xem trước không đánh dấu phân quyền là đã rà soát.',
+  readOnly: 'Dữ liệu mẫu chỉ để xem. Mở bản xem trước không làm thay đổi kết quả rà soát.',
   activityDetail: 'Hoạt động gần nhất: {{value}} ngày trước · Rủi ro: {{risk}}',
   legend: 'Chú giải mức rủi ro',
   exportNote:

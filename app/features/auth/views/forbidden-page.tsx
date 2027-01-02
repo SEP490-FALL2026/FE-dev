@@ -12,6 +12,7 @@ interface ForbiddenPageProps {
 
 export function ForbiddenPage({ currentUserRole, attemptedRole }: ForbiddenPageProps) {
   const { t } = useTranslation('errors')
+  const { t: auth } = useTranslation('auth')
 
   useDocumentTitle(t('forbiddenTitle'))
 
@@ -33,29 +34,33 @@ export function ForbiddenPage({ currentUserRole, attemptedRole }: ForbiddenPageP
           <ShieldAlert aria-hidden='true' className='size-8' />
         </div>
 
-        <p className='mt-5 text-xs font-bold tracking-widest text-danger-ink uppercase'>{t('forbiddenTitle')}</p>
+        <p className='mt-5 text-sm font-semibold text-danger-ink'>{t('forbiddenTitle')}</p>
         <h1 className='mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl'>{t('forbiddenSub')}</h1>
-        <p className='mt-4 text-sm leading-relaxed text-muted-foreground'>
-          {t('forbiddenDetails', {
-            currentRole: currentUserRole ?? 'unknown',
-            attemptedRole: attemptedRole ?? 'requested'
-          })}
-        </p>
+        {currentUserRole && attemptedRole && (
+          <p className='mt-4 text-sm leading-relaxed text-muted-foreground'>
+            {t('forbiddenDetails', {
+              currentRole: auth(`roles.${currentUserRole}.label`),
+              attemptedRole: auth(`roles.${attemptedRole}.label`)
+            })}
+          </p>
+        )}
 
         <div className='mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center'>
           <Link
             className='inline-flex items-center justify-center rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
             to={fallbackDashboardUrl}
           >
-            {t('forbiddenAction')}
+            {currentUserRole ? t('forbiddenAction') : t('backToLogin')}
           </Link>
-          <Link
-            className='inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface px-5 py-3 text-sm font-semibold text-foreground transition hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action'
-            to='/logout'
-          >
-            <LogOut aria-hidden='true' className='size-4' />
-            {t('forbiddenLoginAgain')}
-          </Link>
+          {currentUserRole && (
+            <Link
+              className='inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface px-5 py-3 text-sm font-semibold text-foreground transition hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action'
+              to='/logout'
+            >
+              <LogOut aria-hidden='true' className='size-4' />
+              {t('forbiddenLoginAgain')}
+            </Link>
+          )}
         </div>
       </div>
     </main>

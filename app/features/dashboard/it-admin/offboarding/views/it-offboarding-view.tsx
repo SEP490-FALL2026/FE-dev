@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { useOffboardingCaseList } from '~/shared/api/generated/operations/offboarding-cases/offboarding-case-list'
 import type { OffboardingCaseListParams } from '~/shared/api/generated/model/offboarding-cases/offboardingCaseListParams'
 import { OffboardingCaseListRevocationOverdue } from '~/shared/api/generated/model/offboarding-cases/offboardingCaseListRevocationOverdue'
+import { OffboardingCaseListRoleFlag } from '~/shared/api/generated/model/offboarding-cases/offboardingCaseListRoleFlag'
 import type { ItAdminTabKey } from '../../it-admin-nav'
 import { ItQueryState, ItEmpty } from '../../shared/components/it-query-state'
 import { ItPagination } from '../../shared/components/it-pagination'
@@ -38,6 +39,7 @@ export function ItOffboardingView({
     : (Object.values(OffboardingState).find((value) => value === searchParams.get('state')) ?? fallbackState)
   const lastWorkingDayFrom = searchParams.get('lastWorkingDayFrom') || undefined
   const lastWorkingDayTo = searchParams.get('lastWorkingDayTo') || undefined
+  const roleFlag = Object.values(OffboardingCaseListRoleFlag).find((value) => value === searchParams.get('roleFlag'))
   function update(values: Record<string, string | undefined>) {
     setSearchParams((previous) => {
       const next = new URLSearchParams(previous)
@@ -60,6 +62,7 @@ export function ItOffboardingView({
       state,
       lastWorkingDayFrom,
       lastWorkingDayTo,
+      roleFlag,
       ...(overdueOnly ? { revocationOverdue: OffboardingCaseListRevocationOverdue.true } : {})
     },
     { query: { enabled: !selected } }
@@ -69,7 +72,7 @@ export function ItOffboardingView({
     return <OffboardingDetails key={selected} id={selected} onBack={() => select()} onSelectTab={onSelectTab} />
   return (
     <div className='space-y-5'>
-      <ItPageHeader icon={UserMinus} title={translate('title')} subtitle={translate('subtitle')} />
+      <ItPageHeader icon={UserMinus} title={translate('title')} />
       <div className='soft-panel flex flex-wrap gap-2 p-3' role='group' aria-label={translate('filter')}>
         {[undefined, ...Object.values(OffboardingState)].map((value) => (
           <button
@@ -95,6 +98,21 @@ export function ItOffboardingView({
           {translate('overdueFilter')}
         </button>
       </div>
+      <label className='grid max-w-sm gap-1 text-sm'>
+        <span>{translate('roleFilter')}</span>
+        <select
+          className={itInputClass}
+          value={roleFlag ?? ''}
+          onChange={(event) => update({ roleFlag: event.target.value || undefined, page: '1' })}
+        >
+          <option value=''>{translate('all')}</option>
+          {Object.values(OffboardingCaseListRoleFlag).map((flag) => (
+            <option key={flag} value={flag}>
+              {translate(`roleFlags.${flag}`)}
+            </option>
+          ))}
+        </select>
+      </label>
       <form
         key={String(lastWorkingDayFrom) + ':' + String(lastWorkingDayTo)}
         className='field-bar grid gap-4 rounded-lg border border-border/70 bg-surface p-4 sm:grid-cols-3'
@@ -152,6 +170,9 @@ export function ItOffboardingView({
                 </p>
               )}
               {item.accountLockMissing && <p className='text-sm text-danger'>{translate('lockMissing')}</p>}
+              {item.roleFlags.EMERGENCY_ACCOUNT_HOLDER && (
+                <p className='text-sm'>{translate('roleFlags.EMERGENCY_ACCOUNT_HOLDER')}</p>
+              )}
               {item.closed && <p className='text-sm'>{translate('closed')}</p>}
             </button>
           ))}

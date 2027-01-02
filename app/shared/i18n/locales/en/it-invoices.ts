@@ -258,19 +258,10 @@ export const itInvoices = {
   returnReason: 'Reason for return',
   amount: 'Amount before tax',
   due: 'Submission deadline',
-  sourceHint:
-    'Link one invoice to one request, subscription period, seat purchase or license lot. Access provisioning does not wait for Finance confirmation.',
   hints: {
-    number: 'Enter the invoice number printed by the vendor.',
-    issuedOn: 'Enter the date printed on the invoice.',
-    month: 'Select the month being paid for; this determines the expense year.',
-    quantity: 'Enter the number of seats or keys on the invoice.',
+    month: 'The service month determines the expense year.',
     unitPrice: 'Copy the price of one unit from the invoice. Do not convert currencies.',
-    currency: 'Select the currency printed on the invoice.',
     netAmount: 'Enter the actual amount charged in Vietnamese dong, excluding tax.',
-    deductibleTax: 'Enter deductible tax separately. Enter 0 or leave blank if none.',
-    nonDeductibleTax: 'Enter tax that counts as an expense. Enter 0 or leave blank if none.',
-    paymentSource: 'Select the source that paid this invoice.',
     document: 'Upload the original PDF, PNG or JPEG. Attach between one and twenty files.',
     subscription: 'Select the subscription this purchase or renewal belongs to.'
   },

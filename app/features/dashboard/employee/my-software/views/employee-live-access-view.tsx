@@ -27,7 +27,6 @@ export function EmployeeLiveAccessView({
     <div className='space-y-6'>
       <EmployeePageHeader
         title={translate('mySoftware')}
-        description={translate('redesign.accessHint')}
         icon={Laptop}
         actions={
           canRequest &&

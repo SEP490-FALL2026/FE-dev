@@ -187,6 +187,7 @@ export const approvalsBudget = {
     carriedOver: 'Cam kết chuyển sang năm này'
   },
   inYear: {
+    figures: 'Số liệu ngân sách hiện tại',
     adjustments: 'Điều chỉnh',
     adjustmentsNote: 'Xem các giao dịch Finance đã chuyển và lịch sử điều chỉnh ngân sách.',
     status: 'Trạng thái',
@@ -233,7 +234,7 @@ export const approvalsBudget = {
     deadlineKinds: { AUTO_RENEWAL_INCIDENT: 'Đã tự động gia hạn', EXPIRY_MARKED: 'Đã hết hạn' },
     title: 'Ngân sách trong năm',
     periods: 'Kỳ rà soát',
-    periodsNote: 'Tài chính chốt từng tháng và ký rà soát quý. Màn này chỉ để xem.',
+    periodsNote: 'Tài chính chốt và ký rà soát theo quý.',
     periodDescription: 'Xem số liệu từng trung tâm chi phí tại thời điểm Tài chính chốt tháng.',
     back: 'Về kỳ rà soát',
     none: 'Không có',

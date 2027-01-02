@@ -164,7 +164,9 @@ export function ManagerNeedForm({ id }: { id: string }) {
         <div className='flex justify-end border-t border-border/50 pt-4'>
           <ManagerButton primary type='submit' busy={action.isPending} disabled={action.blocked || !ready}>
             <Check aria-hidden strokeWidth={1.5} className='size-4' />
-            {action.retrySeconds ? translate('retryAfter', { seconds: action.retrySeconds }) : translate('confirm')}
+            {action.retrySeconds
+              ? translate('retryAfter', { seconds: action.retrySeconds })
+              : translate('reviewDecision')}
           </ManagerButton>
         </div>
       </form>
@@ -190,21 +192,17 @@ export function ManagerNeedForm({ id }: { id: string }) {
       {confirmation && !mismatches && (
         <Dialog
           presentation='sheet'
-          title={translate('decision')}
-          hint={translate('confirmAction')}
+          title={translate(confirmText[confirmation.decision])}
           onClose={() => {
             if (!action.isPending) setConfirmation(null)
           }}
         >
           <div className='space-y-4'>
-            <div className='rounded-lg border border-border/60 bg-surface-subtle/50 p-4'>
-              <p className='text-sm text-foreground'>{translate(confirmText[confirmation.decision])}</p>
-              {confirmation.reason && (
-                <p className='mt-2.5 border-l-2 border-border pl-3 text-xs text-muted-foreground [overflow-wrap:anywhere]'>
-                  {confirmation.reason}
-                </p>
-              )}
-            </div>
+            {confirmation.reason && (
+              <p className='whitespace-pre-wrap rounded-lg bg-surface-subtle p-4 text-sm [overflow-wrap:anywhere]'>
+                {confirmation.reason}
+              </p>
+            )}
             <div className='flex justify-end gap-3'>
               <ManagerButton disabled={action.isPending} onClick={() => setConfirmation(null)}>
                 {translate('cancel')}
@@ -217,7 +215,9 @@ export function ManagerNeedForm({ id }: { id: string }) {
                   if (!action.blocked && checklist.matches(confirmation.checklist)) action.mutate(confirmation)
                 }}
               >
-                {translate('confirm')}
+                {translate(
+                  decisionOptions.find((option) => option.value === confirmation.decision)?.label ?? 'confirm'
+                )}
               </ManagerButton>
             </div>
           </div>

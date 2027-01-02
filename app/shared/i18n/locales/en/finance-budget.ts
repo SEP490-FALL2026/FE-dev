@@ -126,6 +126,7 @@ export const financeBudget = {
     group: { APPROVED: 'Spend approved', PENDING_SPEND: 'Awaiting spend approval' }
   },
   cycleFiles: {
+    fileName: 'File name',
     title: 'Budget cycle files',
     downloadCeiling: 'Download BM-13',
     downloadForm: 'Download shared BM-12',

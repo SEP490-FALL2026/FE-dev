@@ -36,6 +36,7 @@ export const adminEmployeeDirectory = {
     historyEmpty: 'No department placement recorded.',
     historyMore: 'Showing the 50 most recent placements.',
     current: 'Current',
+    scheduledFrom: 'Scheduled from {{date}}',
     roles: 'Assigned roles',
     none: 'Not provided',
     activeAccount: 'Active account',

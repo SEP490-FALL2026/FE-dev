@@ -8,9 +8,10 @@ import { authRefresh } from '~/shared/api/generated/operations/auth/auth-refresh
 import { getMeGetQueryOptions } from '~/shared/api/generated/operations/me/me-get'
 import { configureApiAuth } from '~/shared/api/axios-client'
 import { USER_ROLES, type UserRole } from '~/entities/user-role/user-role'
+import { claimTabOwnership, clearTabOwnership } from './auth-tab-session'
 
 const REFRESH_KEY = 'saas-sentry.refresh-token'
-const TOKENS_KEY = 'saas-sentry.auth-tokens'
+const LEGACY_TOKENS_KEY = 'saas-sentry.auth-tokens'
 type SessionTokens = NonNullable<SessionTokenResponseDtoData>
 const ROLE_MAP: Record<string, UserRole> = {
   SUPER_ADMIN: 'super-admin',
@@ -32,7 +33,6 @@ export type AuthState = { status: 'checking' | 'guest' | 'authenticated' | 'unav
 let state: AuthState = { status: 'checking', session: null }
 let accessToken: string | null = null
 let refreshTokenInMemory: string | null = null
-let tokenStorageWriteFailed = false
 let expiresAt = 0
 let refreshFlight: { generation: number; promise: Promise<string | null> } | null = null
 let initializePromise: Promise<void> | null = null
@@ -48,33 +48,16 @@ function publish(next: AuthState) {
   listeners.forEach((listener) => listener())
 }
 
-function readStoredTokens(): SessionTokens | null {
+function removeLegacyTokens() {
   try {
-    if (typeof window === 'undefined') return null
-    const value: unknown = JSON.parse(localStorage.getItem(TOKENS_KEY) ?? 'null')
-    if (!value || typeof value !== 'object') return null
-    const tokens = value as Partial<SessionTokens>
-    if (
-      typeof tokens.accessToken !== 'string' ||
-      !tokens.accessToken ||
-      typeof tokens.refreshToken !== 'string' ||
-      !tokens.refreshToken ||
-      tokens.tokenType !== 'Bearer' ||
-      typeof tokens.expiresAt !== 'string' ||
-      !Number.isFinite(Date.parse(tokens.expiresAt)) ||
-      typeof tokens.refreshExpiresAt !== 'string' ||
-      !Number.isFinite(Date.parse(tokens.refreshExpiresAt))
-    )
-      return null
-    return tokens as SessionTokens
+    if (typeof window !== 'undefined') localStorage.removeItem(LEGACY_TOKENS_KEY)
   } catch {
-    return null
+    // Storage can be unavailable in private browsing.
   }
 }
 
 function readRefreshToken(): string | null {
-  const savedToken = (tokenStorageWriteFailed ? null : readStoredTokens()?.refreshToken) ?? refreshTokenInMemory
-  if (savedToken) return savedToken
+  if (refreshTokenInMemory) return refreshTokenInMemory
   try {
     return typeof window === 'undefined' ? null : sessionStorage.getItem(REFRESH_KEY)
   } catch {
@@ -96,22 +79,7 @@ function saveTokens(tokens: SessionTokens) {
   accessToken = tokens.accessToken
   refreshTokenInMemory = tokens.refreshToken
   expiresAt = Date.parse(tokens.expiresAt)
-  try {
-    if (typeof window === 'undefined') return
-    localStorage.setItem(TOKENS_KEY, JSON.stringify(tokens))
-    tokenStorageWriteFailed = false
-    saveRefreshToken(null)
-  } catch {
-    tokenStorageWriteFailed = true
-    try {
-      // A rotated refresh token must never fall back to an older persisted pair.
-      localStorage.removeItem(TOKENS_KEY)
-    } catch {
-      /* Keep using the in-memory pair if storage cannot be modified. */
-    }
-    // Retain tab restoration when persistent storage is unavailable.
-    saveRefreshToken(tokens.refreshToken)
-  }
+  saveRefreshToken(tokens.refreshToken)
 }
 
 export function configureAuthQueryClient(client: QueryClient | null) {
@@ -161,14 +129,10 @@ export function clearAuthSession() {
   generation += 1
   accessToken = null
   refreshTokenInMemory = null
-  tokenStorageWriteFailed = false
   expiresAt = 0
-  try {
-    if (typeof window !== 'undefined') localStorage.removeItem(TOKENS_KEY)
-  } catch {
-    /* Browser storage may be disabled. */
-  }
+  removeLegacyTokens()
   saveRefreshToken(null)
+  clearTabOwnership()
   queryClient?.clear()
   publish({ status: 'guest', session: null })
 }
@@ -178,9 +142,14 @@ export function refreshAccessToken(): Promise<string | null> {
   const refreshToken = readRefreshToken()
   if (!refreshToken) return Promise.resolve(null)
   const startedAt = generation
-  const promise = authRefresh({ refreshToken }, { skipAuth: true, skipAuthRefresh: true })
+  const promise = claimTabOwnership()
+    .then((owned) =>
+      owned && startedAt === generation
+        ? authRefresh({ refreshToken }, { skipAuth: true, skipAuthRefresh: true })
+        : null
+    )
     .then((response) => {
-      if (startedAt !== generation) return null
+      if (!response || startedAt !== generation) return null
       if (!response.data) throw new Error('AUTH.EMPTY_RESPONSE')
       saveTokens(response.data)
       return response.data.accessToken
@@ -222,6 +191,10 @@ export async function login(email: string, password: string): Promise<AuthSessio
   const response = await authLogin({ email: email.trim(), password }, { skipAuth: true, skipAuthRefresh: true })
   if (!response.data) throw new Error('AUTH.EMPTY_RESPONSE')
   if (startedAt !== generation) throw new Error('AUTH.CANCELLED')
+  removeLegacyTokens()
+  clearTabOwnership()
+  await claimTabOwnership()
+  if (startedAt !== generation) throw new Error('AUTH.CANCELLED')
   saveTokens(response.data)
   try {
     return await loadMe(startedAt)
@@ -248,14 +221,7 @@ export function initializeAuthSession(): Promise<void> {
     return initializePromise
   }
   if (state.status === 'authenticated') return Promise.resolve()
-  if (!accessToken) {
-    const tokens = readStoredTokens()
-    if (tokens) {
-      accessToken = tokens.accessToken
-      refreshTokenInMemory = tokens.refreshToken
-      expiresAt = Date.parse(tokens.expiresAt)
-    }
-  }
+  removeLegacyTokens()
   if (!readRefreshToken()) {
     publish({ status: 'guest', session: null })
     return Promise.resolve()
@@ -293,7 +259,8 @@ export function logout(): Promise<void> {
     }
     const refreshToken = readRefreshToken()
     try {
-      if (refreshToken) await authLogout({ refreshToken }, { skipAuth: true, skipAuthRefresh: true })
+      if (refreshToken && (await claimTabOwnership()))
+        await authLogout({ refreshToken }, { skipAuth: true, skipAuthRefresh: true })
     } finally {
       clearAuthSession()
     }

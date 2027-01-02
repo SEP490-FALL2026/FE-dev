@@ -108,7 +108,9 @@ export function EmployeeScreen({
       />
     )
   else if (tab === 'issue-detail')
-    content = <EmployeeIssueDetail key={id} id={id} onBack={() => onSelectTab('issues')} />
+    content = (
+      <EmployeeIssueDetail key={id} id={id} employeeId={user.employee.id} onBack={() => onSelectTab('issues')} />
+    )
   else content = <EmployeeLiveCreateView onSelectTab={onSelectTab} />
   return (
     <div className='space-y-6'>

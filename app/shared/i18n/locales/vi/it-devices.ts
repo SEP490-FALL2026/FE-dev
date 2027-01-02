@@ -1,4 +1,22 @@
 export const itDevices = {
+  accountIdentityNotice: 'Thông báo này bao gồm việc gửi email tài khoản AI được sử dụng trên máy công ty.',
+  officialHolderId: 'Mã định danh nhân viên nhận máy',
+  officialHolderIdHint: 'Dùng mã định danh chính thức từ hồ sơ bàn giao khi người nhận thuộc phòng khác.',
+  enterOfficialHolderId: 'Nhập mã định danh người nhận',
+  chooseHolderFromDirectory: 'Chọn người nhận trong danh bạ',
+  accountUsage: {
+    title: 'Sử dụng theo tài khoản',
+    noEmail: 'Không có email',
+    empty: 'Chưa có thông tin tài khoản.',
+    unattributed: 'Lượt chưa xác định tài khoản',
+    independentCounts: 'Các số liệu là giá trị lớn nhất độc lập và có thể không cộng bằng tổng lượt.',
+    groups: {
+      OWN: 'Tài khoản của người giữ máy',
+      COLLEAGUE: 'Tài khoản đồng nghiệp',
+      OTHER: 'Tài khoản khác',
+      UNKNOWN: 'Không xác định'
+    }
+  },
   noteOptional: 'Ghi chú (không bắt buộc)',
   conditionNoteOptional: 'Ghi chú tình trạng (không bắt buộc)',
   voidReasonOptional: 'Lý do hủy (không bắt buộc)',
@@ -33,7 +51,7 @@ export const itDevices = {
   registry: 'Sổ thiết bị',
   returns: 'Hàng đợi thu hồi máy',
   mine: 'Thiết bị của tôi',
-  allowlist: 'Danh sách cho phép',
+  allowlist: 'Công cụ AI được phép',
   create: 'Tạo thiết bị',
   initialRecord: 'Nhập hiện trạng thiết bị ban đầu',
   editDevice: 'Sửa thông tin máy',
@@ -312,14 +330,14 @@ export const itDevices = {
     holderEmployeeId: 'Chọn phòng ban rồi chọn nhân viên nhận máy từ danh bạ. Hệ thống kiểm tra điều kiện nhận máy.',
     handedOverOn: 'Không bắt buộc, mặc định hôm nay. Không sau hôm nay hoặc trước ngày vào làm.',
     holder:
-      'Đổi người giữ kết thúc lần bàn giao hiện tại và thu hồi quyền của công cụ cũ. Người mới cần ký, xác nhận thông báo và cài lại công cụ bằng mã mới.',
+      'Đổi người giữ sẽ kết thúc bàn giao và thu hồi quyền công cụ cũ. Người mới cần ký, xác nhận thông báo và cài lại bằng mã mới.',
     retire: 'Thôi dùng sẽ kết thúc đăng ký và thu hồi quyền thu thập. Chỉ xác nhận khi máy không còn được sử dụng.',
     reason: 'Mô tả lý do thực hiện; nội dung được lưu trong lịch sử kiểm toán.',
     enroll: 'Tạo mã sau khi lưu bản ký. Công cụ chỉ gửi được dữ liệu sau khi người giữ xác nhận thông báo.',
     documentId: 'Dùng mã tệp thông báo đã ký và đã tải lên hoàn tất hoặc tải tệp ngay tại đây.',
     noticeVersionId: 'Chọn đúng mã phiên bản thông báo người giữ đã ký. Mặc định là thông báo hiện hành.',
     file: 'Chọn biên bản xác nhận thu thập dữ liệu đã ký, tối đa 1 GB. Tải lên sẽ lưu bản ký cho phiên bản thông báo đã chọn.',
-    allowlist: 'Phát hành thay thế toàn bộ ánh xạ công cụ AI. Công cụ bỏ chọn sẽ bị gỡ; bỏ chọn tất cả sẽ gỡ toàn bộ.',
+    allowlist: 'Danh sách mới sẽ thay thế danh sách hiện tại. Nếu bỏ chọn tất cả, hệ thống sẽ gỡ toàn bộ công cụ.',
     applicationId: 'Chọn ứng dụng trong danh mục mà công cụ đại diện. Mỗi ứng dụng chỉ xuất hiện một lần.',
     from: 'Hiển thị dữ liệu sử dụng từ ngày này trở đi.',
     to: 'Hiển thị dữ liệu sử dụng đến hết ngày này.',

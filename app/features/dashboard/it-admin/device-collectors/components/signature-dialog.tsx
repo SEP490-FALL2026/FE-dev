@@ -116,9 +116,14 @@ export function SignatureDialog({
       ) : (
         <ItQueryState query={notice}>
           {notice.data?.data && (
-            <p className='break-all text-sm text-muted-foreground'>
-              {translate('notice')}: {translate('versionNumber')} {notice.data.data.versionNumber}
-            </p>
+            <div className='space-y-2'>
+              <p className='break-all text-sm text-muted-foreground'>
+                {translate('notice')}: {translate('versionNumber')} {notice.data.data.versionNumber}
+              </p>
+              {notice.data.data.includesAccountIdentity && (
+                <p className='text-sm'>{translate('accountIdentityNotice')}</p>
+              )}
+            </div>
           )}
         </ItQueryState>
       )}

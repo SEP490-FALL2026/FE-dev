@@ -30,10 +30,8 @@ export const assignmentDetail = {
   reasonPlaceholder: 'Nhập lý do cho quyết định của bạn...',
   reasonCount: '{{used}}/{{limit}}',
   info: 'Thông tin về quyết định rà soát',
-  infoText:
-    'Giữ quyền xác nhận nhu cầu tiếp tục sử dụng. Thu hồi đề xuất gỡ quyền. Miễn rà soát đề xuất ngoại lệ tạm thời. Backend phải kiểm tra quyền và xử lý chuyển trạng thái cuối cùng.',
-  draftHint:
-    'Lựa chọn và lý do là bản nháp chưa lưu trên màn hình này. Chưa thể gửi khi chưa kết nối API rà soát; quyền truy cập và trạng thái chưa thay đổi.',
+  infoText: 'Chọn giữ quyền nếu vẫn cần dùng, thu hồi nếu không còn dùng hoặc miễn rà soát trong thời gian nhất định.',
+  draftHint: 'Lựa chọn và lý do chưa được lưu. Bạn chưa thể gửi kết quả rà soát tại đây.',
   submit: 'Gửi quyết định',
   notFound: 'Không tìm thấy phân quyền',
   notFoundHint:

@@ -20,7 +20,7 @@ export function EmployeeEventForm({
   kind,
   onClose
 }: {
-  employee: { id: string; employeeCode: string; fullName: string }
+  employee: { id: string; employeeCode: string; fullName: string; department?: { id: string } | null }
   kind: EmployeeEventKind
   onClose: () => void
 }) {
@@ -56,6 +56,17 @@ export function EmployeeEventForm({
       )}
       pending={pending}
       basis='note'
+      successorContext={
+        kind !== 'leave' && employee.department
+          ? {
+              departmentId: employee.department.id,
+              employeeId: employee.id,
+              dateField: kind === 'transfer' ? 'effectiveOn' : 'lastWorkingDay',
+              ...(kind === 'offboarding' ? { blockNowField: 'blockAccessNow' } : {}),
+              ...(kind === 'offboarding' ? { dayAfter: true } : {})
+            }
+          : undefined
+      }
       onClose={onClose}
       submitLabel={kind === 'leave' ? undefined : translate(previewed ? 'impact.confirm' : 'impact.preview')}
       fields={[
@@ -69,18 +80,17 @@ export function EmployeeEventForm({
             ? [
                 { name: 'lastWorkingDay', type: 'date' as const, optionalWhenChecked: 'blockAccessNow' },
                 { name: 'blockAccessNow', type: 'checkbox' as const, optional: true },
-                ...eventSuccessorFields,
+                ...(employee.department ? eventSuccessorFields : []),
                 { name: 'cancelPendingTransfer', type: 'checkbox' as const, optional: true }
               ]
             : [
                 { name: 'toDepartmentId', type: 'uuid' as const },
                 { name: 'effectiveOn', type: 'date' as const },
-                ...eventSuccessorFields
+                ...(employee.department ? eventSuccessorFields : [])
               ])
       ]}
       onSubmit={(values) => {
         if (pending) return
-        if (previewed?.impact.headSuccessorRequired && !value(values, 'successorEmployeeId')) return
         const groundsNote = value(values, 'groundsNote')
         if (kind === 'leave') {
           leave.mutate({

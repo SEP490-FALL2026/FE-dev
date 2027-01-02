@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
+import { useWorkspaceGet } from '~/shared/api/generated/operations/workspaces/workspace-get'
 import { useAppUserList } from '~/shared/api/generated/operations/app-users/app-user-list'
 import { adminButtonClass } from '../../shared/components/admin-form'
 import { AdminEmpty, AdminQueryState } from '../../shared/components/admin-query-state'
@@ -9,11 +11,31 @@ import { ResponsibilityTransfer } from './responsibility-transfer'
 
 export function RolesSubtabView() {
   const { t: translate } = useTranslation('adminAccounts')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const workspaceId = searchParams.get('workspaceId')
+  const workspace = useWorkspaceGet(workspaceId ?? '', { query: { enabled: Boolean(workspaceId), retry: false } })
   const [page, setPage] = useState(1)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [transferring, setTransferring] = useState(false)
   const query = useAppUserList({ role: 'SPENDING_APPROVER', page, pageSize: 20 }, { query: { retry: false } })
   const data = query.data?.data
+  if (workspaceId)
+    return (
+      <AdminQueryState query={workspace}>
+        {workspace.data?.data && (
+          <ResponsibilityTransfer
+            initialWorkspace={{ id: workspaceId, name: workspace.data.data.name }}
+            onClose={() => {
+              setSearchParams((previous) => {
+                const next = new URLSearchParams(previous)
+                next.delete('workspaceId')
+                return next
+              })
+            }}
+          />
+        )}
+      </AdminQueryState>
+    )
   if (transferring) return <ResponsibilityTransfer onClose={() => setTransferring(false)} />
   if (selectedId) return <AccountDetailModal page id={selectedId} onClose={() => setSelectedId(null)} />
   return (

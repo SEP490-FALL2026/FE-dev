@@ -1,6 +1,35 @@
 import { catalogW3 } from './role-contract-updates'
 import { financeRenewalHistory } from './finance-renewal-history'
 export const financeSettings = {
+  copyCenterId: 'Sao chép ID trung tâm',
+  centerIdCopied: 'Đã sao chép ID trung tâm chi phí.',
+  copyCenterIdManually: 'Không thể sao chép tự động. Hãy chọn và sao chép ID này.',
+  vendorTax: {
+    estimate: {
+      title: 'Ước tính thuế cho {{name}}',
+      label: 'Ước tính thuế',
+      calculate: 'Ước tính thuế',
+      amount: 'Số tiền trước thuế',
+      currency: 'Mã tiền tệ',
+      noProfile: 'Chưa có hồ sơ thuế. Chưa tính được thuế ước tính.',
+      tax: 'Tổng thuế ước tính',
+      deductible: 'Thuế được khấu trừ',
+      nonDeductible: 'Thuế không được khấu trừ',
+      cost: 'Chi phí ước tính'
+    },
+    title: 'Hồ sơ thuế nhà cung cấp',
+    search: 'Tìm nhà cung cấp',
+    missingOnly: 'Chỉ hiện nhà cung cấp thiếu hồ sơ thuế',
+    vendor: 'Nhà cung cấp',
+    group: 'Nhóm thuế',
+    missing: 'Chưa khai hồ sơ thuế',
+    edit: 'Hồ sơ thuế của {{name}}',
+    type: 'Loại thuế',
+    rate: 'Thuế suất (%)',
+    deductible: 'Được khấu trừ',
+    remove: 'Bỏ dòng thuế',
+    add: 'Thêm dòng thuế'
+  },
   renewalHistory: financeRenewalHistory,
   catalogW3,
   catalogLots: {
@@ -279,7 +308,7 @@ export const financeSettings = {
     followUp: 'Còn theo dõi với nhà cung cấp',
     noOutcome: 'Chưa ghi kết quả.',
     adjustment: {
-      emergencySeats: 'Ghế quản trị khẩn cấp',
+      emergencySeats: 'Suất quản trị khẩn cấp',
       title: 'Điểm điều chỉnh của kỳ',
       deadline: 'Hạn',
       deadlineKinds: {

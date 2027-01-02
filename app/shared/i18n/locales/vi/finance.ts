@@ -1,4 +1,5 @@
 export const finance = {
+  budgetParameters: 'Tham số ngân sách',
   policies: 'Thư viện chính sách',
   budgetAdjustments: 'Chuyển ngân sách',
   seatCharges: 'Chi phí theo suất',

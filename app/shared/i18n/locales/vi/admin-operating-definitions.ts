@@ -16,7 +16,7 @@ export const operatingDefinitions = {
     description: 'Phí thẻ theo điểm cơ bản, cộng vào số VND gợi ý khi quy đổi hóa đơn. Chỉ Finance được chỉnh sửa.'
   },
   REVOCATION_DUE_WORKING_DAYS: {
-    name: 'Hạn thu hồi thường (ghost seat)',
+    name: 'Hạn thu hồi suất không sử dụng',
     description: 'Số ngày làm việc từ ngày sớm nhất được thu hồi để hoàn tất tác vụ thu hồi suất không sử dụng.'
   },
   SEAT_PURCHASE_INVOICE_DUE_WORKING_DAYS: {

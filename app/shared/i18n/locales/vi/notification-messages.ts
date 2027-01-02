@@ -1,3 +1,4 @@
+import { renewalAndPolicyMessages } from './notification-messages-renewal'
 // Copy from the documented in-app notification catalogue.
 import { notificationMessagesW3 } from './notification-messages-w3'
 
@@ -17,11 +18,12 @@ export const notificationMessages = {
   },
   REQUEST_RETURNED: {
     title: 'Yêu cầu được trả lại để bổ sung',
-    body: '"Yêu cầu {{requestId}} được trả lại ở bước {{by}}.[ Lý do: {{reason}}.] Vui lòng bổ sung rồi gửi lại." (Với trưởng phòng nhận ở by = SPEND: thay câu cuối bằng "Yêu cầu quay lại hàng đợi của bạn để trình duyệt chi lại." — FE phân biệt bằng cách so người dùng hiện tại với người yêu cầu của Request.)'
+    body: 'Yêu cầu {{requestId}} được trả lại ở bước {{by}}.[ Lý do: {{reason}}.] Hãy xem lại và bổ sung thông tin.'
   },
   REQUEST_IT_REJECTED: {
     title: 'IT Admin từ chối yêu cầu',
-    body: '"IT Admin từ chối yêu cầu {{requestId}}: {{kind}}.[ Lý do: {{reason}}.][ Gói thay thế: {{alternativePlanId}}.][ Gợi ý: {{alternativeNote}}.] [Không có phương án thay thế.]" (câu trong ngoặc cuối chỉ hiện khi noAlternative = true).'
+    body: 'IT đã từ chối yêu cầu {{requestId}} vì {{kind}}.[ Lý do: {{reason}}.][ Gói thay thế: {{alternativePlanId}}.][ Gợi ý: {{alternativeNote}}.]',
+    noAlternative: 'Không có phương án thay thế.'
   },
   REQUEST_SPEND_APPROVED: {
     title: 'Khoản chi đã được duyệt',
@@ -141,7 +143,7 @@ export const notificationMessages = {
   },
   STEP_SLA_REMINDER: {
     title: 'Bước xử lý đã quá hạn',
-    body: '"Bước {{stepKind}} của yêu cầu {{requestId}} đã quá hạn[ {{overdueWorkingDays}} ngày làm việc] (nhắc lần {{reminderNumber}}). Vui lòng xử lý sớm." (phần trong ngoặc chỉ hiện khi overdueWorkingDays > 0).'
+    body: 'Bước {{stepKind}} của yêu cầu {{requestId}} đã quá hạn[ {{overdueWorkingDays}} ngày làm việc]. Đây là lần nhắc thứ {{reminderNumber}}.'
   },
   STEP_SLA_ESCALATION: {
     title: 'Cấp dưới chưa xử lý một bước',
@@ -205,7 +207,7 @@ export const notificationMessages = {
   },
   TRANSFER_RIGHTS_REVOKING: {
     title: 'Đang thu hồi quyền của phòng cũ',
-    body: 'Thời gian giữ quyền đã hết; {{rightCount}} quyền phần mềm của {{employeeId}} thuộc phòng cũ đang được thu hồi. (Khi người nhận chính là employeeId: "{{rightCount}} quyền phần mềm của phòng cũ của bạn đang được thu hồi.")'
+    body: 'Đang thu hồi {{rightCount}} quyền phần mềm[ của {{employeeId}}] ở phòng cũ vì đã hết thời gian giữ quyền.'
   },
   BUDGET_VERSION_AWAITING_DECISION: {
     title: 'Có ngân sách chờ bạn quyết định',
@@ -268,16 +270,16 @@ export const notificationMessages = {
     body: 'Hạn quyết định ngân sách năm {{year}} ({{decisionDeadline}}) đã qua; còn {{versionCount}} phiên bản đang chờ quyết định.'
   },
   BUDGET_COST_CENTER_SETUP_DUE: {
-    title: 'Phòng chưa có Cost Center',
-    body: '{{departmentId}} chưa có Cost Center đang dùng cho kỳ ngân sách {{year}}. Vui lòng thiết lập trước hạn nộp.'
+    title: 'Phòng chưa có trung tâm chi phí',
+    body: 'Phòng {{departmentId}} chưa có trung tâm chi phí cho kỳ {{year}}. Hãy thiết lập trước hạn nộp.'
   },
   BUDGET_BASELINE_VERSION_HEAD_ASSIGNED: {
     title: 'Đã có phiên bản ngân sách cho phòng bạn',
-    body: 'Finance đã dựng sẵn phiên bản ngân sách năm {{year}} của {{costCenterId}} từ dữ liệu nền trước khi bạn nhận chức. Vui lòng xem lại.'
+    body: 'Bộ phận tài chính đã lập ngân sách năm {{year}} của {{costCenterId}} từ số liệu nền trước khi bạn nhận chức. Hãy kiểm tra lại.'
   },
   BUDGET_NEXT_YEAR_MISSING: {
     title: 'Chưa có ngân sách năm {{year}}',
-    body: 'Chưa có ngân sách năm {{year}} được phê duyệt[ ({{costCenterCount}} Cost Center)][ cho {{costCenterId}}]. Các yêu cầu chi sẽ phải chờ đến khi có ngân sách.'
+    body: 'Ngân sách năm {{year}}[ của {{costCenterCount}} trung tâm chi phí][ cho {{costCenterId}}] chưa được duyệt. Các đề nghị chi cần chờ ngân sách có hiệu lực.'
   },
   BUDGET_REVIEW_DUE: {
     title: 'Đến hạn chốt chi phí tháng {{month}}/{{year}}',
@@ -285,7 +287,7 @@ export const notificationMessages = {
   },
   BUDGET_REVIEW_SUMMARY: {
     title: 'Tổng kết rà soát ngân sách {{month}}/{{year}}',
-    body: 'Finance đã ký rà soát {{kind}} {{month}}/{{year}}: {{greenCount}} Cost Center xanh, {{yellowCount}} vàng, {{redCount}} đỏ, {{underCount}} dùng thấp hơn kế hoạch.'
+    body: 'Đã ký rà soát {{kind}} {{month}}/{{year}}. Có {{greenCount}} trung tâm ở mức xanh, {{yellowCount}} vàng, {{redCount}} đỏ và {{underCount}} dưới kế hoạch.'
   },
   BUDGET_SHARED_POOL_OVER_RESERVE: {
     title: 'Quỹ chung vượt mức dự phòng',
@@ -301,7 +303,7 @@ export const notificationMessages = {
   },
   BUDGET_REVIEW_EXPLANATION_REQUESTED: {
     title: 'Yêu cầu giải trình ngân sách',
-    body: 'Cost Center {{costCenterId}} có đèn {{light}} trong rà soát quý kết thúc tháng {{month}}/{{year}}. Vui lòng giải trình trước ngày {{dueOn}}.'
+    body: 'Trung tâm chi phí {{costCenterId}} ở mức {{light}} trong quý kết thúc tháng {{month}}/{{year}}. Hãy giải trình trước ngày {{dueOn}}.'
   },
   BUDGET_ADJUSTMENT_REQUESTED: {
     title: 'Có điều chỉnh ngân sách chờ bạn duyệt',
@@ -312,32 +314,32 @@ export const notificationMessages = {
     body: 'Điều chỉnh {{kind}} năm {{year}}{{costCenterId}} đã được {{decision}}.'
   },
   GHOST_SEAT_G2_DETECTED: {
-    title: 'Phát hiện chỗ phần mềm do người đã nghỉ việc giữ',
-    body: '{{employeeId}} đã nghỉ việc nhưng vẫn giữ một chỗ {{applicationId}}. Vui lòng xem xét và thu hồi.'
+    title: 'Người đã nghỉ việc vẫn giữ suất phần mềm',
+    body: '{{employeeId}} đã nghỉ việc và vẫn giữ một suất {{applicationId}}. Hãy kiểm tra để thu hồi.'
   },
   GHOST_SEAT_NEW: {
-    title: 'Có chỗ phần mềm cần bạn quyết định',
-    body: 'Phòng {{departmentId}} có khuyến nghị thu hồi chỗ phần mềm ít được sử dụng đang chờ bạn quyết định. Hãy mở hàng đợi để xem chi tiết.'
+    title: 'Có suất phần mềm chờ bạn xem xét',
+    body: 'Phòng {{departmentId}} có đề xuất thu hồi suất ít dùng. Hãy mở danh sách để xem chi tiết.'
   },
   GHOST_SEAT_ACTION_TIER: {
-    title: 'Có chỗ phần mềm cần thu hồi ở phòng bạn phụ trách',
-    body: 'Phòng {{departmentId}} có khuyến nghị thu hồi chỗ phần mềm ở mức hành động. Trưởng phòng sẽ quyết định; bạn có thể xem trước chi tiết.'
+    title: 'Đề xuất thu hồi suất ở phòng bạn phụ trách',
+    body: 'Đề xuất thu hồi suất tại phòng {{departmentId}} đang chờ trưởng phòng quyết định. Bạn có thể xem chi tiết.'
   },
   GHOST_SEAT_DECISION_OVERDUE: {
-    title: 'Quá hạn quyết định chỗ phần mềm',
-    body: 'Khuyến nghị thu hồi chỗ {{applicationId}} của {{employeeId}} đã quá hạn quyết định ({{decisionDueOn}}). Vui lòng xử lý. (Khi employeeId rỗng, bỏ "của {{employeeId}}".)'
+    title: 'Đã quá hạn xem xét thu hồi suất',
+    body: 'Đề xuất thu hồi suất {{applicationId}}[ của {{employeeId}}] đã quá hạn ngày {{decisionDueOn}}.'
   },
   GHOST_SEAT_WAITING_FOR_HEAD: {
     title: 'Phòng chưa có trưởng phòng, việc đang chờ',
-    body: 'Phòng {{departmentId}} chưa có trưởng phòng nên các khuyến nghị thu hồi chỗ phần mềm đang chờ. Vui lòng bổ nhiệm trưởng phòng.'
+    body: 'Cần bổ nhiệm trưởng phòng {{departmentId}} để xử lý các đề xuất thu hồi suất đang chờ.'
   },
   GHOST_SEAT_RETURNED: {
-    title: 'IT Admin trả lại việc thu hồi chỗ phần mềm',
-    body: 'IT Admin không thể thực hiện việc thu hồi chỗ {{applicationId}} của {{employeeId}} và đã trả lại cho bạn. Vui lòng xem lại và quyết định.'
+    title: 'IT trả lại đề xuất thu hồi suất',
+    body: 'IT chưa thể thu hồi suất {{applicationId}} của {{employeeId}}. Hãy xem lại và quyết định.'
   },
   GHOST_SEAT_EXEMPTION_ENDING: {
     title: 'Miễn trừ thu hồi sắp hết',
-    body: 'Miễn trừ thu hồi chỗ {{applicationId}} của {{employeeId}} sẽ hết vào {{exemptUntil}}. Sau ngày đó hệ thống sẽ đánh giá lại chỗ này.'
+    body: 'Suất {{applicationId}} của {{employeeId}} được miễn thu hồi đến hết ngày {{exemptUntil}}. Sau đó hệ thống sẽ đánh giá lại.'
   },
   REVOCATION_UPCOMING: {
     title: 'Quyền phần mềm của bạn sắp bị thu hồi',
@@ -353,7 +355,7 @@ export const notificationMessages = {
   },
   USAGE_SOURCE_STALE: {
     title: 'Báo cáo sử dụng đã cũ',
-    body: 'Nguồn "{{source}}" của {{applicationId}} chỉ có dữ liệu đến {{coverageTo}} (cũ {{freshnessDays}} ngày), nên chưa thể xác định chỗ nào không được dùng. Vui lòng nhập báo cáo mới.'
+    body: 'Nguồn “{{source}}” của {{applicationId}} dừng ở ngày {{coverageTo}}, cách đây {{freshnessDays}} ngày. Hãy nhập báo cáo mới để tìm suất chưa dùng.'
   },
   LICENSE_EXPIRY_REMINDER: {
     title: 'Quyền phần mềm sắp hết hạn',
@@ -379,132 +381,5 @@ export const notificationMessages = {
     title: 'Tài khoản dịch vụ chưa có người phụ trách mới',
     body: 'Đến ngày {{dueOn}}, tài khoản dịch vụ của {{employeeId}} vẫn chưa có người phụ trách mới. (Thông báo cũ, tính năng này đã ngừng.)'
   },
-  SUBSCRIPTION_RENEWAL_ALERT: {
-    title: 'Thuê bao sắp đến hạn gia hạn',
-    body: 'Còn {{milestoneDays}} ngày đến {{baseDate}} ({{noticeBasis}}) của thuê bao {{subscriptionId}}. {Trạng thái}: nếu decisionRecorded = false → "Chưa có quyết định gia hạn."; nếu decisionRecorded = true và outcomeRecorded = false → "Đã có quyết định, chưa ghi kết quả với nhà cung cấp."; nếu cả hai true → "Đã có quyết định và kết quả." Rồi: usageData = AVAILABLE → "Đã có dữ liệu sử dụng để tham khảo."; NOT_AVAILABLE → "Chưa có dữ liệu sử dụng."'
-  },
-  SUBSCRIPTION_RENEWAL_DATA_QUALITY: {
-    title: 'Thuê bao thiếu thông tin hợp đồng',
-    body: 'Thuê bao {{subscriptionId}} chưa có hạn báo hủy hoặc ngày hết hạn nên hệ thống chưa thể nhắc gia hạn. Vui lòng bổ sung thông tin hợp đồng.'
-  },
-  SUBSCRIPTION_RENEWAL_PROPOSED: {
-    title: 'Có đề xuất gia hạn thuê bao chờ bạn xác nhận',
-    body: 'IT Admin đề xuất {{choice}} cho thuê bao {{subscriptionId}}. Vui lòng xem xét và xác nhận.'
-  },
-  SUBSCRIPTION_RENEWAL_DECIDED: {
-    title: 'Đã có quyết định gia hạn thuê bao',
-    body: 'Phương án {{choice}} cho thuê bao {{subscriptionId}} đã được xác nhận và sẽ thực hiện {{executionPoint}}.'
-  },
-  SUBSCRIPTION_RENEWAL_LATE: {
-    title: 'Gia hạn thuê bao chưa được thực hiện đúng hạn',
-    body: 'Đã đến {{baseDate}} nhưng quyết định gia hạn thuê bao {{subscriptionId}} vẫn chưa ghi nhận kết quả với nhà cung cấp. Vui lòng thực hiện và cập nhật kết quả.'
-  },
-  SUBSCRIPTION_AUTO_RENEWAL_INCIDENT: {
-    title: 'Thuê bao có thể đã tự động gia hạn ngoài ý muốn',
-    body: 'Đã qua {{baseDate}} mà thuê bao {{subscriptionId}}, vốn tự động gia hạn, chưa có quyết định nào. Thuê bao có thể đã tự gia hạn. Vui lòng kiểm tra với nhà cung cấp.'
-  },
-  SUBSCRIPTION_EXPIRY_MARKED: {
-    title: 'Thuê bao được đánh dấu sẽ kết thúc',
-    body: 'Đã qua {{baseDate}} mà thuê bao {{subscriptionId}} chưa có quyết định gia hạn, nên thuê bao được đánh dấu sẽ kết thúc vào {{endDate}}. Khi endDate là null, bỏ cụm "vào {{endDate}}".'
-  },
-  SUBSCRIPTION_SEATS_INCREASED: {
-    title: 'Thuê bao được mua thêm chỗ',
-    body: '{{changedByEmployeeId}} đã tăng số chỗ của thuê bao {{subscriptionId}} từ {{fromQuantity}} lên {{toQuantity}}.'
-  },
-  PURCHASE_INVOICE_SUBMITTED: {
-    title: 'Có hóa đơn chờ xác nhận chi',
-    body: '"Hóa đơn mua hàng {{linkKind}} kỳ {{servicePeriodMonth}} đang chờ bạn xác nhận chi tiền."'
-  },
-  PURCHASE_INVOICE_CONFIRMED: {
-    title: 'Hóa đơn đã được xác nhận',
-    body: '"Finance đã xác nhận chi tiền cho hóa đơn mua hàng {{linkKind}} kỳ {{servicePeriodMonth}}."'
-  },
-  PURCHASE_INVOICE_RETURNED: {
-    title: 'Hóa đơn bị trả lại',
-    body: '"Finance đã trả lại hóa đơn mua hàng {{linkKind}} kỳ {{servicePeriodMonth}}. Mở hóa đơn để xem lý do, chỉnh sửa rồi nộp lại."'
-  },
-  DEPARTMENT_SOFTWARE_PROPOSED: {
-    title: 'Có đề xuất thêm phần mềm cho phòng',
-    body: 'Phòng {{departmentId}} đề xuất thêm {{applicationId}} (gói {{planId}}) vào danh sách phần mềm. Vui lòng xem xét. Khi planId là null, bỏ "(gói {{planId}})".'
-  },
-  DEPARTMENT_SOFTWARE_PROPOSAL_DECIDED: {
-    title: 'Đề xuất phần mềm đã có kết quả',
-    body: 'Đề xuất thêm {{applicationId}} vào danh sách phần mềm của phòng {{departmentId}} đã {{decision}}. Khi bị từ chối và có reason: thêm "Lý do: {{reason}}."'
-  },
-  DEPARTMENT_WITHOUT_HEAD: {
-    title: 'Phòng chưa có trưởng phòng',
-    body: '"Phòng {{departmentId}} hiện chưa có trưởng phòng[; có {{waitingCount}} yêu cầu đang chờ]. Vui lòng bổ nhiệm trưởng phòng." (phần trong ngoặc chỉ hiện khi waitingCount > 0).'
-  },
-  EMPLOYEE_PROFILE_CREATED: {
-    title: 'Có nhân viên mới trong phòng',
-    body: '{{employeeId}} vừa được thêm vào phòng {{departmentId}}. Vui lòng chuẩn bị các quyền phần mềm cần thiết cho nhân viên này.'
-  },
-  EMPLOYEE_PROFILE_UPDATED: {
-    title: 'Hồ sơ nhân viên đã được cập nhật',
-    body: 'Hồ sơ của {{employeeId}} vừa được cập nhật thông tin chính thức. Hãy mở hồ sơ để xem nội dung mới. (Khi người nhận chính là employeeId: "Hồ sơ của bạn vừa được cập nhật thông tin chính thức.")'
-  },
-  PERSONNEL_EVENT_RECORDED: {
-    title: 'Có thay đổi nhân sự',
-    body: '{{employeeId}}: {{eventKind}}. (Khi người nhận chính là employeeId, thay "{{employeeId}}" bằng "Bạn".)'
-  },
-  PERSONNEL_NOTICE_RECEIVED: {
-    title: 'Có phiếu báo nhân sự mới',
-    body: 'Trưởng phòng {{departmentId}} đã gửi phiếu báo: {{eventKind}} đối với {{employeeId}}. Vui lòng kiểm tra và xử lý.'
-  },
-  PERSONNEL_NOTICE_OVERDUE: {
-    title: 'Phiếu báo nhân sự quá hạn xử lý',
-    body: 'Phiếu báo "{{eventKind}}" đối với {{employeeId}} (do trưởng phòng {{departmentId}} gửi) đã quá hạn mà chưa được xử lý.'
-  },
-  ROLE_HOLDER_LEAVING: {
-    title: 'Người giữ vai trò quan trọng sắp nghỉ việc',
-    body: '{{employeeId}} đang giữ vai trò {{roleFlag}} và sẽ nghỉ việc từ {{effectiveOn}}. Cần có người nhận bàn giao vai trò này.'
-  },
-  VENDOR_ADMINS_BELOW_MINIMUM: {
-    title: 'Gói phần mềm sắp không còn quản trị viên',
-    body: 'Người quản trị cuối cùng của gói {{planId}} ({{applicationId}}) tại nhà cung cấp đang nghỉ việc và không còn ai khác quản trị gói này. Vui lòng sắp xếp người quản trị mới.'
-  },
-  IT_ADMIN_HANDOVER_PENDING: {
-    title: 'IT Admin sắp rời vị trí, cần nhận bàn giao',
-    body: 'IT Admin {{employeeId}} {{sourceKind}} từ {{dueOn}} nhưng vẫn còn phụ trách thuê bao hoặc ứng dụng. Cần có IT Admin nhận bàn giao.'
-  },
-  IT_ADMIN_HANDOVER_RECEIVED: {
-    title: 'Bạn đã nhận bàn giao từ IT Admin khác',
-    body: 'Bạn đã nhận bàn giao[ từ {{fromEmployeeId}}]: {{subscriptions}} thuê bao, {{applications}} ứng dụng[, {{workspaces}} workspace][, {{licenseLots}} lô license].'
-  },
-  DEVICE_RETURN_OVERDUE: {
-    title: 'Quá hạn trả thiết bị',
-    body: 'Tác vụ thu hồi thiết bị công ty đã quá hạn[ (hạn {{dueOn}})]. Vui lòng theo dõi và ghi nhận việc trả thiết bị.'
-  },
-  DEVICE_RETURN_WAITING: {
-    title: 'Tác vụ trả thiết bị đang chờ xử lý',
-    body: 'Có tác vụ thu hồi thiết bị đang chờ xử lý[ (hạn {{dueOn}})].'
-  },
-  DEPARTMENT_IT_SUBSTITUTE_APPOINTED: {
-    title: 'Đã bổ nhiệm IT Admin thay thế cho phòng ban',
-    body: 'Một IT Admin thay thế đã được chỉ định cho phòng ban[ đến {{endsOn}}].'
-  },
-  DEPARTMENT_IT_SUBSTITUTE_ENDED: {
-    title: 'Kết thúc phân công IT Admin thay thế',
-    body: 'Phân công IT Admin thay thế cho phòng ban đã kết thúc.'
-  },
-  DEPARTMENT_IT_COVERAGE_MISSING: {
-    title: 'Phòng ban thiếu IT Admin phụ trách',
-    body: 'Phòng ban hiện không có IT Admin đang làm việc phụ trách. Vui lòng chỉ định người thay thế hoặc phân công lại.'
-  },
-  UNPLACED_WORK_WAITING: {
-    title: 'Công việc nhân sự chưa xếp phòng đang chờ IT Admin',
-    body: 'Công việc liên quan đến nhân sự chưa xếp phòng đang chờ chỉ định IT Admin phụ trách.'
-  },
-  UNPLACED_WORK_DESIGNATED: {
-    title: 'Đã chỉ định IT Admin cho công việc chưa xếp phòng',
-    body: 'Một IT Admin đã được chỉ định phụ trách công việc của nhân sự chưa xếp phòng.'
-  },
-  SAAS_ISSUE_AWAITING_ASSIGNEE: {
-    title: 'Sự cố SaaS đang chờ người phụ trách',
-    body: 'Một sự cố SaaS đã được báo cáo và đang chờ IT Admin tiếp nhận xử lý.'
-  },
-  POLICY_PUBLISHED: {
-    title: 'Chính sách mới có hiệu lực',
-    body: 'Chính sách {{policyCode}} đã có phiên bản {{versionNumber}}. Khi requiresReacknowledgement = true: "Bạn cần đọc và xác nhận lại." Khi false: "Bạn không cần xác nhận lại."'
-  }
+  ...renewalAndPolicyMessages
 } as const

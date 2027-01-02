@@ -7,10 +7,10 @@ export const managerGhost = {
   outcomes: {
     KEPT: 'Đã giữ suất.',
     EXEMPTED: 'Đã ghi nhận miễn trừ.',
-    RECLAIM_DECIDED: 'Đã ghi nhận quyết định thu hồi và tạo việc cho IT.',
+    RECLAIM_DECIDED: 'Đã chuyển yêu cầu thu hồi cho IT.',
     LEFT_TO_EXPIRE: 'Quyền sẽ được để hết hạn; không tạo tác vụ thu hồi.'
   },
-  exemptionHint: 'Chọn ngày hợp lệ sau hôm nay và không quá 12 tháng tới.',
+  exemptionHint: 'Chọn ngày sau hôm nay, tối đa 12 tháng.',
   title: 'Rà soát suất không sử dụng',
   queue: 'Chờ quyết định của bạn',
   detail: 'Chi tiết rà soát suất',
@@ -30,16 +30,15 @@ export const managerGhost = {
   actionThreshold: 'Ngưỡng cần xử lý (ngày)',
   saving: 'Tiết kiệm tiềm năng mỗi tháng',
   savingFrom: 'Có thể tiết kiệm từ {{date}}',
-  savingEstimate: 'Chỉ là ước tính. Thu hồi quyền không tự ghi nhận tiết kiệm thực tế.',
+  savingEstimate: 'Khoản tiết kiệm thực tế còn tùy vào hóa đơn sau khi thu hồi.',
   sources: 'Nguồn bằng chứng',
   decision: 'Quyết định',
-  reason: 'Lý do (bắt buộc với mọi quyết định)',
+  reason: 'Lý do quyết định (bắt buộc)',
   exemptUntil: 'Miễn trừ đến ngày',
   submit: 'Xác nhận quyết định',
   onlyReclaim: 'Có câu trả lời “Không”. Chỉ có thể chọn Thu hồi.',
   selfHint: 'Đây là suất của chính bạn. Quyết định và lý do sẽ được ghi nhận để kiểm toán.',
-  reclaimHint:
-    'Mặc định IT có thể thu hồi ngay sau quyết định. Nếu quyền sắp hết hạn trong vòng một tháng, hệ thống để quyền tự hết hạn và không tạo việc thu hồi.',
+  reclaimHint: 'IT có thể thu hồi ngay. Nếu quyền chỉ còn tối đa một tháng, hệ thống sẽ để quyền tự hết hạn.',
   notDecidable: 'Khuyến nghị này không còn chờ bạn quyết định. Quay lại hàng đợi để xem các mục hiện tại.',
   paused:
     'Khuyến nghị tạm dừng khi nhân viên nghỉ dài hạn hoặc quyền đang được thu hồi do chuyển phòng. Bạn chưa thể quyết định lúc này.',
@@ -50,7 +49,7 @@ export const managerGhost = {
   outsideDays: 'Dùng tài khoản ngoài công ty trong {{days}} ngày',
   otherAccountDays: 'Số ngày dùng tài khoản ngoài công ty',
   otherAccountHint:
-    'Trong những ngày này, người giữ đã dùng công cụ trên máy công ty bằng tài khoản khác. Các lượt đó không được tính cho suất công ty cấp.',
+    'Người giữ đã dùng tài khoản khác trên máy công ty trong những ngày này. Các lượt đó không tính cho suất được cấp.',
   estimatedMonthly: 'Ước tính tiết kiệm mỗi tháng',
   due: 'Hạn quyết định',
   refresh: 'Tải lại khuyến nghị',

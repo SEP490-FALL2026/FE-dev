@@ -14,13 +14,20 @@ import { AdminField, AdminFormDialog, adminInputClass } from '../../shared/compo
 import { getAdminError } from '../../shared/hooks/admin-errors'
 import { useAdminMutationFeedback } from '../../shared/hooks/use-admin-mutation-feedback'
 import { EmployeePicker } from './employee-picker'
+import { SuccessorCandidatePicker } from '../../shared/components/successor-candidate-picker'
+import {
+  getDepartmentSuccessorCandidatesListQueryKey,
+  useDepartmentSuccessorCandidatesList
+} from '~/shared/api/generated/operations/departments/department-successor-candidates-list'
 import { organizationSummaryQueryKeys } from '../hooks/organization-query-keys'
 
 function extractInUseDetails(error: unknown): Array<[string, string]> {
   const failure = getAdminError(error)
   if (failure.code !== 'DEPARTMENT.IN_USE' || !failure.details || typeof failure.details !== 'object') return []
   return Object.entries(failure.details)
-    .filter(([key, value]) => key !== 'issues' && value !== null && value !== undefined && value !== 0 && value !== false)
+    .filter(
+      ([key, value]) => key !== 'issues' && value !== null && value !== undefined && value !== 0 && value !== false
+    )
     .map(([key, value]) => [key, Array.isArray(value) ? String(value.length) : String(value)])
 }
 
@@ -36,8 +43,19 @@ export function DepartmentActionForm({
 }) {
   const { t: translate } = useTranslation('adminOrganization')
   const [inUseDetails, setInUseDetails] = useState<Array<[string, string]>>([])
+  const [effectiveFrom, setEffectiveFrom] = useState('')
+  const successorCandidates = useDepartmentSuccessorCandidatesList(
+    department.id,
+    { leavingEmployeeId: department.head?.employeeId ?? '', on: effectiveFrom },
+    { query: { enabled: action === 'designateSuccessor' && Boolean(department.head && effectiveFrom), retry: false } }
+  )
   const feedback = useAdminMutationFeedback(
-    [...organizationSummaryQueryKeys, getDepartmentListQueryKey(), getDepartmentGetQueryKey(department.id)],
+    [
+      ...organizationSummaryQueryKeys,
+      getDepartmentListQueryKey(),
+      getDepartmentGetQueryKey(department.id),
+      getDepartmentSuccessorCandidatesListQueryKey(department.id)
+    ],
     onClose
   )
   const options = {
@@ -71,12 +89,21 @@ export function DepartmentActionForm({
       title={translate(`actions.${action}`)}
       onClose={onClose}
       pending={pending}
+      submitDisabled={
+        action === 'designateSuccessor' &&
+        (!department.head ||
+          !effectiveFrom ||
+          !successorCandidates.isSuccess ||
+          !successorCandidates.data?.data?.required ||
+          !successorCandidates.data.data.candidates.length)
+      }
       onSubmit={(event) => {
         event.preventDefault()
         const form = new FormData(event.currentTarget)
         const common = { id: department.id, data: {} }
         const datedData = { ...common.data, effectiveFrom: String(form.get('effectiveFrom')) }
-        const employeeData = { ...datedData, employeeId: String(form.get('employeeId')).trim() }
+        const employeeData = { ...datedData, employeeId: String(form.get('employeeId') ?? '').trim() }
+        if (person && !employeeData.employeeId) return
         if (action === 'deactivate') deactivate.mutate(common)
         else if (action === 'clearSuccessor') clear.mutate(common)
         else if (action === 'vacateHead') vacate.mutate({ id: department.id, data: datedData })
@@ -97,10 +124,28 @@ export function DepartmentActionForm({
           </ul>
         </div>
       )}
-      {person && <EmployeePicker name='employeeId' />}
+      {action === 'assignHead' && <EmployeePicker name='employeeId' />}
+      {action === 'designateSuccessor' && department.head && (
+        <AdminField label={translate('editor.chooseHead')}>
+          <SuccessorCandidatePicker
+            departmentId={department.id}
+            employeeId={department.head.employeeId}
+            on={effectiveFrom}
+            name='employeeId'
+          />
+        </AdminField>
+      )}
       {dated && (
         <AdminField label={translate('effectiveFrom')}>
-          <input className={adminInputClass} required name='effectiveFrom' type='date' min={minimumDate} />
+          <input
+            className={adminInputClass}
+            required
+            name='effectiveFrom'
+            type='date'
+            min={minimumDate}
+            value={effectiveFrom}
+            onChange={(event) => setEffectiveFrom(event.target.value)}
+          />
         </AdminField>
       )}
     </AdminFormDialog>

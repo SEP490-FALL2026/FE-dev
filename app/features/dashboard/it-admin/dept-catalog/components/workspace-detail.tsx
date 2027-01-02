@@ -81,6 +81,37 @@ export function WorkspaceDetail({
               </button>
             </div>
             <section className='space-y-2'>
+              <h2 className='font-semibold'>{t('emergencyAccount.title')}</h2>
+              {workspace.emergencyAccount ? (
+                <dl className='grid gap-3 sm:grid-cols-2'>
+                  <div>
+                    <dt className='text-sm text-muted-foreground'>{t('emergencyAccount.identity')}</dt>
+                    <dd>{workspace.emergencyAccount.identity}</dd>
+                  </div>
+                  <div>
+                    <dt className='text-sm text-muted-foreground'>{t('emergencyAccount.holder')}</dt>
+                    <dd>{workspace.emergencyAccount.holder.name}</dd>
+                  </div>
+                  <div>
+                    <dt className='text-sm text-muted-foreground'>{t('emergencyAccount.seatState')}</dt>
+                    <dd>
+                      {t(`emergencyAccount.states.${workspace.emergencyAccount.seatState}`, {
+                        defaultValue: t('unknown')
+                      })}
+                    </dd>
+                  </div>
+                  {workspace.emergencyAccount.subscriptionLine && (
+                    <div>
+                      <dt className='text-sm text-muted-foreground'>{t('emergencyAccount.line')}</dt>
+                      <dd>{workspace.emergencyAccount.subscriptionLine.planName}</dd>
+                    </div>
+                  )}
+                </dl>
+              ) : (
+                <p className='text-sm text-muted-foreground'>{t('emergencyAccount.none')}</p>
+              )}
+            </section>
+            <section className='space-y-2'>
               <h2 className='font-semibold'>{t('admins')}</h2>
               {workspace.admins.map((admin) => (
                 <p key={admin.employeeId} className='text-sm'>

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
@@ -11,7 +12,8 @@ import { getDepartmentSoftwareListQueryKey } from '~/shared/api/generated/operat
 import { useMeGet } from '~/shared/api/generated/operations/me/me-get'
 import type {
   DepartmentSoftwareProposalListResponseDtoDataItemsItem,
-  DepartmentSoftwareProposalListState
+  DepartmentSoftwareProposalListState,
+  DepartmentSoftwareProposalAcceptBody
 } from '~/shared/api/generated/model/department-software-proposals'
 import { useItFormat as useDashboardFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 import { ItQueryState } from '../../shared/components/it-query-state'
@@ -19,16 +21,20 @@ import { ItPagination } from '../../shared/components/it-pagination'
 import { ItField, ItFormDialog, itButtonClass, itInputClass, itPrimaryClass } from '../../shared/components/it-form'
 import { useItMutationFeedback } from '../../shared/hooks/use-it-mutation-feedback'
 import { departmentSoftwareMutationKey } from '../department-software-mutation-key'
+import { ProposalAcceptDialog } from './proposal-accept-dialog'
+import { getItError } from '../../shared/hooks/it-errors'
 
 const PROPOSAL_STATES: readonly DepartmentSoftwareProposalListState[] = ['PENDING', 'ACCEPTED', 'REJECTED']
 
 export function DepartmentSoftwareProposals({ departmentId, canManage }: { departmentId: string; canManage: boolean }) {
   const { t: translate } = useTranslation('itDepartmentSoftware')
+  const [urlParams, setUrlParams] = useSearchParams()
   const { formatDateTime } = useDashboardFormat()
   const [stateFilter, setStateFilter] = useState<DepartmentSoftwareProposalListState>('PENDING')
-  const [page, setPage] = useState(1)
+  const [page, setPage] = useState(() => Math.max(1, Number(urlParams.get('proposalPage')) || 1))
   const [rejectTarget, setRejectTarget] = useState<DepartmentSoftwareProposalListResponseDtoDataItemsItem | null>(null)
   const [rejectReason, setRejectReason] = useState('')
+  const [acceptTarget, setAcceptTarget] = useState<DepartmentSoftwareProposalListResponseDtoDataItemsItem | null>(null)
 
   const me = useMeGet()
   const myEmployeeId = me.data?.data?.employee?.id ?? ''
@@ -48,8 +54,10 @@ export function DepartmentSoftwareProposals({ departmentId, canManage }: { depar
   const acceptMutation = useMutation({
     mutationKey: [...departmentSoftwareMutationKey(departmentId), 'accept'],
     retry: false,
-    mutationFn: (proposalId: string) => departmentSoftwareProposalAccept(proposalId),
+    mutationFn: ({ proposalId, body }: { proposalId: string; body?: DepartmentSoftwareProposalAcceptBody }) =>
+      departmentSoftwareProposalAccept(proposalId, body),
     onSuccess: async () => {
+      closeAccept()
       await feedback.onSuccess()
     },
     onError: async (error) => {
@@ -73,6 +81,26 @@ export function DepartmentSoftwareProposals({ departmentId, canManage }: { depar
   })
 
   const items = query.data?.data?.items ?? []
+  const resumedTarget =
+    canManage && me.isSuccess && !me.isFetching && myEmployeeId
+      ? items.find(
+          (item) =>
+            item.proposalId === urlParams.get('reviewProposal') &&
+            item.kind === 'NEW_APPLICATION' &&
+            item.state === 'PENDING' &&
+            item.proposedBy.employeeId !== myEmployeeId
+        )
+      : undefined
+  const activeAcceptTarget = acceptTarget ?? resumedTarget
+  const currentAcceptTarget = items.find((item) => item.proposalId === activeAcceptTarget?.proposalId)
+  function closeAccept() {
+    setAcceptTarget(null)
+    setUrlParams((previous) => {
+      const next = new URLSearchParams(previous)
+      next.delete('reviewProposal')
+      return next
+    })
+  }
   const total = query.data?.data?.pagination.totalItems ?? 0
   const pending = acceptMutation.isPending || rejectMutation.isPending
   const stateLabels = translate('proposals.states', { returnObjects: true }) as Record<string, string>
@@ -107,9 +135,10 @@ export function DepartmentSoftwareProposals({ departmentId, canManage }: { depar
         {items.length ? (
           <div className='divide-y divide-border rounded-lg border border-border bg-surface'>
             {items.map((proposal) => {
-              const title = `${proposal.applicationName} · ${proposal.planName ?? translate('wholeApplication')}`
+              const title = `${proposal.applicationName ?? proposal.intake?.softwareName ?? translate('wholeApplication')} · ${proposal.planName ?? translate('wholeApplication')}`
               const isOwn = Boolean(myEmployeeId && proposal.proposedBy.employeeId === myEmployeeId)
-              const canDecide = canManage && proposal.state === 'PENDING' && !isOwn
+              const canDecide =
+                canManage && me.isSuccess && !me.isFetching && !!myEmployeeId && proposal.state === 'PENDING' && !isOwn
               return (
                 <article key={proposal.proposalId} className='flex flex-wrap items-start justify-between gap-4 p-4'>
                   <div className='min-w-0 flex-1 space-y-1'>
@@ -143,7 +172,11 @@ export function DepartmentSoftwareProposals({ departmentId, canManage }: { depar
                         type='button'
                         className={itPrimaryClass}
                         disabled={pending}
-                        onClick={() => acceptMutation.mutate(proposal.proposalId)}
+                        onClick={() =>
+                          proposal.kind === 'NEW_APPLICATION'
+                            ? setAcceptTarget(proposal)
+                            : acceptMutation.mutate({ proposalId: proposal.proposalId })
+                        }
                       >
                         {translate('proposals.accept')}
                       </button>
@@ -172,6 +205,30 @@ export function DepartmentSoftwareProposals({ departmentId, canManage }: { depar
       </ItQueryState>
 
       <ItPagination page={page} pageSize={20} total={total} onChange={setPage} />
+
+      {activeAcceptTarget && (
+        <ProposalAcceptDialog
+          proposal={activeAcceptTarget}
+          page={page}
+          canAct={
+            canManage &&
+            me.isSuccess &&
+            !me.isFetching &&
+            !!myEmployeeId &&
+            !query.isFetching &&
+            !query.isError &&
+            currentAcceptTarget?.state === 'PENDING' &&
+            activeAcceptTarget.proposedBy.employeeId !== myEmployeeId
+          }
+          pending={acceptMutation.isPending}
+          errorCode={getItError(acceptMutation.error).code}
+          onEdit={() => acceptMutation.reset()}
+          onClose={() => {
+            if (!acceptMutation.isPending) closeAccept()
+          }}
+          onSubmit={(body) => acceptMutation.mutate({ proposalId: activeAcceptTarget.proposalId, body })}
+        />
+      )}
 
       {rejectTarget && (
         <ItFormDialog

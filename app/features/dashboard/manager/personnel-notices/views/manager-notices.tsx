@@ -218,7 +218,6 @@ function NoticeDetail({ id }: { id: string }) {
         <Dialog
           presentation='sheet'
           title={translate('withdraw')}
-          hint={translate('confirmAction')}
           onClose={() => {
             if (!action.isPending) setConfirm(false)
           }}

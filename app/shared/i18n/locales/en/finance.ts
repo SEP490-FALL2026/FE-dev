@@ -1,4 +1,5 @@
 export const finance = {
+  budgetParameters: 'Budget parameters',
   policies: 'Policy library',
   budgetAdjustments: 'Budget transfers',
   seatCharges: 'Seat-month costs',

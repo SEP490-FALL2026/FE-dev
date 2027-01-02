@@ -1,4 +1,5 @@
 export const itIssues = {
+  reopenUntil: 'Người báo có thể mở lại đến {{date}}',
   title: 'Báo lỗi phần mềm trực tuyến',
   subtitle: 'Tiếp nhận, xử lý và đóng các phiếu báo lỗi phần mềm của phòng bạn phụ trách.',
   chooseDepartment: 'Chọn phòng ban',
@@ -14,6 +15,7 @@ export const itIssues = {
   state: 'Trạng thái',
   all: 'Tất cả',
   reporter: 'Người báo',
+  reporterQuestion: 'Câu hỏi cho người báo',
   plan: 'Phần mềm / gói',
   code: 'Mã phiếu',
   created: 'Ngày gửi',
@@ -28,7 +30,7 @@ export const itIssues = {
   transition: 'Cập nhật trạng thái',
   resolution: 'Kết quả xử lý',
   vendorTicket: 'Mã phiếu hỗ trợ nhà cung cấp',
-  ticketPlaceholder: 'Nhập mã đánh dấuet đã tạo với nhà cung cấp',
+  ticketPlaceholder: 'Nhập mã phiếu đã tạo với nhà cung cấp',
   resolutionPlaceholder: 'Mô tả cách xử lý và kết quả đã xác nhận',
   duplicate: 'Đánh dấu trùng',
   duplicateId: 'Phiếu gốc',

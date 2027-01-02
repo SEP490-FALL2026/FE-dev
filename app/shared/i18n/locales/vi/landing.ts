@@ -3,8 +3,7 @@ export const landing = {
     login: 'Đăng nhập'
   },
   audience: 'Một bức tranh vận hành thống nhất cho IT, Tài chính, quản lý và Người duyệt chi.',
-  description:
-    'Kết nối hợp đồng, quyền truy cập, bằng chứng sử dụng thực tế và bối cảnh chi phí trong một góc nhìn đáng tin cậy để đúng người hành động đúng lúc.',
+  description: 'Theo dõi hợp đồng, quyền sử dụng và chi phí phần mềm của từng phòng ban.',
   eyebrow: 'Quản trị bản quyền phần mềm rõ ràng hơn',
   lifecycle: {
     assigned: 'Đã cấp',
@@ -18,7 +17,7 @@ export const landing = {
   titleAccent: 'quyết định SaaS có căn cứ.',
   titleLead: 'Biến dữ liệu rời rạc thành',
   visual: {
-    availableSeats: 'Seat còn trống',
+    availableSeats: 'Suất còn trống',
     controlCenter: 'Kết nối bằng chứng',
     evidenceReady: 'Bằng chứng sẵn sàng',
     renewalAttention: 'Cần chú ý gia hạn',

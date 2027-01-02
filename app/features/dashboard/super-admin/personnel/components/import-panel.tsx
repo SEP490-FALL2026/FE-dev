@@ -332,7 +332,9 @@ export function ImportPanel() {
       )}
       {action && (
         <PersonnelForm
-          title={translate(action === 'confirm' ? 'confirmImport' : 'cancelImport')}
+          title={translate(action === 'confirm' ? 'importQuestion' : 'cancelQuestion', { file: data?.fileName })}
+          submitLabel={translate(action === 'confirm' ? 'confirmImport' : 'cancelImport')}
+          cancelLabel={translate('backToPreview')}
           pending={pending}
           fields={
             action === 'confirm' && data?.summary.duplicateOf

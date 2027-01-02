@@ -1,4 +1,23 @@
 export const itOptimization = {
+  scanData: {
+    summary: 'Open recommendations by group',
+    counts: '{{unclosedCount}} open · {{reclaimUnderWayCount}} being reclaimed',
+    limitation: 'Internal software has no usage source for G2–G4. G1 does not apply to internal software.',
+    seats: 'Seat usage status',
+    lastActive: 'Last active on {{date}}',
+    inactiveDays: 'Days covered by a source with no activity: {{count}}',
+    status: {
+      ACTIVE: 'Active',
+      INACTIVE: 'Inactive',
+      NO_DATA: 'No usage data',
+      UNMATCHED_IDENTITY: 'Unmatched identity',
+      INSUFFICIENT_EVIDENCE: 'Insufficient evidence',
+      EXCLUDED: 'Excluded'
+    }
+  },
+  otherAccountLabel: 'Other account use',
+  otherAccountDescription: 'Activity with an outside account on a company device.',
+  otherAccountDays: 'Days using an outside account',
   viewRevocationTask: 'View revocation task',
   viewOffboarding: 'Open offboarding case',
   offboardingRouteHint: 'Open the offboarding case to select rights to revoke and follow the required steps.',
@@ -77,6 +96,7 @@ export const itOptimization = {
   TRANSFER_GRACE: 'Transfer grace period',
   LEAVE_OR_HANDOVER: 'Leave or handover in progress',
   NO_DEPARTMENT: 'No department assigned',
+  TRANSFER_REVOKING: 'Access is being revoked after a department transfer.',
   NOT_IN_CHARGE: 'You are not assigned to this department.',
   NOT_FOUND: 'Recommendation unavailable',
   details: 'Details',

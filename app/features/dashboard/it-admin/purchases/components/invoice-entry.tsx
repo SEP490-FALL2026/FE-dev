@@ -76,7 +76,6 @@ export function InvoiceEntry({
           if (ready) invoice.submit()
         }}
       >
-        <p className='text-sm text-muted-foreground'>{t('sourceHint')}</p>
         <ItQueryState query={access.me}>{null}</ItQueryState>
         {(link.requestId || access.lot.data?.data?.purpose === 'REQUEST') && (
           <ItQueryState query={access.request}>{null}</ItQueryState>

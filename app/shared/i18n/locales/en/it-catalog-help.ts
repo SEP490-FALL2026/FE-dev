@@ -1,9 +1,7 @@
 export const itCatalogHelp = {
-  name: 'Use the product name employees will recognize when requesting access.',
-  vendor: 'Enter the supplier or publisher of this product. Internal software does not need an external vendor.',
+  vendor: 'Leave blank for internal software.',
   owner: 'Select a working employee from a department. This person owns the business need.',
   domains: 'Enter hostnames only, one per line. These identify the application in software discovery.',
-  planName: 'Use the vendor plan or edition name to distinguish access and purchase options.',
   quantity: 'Record the seats covered by this purchase. Leave blank if the quantity has not been confirmed.',
   unitAmount: 'Enter the price for one billing unit in Vietnamese dong, without a fractional amount.',
   currency:
@@ -18,7 +16,6 @@ export const itCatalogHelp = {
   kind: 'SaaS uses vendor accounts, licensed software uses keys, and internal software is operated by the organization.',
   sensitivity: 'Choose the sensitivity of company information this application handles.',
   communication: 'Mark the communication features available in this application.',
-  provisioning: 'Choose how access is granted. Available options depend on the application kind.',
   pricingModel: 'Choose the unit the vendor charges for, such as seats, hosts or consumption.',
   controlLevel: 'Record how much the organization can control access and revoke it.',
   subscriptionKind: 'Choose a fixed period purchase or a perpetual license according to the agreement.',

@@ -1,6 +1,6 @@
 import axios from 'axios'
 import { useMutation } from '@tanstack/react-query'
-import { ArrowRight, Eye, EyeOff, LoaderCircle, LockKeyhole, Mail, ShieldCheck } from 'lucide-react'
+import { ArrowRight, Eye, EyeOff, LoaderCircle, LockKeyhole, Mail } from 'lucide-react'
 import { MotionConfig, motion } from 'motion/react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -213,10 +213,6 @@ export function LoginPage() {
                 </form>
 
                 <p className='mt-6 text-center text-xs leading-6 text-muted-foreground'>{translate('accountNotice')}</p>
-                <div className='mt-5 flex items-start justify-center gap-2 border-t border-border/70 pt-4 text-[11px] leading-5 text-muted-foreground'>
-                  <ShieldCheck className='mt-0.5 size-3.5 shrink-0' aria-hidden='true' strokeWidth={1.5} />
-                  {translate('securityNote')}
-                </div>
               </motion.div>
             </div>
           </section>

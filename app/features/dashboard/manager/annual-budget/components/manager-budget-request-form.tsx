@@ -161,7 +161,6 @@ export function ManagerBudgetRequestForm({
               </>
             )}
           </fieldset>
-          <p className='text-sm text-muted-foreground'>{translate('budgetReviewV2.notEffective')}</p>
           <ManagerActionState action={action} />
           <div className='flex flex-wrap justify-end gap-3'>
             <ManagerButton disabled={action.isPending || files.busy} onClick={onClose}>

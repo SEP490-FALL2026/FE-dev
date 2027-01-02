@@ -1,3 +1,4 @@
+import { ACCESS_REQUEST_ROUTING } from '~/entities/request/enums/access-request-routing'
 import { ACCESS_REQUEST_STATE } from '~/entities/request/enums/access-request-state'
 import {
   ArrowLeft,
@@ -122,7 +123,7 @@ function EmployeeSingleRequestDetail({
           }
         />
       )}
-      {request && !embedded && <LiveRequestTimings id={id} state={request.state} />}
+      {request && !embedded && <LiveRequestTimings id={id} state={request.state} routingMode={request.routing.mode} />}
       {request && !embedded && <RequestReply reply={request.latestReply} />}
       <div className='space-y-6'>
         <div className='space-y-6'>
@@ -264,15 +265,17 @@ function EmployeeSingleRequestDetail({
                         </dd>
                       </div>
 
-                      <div className='border-b border-border/40 pb-3 sm:border-b-0 sm:pb-0'>
-                        <dt className='flex items-center gap-1.5 text-xs text-muted-foreground'>
-                          <Clock strokeWidth={1.5} className='size-3.5' />
-                          {translate('currentAssignee')}
-                        </dt>
-                        <dd className='mt-1 truncate font-medium text-foreground'>
-                          {request.needStep.assignee?.fullName ?? translate('awaitingAssignment')}
-                        </dd>
-                      </div>
+                      {request.routing.mode === ACCESS_REQUEST_ROUTING.VIA_HEAD && (
+                        <div className='border-b border-border/40 pb-3 sm:border-b-0 sm:pb-0'>
+                          <dt className='flex items-center gap-1.5 text-xs text-muted-foreground'>
+                            <Clock strokeWidth={1.5} className='size-3.5' />
+                            {translate('currentAssignee')}
+                          </dt>
+                          <dd className='mt-1 truncate font-medium text-foreground'>
+                            {request.needStep.assignee?.fullName ?? translate('awaitingAssignment')}
+                          </dd>
+                        </div>
+                      )}
 
                       <div className='pb-1'>
                         <dt className='flex items-center gap-1.5 text-xs text-muted-foreground'>

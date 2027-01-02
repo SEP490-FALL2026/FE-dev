@@ -74,7 +74,6 @@ export function ManagerBudgetRequests({ year, costCenterId }: { year: number; co
   return (
     <ManagerSection
       title={translate('budgetReviewV2.requestsTitle')}
-      description={translate('budgetReviewV2.requestHint')}
       action={
         <div className='flex flex-wrap gap-2'>
           <ManagerButton disabled={!canGive} onClick={() => setCreating(ADJUSTMENT_DIRECTION.GIVE)}>

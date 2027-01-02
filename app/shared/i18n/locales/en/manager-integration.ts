@@ -55,7 +55,7 @@ export const managerIntegration = {
   noReturns: 'No return requests to display',
   returnTitle: 'Return an assigned right',
   returnDetail: 'Return request details',
-  returnHint: 'A return queues revocation for IT. Access remains until IT completes the revocation.',
+  returnHint: 'IT will receive the revocation request. Access ends on the recorded end date.',
   alreadyRevoking: 'This right is already being revoked.',
   submitReturn: 'Request return',
   requestedOn: 'Requested on',
