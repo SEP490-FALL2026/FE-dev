@@ -149,6 +149,7 @@ export const itDevices = {
   save: 'Lưu',
   detail: 'Chi tiết thiết bị',
   history: 'Lịch sử người giữ',
+  backToReturns: 'Về danh sách thu máy',
   backToDevices: 'Về danh sách thiết bị',
   backToDevice: 'Về chi tiết thiết bị',
   backToHistory: 'Về lịch sử người giữ',

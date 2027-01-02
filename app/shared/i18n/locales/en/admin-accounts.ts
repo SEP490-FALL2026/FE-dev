@@ -1,15 +1,23 @@
 export const adminAccounts = {
   applicationHandover: {
-    lookupUnavailable: 'Application and subscription lookup is not available for Super Admin.',
+    byId: 'Enter application ID',
+    byDepartment: 'Choose by department',
+    applicationId: 'Application ID',
+    manualHelp: 'Ask IT to copy the ID from the catalog and verify it before assigning responsibility.',
+    invalidApplication: 'Invalid application ID.',
+    unchanged: 'This administrator is already responsible. No changes were made.',
+
+    confirm: 'Confirm handover',
+    invalidId: 'Invalid subscription ID. Copy the full ID provided by IT.',
+    checkApplication: 'I agree to assign {{resource}} to {{person}} across the company.',
+    checkSubscription: 'I verified subscription ID {{resource}} with IT and agree to assign it to {{person}}.',
     title: 'Transfer application responsibility',
     submit: 'Save new administrator',
     help: 'Transfer application management to a technology administrator who currently works here. The change applies to this application across the company.',
     department: 'Department using the application',
-    departmentHelp:
-      'Choose a department to find applications in its software list. Change pages to see more departments.',
+    departmentHelp: 'Choose a department that lists this application.',
     application: 'Application to transfer',
-    applicationHelp:
-      'Choose the application whose administrator will change. Only software registered for the selected department is listed.',
+    applicationHelp: 'This change applies to the application across all departments.',
     target: 'Receiving administrator',
     targetHelp: 'Choose a current technology administrator to take responsibility for the application.',
     resourceTabsLabel: 'Resource type',
@@ -19,9 +27,10 @@ export const adminAccounts = {
       workspaces: 'Workspaces',
       licenseLots: 'License lots'
     },
-    subscriptionLabel: 'Subscription',
-    subscriptionHelp: 'Choose the subscription whose responsible IT Admin will change.',
-    subscriptionPlaceholder: 'Choose a subscription',
+    subscriptionLabel: 'Subscription ID',
+    subscriptionHelp:
+      'Ask IT to copy the ID from the workspace subscription list. Check the subscription period before transferring.',
+    subscriptionPlaceholder: 'Paste the subscription ID from IT',
     noSubscriptions: 'No subscriptions found',
     workspaceLabel: 'Workspace',
     workspaceHelp: 'Choose the workspace whose responsible IT Admin will change.',

@@ -82,7 +82,7 @@ export const adminOversight = {
     licenseLots: 'Lô bản quyền & Biến động suất',
     deviceReturns: 'Thu hồi thiết bị',
     notice: {
-      current: 'Thông báo đang hiệu lực',
+      current: 'Thông báo đang có hiệu lực',
       empty: 'Chưa có thông báo được phát hành.',
       version: 'Phiên bản {{version}}',
       draft: 'Soạn phiên bản mới',
@@ -91,12 +91,14 @@ export const adminOversight = {
       purpose: 'Mục đích',
       retention: 'Thời gian lưu giữ',
       stopRight: 'Quyền dừng theo dõi',
-      toolStatus: 'Thu trạng thái công cụ AI',
-      accountIdentity: 'Thu và gửi lên hệ thống email tài khoản AI được dùng trên máy',
+      toolStatus: 'Thu thập trạng thái của công cụ AI',
+      accountIdentity: 'Gửi về hệ thống địa chỉ email dùng để đăng nhập công cụ AI trên máy',
       reacknowledge: 'Yêu cầu người giữ máy xác nhận lại',
-      publish: 'Phát hành',
-      changed: 'Thông báo hiện hành đã thay đổi. Vui lòng xem lại trước khi phát hành.',
-      cancel: 'Hủy soạn'
+      review: 'Tôi đã đối chiếu bản nháp với phiên bản {{version}} vừa được phát hành.',
+      forced: 'Bổ sung loại dữ liệu thu thập sẽ yêu cầu người dùng máy xác nhận lại.',
+      publish: 'Phát hành thông báo',
+      changed: 'Đã có phiên bản mới. Hãy đối chiếu với bản nháp trước khi phát hành.',
+      cancel: 'Hủy bản nháp'
     },
     readOnly: {
       emergency: {

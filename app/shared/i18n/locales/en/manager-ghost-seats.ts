@@ -35,6 +35,8 @@ export const managerGhost = {
   decision: 'Decision',
   reason: 'Reason (required for every decision)',
   exemptUntil: 'Exempt through',
+  confirm: { KEEP: 'Confirm retention', RECLAIM: 'Confirm reclamation', EXEMPT: 'Confirm exemption' },
+  sourceKinds: { LAST_ACTIVITY: 'Last activity', ROSTER: 'User roster' },
   submit: 'Confirm decision',
   onlyReclaim: 'An answer is “No”. Only Reclaim is available.',
   selfHint: 'This is your own seat. Your decision and reason will be recorded for audit.',

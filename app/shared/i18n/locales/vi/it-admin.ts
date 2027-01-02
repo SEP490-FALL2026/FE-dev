@@ -8,13 +8,16 @@ export const itAdmin = {
     activity: 'Chưa được cấp suất nhưng có hoạt động từ {{first}} đến {{last}}'
   },
   machineSeat: {
+    mark: 'Xác nhận đánh dấu',
+    unmark: 'Xác nhận bỏ đánh dấu',
+    saveReason: 'Lưu lý do',
     personal: 'Quyền cá nhân và tài khoản máy',
     filter: 'Lọc theo IT Admin giữ quyền',
     all: 'Tất cả người giữ quyền',
     flag: 'Tài khoản máy',
     enable: 'Đánh dấu tài khoản máy',
     edit: 'Sửa lý do dùng tài khoản máy',
-    disable: 'Bỏ cờ tài khoản máy',
+    disable: 'Bỏ đánh dấu tài khoản máy',
     reason: 'Lý do dùng tài khoản máy'
   },
   vendorReconciliation: {
@@ -83,6 +86,12 @@ export const itAdmin = {
     asOf: 'Dữ liệu ngày {{date}}',
     refresh: 'Làm mới',
     workload: 'Công việc cần theo dõi',
+    all: 'Tất cả',
+    attention: 'Cần chú ý',
+    noAlerts: 'Chưa ghi nhận cảnh báo trong các mục có số liệu.',
+    exceptions: 'Quá hạn, lỗi và thiếu sót',
+    queues: 'Công việc đang mở',
+    departments: 'Theo phòng ban',
     serverScope: 'Trong phạm vi được giao',
     atSource: 'Xem tại nguồn',
     notAvailable: 'Chưa có dữ liệu',
@@ -185,7 +194,7 @@ export const itAdmin = {
     identities: 'Ghép danh tính',
     renewals: 'Gia hạn và điều chỉnh thuê bao'
   },
-  title: 'Trung tâm điều hành công nghệ thông tin',
+  title: 'Điều hành CNTT',
   loading: 'Đang tải dữ liệu',
   templateLoading: 'Đang tải tệp mẫu',
   selectPlaceholder: 'Chọn một giá trị',

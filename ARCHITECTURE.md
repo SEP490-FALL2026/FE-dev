@@ -162,7 +162,7 @@ Mở lại ứng dụng
   -> authenticated, guest hoặc unavailable
 ```
 
-- Token pair và hạn dùng lưu dưới dạng JSON tại `localStorage['saas-sentry.auth-tokens']`. Access token được khôi phục vào bộ nhớ trước khi gọi `/me`. Khi lưu thất bại, code dùng bộ nhớ và refresh token trong `sessionStorage` làm phương án dự phòng; phiên cũ được chuyển sau refresh thành công.
+- Access token và hạn dùng giữ trong bộ nhớ. Refresh token lưu tại `sessionStorage['saas-sentry.refresh-token']`. Khi tải lại tab, adapter đổi refresh token lấy cặp token mới trước khi gọi `/me`. Trình duyệt hỗ trợ Web Locks dùng khóa sở hữu theo tab để tab sao chép phải đăng nhập riêng. Khi trình duyệt chặn storage, phiên chỉ tồn tại trong bộ nhớ. FE xóa cặp token cũ trong `localStorage['saas-sentry.auth-tokens']` khi khởi tạo hoặc thay đổi phiên. Người chỉ có phiên cũ cần đăng nhập lại.
 - Vai trò lấy từ `/me`, không suy ra quyền từ nội dung JWT hoặc lựa chọn giao diện. Một tài khoản có thể có nhiều vai trò; guard kiểm tra `session.roles.includes(requiredRole)`. `session.role` là vai trò mặc định.
 - Auth có bốn trạng thái: `checking`, `guest`, `authenticated`, `unavailable`. Guard hiển thị tải khi kiểm tra; chưa đăng nhập thì chuyển về `/login?redirectTo=...`; sai quyền thì hiển thị `ForbiddenPage`; lỗi dịch vụ tạm thời có nút thử lại.
 - Truy vấn `/me` trong luồng đăng nhập/khôi phục dùng `retry: false`, `staleTime: 0`, `networkMode: 'always'`. Lỗi mạng không được làm chờ vô hạn hoặc mặc định xóa token còn có thể dùng để thử lại.

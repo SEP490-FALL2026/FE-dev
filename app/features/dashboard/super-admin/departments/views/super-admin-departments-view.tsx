@@ -10,6 +10,7 @@ import { AdminSelect } from '../../shared/components/admin-select'
 import { AdminPageHeader, AdminSectionTitle } from '../../shared/components/admin-page-header'
 import { WorkspaceEmptyState } from '~/shared/ui/workspace-empty-state'
 import { DepartmentStatus } from '../enums/department-status'
+import { DepartmentWarnings } from '../components/department-warnings'
 import { DepartmentCard } from '../components/department-card'
 import { DepartmentForm } from '../components/department-form'
 import { DepartmentDetailView } from '../components/department-detail-view'
@@ -24,6 +25,7 @@ export function SuperAdminDepartmentsView(_props: { onSelectTab?: (tab: SuperAdm
   const [searchParams, setSearchParams] = useSearchParams()
   const requestedDepartmentCode = searchParams.get('departmentCode')
   const selectedId = searchParams.get('departmentId')
+  const warnings = searchParams.get('view') === 'warnings'
   const requestedPage = Number(searchParams.get('page') ?? 1)
   const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1
   const search = searchParams.get('search') ?? requestedDepartmentCode ?? ''
@@ -34,7 +36,7 @@ export function SuperAdminDepartmentsView(_props: { onSelectTab?: (tab: SuperAdm
   const [create, setCreate] = useState(searchParams.get('action') === 'create')
   const query = useDepartmentList(
     { page, pageSize: 20, search: debouncedSearch || undefined, status: status || undefined },
-    { query: { enabled: !selectedId && !requestedDepartmentCode } }
+    { query: { enabled: !warnings && !selectedId && !requestedDepartmentCode } }
   )
   const departmentByCode = useDepartmentByCode(requestedDepartmentCode)
   function updateParameters(changes: Record<string, string | null>, replace = false) {
@@ -58,7 +60,7 @@ export function SuperAdminDepartmentsView(_props: { onSelectTab?: (tab: SuperAdm
     })
   }
   const detailId = requestedDepartmentCode ? departmentByCode.data?.id : selectedId
-  if (detailId) return <DepartmentDetailView key={detailId} id={detailId} onBack={backToList} />
+  if (detailId) return <DepartmentDetailView key={detailId} id={detailId} fromWarnings={warnings} onBack={backToList} />
   if (requestedDepartmentCode)
     return (
       <div className='grid gap-4'>
@@ -70,6 +72,15 @@ export function SuperAdminDepartmentsView(_props: { onSelectTab?: (tab: SuperAdm
         </AdminQueryState>
       </div>
     )
+  if (warnings)
+    return (
+      <DepartmentWarnings
+        page={page}
+        onPageChange={(next) => updateParameters({ page: String(next) })}
+        onOpen={(departmentId) => updateParameters({ departmentId })}
+        onBack={() => updateParameters({ view: null, page: searchParams.get('listPage'), listPage: null })}
+      />
+    )
   const items = query.data?.data?.items ?? []
   const total = query.data?.data?.pagination.totalItems
   return (
@@ -79,10 +90,21 @@ export function SuperAdminDepartmentsView(_props: { onSelectTab?: (tab: SuperAdm
         title={translate('title')}
         subtitle={translate('subtitle')}
         actions={
-          <button className={adminPrimaryClass} type='button' onClick={() => setCreate(true)}>
-            <Plus aria-hidden strokeWidth={1.5} className='size-4' />
-            {translate('createDepartment')}
-          </button>
+          <>
+            <button
+              className={adminButtonClass}
+              type='button'
+              onClick={() =>
+                updateParameters({ view: 'warnings', page: null, listPage: page > 1 ? String(page) : null })
+              }
+            >
+              {translate('staffingWarnings')}
+            </button>
+            <button className={adminPrimaryClass} type='button' onClick={() => setCreate(true)}>
+              <Plus aria-hidden strokeWidth={1.5} className='size-4' />
+              {translate('createDepartment')}
+            </button>
+          </>
         }
       />
       <div className='soft-panel grid gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_16rem] sm:items-end'>

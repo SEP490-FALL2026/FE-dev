@@ -160,7 +160,9 @@ export function AuthActionPage({ action }: { action: AuthAction }) {
             {translate('actions.back')}
           </Link>
           <h1 className='mt-7 text-3xl font-semibold tracking-[-0.04em]'>{translate(`actions.${action}.title`)}</h1>
-          <p className='mt-3 text-sm leading-6 text-muted-foreground'>{translate(`actions.${action}.description`)}</p>
+          {!invalidLink && !mutation.isSuccess && (
+            <p className='mt-3 text-sm leading-6 text-muted-foreground'>{translate(`actions.${action}.description`)}</p>
+          )}
           {mutation.isSuccess ? (
             <Link className='mt-8 inline-flex text-sm font-semibold text-primary-ink underline' to='/login'>
               {translate('actions.backToLogin')}

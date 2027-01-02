@@ -118,7 +118,9 @@ export function ManagerGhostEvidence({ item }: { item: RecommendationResponseDto
               <span>
                 {typeof source.name === 'string' ? source.name : translate('empty')}
                 {typeof source.kind === 'string' && (
-                  <span className='ml-2 text-xs text-muted-foreground'>{source.kind}</span>
+                  <span className='ml-2 text-xs text-muted-foreground'>
+                    {translate(`ghost.sourceKinds.${source.kind}`, { defaultValue: '' })}
+                  </span>
                 )}
               </span>
               <span className='text-right font-mono text-xs tabular-nums'>

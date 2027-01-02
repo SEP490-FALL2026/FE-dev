@@ -19,6 +19,7 @@ import { RegistrationHistory } from './registration-history'
 import { ItEvidenceFiles } from '../../shared/components/it-evidence-files'
 
 export function DeviceDetail({
+  fromReturns,
   id,
   onClose,
   section: controlledSection,
@@ -26,6 +27,7 @@ export function DeviceDetail({
   credentialBack,
   onNavigate
 }: {
+  fromReturns?: boolean
   id: string
   onClose: () => void
   section?: DeviceSection
@@ -81,7 +83,7 @@ export function DeviceDetail({
   return (
     <DevicePage
       title={device?.assetCode ?? translate('detail')}
-      backLabel={translate('backToDevices')}
+      backLabel={translate(fromReturns ? 'backToReturns' : 'backToDevices')}
       onBack={onClose}
     >
       <ItQueryState query={query}>

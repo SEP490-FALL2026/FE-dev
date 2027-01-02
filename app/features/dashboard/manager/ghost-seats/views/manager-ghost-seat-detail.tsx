@@ -180,7 +180,7 @@ export function ManagerGhostSeatDetail({ id, onBack }: { id: string; onBack: () 
                   >
                     {action.retrySeconds
                       ? translate('retryAfter', { seconds: action.retrySeconds })
-                      : translate('ghost.submit')}
+                      : translate(`ghost.confirm.${effectiveChoice}`)}
                   </ManagerButton>
                   <ManagerActionState action={action} />
                 </form>

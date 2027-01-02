@@ -38,7 +38,7 @@ function SetupStage({ step, onSelectTab }: { step: SetupStep; onSelectTab: Super
       [translate('overview.facts.departmentsWithoutCostCenter'), facts.departmentsWithoutCostCenter]
     )
   return (
-    <li className='relative pb-5 pl-12 last:pb-0'>
+    <li className='relative pb-3 pl-11 last:pb-0'>
       <span
         aria-hidden
         className={`absolute top-1 left-0 z-10 grid size-8 place-items-center rounded-md border ${done ? 'border-success/25 bg-success/10 text-success-ink' : unavailable ? 'border-border bg-surface-subtle text-muted-foreground' : 'border-primary/25 bg-primary-soft text-primary-ink'}`}
@@ -54,7 +54,7 @@ function SetupStage({ step, onSelectTab }: { step: SetupStep; onSelectTab: Super
         className='flex min-h-11 w-full items-start justify-between gap-3 rounded-md py-1 text-left outline-offset-4 hover:text-primary-ink focus-visible:outline-2 focus-visible:outline-primary'
       >
         <span>
-          <span id={`${triggerId}-title`} className='block text-sm font-semibold'>
+          <span id={`${triggerId}-title`} className='block text-sm font-medium'>
             {translate(`overview.stepNames.${step.step}`, { defaultValue: translate('overview.unknownStep') })}
           </span>
           <span className={`mt-1 block text-xs ${done ? 'text-success-ink' : 'text-muted-foreground'}`}>
@@ -64,7 +64,7 @@ function SetupStage({ step, onSelectTab }: { step: SetupStep; onSelectTab: Super
         <ChevronDown
           aria-hidden
           strokeWidth={1.5}
-          className={`mt-1 size-4 shrink-0 text-muted-foreground transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
+          className={`mt-1 size-4 shrink-0 text-muted-foreground motion-safe:transition-transform motion-safe:duration-150 ${open ? 'rotate-180' : ''}`}
         />
       </button>
       {open && (
@@ -144,13 +144,12 @@ function SetupStage({ step, onSelectTab }: { step: SetupStep; onSelectTab: Super
 export function SetupChecklist({ steps, onSelectTab }: { steps: SetupStep[]; onSelectTab: SuperAdminSelectTab }) {
   const { t: translate } = useTranslation('admin')
   return (
-    <section className='admin-overview-surface rounded-lg p-5 sm:p-6' aria-labelledby='admin-setup-checklist'>
+    <section className='p-4' aria-labelledby='admin-setup-checklist'>
       <h2 id='admin-setup-checklist' className='text-base font-semibold'>
         {translate('overview.checklist')}
       </h2>
-      <p className='mt-1.5 text-sm text-muted-foreground'>{translate('overview.redesign.expandHint')}</p>
       {steps.length ? (
-        <ol className='relative mt-6 before:absolute before:top-4 before:bottom-6 before:left-4 before:border-l before:border-border'>
+        <ol className='relative mt-4 before:absolute before:top-4 before:bottom-6 before:left-4 before:border-l before:border-border'>
           {steps.map((step) => (
             <SetupStage key={step.step} step={step} onSelectTab={onSelectTab} />
           ))}

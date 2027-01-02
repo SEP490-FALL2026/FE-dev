@@ -5,7 +5,10 @@ import { useSeatBaselineGet } from '~/shared/api/generated/operations/seat-basel
 import { useSeatBaselineClose } from '~/shared/api/generated/operations/seat-baseline/seat-baseline-close'
 import { useSeatBaselineImportUpload } from '~/shared/api/generated/operations/seat-baseline-imports/seat-baseline-import-upload'
 import { useSubscriptionList } from '~/shared/api/generated/operations/subscriptions/subscription-list'
-import { getOnboardingChecklistGetQueryKey } from '~/shared/api/generated/operations/onboarding/onboarding-checklist-get'
+import {
+  getOnboardingChecklistGetQueryKey,
+  useOnboardingChecklistGet
+} from '~/shared/api/generated/operations/onboarding/onboarding-checklist-get'
 import { ItQueryState, ItEmpty } from '../../shared/components/it-query-state'
 import { ItPagination } from '../../shared/components/it-pagination'
 import { ItField, ItFormDialog, itButtonClass, itInputClass } from '../../shared/components/it-form'
@@ -31,6 +34,9 @@ export function CatalogSeatBaseline({
   const [closing, setClosing] = useState(false)
   const [fileError, setFileError] = useState(false)
   const baseline = useSeatBaselineGet()
+  const checklist = useOnboardingChecklistGet()
+  const seatStep = checklist.data?.data?.steps.find((step) => step.step === 4)
+  const facts = seatStep && 'facts' in seatStep ? seatStep.facts : undefined
   const planTarget = provisioningType !== 'K2'
   const subscriptions = useSubscriptionList(
     { applicationId, planId, status: CatalogSubscriptionStatus.ACTIVE, page, pageSize: 20 },
@@ -51,11 +57,22 @@ export function CatalogSeatBaseline({
     setClosing(false)
   )
   const close = useSeatBaselineClose({ mutation: closeFeedback })
-  const closed = baseline.data?.data?.closed !== false
+  const closed = baseline.isError || baseline.data?.data?.closed !== false
+  const validSubscription =
+    planTarget ||
+    (subscriptions.isSuccess &&
+      !subscriptions.isFetching &&
+      !!options?.some((option) => option.id === subscriptionId && !option.disabled))
   return (
     <section className='space-y-4 rounded-lg border border-border p-4'>
       <h2 className='font-semibold [text-wrap:balance]'>{translate('baseline')}</h2>
-      <ItImportTemplateButton kind='seat-baseline' />
+      <ItQueryState query={checklist}>
+        {facts && 'assignments' in facts && (
+          <p className='text-sm text-muted-foreground'>
+            {translate('baselineAssignments', { count: facts.assignments })}
+          </p>
+        )}
+      </ItQueryState>
       <ItQueryState query={baseline}>
         <p>
           {translate(!baseline.data?.data ? 'unknown' : baseline.data.data.closed ? 'baselineClosed' : 'baselineOpen')}
@@ -63,12 +80,13 @@ export function CatalogSeatBaseline({
       </ItQueryState>
       {!closed && (
         <>
+          {!importId && <ItImportTemplateButton kind='seat-baseline' />}
           {!importId && (
             <form
               className='space-y-4'
               onSubmit={(event) => {
                 event.preventDefault()
-                if (upload.isPending || !file || (!planTarget && !subscriptionId) || fileError || closed) return
+                if (upload.isPending || !file || !validSubscription || fileError || closed) return
                 upload.mutate(
                   { data: { file, ...(planTarget ? { planId } : { subscriptionId }) } },
                   {
@@ -144,13 +162,7 @@ export function CatalogSeatBaseline({
                 <button
                   type='submit'
                   className={itButtonClass}
-                  disabled={
-                    upload.isPending ||
-                    (!planTarget && !subscriptionId) ||
-                    !file ||
-                    fileError ||
-                    (!planTarget && subscriptions.isError)
-                  }
+                  disabled={upload.isPending || !validSubscription || !file || fileError}
                   aria-busy={upload.isPending}
                 >
                   {translate(upload.isPending ? 'import.uploading' : 'import.upload')}
@@ -170,7 +182,11 @@ export function CatalogSeatBaseline({
               }}
             />
           )}
-          <button className={itButtonClass} onClick={() => setClosing(true)} disabled={upload.isPending || !!importId}>
+          <button
+            className={itButtonClass}
+            onClick={() => setClosing(true)}
+            disabled={upload.isPending || !!importId || baseline.isFetching}
+          >
             {translate('import.close')}
           </button>
         </>

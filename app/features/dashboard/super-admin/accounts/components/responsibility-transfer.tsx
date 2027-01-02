@@ -1,17 +1,14 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
+import { HandoverApplication } from './handover-application'
+import { uuidPattern } from '../../shared/components/personnel-form'
 import { useItAdminList } from '~/shared/api/generated/operations/it-admins/it-admin-list'
 import { useApplicationResponsibilityTransfer } from '~/shared/api/generated/operations/applications/application-responsibility-transfer'
-import {
-  getApplicationListQueryKey,
-  useApplicationList
-} from '~/shared/api/generated/operations/applications/application-list'
+import { getApplicationListQueryKey } from '~/shared/api/generated/operations/applications/application-list'
 import { getApplicationGetQueryKey } from '~/shared/api/generated/operations/applications/application-get'
 import { getSuperAdminDashboardGetQueryKey } from '~/shared/api/generated/operations/dashboards/super-admin-dashboard-get'
-import {
-  useSubscriptionList,
-  getSubscriptionListQueryKey
-} from '~/shared/api/generated/operations/subscriptions/subscription-list'
+import { getSubscriptionListQueryKey } from '~/shared/api/generated/operations/subscriptions/subscription-list'
 import { getSubscriptionGetQueryKey } from '~/shared/api/generated/operations/subscriptions/subscription-get'
 import { useSubscriptionResponsibleItAdminChange } from '~/shared/api/generated/operations/subscriptions/subscription-responsible-it-admin-change'
 import { useWorkspaceList, getWorkspaceListQueryKey } from '~/shared/api/generated/operations/workspaces/workspace-list'
@@ -25,11 +22,11 @@ import { getLicenseLotGetQueryKey } from '~/shared/api/generated/operations/lice
 import { useLicenseLotResponsibleItAdminChange } from '~/shared/api/generated/operations/license-lots/license-lot-responsible-it-admin-change'
 import { AdminField, AdminFormDialog, adminInputClass } from '../../shared/components/admin-form'
 import { AdminSelect } from '../../shared/components/admin-select'
-import { useDebouncedValue } from '~/shared/lib/use-debounced-value'
 import { AdminQueryState } from '../../shared/components/admin-query-state'
 import { AdminPagination } from '../../shared/components/admin-pagination'
 import { useAdminMutationFeedback } from '../../shared/hooks/use-admin-mutation-feedback'
 
+const subscriptionPattern = new RegExp(`^${uuidPattern}$`)
 const RESOURCE_TABS = ['applications', 'subscriptions', 'workspaces', 'licenseLots'] as const
 type ResourceTab = (typeof RESOURCE_TABS)[number]
 
@@ -43,30 +40,18 @@ export function ResponsibilityTransfer({
   const { t: translate } = useTranslation('adminAccounts')
   const [resourceTab, setResourceTab] = useState<ResourceTab>('workspaces')
 
-  const [appPage, setAppPage] = useState(1)
   const [adminPage, setAdminPage] = useState(1)
   const [application, setApplication] = useState<{ id: string; name: string } | null>(null)
   const [target, setTarget] = useState<{ id: string; name: string } | null>(null)
-  const [appSearch, setAppSearch] = useState('')
-  const debouncedAppSearch = useDebouncedValue(appSearch, 300)
-
-  const [subscriptionPage, setSubscriptionPage] = useState(1)
-  const [subscription, setSubscription] = useState<{ id: string; name: string } | null>(null)
+  const [subscriptionId, setSubscriptionId] = useState('')
+  const [confirmed, setConfirmed] = useState(false)
+  const validSubscription = subscriptionPattern.test(subscriptionId)
   const [workspacePage, setWorkspacePage] = useState(1)
   const [workspace, setWorkspace] = useState<{ id: string; name: string } | null>(initialWorkspace ?? null)
   const [licenseLotPage, setLicenseLotPage] = useState(1)
   const [licenseLot, setLicenseLot] = useState<{ id: string; name: string } | null>(null)
   const [reason, setReason] = useState('')
 
-  const applications = useApplicationList(
-    {
-      page: appPage,
-      pageSize: 20,
-      ...(debouncedAppSearch ? { search: debouncedAppSearch } : {})
-    },
-    { query: { enabled: false } }
-  )
-  const subscriptions = useSubscriptionList({ page: subscriptionPage, pageSize: 20 }, { query: { enabled: false } })
   const workspaces = useWorkspaceList(
     { page: workspacePage, pageSize: 20 },
     { query: { enabled: resourceTab === 'workspaces' } }
@@ -89,7 +74,7 @@ export function ResponsibilityTransfer({
     [
       getSuperAdminDashboardGetQueryKey(),
       getSubscriptionListQueryKey(),
-      ...(subscription ? [getSubscriptionGetQueryKey(subscription.id)] : [])
+      ...(validSubscription ? [getSubscriptionGetQueryKey(subscriptionId)] : [])
     ],
     onClose
   )
@@ -110,8 +95,24 @@ export function ResponsibilityTransfer({
     onClose
   )
 
-  const appMutation = useApplicationResponsibilityTransfer({ mutation: { ...appFeedback, retry: false } })
-  const subMutation = useSubscriptionResponsibleItAdminChange({ mutation: { ...subFeedback, retry: false } })
+  function unchanged() {
+    toast.info(translate('applicationHandover.unchanged'), { id: 'admin-write' })
+    onClose()
+  }
+  const appMutation = useApplicationResponsibilityTransfer({
+    mutation: {
+      ...appFeedback,
+      retry: false,
+      onSuccess: (result) => (result.data?.changed === false ? unchanged() : appFeedback.onSuccess(result))
+    }
+  })
+  const subMutation = useSubscriptionResponsibleItAdminChange({
+    mutation: {
+      ...subFeedback,
+      retry: false,
+      onSuccess: (result) => (result.data?.changed === false ? unchanged() : subFeedback.onSuccess(result))
+    }
+  })
   const wsMutation = useWorkspaceResponsibleItAdminChange({ mutation: { ...wsFeedback, retry: false } })
   const lotMutation = useLicenseLotResponsibleItAdminChange({ mutation: { ...lotFeedback, retry: false } })
 
@@ -122,9 +123,8 @@ export function ResponsibilityTransfer({
     !target ||
     admins.isFetching ||
     admins.isError ||
-    (resourceTab === 'applications' && (!application || applications.isFetching || applications.isError)) ||
-    (resourceTab === 'subscriptions' &&
-      (!subscription || !trimmedReason || subscriptions.isFetching || subscriptions.isError)) ||
+    (resourceTab === 'applications' && (!application || !confirmed)) ||
+    (resourceTab === 'subscriptions' && (!validSubscription || !trimmedReason || !confirmed)) ||
     (resourceTab === 'workspaces' && (!workspace || !trimmedReason || workspaces.isFetching || workspaces.isError)) ||
     (resourceTab === 'licenseLots' && (!licenseLot || !trimmedReason || licenseLots.isFetching || licenseLots.isError))
 
@@ -134,15 +134,19 @@ export function ResponsibilityTransfer({
       title={translate('applicationHandover.title')}
       pending={pending}
       onClose={onClose}
-      submitLabel={translate('applicationHandover.submit')}
+      submitLabel={translate(
+        resourceTab === 'applications' || resourceTab === 'subscriptions'
+          ? 'applicationHandover.confirm'
+          : 'applicationHandover.submit'
+      )}
       submitDisabled={submitDisabled}
       onSubmit={(event) => {
         event.preventDefault()
         if (submitDisabled || pending || !target) return
         if (resourceTab === 'applications' && application) {
           appMutation.mutate({ id: application.id, data: { toItAdminEmployeeId: target.id } })
-        } else if (resourceTab === 'subscriptions' && subscription) {
-          subMutation.mutate({ id: subscription.id, data: { employeeId: target.id, reason: trimmedReason } })
+        } else if (resourceTab === 'subscriptions' && validSubscription) {
+          subMutation.mutate({ id: subscriptionId, data: { employeeId: target.id, reason: trimmedReason } })
         } else if (resourceTab === 'workspaces' && workspace) {
           wsMutation.mutate({ id: workspace.id, data: { employeeId: target.id, reason: trimmedReason } })
         } else if (resourceTab === 'licenseLots' && licenseLot) {
@@ -161,87 +165,59 @@ export function ResponsibilityTransfer({
             type='button'
             role='tab'
             aria-selected={resourceTab === tab}
-            disabled={tab === 'applications' || tab === 'subscriptions'}
-            title={
-              tab === 'applications' || tab === 'subscriptions'
-                ? translate('applicationHandover.lookupUnavailable')
-                : undefined
-            }
-            className='min-h-9 shrink-0 rounded-md px-3 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-surface hover:text-foreground aria-selected:bg-primary-soft aria-selected:text-primary-ink'
-            onClick={() => setResourceTab(tab)}
+            disabled={pending}
+            className='min-h-11 shrink-0 rounded-md px-3 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-surface hover:text-foreground aria-selected:bg-primary-soft aria-selected:text-primary-ink'
+            onClick={() => {
+              if (tab === resourceTab) return
+              setResourceTab(tab)
+              setConfirmed(false)
+              setApplication(null)
+              setSubscriptionId('')
+              setReason('')
+              setTarget(null)
+            }}
           >
             {translate(`applicationHandover.tabs.${tab}`)}
           </button>
         ))}
       </div>
 
-      <p className='text-sm text-muted-foreground'>{translate('applicationHandover.lookupUnavailable')}</p>
-      <p className='text-sm text-muted-foreground'>
-        {translate(resourceTab === 'applications' ? 'applicationHandover.help' : 'applicationHandover.resourceHelp')}
-      </p>
-
       {resourceTab === 'applications' && (
-        <AdminQueryState query={applications}>
-          <AdminField
-            label={translate('applicationHandover.application')}
-            required
-            description={translate('applicationHandover.applicationHelp')}
-          >
-            <AdminSelect
-              required
-              value={application?.id ?? ''}
-              onChange={(_, option) => setApplication(option ? { id: option.value, name: option.label } : null)}
-              onSearchChange={(text) => {
-                setAppSearch(text)
-                setAppPage(1)
-              }}
-              selectedLabel={application?.name}
-              loading={applications.isFetching}
-              options={(applications.data?.data?.items ?? []).map((item) => ({
-                value: item.id,
-                label: item.name,
-                description: item.responsibleItAdmin?.fullName
-              }))}
-              placeholder={translate('ui.pickApplication')}
-              emptyText={translate('ui.noApplications')}
-            />
-          </AdminField>
-          <AdminPagination
-            pagination={applications.data?.data?.pagination}
-            onPageChange={setAppPage}
-            disabled={applications.isFetching}
-          />
-        </AdminQueryState>
+        <HandoverApplication
+          application={application}
+          onSelect={(next) => {
+            setApplication(next)
+            setConfirmed(false)
+          }}
+        />
       )}
-
       {resourceTab === 'subscriptions' && (
-        <AdminQueryState query={subscriptions}>
-          <AdminField
-            label={translate('applicationHandover.subscriptionLabel')}
+        <AdminField
+          label={translate('applicationHandover.subscriptionLabel')}
+          required
+          description={translate('applicationHandover.subscriptionHelp')}
+        >
+          <input
             required
-            description={translate('applicationHandover.subscriptionHelp')}
-          >
-            <AdminSelect
-              required
-              value={subscription?.id ?? ''}
-              onChange={(_, option) => setSubscription(option ? { id: option.value, name: option.label } : null)}
-              selectedLabel={subscription?.name}
-              loading={subscriptions.isFetching}
-              options={(subscriptions.data?.data?.items ?? []).map((item) => ({
-                value: item.id,
-                label: `${item.applicationName} — ${item.planName}`,
-                description: item.responsibleItAdmin?.fullName
-              }))}
-              placeholder={translate('applicationHandover.subscriptionPlaceholder')}
-              emptyText={translate('applicationHandover.noSubscriptions')}
-            />
-          </AdminField>
-          <AdminPagination
-            pagination={subscriptions.data?.data?.pagination}
-            onPageChange={setSubscriptionPage}
-            disabled={subscriptions.isFetching}
+            className={adminInputClass}
+            autoComplete='off'
+            spellCheck={false}
+            value={subscriptionId}
+            pattern={uuidPattern}
+            placeholder={translate('applicationHandover.subscriptionPlaceholder')}
+            aria-invalid={!!subscriptionId && !validSubscription}
+            aria-describedby={subscriptionId && !validSubscription ? 'subscription-id-error' : undefined}
+            onChange={(event) => {
+              setConfirmed(false)
+              setSubscriptionId(event.target.value.trim())
+            }}
           />
-        </AdminQueryState>
+        </AdminField>
+      )}
+      {resourceTab === 'subscriptions' && subscriptionId && !validSubscription && (
+        <p id='subscription-id-error' className='text-sm text-danger'>
+          {translate('applicationHandover.invalidId')}
+        </p>
       )}
 
       {resourceTab === 'workspaces' && (
@@ -312,15 +288,22 @@ export function ResponsibilityTransfer({
           <AdminSelect
             required
             value={target?.id ?? ''}
-            onChange={(_, option) => setTarget(option ? { id: option.value, name: option.label } : null)}
+            onChange={(_, option) => {
+              setConfirmed(false)
+              setTarget(option ? { id: option.value, name: option.label } : null)
+            }}
             selectedLabel={target?.name}
             loading={admins.isFetching}
-            options={(admins.data?.data?.items ?? []).map((item) => ({ value: item.employeeId, label: item.fullName }))}
+            options={(admins.data?.data?.items ?? []).map((item) => ({
+              value: item.employeeId,
+              label: item.fullName,
+              description: item.employeeCode
+            }))}
             placeholder={translate('ui.pickItAdmin')}
           />
         </AdminField>
         <AdminPagination
-          pagination={admins.data?.data?.pagination}
+          pagination={(admins.data?.data?.pagination.totalPages ?? 0) > 1 ? admins.data?.data?.pagination : undefined}
           onPageChange={setAdminPage}
           disabled={admins.isFetching}
         />
@@ -343,6 +326,26 @@ export function ResponsibilityTransfer({
           />
         </AdminField>
       )}
+      {target &&
+        ((resourceTab === 'applications' && application) || (resourceTab === 'subscriptions' && validSubscription)) && (
+          <label className='flex min-h-11 items-start gap-3 rounded-md bg-surface-subtle p-3 text-sm'>
+            <input
+              type='checkbox'
+              required
+              className='mt-1'
+              checked={confirmed}
+              onChange={(event) => setConfirmed(event.target.checked)}
+            />
+            <span className='min-w-0 break-words'>
+              {translate(
+                resourceTab === 'applications'
+                  ? 'applicationHandover.checkApplication'
+                  : 'applicationHandover.checkSubscription',
+                { resource: resourceTab === 'applications' ? application?.name : subscriptionId, person: target.name }
+              )}
+            </span>
+          </label>
+        )}
     </AdminFormDialog>
   )
 }

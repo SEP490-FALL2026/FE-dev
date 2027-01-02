@@ -1,3 +1,4 @@
+import { HandoverIdentifier } from './handover-identifier'
 import { useTranslation } from 'react-i18next'
 import type { SubscriptionPageResponseDtoDataItemsItem } from '~/shared/api/generated/model/subscriptions'
 import { useSubscriptionGet } from '~/shared/api/generated/operations/subscriptions/subscription-get'
@@ -41,6 +42,7 @@ export function SubscriptionSummary({
           })}
         </span>
       </div>
+      <HandoverIdentifier kind='subscription' id={subscription.id} />
     </article>
   )
 }

@@ -137,10 +137,15 @@ function MachineSeatDialog({
   const [note, setNote] = useState(item.machineAccountNote ?? '')
   const feedback = useItMutationFeedback([getLicenseAssignmentListQueryKey()], onClose)
   const mutation = useLicenseAssignmentSetMachineAccount({ mutation: feedback })
-  const blocked = (flag && !note.trim()) || (mutation.isError && getItError(mutation.error).key === 'unknownOutcome')
+  const editing = flag && item.isMachineAccount
+  const blocked =
+    (editing && note.trim() === item.machineAccountNote?.trim()) ||
+    (flag && !note.trim()) ||
+    (mutation.isError && getItError(mutation.error).key === 'unknownOutcome')
   return (
     <ItFormDialog
-      title={t(flag ? 'machineSeat.enable' : 'machineSeat.disable')}
+      title={t(editing ? 'machineSeat.edit' : flag ? 'machineSeat.enable' : 'machineSeat.disable')}
+      submitLabel={t(editing ? 'machineSeat.saveReason' : flag ? 'machineSeat.mark' : 'machineSeat.unmark')}
       pending={mutation.isPending}
       submitDisabled={blocked}
       onClose={onClose}
@@ -151,7 +156,7 @@ function MachineSeatDialog({
       }}
     >
       <p>
-        {item.employee.fullName} · {item.plan.planName}
+        {item.employee.fullName} · {item.plan.applicationName} · {item.plan.planName}
       </p>
       {flag && (
         <ItField label={t('machineSeat.reason')}>
