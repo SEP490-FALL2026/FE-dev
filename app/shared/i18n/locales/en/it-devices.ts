@@ -146,6 +146,7 @@ export const itDevices = {
   save: 'Save',
   detail: 'Device details',
   history: 'Holder history',
+  backToReturns: 'Back to device returns',
   backToDevices: 'Back to devices',
   backToDevice: 'Back to device',
   backToHistory: 'Back to holder history',

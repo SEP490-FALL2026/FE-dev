@@ -1,8 +1,8 @@
 export const overviewMetrics = {
   title: 'Operational overview',
   asOf: 'As of {{date}}',
-  calendarRange: '10-working-day window: {{from}} – {{to}}',
-  atSource: 'View at source',
+  calendarRange: 'Next 10 working days · {{from}} – {{to}}',
+  atSource: 'At source',
   unavailable: 'Not available',
   noSource: 'No data source yet',
   reasons: {
@@ -18,16 +18,19 @@ export const overviewMetrics = {
     approverConfiguration: 'spending approvers',
     superAdminRole: 'Super Admin availability',
     departmentsWithoutHead: 'departments without a head',
-    departmentsWithoutItAdmin: 'departments without an information technology administrator',
+    departmentsWithoutItAdmin: 'departments without an IT admin',
     accountCandidates: 'account candidates',
     personnelNotices: 'personnel notices',
-    workspacesBelowVendorAdminMinimum: 'workspaces below vendor admin minimum',
-    plansBelowVendorAdminMinimum: 'plans below vendor admin minimum'
+    workspacesBelowVendorAdminMinimum: 'workspaces short of vendor admins',
+    plansBelowVendorAdminMinimum: 'plans short of vendor admins'
   },
   groups: {
+    organization: 'Departments and staff',
+    access: 'Approvals and access',
+    platform: 'Service administration',
     departures: 'Departures',
     transfers: 'Department transfers',
-    seatsReturned: 'Shared seats returned'
+    seatsReturned: 'Shared seats'
   },
   departures: {
     upcoming: 'Upcoming (next 10 working days)',

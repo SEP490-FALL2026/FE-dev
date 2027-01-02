@@ -1,4 +1,3 @@
-import { Building2, TriangleAlert, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useDashboardFormat } from '../../../dashboard-ui'
 import { groupDepartmentIssues, organizationFacts, setupProgress, type SetupStep } from '../overview-model'
@@ -10,11 +9,8 @@ export function SetupSummary({ steps }: { steps: SetupStep[] }) {
   const facts = organizationFacts(steps)
   const departments = groupDepartmentIssues(steps)
   return (
-    <div className='space-y-4'>
-      <section
-        className='admin-overview-surface space-y-3 rounded-lg p-4 sm:p-5'
-        aria-label={translate('overview.redesign.readiness')}
-      >
+    <div>
+      <section className='space-y-3 p-4' aria-label={translate('overview.redesign.readiness')}>
         <div className='flex flex-wrap items-start justify-between gap-3'>
           <div className='min-w-0 flex-1 basis-56'>
             <h2 className='text-base font-semibold leading-tight tracking-tight [text-wrap:balance]'>
@@ -24,7 +20,7 @@ export function SetupSummary({ steps }: { steps: SetupStep[] }) {
                   : 'overview.redesign.inProgressTitle'
               )}
             </h2>
-            <p className='mt-2 text-sm leading-relaxed text-muted-foreground'>
+            <p className='mt-1 text-sm leading-relaxed text-muted-foreground'>
               {progress.total
                 ? translate('overview.redesign.progressSummary', { complete: progress.complete, total: progress.total })
                 : translate('overview.redesign.noProgress')}
@@ -53,40 +49,21 @@ export function SetupSummary({ steps }: { steps: SetupStep[] }) {
           </div>
         )}
       </section>
-      <dl className='kpi-tone-grid grid grid-cols-1 gap-3 sm:grid-cols-3'>
+      <dl className='grid divide-y divide-border/60 border-y border-border/70 bg-surface-subtle/60 @2xl:grid-cols-3 @2xl:divide-x @2xl:divide-y-0'>
         {[
+          { label: translate('overview.facts.activeDepartments'), value: facts?.activeDepartments },
+          { label: translate('overview.facts.activeEmployees'), value: facts?.activeEmployees },
           {
-            key: 'activeDepartments',
-            label: translate('overview.facts.activeDepartments'),
-            value: facts?.activeDepartments,
-            icon: Building2
-          },
-          {
-            key: 'activeEmployees',
-            label: translate('overview.facts.activeEmployees'),
-            value: facts?.activeEmployees,
-            icon: Users
-          },
-          {
-            key: 'attention',
             label: translate('overview.redesign.departmentsNeedingAttention'),
-            value: steps.length ? departments.length : undefined,
-            icon: TriangleAlert
+            value: steps.length ? departments.length : undefined
           }
-        ].map(({ key, label, value, icon: Icon }) => (
-          <div key={key} className='admin-overview-surface rounded-lg p-4 sm:p-5'>
-            <div className='flex min-h-10 items-start justify-between gap-3'>
-              <dt className='max-w-40 text-sm leading-snug text-muted-foreground'>{label}</dt>
-              <span
-                className='kpi-chip grid size-10 shrink-0 place-items-center rounded-lg'
-                data-tone={key === 'attention' && value ? 'warning' : undefined}
-              >
-                <Icon aria-hidden strokeWidth={1.5} className='size-5' />
-              </span>
-            </div>
-            <dd
-              className={`mt-3 text-right font-mono text-2xl font-semibold tracking-tight tabular-nums ${key === 'attention' && value ? 'text-warning-ink' : 'text-foreground'}`}
-            >
+        ].map(({ label, value }) => (
+          <div
+            key={label}
+            className='flex items-center justify-between gap-3 px-4 py-3 @2xl:flex-col @2xl:items-stretch'
+          >
+            <dt className='text-sm text-muted-foreground'>{label}</dt>
+            <dd className='text-right font-mono text-base font-semibold tabular-nums'>
               {value === undefined ? translate('overview.redesign.notReported') : formatNumber(value)}
             </dd>
           </div>

@@ -2,6 +2,7 @@ import { notificationMessages } from './notification-messages'
 import { budgetCostLabels } from './role-contract-updates'
 import { formValidation } from './form-validation'
 export const common = {
+  navigation: { searchMenu: 'Tìm chức năng' },
   ghostRuns: {
     skipDetails: 'Lý do bỏ qua bản ghi',
     noSkips: 'Không có bản ghi bị bỏ qua.',

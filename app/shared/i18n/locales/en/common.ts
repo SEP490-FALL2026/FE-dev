@@ -2,6 +2,7 @@ import { notificationMessages } from './notification-messages'
 import { budgetCostLabels } from './role-contract-updates'
 import { formValidation } from './form-validation'
 export const common = {
+  navigation: { searchMenu: 'Find a page' },
   ghostRuns: {
     skipDetails: 'Reasons for skipped records',
     noSkips: 'No skipped records.',

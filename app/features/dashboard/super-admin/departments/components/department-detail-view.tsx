@@ -22,7 +22,15 @@ import { DepartmentActionForm, type DepartmentAction } from './department-action
 import { DepartmentAddEmployee } from './department-add-employee'
 import { DepartmentHistoryPage } from './department-history-page'
 
-export function DepartmentDetailView({ id, onBack }: { id: string; onBack: () => void }) {
+export function DepartmentDetailView({
+  id,
+  onBack,
+  fromWarnings
+}: {
+  id: string
+  onBack: () => void
+  fromWarnings?: boolean
+}) {
   const { t: translate } = useTranslation('adminOrganization')
   const { formatNumber } = useDashboardFormat()
   const [action, setAction] = useState<DepartmentAction | 'edit' | null>(null)
@@ -82,7 +90,7 @@ export function DepartmentDetailView({ id, onBack }: { id: string; onBack: () =>
     <div className='grid gap-5'>
       <button type='button' className={`${adminButtonClass} justify-self-start`} onClick={onBack}>
         <ArrowLeft aria-hidden className='size-4' strokeWidth={1.5} />
-        {translate('back')}
+        {translate(fromWarnings ? 'backToWarnings' : 'back')}
       </button>
       <AdminQueryState query={query}>
         {!department && <AdminEmpty />}

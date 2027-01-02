@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'motion/react'
-import { lazy, Suspense, useRef, useState, useSyncExternalStore } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 
@@ -18,6 +18,8 @@ import { SharedProfileView } from './components/shared-profile-view'
 import { DashboardSidebar } from './components/dashboard-sidebar'
 import { FinanceWorkAlerts, SpendingWorkAlerts } from './components/dashboard-work-alerts'
 import './components/dashboard-shell.css'
+import './components/admin-shell.css'
+import { AdminNavigationSearch } from './components/admin-navigation-search'
 
 // Role views
 import { getParentMenuKey, isValidItAdminTab, type ItAdminTabKey, ItAdminScreen } from './it-admin'
@@ -128,9 +130,21 @@ export function DashboardPage({ role }: { role: UserRole }) {
     licenses: true,
     optimize: true,
     'software-catalog': true,
+    'self-service': isItAdmin && activeParent === 'self-service',
     people: true,
     'usage-sources': true
   })
+
+  const adminShell = (isItAdmin || isSuperAdmin) && !personalWorkspace
+  useEffect(() => {
+    if (!adminShell || !mobileNavigationOpen) return
+    const desktop = window.matchMedia('(min-width: 1024px)')
+    const closeDrawer = () => {
+      if (desktop.matches) setMobileNavigationOpen(false)
+    }
+    desktop.addEventListener('change', closeDrawer)
+    return () => desktop.removeEventListener('change', closeDrawer)
+  }, [adminShell, mobileNavigationOpen])
 
   const toggleSection = (key: string) => {
     setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }))
@@ -151,7 +165,11 @@ export function DashboardPage({ role }: { role: UserRole }) {
     setMobileNavigationOpen(false)
   }
 
-  const handleSelectTab = (tab: ItAdminTabKey, extraParams?: Record<string, string>) => updateTab(tab, extraParams)
+  const handleSelectTab = (tab: ItAdminTabKey, extraParams?: Record<string, string>) => {
+    const parent = getParentMenuKey(tab)
+    if (parent !== 'overview' && !openSections[parent]) setOpenSections((previous) => ({ ...previous, [parent]: true }))
+    updateTab(tab, extraParams)
+  }
   const handleSelectEmployeeTab = (tab: EmployeeTabKey, extraParams?: Record<string, string>) => {
     if (personalWorkspace) return updateTab(tab, { ...extraParams, workspace: 'personal' })
     if (isManager && !managerSelfService && tab === 'issues') return updateTab('overview', { notifications: 'open' })
@@ -174,6 +192,12 @@ export function DashboardPage({ role }: { role: UserRole }) {
     updateTab(tab, extraParams)
   const handleSelectSuperAdminTab = (tab: SuperAdminTabKey, extraParams?: Record<string, string>) =>
     updateTab(tab, extraParams)
+
+  const navigationSearch = personalWorkspace ? null : isItAdmin ? (
+    <AdminNavigationSearch role='it-admin' onSelect={handleSelectTab} />
+  ) : isSuperAdmin ? (
+    <AdminNavigationSearch role='super-admin' onSelect={handleSelectSuperAdminTab} />
+  ) : null
 
   const formatCurrency = (value: number) =>
     formatCurrencyParts(
@@ -202,8 +226,9 @@ export function DashboardPage({ role }: { role: UserRole }) {
   useDocumentTitle(t('documentTitle'))
 
   return (
-    <div className='dashboard-shell fixed inset-0 flex overflow-hidden'>
+    <div className='dashboard-shell fixed inset-0 flex overflow-hidden' data-admin-shell={adminShell || undefined}>
       <DashboardSidebar
+        navigationSearch={navigationSearch}
         employeeCanRequest={!me.isError && canCreatePersonalRequest(me.data?.data)}
         employeeSelfServiceOnly={false}
         managerSelfService={managerSelfService}
@@ -232,8 +257,12 @@ export function DashboardPage({ role }: { role: UserRole }) {
         toggleSection={toggleSection}
       />
 
-      <div className='flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:pl-[19.5rem]'>
+      <div
+        inert={adminShell && mobileNavigationOpen}
+        className={`flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden ${adminShell ? 'lg:pl-72' : 'lg:pl-[19.5rem]'}`}
+      >
         <DashboardHeader
+          navigationSearch={navigationSearch}
           profileActive={tabParam === 'profile'}
           employeeAvatarUrl={me.data?.data?.avatar?.url ?? null}
           mobileNavigationOpen={mobileNavigationOpen}
@@ -253,23 +282,25 @@ export function DashboardPage({ role }: { role: UserRole }) {
           ref={main}
           animate={{ opacity: 1, y: 0 }}
           className={`dashboard-main mx-auto min-h-0 w-full max-w-[100rem] flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 lg:px-8 lg:pt-4 ${isFinance || isApprover ? 'pb-24 sm:pb-24' : 'lg:pb-8'} ${isManager ? 'manager-workspace' : ''}`}
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+          initial={shouldReduceMotion || adminShell ? false : { opacity: 0, y: 8 }}
           key={
-            personalWorkspace
-              ? `personal-${activeEmployeeTab}`
-              : isItAdmin
-                ? activeTab
-                : isEmployee
-                  ? activeEmployeeTab
-                  : isFinance
-                    ? activeFinanceTab
-                    : isApprover
-                      ? `${activeApprovalTab}-${searchParams.get('id') ?? ''}`
-                      : 'general'
+            adminShell && isSuperAdmin
+              ? activeSuperAdminTab
+              : personalWorkspace
+                ? `personal-${activeEmployeeTab}`
+                : isItAdmin
+                  ? activeTab
+                  : isEmployee
+                    ? activeEmployeeTab
+                    : isFinance
+                      ? activeFinanceTab
+                      : isApprover
+                        ? `${activeApprovalTab}-${searchParams.get('id') ?? ''}`
+                        : 'general'
           }
           transition={{ duration: 0.25, ease: 'easeOut' }}
         >
-          <DashboardLed />
+          {!adminShell && <DashboardLed />}
           <PolicyAcknowledgementGate>
             {tabParam === 'profile' ? (
               <SharedProfileView additionalDetails={isManager ? <ManagerProfileDetails /> : undefined} />

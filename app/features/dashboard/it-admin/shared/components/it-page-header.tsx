@@ -81,14 +81,14 @@ export function ItSegmented<T extends string>({
     <div
       role='group'
       aria-label={label}
-      className='flex w-full gap-1 overflow-x-auto rounded-lg border border-border/70 bg-surface/80 p-1 whitespace-nowrap sm:w-fit'
+      className='flex w-full max-w-full flex-wrap gap-1 rounded-lg border border-border/70 bg-surface p-1 sm:w-fit'
     >
       {items.map((item) => (
         <button
           key={item.key}
           type='button'
           aria-pressed={value === item.key}
-          className='min-h-11 shrink-0 rounded-md px-4 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-surface-subtle hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary aria-pressed:bg-primary-soft aria-pressed:text-primary-ink md:min-h-10'
+          className='min-h-11 min-w-11 flex-auto rounded-md px-3 text-sm font-medium text-pretty text-muted-foreground transition-colors duration-150 hover:bg-surface-subtle hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary aria-pressed:bg-primary-soft aria-pressed:text-primary-ink md:min-h-10'
           onClick={() => onChange(item.key)}
         >
           {item.label}

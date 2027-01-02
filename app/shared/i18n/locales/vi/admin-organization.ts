@@ -1,6 +1,9 @@
 import { adminDepartmentEditor } from './admin-department-editor'
 
 export const adminOrganization = {
+  backToWarnings: 'Về danh sách cảnh báo',
+  staffingWarnings: 'Phòng ban thiếu người phụ trách',
+  noStaffingWarnings: 'Các phòng ban đều đã có trưởng phòng và người phụ trách IT.',
   itCoverage: 'IT Admin xử lý hiện tại',
   itSubstitute: 'IT Admin được chỉ định làm thay',
   itAdminUnavailable: 'IT Admin phụ trách hiện không khả dụng.',

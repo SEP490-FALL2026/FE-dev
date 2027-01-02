@@ -9,7 +9,7 @@ import {
   PackageCheck,
   Scale,
   Warehouse,
-  Sparkles,
+  ChartNoAxesCombined,
   UploadCloud,
   UserMinus,
   type LucideIcon
@@ -90,9 +90,9 @@ export const itAdminMenuItems: readonly ItAdminMenuItem[] = [
   },
   {
     key: 'optimize',
-    icon: Sparkles,
+    icon: ChartNoAxesCombined,
     translationKey: 'optimize',
-    children: [{ key: 'license-optimization', icon: Sparkles, translationKey: 'licenseOptimization' }]
+    children: [{ key: 'license-optimization', icon: ChartNoAxesCombined, translationKey: 'licenseOptimization' }]
   },
   {
     key: 'software-catalog',
