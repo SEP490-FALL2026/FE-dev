@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { employeeCorrectionPath } from '../../super-admin-nav'
 import type { AccountCandidatesResponseDtoDataItemsItem } from '~/shared/api/generated/model/app-users/accountCandidatesResponseDtoDataItemsItem'
 import { useTranslation } from 'react-i18next'
 import { useAccountCandidatesList } from '~/shared/api/generated/operations/app-users/account-candidates-list'
@@ -9,7 +10,7 @@ import { AdminQueryState } from '../../shared/components/admin-query-state'
 import { AdminSelect } from '../../shared/components/admin-select'
 import { useAdminMutationFeedback } from '../../shared/hooks/use-admin-mutation-feedback'
 import { directRoles, type DirectRole } from '../enums/direct-role'
-import { accountWriteKeys } from '../hooks/use-super-admin-accounts'
+import { accountWriteKeys } from '../account-write-keys'
 import { useAccountWriteGuard } from '../hooks/use-account-write-guard'
 import { useAdminSearch } from '../../shared/hooks/use-admin-search'
 
@@ -95,7 +96,7 @@ export function AccountInviteDialog({ onClose }: { onClose: () => void }) {
               <p className='text-warning-ink'>{translate('missingWorkEmail')}</p>
               <Link
                 className='font-medium text-primary-ink underline underline-offset-4'
-                to={`/dashboard/super-admin/personnel/correct?employeeId=${encodeURIComponent(employeeId)}`}
+                to={employeeCorrectionPath(employeeId)}
                 onClick={onClose}
               >
                 {translate('updateProfile')}

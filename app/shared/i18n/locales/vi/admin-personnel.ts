@@ -70,7 +70,6 @@ export const adminPersonnel = {
   transferHistory: 'Lịch sử điều chuyển phòng ban',
   offboardingFilter: 'Tình trạng nghỉ việc',
   backToProfile: 'Quay lại hồ sơ nhân viên',
-  selectEmployeeFromProfile: 'Mở hồ sơ nhân viên để chỉnh sửa thông tin tương ứng.',
   noEmployeeChanges: 'Vui lòng thay đổi ít nhất một thông tin trước khi lưu.',
   backToEmployees: 'Quay lại danh sách nhân viên',
   recordTransfer: 'Ghi nhận điều chuyển',

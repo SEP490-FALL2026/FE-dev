@@ -1,6 +1,15 @@
 export const operationPresentation = {
   requester: 'Requester',
-  controlledWaits: 'Steps waiting for a valid holder',
+  groups: {
+    approvals: 'Requests and approvals',
+    licenses: 'Software and licenses',
+    staffing: 'Staffing and recovery',
+    controls: 'Access and audit'
+  },
+  controlledWaits: 'Steps awaiting assignment',
+  stepAndReason: 'Step and reason for waiting',
+  recordCount_one: '{{count}} record',
+  recordCount_other: '{{count}} records',
   waitingReason: 'Waiting reason',
   alertedAt: 'Alerted',
   waitingReasons: {

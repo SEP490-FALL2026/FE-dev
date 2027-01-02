@@ -23,7 +23,6 @@ export const admin = {
   retryIn: 'Try again in {{count}}s',
   navigation: {
     overview: 'Overview',
-    accounts: 'Accounts and responsibilities',
     departments: 'Departments',
     personnel: 'Personnel',
     reminders: 'Operating parameters',
@@ -156,7 +155,6 @@ export const admin = {
     checklist: 'Setup checklist',
     watch: 'Super Admin availability',
     departments: 'Departments',
-    accounts: 'Accounts and responsibilities',
     personnel: 'Personnel',
     operations: 'Workflow monitoring',
     steps: {

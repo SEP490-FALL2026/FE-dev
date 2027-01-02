@@ -1,17 +1,7 @@
 import { Activity, BellRing, BookOpen, Building2, Grid2X2, UserCheck } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
-export const SUPER_ADMIN_TAB_KEYS = [
-  'overview',
-  'departments',
-  'accounts',
-  'personnel',
-  'reminders',
-  'policies',
-  'operations'
-] as const
-
-export type SuperAdminTabKey = (typeof SUPER_ADMIN_TAB_KEYS)[number]
+export type SuperAdminTabKey = (typeof navigation)[number]['key']
 export type SuperAdminSelectTab = (tab: SuperAdminTabKey, parameters?: Record<string, string>) => void
 
 export interface SuperAdminNavItem {
@@ -22,7 +12,7 @@ export interface SuperAdminNavItem {
   translationKey: SuperAdminTabKey
 }
 
-export const superAdminNavItems: SuperAdminNavItem[] = [
+const navigation = [
   {
     icon: Grid2X2,
     key: 'overview',
@@ -49,13 +39,31 @@ export const superAdminNavItems: SuperAdminNavItem[] = [
     translationKey: 'policies'
   },
   { icon: Activity, key: 'operations', translationKey: 'operations' }
-]
+] as const
+
+export const superAdminNavItems: readonly SuperAdminNavItem[] = navigation
+export const SUPER_ADMIN_TAB_KEYS = navigation.map((item) => item.key)
 
 export function isValidSuperAdminTab(value: string | null): value is SuperAdminTabKey {
-  return value !== null && (SUPER_ADMIN_TAB_KEYS as readonly string[]).includes(value as SuperAdminTabKey)
+  return SUPER_ADMIN_TAB_KEYS.some((key) => key === value)
 }
 
-// Keep old account bookmarks working within the unified personnel navigation.
-export function getParentSuperAdminTab(tab: SuperAdminTabKey): SuperAdminTabKey {
-  return tab === 'accounts' ? 'personnel' : tab
+export const SUPER_ADMIN_PATH = '/dashboard/super-admin'
+export const NEW_EMPLOYEE_PATH = `${SUPER_ADMIN_PATH}/personnel/new`
+export const CORRECT_EMPLOYEE_PATH = `${SUPER_ADMIN_PATH}/personnel/correct`
+
+export function employeeCorrectionPath(employeeId: string) {
+  return `${CORRECT_EMPLOYEE_PATH}?${new URLSearchParams({ employeeId })}`
+}
+
+export function personnelPath(employeeId?: string) {
+  const params = new URLSearchParams({ tab: 'personnel' })
+  if (employeeId) params.set('employeeId', employeeId)
+  return `${SUPER_ADMIN_PATH}?${params}`
+}
+
+export function personnelHandoverParams(workspaceId?: string) {
+  const params = new URLSearchParams({ tab: 'personnel', action: 'handover' })
+  if (workspaceId) params.set('workspaceId', workspaceId)
+  return params
 }

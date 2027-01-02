@@ -11,7 +11,7 @@ import { AdminSelect } from '../../shared/components/admin-select'
 import { useAdminMutationFeedback } from '../../shared/hooks/use-admin-mutation-feedback'
 import { hasKnownAccountState } from '../enums/account-status'
 import { directRoles, type DirectRole } from '../enums/direct-role'
-import { accountWriteKeys } from '../hooks/use-super-admin-accounts'
+import { accountWriteKeys } from '../account-write-keys'
 import { useAccountWriteGuard } from '../hooks/use-account-write-guard'
 
 export type AccountAction = 'lock' | 'unlock' | 'grant' | 'resend' | 'removeAvatar'

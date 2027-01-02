@@ -13,7 +13,9 @@ export default [
 
   // Role-specific protected routes with strict RBAC:
   route('dashboard/super-admin', 'routes/dashboard.super-admin.tsx'),
-  route('dashboard/super-admin/personnel/:formMode', 'routes/dashboard.super-admin.personnel.tsx'),
+  route('dashboard/super-admin/personnel/:formMode', 'routes/dashboard.super-admin.tsx', {
+    id: 'routes/dashboard.super-admin.personnel'
+  }),
   route('dashboard/it-admin', 'routes/dashboard.it-admin.tsx'),
   route('dashboard/manager', 'routes/dashboard.manager.tsx'),
   route('dashboard/manager/annual-budget/new', 'routes/dashboard.manager.budget.tsx'),

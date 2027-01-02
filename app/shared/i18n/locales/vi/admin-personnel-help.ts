@@ -79,6 +79,7 @@ export const adminPersonnelHelp = {
     transfer: 'Chi tiết điều chuyển',
     backOffboarding: 'Về danh sách nghỉ việc',
     backTransfers: 'Về danh sách điều chuyển',
+    transferNotFound: 'Không tìm thấy đợt điều chuyển này trong hồ sơ nhân viên.',
     backImports: 'Về danh sách nhập tệp',
     rights: 'Quyền phần mềm và bàn giao',
     oldRights: 'Quyền tại phòng ban cũ',

@@ -35,6 +35,43 @@ it('opens staffing warnings from actual overview figures and reloads those figur
   fireEvent.click(button('Làm mới dữ liệu'))
   expect(await screen.findByText('37')).toBeVisible()
 })
+it('keeps attention counts, reference figures and shortcuts separate on the Super Admin overview', async () => {
+  const select = vi.fn()
+  server.use(
+    get('super-admin-watch', { status: 'HEALTHY' }),
+    get('dashboards/super-admin', {
+      asOf: '2027-01-02',
+      sections: {
+        departures: {
+          revocationOverdue: { state: 'COUNTED', count: 3 },
+          closedThisMonth: { state: 'COUNTED', count: 14 }
+        },
+        departmentsWithoutHead: { state: 'COUNTED', count: 0, sourceOperationId: 'departmentWarningList' },
+        personnelNotices: { state: 'COUNTED', count: 2, sourceOperationId: 'personnelNoticeList' },
+        backgroundJobs: { state: 'NOT_AVAILABLE', reason: 'NO_DATA_SOURCE' },
+        approverConfiguration: { state: 'AT_SOURCE', sourceOperationId: 'appUserList' }
+      }
+    })
+  )
+  mount(<SuperAdminOverviewView onSelectTab={select} />)
+  expect(await screen.findByText('Quá hạn thu hồi quyền')).toBeVisible()
+  expect(screen.queryByText('14')).toBeNull()
+  expect(screen.queryByText('Chưa có nguồn dữ liệu')).toBeNull()
+  expect(screen.queryByText('phòng ban chưa có trưởng phòng')).toBeNull()
+  fireEvent.click(button('Xem thông báo biến động nhân sự'))
+  expect(select).toHaveBeenCalledWith('personnel', { section: 'notices' })
+  fireEvent.click(button('Lối tắt'))
+  fireEvent.click(button('Xem người duyệt chi'))
+  expect(select).toHaveBeenCalledWith('personnel', { role: 'SPENDING_APPROVER' })
+  fireEvent.click(button('Tất cả chỉ số'))
+  fireEvent.click(screen.getByText('Nhân sự nghỉ việc'))
+  expect(screen.getByText('14')).toBeVisible()
+  fireEvent.click(screen.getByText('Quản trị dịch vụ'))
+  expect(screen.getByText('Chưa có nguồn dữ liệu')).toBeVisible()
+  fireEvent.click(button('Cần chú ý'))
+  expect(screen.queryByText('14')).toBeNull()
+})
+
 it('groups both staffing warnings on the same page and opens the exact department', async () => {
   const row = { departmentId: id, name: 'Phòng QA', code: 'QA' }
   server.use(

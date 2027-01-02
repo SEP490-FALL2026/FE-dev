@@ -54,8 +54,6 @@ export const adminAccounts = {
   spendingApproverInviteHelp:
     'Để bổ nhiệm người duyệt chi, hãy mời với vai trò Nhân viên rồi đổi vai trò sau khi tài khoản được kích hoạt.',
   retryIn: 'Thử lại sau {{count}} giây',
-  title: 'Tài khoản & Phân quyền',
-  list: 'Danh sách tài khoản',
   invite: 'Mời tạo tài khoản',
   inviteSubmit: 'Gửi lời mời',
   details: 'Xem chi tiết',
@@ -106,9 +104,6 @@ export const adminAccounts = {
   current: 'Hiện tại',
   historyLimited: 'Chỉ hiển thị các bản ghi lịch sử gần nhất.',
   selfHint: 'Bạn không thể tự thay đổi tài khoản của chính mình tại đây.',
-  derivedHint:
-    'Mỗi tài khoản có một vai trò. Quản lý cần được bổ nhiệm làm trưởng phòng. Bộ phận vận hành chuyển quyền quản trị cấp cao.',
-  responsibilities: 'Người duyệt chi',
   assign: 'Phân công hoặc thay thế',
   unassigned: 'Chưa phân công',
   since: 'Từ {{date}}',
@@ -146,14 +141,6 @@ export const adminAccounts = {
     CANCELLED: 'Đã hủy'
   },
   ui: {
-    eyebrow: 'Tài khoản & Phân quyền',
-    allStatuses: 'Mọi trạng thái tài khoản',
-    allActivation: 'Mọi trạng thái kích hoạt',
-    allRoles: 'Mọi vai trò',
-    allEmployment: 'Mọi tình trạng làm việc',
-    accountCount: '{{count}} tài khoản',
-    noAccountsTitle: 'Không có tài khoản phù hợp',
-    noAccountsHint: 'Thử thay đổi bộ lọc hoặc xóa từ khóa tìm kiếm để xem thêm.',
     pickRole: 'Chọn hoặc tìm vai trò…',
     pickCandidate: 'Chọn hoặc tìm nhân viên…',
     noCandidates: 'Không có nhân viên phù hợp để mời',

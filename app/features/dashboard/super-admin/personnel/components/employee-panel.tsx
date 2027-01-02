@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { useLocation, useNavigate, useSearchParams } from 'react-router'
+import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import type { UpdateEmployeeBodyDto } from '~/shared/api/generated/model/employees'
 import { useEmployeeCreate } from '~/shared/api/generated/operations/employees/employee-create'
@@ -11,6 +11,8 @@ import { adminButtonClass } from '../../shared/components/admin-form'
 import { usePersonnelMutationFeedback } from '../../shared/hooks/use-personnel-mutation-feedback'
 import { PersonnelForm, value, type PersonnelField } from '../../shared/components/personnel-form'
 import { employmentTypes } from '../enums/employment-type'
+import { employeeCorrectionPath, personnelPath } from '../../super-admin-nav'
+import type { PersonnelFormRoute } from '../personnel-navigation'
 import { EmployeeDirectory } from './employee-directory'
 import { AdminQueryState } from '../../shared/components/admin-query-state'
 import { readEmployeeContractDate } from '../employee-contract-date'
@@ -18,25 +20,20 @@ import { readEmployeeFieldErrors } from '../employee-field-errors'
 import { useSelfPersonnel } from '../../shared/hooks/use-self-personnel'
 
 export function EmployeePanel({
+  form,
   renderAccountDetail
-}: { renderAccountDetail?: (id: string, onClose: () => void) => ReactNode } = {}) {
+}: { form?: PersonnelFormRoute; renderAccountDetail?: (id: string, onClose: () => void) => ReactNode } = {}) {
   const { t: translate } = useTranslation('adminPersonnel')
-  const [searchParams] = useSearchParams()
-  const employeeId = searchParams.get('employeeId') ?? ''
-  const location = useLocation()
   const navigate = useNavigate()
-  const action = location.pathname.endsWith('/personnel/new')
-    ? 'create'
-    : location.pathname.endsWith('/personnel/correct')
-      ? 'update'
-      : null
+  const action = form?.action
+  const employeeId = form?.action === 'update' ? form.employeeId : ''
   const mounted = useRef(true)
   const [noChanges, setNoChanges] = useState(false)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const employeeQuery = useEmployeeGet(employeeId, {
     query: { enabled: action === 'update' && !!employeeId, retry: false }
   })
-  const employee = employeeQuery.data?.data
+  const employee = employeeQuery.data?.data?.id === employeeId ? employeeQuery.data.data : undefined
   const self = useSelfPersonnel(employeeId)
   const contractDate = readEmployeeContractDate(employee)
   useEffect(() => {
@@ -46,12 +43,7 @@ export function EmployeePanel({
     }
   }, [])
   const closeForm = () => {
-    if (mounted.current)
-      void navigate(
-        employeeId && action === 'update'
-          ? `/dashboard/super-admin?tab=personnel&employeeId=${encodeURIComponent(employeeId)}`
-          : '/dashboard/super-admin?tab=personnel'
-      )
+    if (mounted.current) void navigate(personnelPath(employeeId))
   }
   const feedback = usePersonnelMutationFeedback(
     [
@@ -105,37 +97,22 @@ export function EmployeePanel({
   return (
     <section className='space-y-5'>
       {!action && (
-        <>
-          <EmployeeDirectory
-            renderAccountDetail={renderAccountDetail}
-            onCorrect={(id) =>
-              void navigate(`/dashboard/super-admin/personnel/correct?employeeId=${encodeURIComponent(id)}`)
-            }
-          />
-        </>
+        <EmployeeDirectory
+          renderAccountDetail={renderAccountDetail}
+          onCorrect={(id) => void navigate(employeeCorrectionPath(id))}
+        />
       )}
-      {action === 'update' && !employeeId && <p role='alert'>{translate('selectEmployeeFromProfile')}</p>}
-      {action === 'update' && employeeId && (employeeQuery.isPending || employeeQuery.isError) && (
-        <AdminQueryState query={employeeQuery}>{null}</AdminQueryState>
-      )}
-      {action === 'update' && employeeId && employeeQuery.isSuccess && !employee && (
-        <div role='alert' className='space-y-3'>
-          <p>{translate('directory.notFound')}</p>
-          <button
-            type='button'
-            className={adminButtonClass}
-            onClick={() => void navigate('/dashboard/super-admin?tab=personnel')}
-          >
-            {translate('backToEmployees')}
+      {action === 'update' && (employeeQuery.isError || !employee || self) && (
+        <div className='space-y-3'>
+          <button type='button' className={adminButtonClass} onClick={closeForm}>
+            {translate('backToProfile')}
           </button>
+          <AdminQueryState query={employeeQuery}>
+            <p role='alert'>{translate(self ? 'directory.selfChangeHint' : 'directory.notFound')}</p>
+          </AdminQueryState>
         </div>
       )}
-      {action === 'update' && employee && self && (
-        <p role='alert' className='text-sm text-muted-foreground'>
-          {translate('directory.selfChangeHint')}
-        </p>
-      )}
-      {action && !self && (action === 'create' || employee) && (
+      {action && !self && (action === 'create' || (employeeQuery.isSuccess && employee)) && (
         <PersonnelForm
           key={`${action}-${employeeId}`}
           page

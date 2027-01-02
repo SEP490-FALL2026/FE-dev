@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { UserPlus, UsersRound, UserRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { personnelPath } from '../../super-admin-nav'
 import { useDepartmentMemberList } from '~/shared/api/generated/operations/departments'
 import { useDashboardFormat } from '../../../dashboard-ui'
 import { AdminQueryState } from '../../shared/components/admin-query-state'
@@ -52,7 +53,7 @@ export function DepartmentMembersPanel({ id, onAddEmployee }: { id: string; onAd
                   <h3 className='truncate text-sm font-semibold' title={member.fullName}>
                     <Link
                       className='inline-flex min-h-11 max-w-full items-center truncate rounded-sm text-primary-ink hover:underline focus-visible:outline-2 focus-visible:outline-primary md:min-h-8'
-                      to={`/dashboard/super-admin?tab=personnel&employeeId=${encodeURIComponent(member.employeeId)}`}
+                      to={personnelPath(member.employeeId)}
                     >
                       {member.fullName}
                     </Link>

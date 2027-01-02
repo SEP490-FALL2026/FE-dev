@@ -78,6 +78,7 @@ export const adminPersonnelHelp = {
     transfer: 'Transfer details',
     backOffboarding: 'Back to offboarding',
     backTransfers: 'Back to transfers',
+    transferNotFound: 'This transfer was not found in the employee’s history.',
     backImports: 'Back to imports',
     rights: 'Software rights and handover',
     oldRights: 'Rights from the previous department',

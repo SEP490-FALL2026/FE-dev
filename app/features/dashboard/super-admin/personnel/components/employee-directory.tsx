@@ -36,10 +36,16 @@ export function EmployeeDirectory({
   const employeeId = searchParams.get('employeeId') ?? ''
   const [params, setParams] = useState<EmployeeListParams>({ page: 1, pageSize: 20 })
   const [resetKey, setResetKey] = useState(0)
-  const initialRole = Object.values(AppUserListRole).find((item) => item === searchParams.get('role')) ?? ''
-  const [filtersOpen, setFiltersOpen] = useState(Boolean(initialRole))
+  const role = Object.values(AppUserListRole).find((item) => item === searchParams.get('role')) ?? ''
+  const [filtersOpen, setFiltersOpen] = useState(Boolean(role))
   const filterId = useId()
-  const [role, setRole] = useState<AppUserListRole | ''>(initialRole)
+  const setRole = (value: AppUserListRole | '') => {
+    if (role === value) return
+    const next = new URLSearchParams(searchParams)
+    if (value) next.set('role', value)
+    else next.delete('role')
+    setSearchParams(next, { replace: true })
+  }
   const query = useEmployeeDirectory(params, role)
   const employeeIds = query.items.map((employee) => employee.id)
   const profiles = useQuery({
@@ -65,6 +71,7 @@ export function EmployeeDirectory({
   if (employeeId)
     return (
       <EmployeeDetail
+        key={employeeId}
         employeeId={employeeId}
         onClose={() => openProfile('')}
         onCorrect={onCorrect}
@@ -134,6 +141,7 @@ export function EmployeeDirectory({
         <AdminField label={translate('directory.directRole')}>
           <AdminSelect
             name='role'
+            key={role}
             clearable
             defaultValue={role}
             options={Object.values(AppUserListRole).map((item) => ({

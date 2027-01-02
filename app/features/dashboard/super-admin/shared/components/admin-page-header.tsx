@@ -1,15 +1,12 @@
 import type { ReactNode } from 'react'
-import type { LucideIcon } from 'lucide-react'
 
 /** Compact page heading with actions and optional section navigation. */
 export function AdminPageHeader({
-  icon: Icon,
   title,
   subtitle,
   actions,
   children
 }: {
-  icon: LucideIcon
   title: string
   subtitle?: string
   actions?: ReactNode
@@ -20,8 +17,7 @@ export function AdminPageHeader({
     <header className='min-w-0'>
       <div className='flex flex-wrap items-start justify-between gap-4'>
         <div className='min-w-0 flex-1 basis-64'>
-          <h1 className='flex items-start gap-2.5 text-xl leading-tight font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-2xl'>
-            <Icon aria-hidden strokeWidth={1.5} className='mt-0.5 size-6 shrink-0 text-primary-ink' />
+          <h1 className='text-xl leading-tight font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-2xl'>
             {title}
           </h1>
           {subtitle && (
@@ -30,7 +26,9 @@ export function AdminPageHeader({
             </p>
           )}
         </div>
-        {actions && <div className='flex flex-wrap items-center gap-2'>{actions}</div>}
+        {actions && (
+          <div className='flex w-full min-w-0 max-w-full flex-wrap items-center gap-2 sm:w-auto'>{actions}</div>
+        )}
       </div>
       {children && <div className='mt-4'>{children}</div>}
     </header>

@@ -1,8 +1,24 @@
 .admin-overview-surface {
   background: var(--theme-surface);
-  border: 1px solid color-mix(in oklab, var(--theme-foreground) 12%, transparent);
+  border: 1px solid var(--theme-border);
+  border-radius: 0.75rem;
+  overflow: clip;
 }
 
-.admin-workspace button.admin-overview-row:focus-visible {
+.admin-workspace .admin-overview-surface .overview-mode[aria-pressed] {
+  background: transparent;
+  border-bottom: 2px solid transparent;
+}
+
+.admin-workspace .admin-overview-surface .overview-mode[aria-pressed='true'] {
+  border-bottom-color: var(--theme-primary);
+  color: var(--theme-primary-ink);
+}
+
+.admin-workspace .admin-overview-surface :is(button, summary):focus-visible {
   outline-offset: -2px;
+}
+
+.admin-workspace .admin-overview-surface button.admin-overview-row {
+  min-height: 3rem;
 }

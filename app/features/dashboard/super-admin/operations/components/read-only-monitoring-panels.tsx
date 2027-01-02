@@ -16,6 +16,7 @@ import { AdminPagination } from '../../shared/components/admin-pagination'
 import { AdminQueryState } from '../../shared/components/admin-query-state'
 import { AdminSectionTitle } from '../../shared/components/admin-page-header'
 import { AdminSelect } from '../../shared/components/admin-select'
+import { personnelHandoverParams } from '../../super-admin-nav'
 
 const WORKSPACE_FLAGS = Object.values(WorkspaceListFlag)
 
@@ -86,10 +87,7 @@ export function WorkspacesMonitoringPanel() {
                   </dd>
                 </div>
               </dl>
-              <Link
-                className={adminButtonClass}
-                to={`/dashboard/super-admin?tab=accounts&section=responsibilities&workspaceId=${encodeURIComponent(workspace.id)}`}
-              >
+              <Link className={adminButtonClass} to={{ search: personnelHandoverParams(workspace.id).toString() }}>
                 {translate('oversight.readOnly.changeResponsible')}
               </Link>
               <div className='space-y-2 rounded-md bg-surface-subtle/60 p-3'>

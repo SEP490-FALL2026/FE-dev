@@ -70,7 +70,6 @@ export const adminPersonnel = {
   transferHistory: 'Department transfer history',
   offboardingFilter: 'Departure status',
   backToProfile: 'Back to employee profile',
-  selectEmployeeFromProfile: 'Open an employee profile to edit their information.',
   noEmployeeChanges: 'Change at least one field before saving.',
   backToEmployees: 'Back to employees',
   recordTransfer: 'Record transfer',

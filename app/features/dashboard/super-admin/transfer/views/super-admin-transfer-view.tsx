@@ -62,6 +62,7 @@ export function SuperAdminTransferView({ employeeId, onClose }: { employeeId: st
     <section className='space-y-5'>
       {selectedId ? (
         <TransferDetail
+          employeeId={employeeId}
           key={selectedId}
           id={selectedId}
           onClose={() => select(null)}

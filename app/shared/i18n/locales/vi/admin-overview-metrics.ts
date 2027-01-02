@@ -1,5 +1,15 @@
 export const overviewMetrics = {
   title: 'Tình hình vận hành',
+  display: 'Nội dung tổng quan',
+  priority: 'Cần chú ý',
+  all: 'Tất cả chỉ số',
+  noPriority: 'Hiện chưa ghi nhận cảnh báo từ các chỉ số đã có dữ liệu.',
+  shortcuts: 'Lối tắt',
+  links: {
+    accountCandidates: 'Mời tạo tài khoản',
+    congestion: 'Xem hàng đợi duyệt',
+    approverConfiguration: 'Xem người duyệt chi'
+  },
   asOf: 'Dữ liệu ngày {{date}}',
   calendarRange: '10 ngày làm việc tới · {{from}} – {{to}}',
   atSource: 'Tại nguồn',
