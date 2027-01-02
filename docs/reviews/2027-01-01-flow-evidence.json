@@ -1,0 +1,583 @@
+{
+  "devTime": "2027-01-01T20:28:51",
+  "ticket": {
+    "sameTicket": true,
+    "status": "DONE",
+    "items": [
+      {
+        "position": 1,
+        "state": "REJECTED",
+        "inOriginalTicket": true,
+        "inBatch": true,
+        "grantedByIT": false
+      },
+      {
+        "position": 2,
+        "state": "COMPLETED",
+        "inOriginalTicket": true,
+        "inBatch": true,
+        "grantedByIT": true
+      }
+    ]
+  },
+  "offboarding": {
+    "code": "QA-270101-V1-E2",
+    "closed": true,
+    "state": "LEFT",
+    "accountLocked": true,
+    "mailboxLocked": true,
+    "remaining": 0
+  },
+  "transfer": {
+    "code": "NV-ENG5",
+    "recorded": "REVOKING",
+    "phase": "CLOSED",
+    "sameRecord": true,
+    "sameRevokedAssignment": true,
+    "rights": ["ENDED"],
+    "task": "COMPLETED"
+  },
+  "budget": {
+    "year": 2027,
+    "totals": [
+      {
+        "code": "ENG",
+        "amount": "97413870",
+        "state": "APPROVED",
+        "inLastIssue": false
+      },
+      {
+        "code": "DES",
+        "amount": "59910400",
+        "state": "APPROVED",
+        "inLastIssue": true
+      },
+      {
+        "code": "FIN",
+        "amount": "53666800",
+        "state": "APPROVED",
+        "inLastIssue": true
+      },
+      {
+        "code": "ITO",
+        "amount": "66110000",
+        "state": "APPROVED",
+        "inLastIssue": true
+      }
+    ],
+    "warnings": 0,
+    "assigned": "277101070",
+    "available": "37898930"
+  },
+  "optimization": [
+    {
+      "app": "Microsoft 365",
+      "state": "CLOSED",
+      "reason": "KEPT",
+      "matchingEscalation": true,
+      "taskMatches": null
+    },
+    {
+      "app": "Jira",
+      "state": "CLOSED",
+      "reason": "ACCEPTED",
+      "matchingEscalation": true,
+      "taskMatches": true
+    }
+  ],
+  "offboardingWithRights": {
+    "code": "NV-ENG6",
+    "closed": true,
+    "accountLocked": true,
+    "mailboxBySystem": true,
+    "remaining": 0
+  },
+  "checks": {
+    "time": "2027-01-01T20:54:34",
+    "expiryQueue": {
+      "total": 12,
+      "taskOk": 12
+    },
+    "budgetRequest": {
+      "year": 2027,
+      "sameRecord": true,
+      "direction": "GIVE",
+      "amount": "10000",
+      "state": "DECLINED",
+      "linkedAdjustment": false,
+      "after": "277101070"
+    },
+    "recommendationsAfterExit": [
+      {
+        "app": "Google Workspace",
+        "group": "G2",
+        "state": "CLOSED",
+        "reason": "SEAT_ENDED"
+      },
+      {
+        "app": "ChatGPT",
+        "group": "G2",
+        "state": "CLOSED",
+        "reason": "SEAT_ENDED"
+      }
+    ],
+    "oneStep": {
+      "time": "2027-01-01T21:07:12",
+      "sameTicket": true,
+      "sameRequests": true,
+      "route": ["ONE_STEP", "ONE_STEP"],
+      "resubmitted": true,
+      "states": ["REJECTED", "REJECTED"],
+      "status": "DONE"
+    },
+    "employeeReturn": {
+      "sameRequest": true,
+      "replyVisible": true,
+      "state": "WITHDRAWN"
+    },
+    "leave": {
+      "time": "2027-01-01T21:37:11",
+      "sameLeave": true,
+      "status": "ENDED",
+      "approvedReturnOn": "2027-01-06",
+      "endedOn": "2027-01-01",
+      "employee": "QA-270101-V3-E5",
+      "workState": "WORKING"
+    },
+    "invite": {
+      "time": "2027-01-01T21:45:08",
+      "idMatches": true,
+      "employeeMatch": true,
+      "emailMatched": true,
+      "state": "INVITED",
+      "delivery": "SENT"
+    },
+    "E5": {
+      "time": "2027-01-01T21:45:08",
+      "idMatches": true,
+      "employeeMatch": true,
+      "emailMatched": true,
+      "state": "ACTIVE",
+      "delivery": "SENT",
+      "afterActivation": "ACTIVATED",
+      "role": "EMPLOYEE",
+      "loginChecks": [
+        ["authLogin", 200],
+        ["policyAcknowledgementCreate", 201],
+        ["meChangePassword", 200],
+        ["authLogin", 200],
+        ["meChangePassword", 200],
+        ["authLogin", 200],
+        ["authLogin", 401],
+        ["authLogin", 200]
+      ]
+    },
+    "internal": {
+      "time": "2027-01-01T22:07:57",
+      "catalog": [
+        ["applicationCreate", 201],
+        ["planCreate", 201],
+        ["departmentSoftwareListChange", 200],
+        ["departmentSoftwareListChange", 200]
+      ],
+      "restored": true,
+      "sameRequest": true,
+      "sameAssignment": true,
+      "request": "COMPLETED",
+      "task": "COMPLETED",
+      "purchase": false,
+      "type": "K5",
+      "right": "ACTIVE"
+    },
+    "E6": {
+      "time": "2027-01-01T22:24:32",
+      "sameCase": true,
+      "designated": true,
+      "operations": [
+        ["employeeImportUpload", 201],
+        ["employeeImportPreviewRefresh", 200],
+        ["employeeImportCancel", 200],
+        ["employeeImportUpload", 201],
+        ["employeeImportConfirm", 200],
+        ["offboardingCaseRecord", 201],
+        ["unplacedWorkDesignationAppoint", 201]
+      ],
+      "afterAssignment": [
+        ["offboardingCaseRecordAccountLock", 200],
+        ["offboardingCaseRecordMailboxLock", 200]
+      ],
+      "initialBlockers": {
+        "ACCOUNT_LOCK_NOT_RECORDED": 1,
+        "MAILBOX_LOCK_NOT_RECORDED": 1
+      },
+      "afterLocks": {},
+      "checklist": {
+        "dataHandover": {
+          "state": "DONE",
+          "pendingDuties": 0
+        },
+        "accountLock": {
+          "state": "DONE",
+          "urgent": false
+        },
+        "revokeAccess": {
+          "state": "DONE",
+          "heldRights": 0,
+          "withoutTask": 0,
+          "accessRunsOn": 0
+        },
+        "seatsReleased": {
+          "state": "DONE",
+          "opened": 0,
+          "released": 0
+        }
+      },
+      "closed": true,
+      "closedBySystem": true,
+      "closedAt": "2027-01-01T16:06:20.968Z",
+      "heldRights": 0
+    },
+    "usage": {
+      "time": "2027-01-01T22:34:56",
+      "resolve": "RESOLVED",
+      "sameIdentity": true,
+      "restoredSource": true,
+      "restoredIdentifier": true,
+      "finalStatus": "COMPLETED",
+      "matched": 1,
+      "events": [
+        ["usageImportUpload", 201],
+        ["usageImportConfirm", 200],
+        ["usageUnmatchedIdentityResolve", 200],
+        ["usageIdentityMappingEnd", 200],
+        ["usageImportUpload", 201],
+        ["usageImportConfirm", 200]
+      ]
+    },
+    "threshold": {
+      "time": "2027-01-01T22:34:56",
+      "events": [
+        ["ghostSeatThresholdSet", 422, "GHOST_SEAT.APPLICATION_INTERNAL"],
+        ["ghostSeatThresholdSet", 200, ""],
+        ["ghostSeatThresholdSet", 200, ""],
+        ["ghostSeatThresholdDelete", 200, ""]
+      ],
+      "restored": true
+    },
+    "invoiceReturn": {
+      "time": "2027-01-01T22:40:56",
+      "sameInvoice": true,
+      "source": true,
+      "state": "RETURNED",
+      "reasonVisible": true,
+      "confirmed": false,
+      "match": "PRICE_QUANTITY_EXCEPTION",
+      "operations": [
+        ["i", "purchaseInvoiceSubmit", 201],
+        ["f", "purchaseInvoiceReturn", 201]
+      ]
+    },
+    "managerReturn": {
+      "time": "2027-01-01T22:50:30",
+      "sameRequest": true,
+      "sameAssignment": true,
+      "state": "COMPLETED",
+      "source": "HEAD_CONFIRMATION",
+      "taskStatus": "COMPLETED",
+      "validUntil": "2027-01-02"
+    },
+    "reviewQ3": {
+      "time": "2027-01-01T22:58:13",
+      "year": 2026,
+      "month": 9,
+      "finance": "SIGNED",
+      "samePeriod": true,
+      "unchanged": true,
+      "lines": [
+        ["CC-ENG", "EXPLAINED"],
+        ["CC-ITO", "NO_HEAD"],
+        ["CC-DES", "EXPLAINED"],
+        ["CC-FIN", "EXPLAINED"]
+      ],
+      "managers": [
+        ["CC-ENG", true, "SIGNED", 0],
+        ["CC-DES", true, "SIGNED", 0],
+        ["CC-FIN", true, "SIGNED", 0]
+      ]
+    },
+    "qaTax": {
+      "company": "QA vendor",
+      "sameVendor": true,
+      "status": "DECLARED",
+      "group": "T2",
+      "rate": "0"
+    },
+    "E1after": {
+      "day": "2027-01-02",
+      "remaining": 0
+    },
+    "postTransfer": {
+      "e5Phase": "CLOSED",
+      "matchedEmployee": true,
+      "assignmentMatch": true,
+      "task": "COMPLETED",
+      "oldRight": "ENDED",
+      "employeeRights": 0,
+      "e3Phase": "CLOSED",
+      "superAdminMatches": true
+    },
+    "budget2029": {
+      "date": "2027-01-02",
+      "year": 2029,
+      "allSameIds": true,
+      "departments": [
+        ["ENG", "PROPOSAL", "42033000", "0", "42033000", "APPROVED"],
+        ["DES", "BASELINE_NO_PROPOSAL", "40968000", "4096800", "45064800", "APPROVED"],
+        ["FIN", "BASELINE_NO_PROPOSAL", "44352000", "4435200", "48787200", "APPROVED"],
+        ["ITO", "BASELINE_NO_PROPOSAL", "43380000", "4338000", "47718000", "APPROVED"]
+      ],
+      "total": "183603000",
+      "overBy": "0",
+      "unallocated": "296397000",
+      "issueWarnings": 0,
+      "manager": ["CC-ENG", 2029, "ACTIVE", "42033000"]
+    },
+    "scanJan2": [
+      {
+        "ruleSet": "G1_G2",
+        "status": "COMPLETED",
+        "createdCount": 0,
+        "failedCount": 0,
+        "skippedByGate": [
+          {
+            "gate": "OPEN_RECOMMENDATION",
+            "count": 6
+          }
+        ]
+      },
+      {
+        "ruleSet": "G3_G4",
+        "status": "COMPLETED",
+        "createdCount": 0,
+        "failedCount": 0,
+        "skippedByGate": [
+          {
+            "gate": "EXEMPT",
+            "count": 1
+          },
+          {
+            "gate": "LEAVE_OR_HANDOVER",
+            "count": 1
+          },
+          {
+            "gate": "NEW_ASSIGNMENT",
+            "count": 11
+          },
+          {
+            "gate": "NO_DATA",
+            "count": 4
+          },
+          {
+            "gate": "NOT_USABLE",
+            "count": 2
+          },
+          {
+            "gate": "OPEN_RECOMMENDATION",
+            "count": 6
+          },
+          {
+            "gate": "REVOCATION_IN_PROGRESS",
+            "count": 2
+          },
+          {
+            "gate": "SERVICE_ACCOUNT",
+            "count": 1
+          },
+          {
+            "gate": "STALE_SOURCE",
+            "count": 17
+          }
+        ]
+      }
+    ],
+    "newMF5": {
+      "date": "2027-01-02",
+      "matched": 1,
+      "import": "COMPLETED",
+      "scan": "COMPLETED",
+      "created": 2,
+      "failed": 0,
+      "newId": true,
+      "sameId": true,
+      "sameTask": true,
+      "sameAssignment": true,
+      "days": 49,
+      "coverage": 124,
+      "states": ["OPEN", "AWAITING_DECISION", "RECLAIM_DECIDED", "COMPLETED", "CLOSED", "ACCEPTED"],
+      "managerQueueAfter": 0,
+      "exemptionBefore": [
+        ["2027-01-02", true],
+        ["2028-01-02", true],
+        ["2028-01-03", true]
+      ],
+      "exemptionAfter": [
+        ["2027-01-02", false],
+        ["2027-01-03", true],
+        ["2028-01-02", true],
+        ["2028-01-03", false]
+      ],
+      "activeAfter": false,
+      "managerRight": "ENDED",
+      "validUntil": "2027-01-02"
+    },
+    "stockQA": {
+      "sameId": true,
+      "month": "2026-11",
+      "state": "DONE",
+      "outcome": "REASSIGN",
+      "readback": "DONE"
+    },
+    "itoSubstitute": {
+      "appointed": "SUBSTITUTE",
+      "visibleDuring": true,
+      "ended": "NONE",
+      "visibleAfter": false,
+      "matchingHistory": true
+    },
+    "grantedByRole": {
+      "source": "SUBSCRIPTION_LINE",
+      "holder": "NV-CEO",
+      "readback": true,
+      "grantedOn": "2027-01-02",
+      "validUntil": null
+    },
+    "qaKey": {
+      "lotMatch": true,
+      "initialKeys": 0,
+      "masked": true,
+      "matchAtReveal": true,
+      "equalBlocked": true,
+      "afterIncrease": 2,
+      "finalStock": 0,
+      "available": 0,
+      "sameKey": true,
+      "withdrawn": true,
+      "revealDisabled": true
+    },
+    "reassign": {
+      "workspaceChanged": true,
+      "workspaceRestored": true,
+      "lotChanged": true,
+      "lotRestored": true
+    },
+    "w10": {
+      "sameId": true,
+      "subscriptionMatch": true,
+      "quantity": {
+        "invoice": 8,
+        "expected": 8
+      },
+      "price": "100000",
+      "original": "4.00",
+      "state": "CLOSED",
+      "outcome": "EXPLAINED",
+      "difference": "0",
+      "canCloseAgain": false
+    },
+    "e1Release": {
+      "sameId": true,
+      "before": "3226",
+      "released": "100000",
+      "held": "0",
+      "state": "RELEASED",
+      "history": [
+        ["REVOKED", "96774"],
+        ["REMAINDER", "3226"]
+      ],
+      "reasonReadback": [false, true, true, true]
+    },
+    "fee": {
+      "outOfRangeBlocked": true,
+      "change": 1,
+      "restored": 0,
+      "isDefault": true
+    },
+    "draftQA": {
+      "updated": true,
+      "hasDraft": false,
+      "version": 1
+    },
+    "transferBudget": {
+      "year": 2027,
+      "amount": "10000",
+      "state": "APPROVED",
+      "matchFinance": true,
+      "matchApprover": true,
+      "engBefore": "97413870",
+      "engAfter": "97403870",
+      "figures": [
+        ["CC-ENG", 97403870],
+        ["CC-ITO", 66110000],
+        ["CC-DES", 59920400],
+        ["CC-FIN", 53666800]
+      ]
+    },
+    "reserve": {
+      "year": 2026,
+      "stage": "RESERVE_CONFIRMATION",
+      "amount": "100000",
+      "cap": "112536",
+      "budgetOutcome": "WITHIN_BASE",
+      "result": "SPEND_STEP_OPENED",
+      "kept": false,
+      "sameRequest": true,
+      "removed": true,
+      "approverQueue": true
+    },
+    "cy28": {
+      "year": 2028,
+      "initial": "DRAFT",
+      "status": "OPEN",
+      "correctedDocument": true,
+      "deadline": "2027-11-30",
+      "decisionDeadline": "2027-12-20",
+      "ceiling": "1000000000",
+      "pool": "90000000",
+      "departmentEffective": "2028-01-01",
+      "baselineHasQA": true,
+      "costCenter": {
+        "sameDepartment": true,
+        "linked": true,
+        "renameMatch": true,
+        "retiredMatch": true,
+        "final": "INACTIVE",
+        "departmentFinal": "INACTIVE",
+        "activeDepartments": ["ENG", "DES", "FIN", "ITO"]
+      }
+    },
+    "apiOnly": [
+      {
+        "role": "IT",
+        "route": "onboarding-checklist",
+        "status": 200,
+        "success": true,
+        "fields": ["steps"]
+      },
+      {
+        "role": "Super Admin",
+        "route": "dashboards/super-admin",
+        "status": 200,
+        "success": true,
+        "fields": ["asOf", "calendar", "sections"]
+      },
+      {
+        "role": "Super Admin",
+        "route": "department-warnings",
+        "status": 200,
+        "success": true,
+        "fields": ["items", "pagination"],
+        "rows": 2
+      }
+    ]
+  }
+}
