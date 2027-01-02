@@ -73,7 +73,6 @@ export function TransferOldRights({
                       ? translate(`outcomes.${outcome}`, { defaultValue: translate('unknown') })
                       : translate(`rightStates.${right.state}`, { defaultValue: translate('unknown') })}
                   </p>
-                  {right.regranted && <p className='text-success-ink'>{translate('regranted')}</p>}
                   {right.revocation && (
                     <div className='space-y-2 text-muted-foreground'>
                       <p>

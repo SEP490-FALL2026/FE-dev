@@ -121,7 +121,7 @@ export function ApprovalBudgetProposalDetail({ itemId, onSelectTab }: ApprovalBu
                 </div>
               </ApprovalsSection>
             )}
-            <ApprovalBudgetAttachments target='proposal' ownerId={itemId} />
+            <ApprovalBudgetAttachments source={{ target: 'proposal', id: itemId }} />
           </div>
         ) : (
           <ApprovalsEmpty />

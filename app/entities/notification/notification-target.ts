@@ -11,20 +11,38 @@ export function notificationTarget(
   notification: NotificationListResponseDtoDataItemsItem,
   role: UserRole
 ): NotificationTarget | undefined {
-  // This notification deliberately has no request target; the holder inspects their rights.
-  if ((role === 'employee' || role === 'manager') && notification.code === 'PLAN_SWITCH_OLD_PLAN_REVOKING') {
-    const planId = uuid(notification.params.planId) ? notification.params.planId : notification.params.newPlanId
-    if (role === 'manager')
-      return { tab: 'team-software', params: { toolsView: 'mine', ...(uuid(planId) ? { planId } : {}) } }
-    return { tab: 'my-software', params: { accessList: 'software', ...(uuid(planId) ? { planId } : {}) } }
-  }
+  const personal = role === 'employee' || role === 'manager'
   // Newer contracts provide an authorization-aware target. Explicit null means no destination.
   if (Object.hasOwn(notification, 'target')) {
-    const target = (notification as typeof notification & { target?: unknown }).target
+    const target = notification.target
+    if (personal && !target) return
     if (target === null && notification.code === 'BUDGET_NEXT_YEAR_MISSING' && !notification.subject) {
       return budgetNextYearMissingTarget(notification.params, role)
     }
     const destination = serverNotificationTarget(target, role)
+    if (
+      role === 'super-admin' &&
+      target?.operationId === 'departmentTransferGet' &&
+      uuid(target.pathParams.id) &&
+      uuid(notification.params.employeeId)
+    ) {
+      return {
+        tab: 'personnel',
+        params: {
+          employeeId: notification.params.employeeId,
+          personnelView: 'transfers',
+          transferId: target.pathParams.id
+        }
+      }
+    }
+    if (
+      role === 'manager' &&
+      target?.operationId === 'meDepartmentSoftwareList' &&
+      notification.code === 'DEPARTMENT_SOFTWARE_PROPOSAL_DECIDED' &&
+      destination
+    ) {
+      destination.params.proposalView = 'history'
+    }
     if (destination?.tab === 'annual-budget' && role === 'manager') {
       const year = notification.params.year
       const departmentId = notification.params.departmentId
@@ -36,6 +54,12 @@ export function notificationTarget(
   }
   if (role === 'super-admin') return
   const { subject, params, code } = notification
+  if (personal && code === 'PLAN_SWITCH_OLD_PLAN_REVOKING') {
+    const planId = uuid(params.planId) ? params.planId : params.newPlanId
+    if (role === 'manager')
+      return { tab: 'team-software', params: { toolsView: 'mine', ...(uuid(planId) ? { planId } : {}) } }
+    return { tab: 'my-software', params: { accessList: 'software', ...(uuid(planId) ? { planId } : {}) } }
+  }
   if (code === 'BUDGET_NEXT_YEAR_MISSING' && !subject) {
     return budgetNextYearMissingTarget(params, role)
   }

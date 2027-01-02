@@ -7,6 +7,6 @@
  */
 
 /**
- * What the recommendation was made from (no usage volume).
+ * Shortened evidence for the head (SoD-2): activity status, inactive days, otherAccountDays (days used with an outside account on a company device; null for older recommendations, never emails), thresholds, confidence level, and source name/kind/coverage only; no matchMethod, source age, activity definition, or confidence reasons.
  */
 export type QueuePageResponseDtoDataItemsItemEvidence = { [key: string]: unknown }

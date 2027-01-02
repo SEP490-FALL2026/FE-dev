@@ -2,7 +2,7 @@ export const itEvidence = {
   title: 'Tệp bằng chứng',
   hint: 'Đính kèm 1–{{maxFiles}} tệp PDF, PNG, JPEG hoặc WebP trong giới hạn dung lượng hiện hành của tổ chức. Ghi chú không bắt buộc.',
   purchaseHint:
-    'Đính kèm chứng từ PDF, PNG hoặc JPEG trong giới hạn dung lượng hiện hành của tổ chức. Có thể thêm tối đa {{maxFiles}} tệp trong giới hạn 20 tệp của hồ sơ.',
+    'Thêm tối đa {{maxFiles}} tệp PDF, PNG hoặc JPEG theo giới hạn dung lượng của công ty. Mỗi hồ sơ có tối đa 20 tệp.',
   invalid: 'Chọn tối đa {{maxFiles}} tệp hợp lệ, không rỗng và đúng định dạng cho phép.',
   tooLarge: 'Tệp vượt giới hạn tải lên hiện hành là {{maxSizeMb}} MB. Hãy chọn tệp nhỏ hơn.',
   required: 'Đính kèm ít nhất một tệp bằng chứng đã tải xong.',

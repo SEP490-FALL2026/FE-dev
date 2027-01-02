@@ -5,6 +5,7 @@
  * Internal software license and technology cost API. A text field whose description says it is trimmed has its leading and trailing whitespace removed before it is checked; for the other text fields the description makes no such promise. Localized user-facing text follows the Accept-Language header (vi or en; defaults to vi) and sets Content-Language; success envelopes preserve the machine key in message and include the localized text (or null when untranslated) in messageText.
  * OpenAPI spec version: 1.0
  */
+import type { BaselineResponseDtoDataSharedPoolUnallocatedSoftwareItemEmergencyAnnualCost } from './baselineResponseDtoDataSharedPoolUnallocatedSoftwareItemEmergencyAnnualCost'
 import type { BaselineResponseDtoDataSharedPoolUnallocatedSoftwareItemEstimatedAnnualCost } from './baselineResponseDtoDataSharedPoolUnallocatedSoftwareItemEstimatedAnnualCost'
 import type { BaselineResponseDtoDataSharedPoolUnallocatedSoftwareItemMonthlyUnitPrice } from './baselineResponseDtoDataSharedPoolUnallocatedSoftwareItemMonthlyUnitPrice'
 
@@ -28,11 +29,21 @@ export type BaselineResponseDtoDataSharedPoolUnallocatedSoftwareItem = {
    */
   seatsAssigned: number
   /**
-   * Bought and not held: the seats of the plan, each at the price of its own line.
+   * Seats of the plan left after personal rights and emergency occupancy.
    * @minimum -9007199254740991
    * @maximum 9007199254740991
    */
   seatsIdle: number
+  /**
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  seatsEmergency: number
+  /**
+   * The part of estimatedAnnualCost for emergency seats; null when the price is unknown.
+   * @nullable
+   */
+  emergencyAnnualCost: BaselineResponseDtoDataSharedPoolUnallocatedSoftwareItemEmergencyAnnualCost
   /** @nullable */
   monthlyUnitPrice: BaselineResponseDtoDataSharedPoolUnallocatedSoftwareItemMonthlyUnitPrice
   /**
@@ -41,7 +52,7 @@ export type BaselineResponseDtoDataSharedPoolUnallocatedSoftwareItem = {
    */
   monthsRunning: number
   /**
-   * Seats idle × monthly price × months running; null when the price is not known.
+   * (Idle seats + emergency seats) × monthly price × months running; null when the price is unknown.
    * @nullable
    */
   estimatedAnnualCost: BaselineResponseDtoDataSharedPoolUnallocatedSoftwareItemEstimatedAnnualCost

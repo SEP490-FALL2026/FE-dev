@@ -1,4 +1,4 @@
-import { CalendarDays, Menu, X } from 'lucide-react'
+import { CalendarDays, Contact, Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { UserRole } from '~/entities/user-role/user-role'
@@ -10,9 +10,11 @@ import { DashboardNotificationBell } from './dashboard-notification-bell'
 
 export interface DashboardHeaderProps {
   profileActive: boolean
+  personalWorkspace?: boolean
   employeeAvatarUrl: string | null
   mobileNavigationOpen: boolean
   onOpenProfile?: () => void
+  onTogglePersonalWorkspace?: () => void
   onToggleMobileNavigation: () => void
   profile: RoleProfile
   role: UserRole
@@ -20,9 +22,11 @@ export interface DashboardHeaderProps {
 
 export function DashboardHeader({
   profileActive,
+  personalWorkspace,
   employeeAvatarUrl,
   mobileNavigationOpen,
   onOpenProfile,
+  onTogglePersonalWorkspace,
   onToggleMobileNavigation,
   profile,
   role
@@ -86,6 +90,18 @@ export function DashboardHeader({
           <ThemeSwitch />
           <LanguageSwitch />
           <DashboardNotificationBell role={role} />
+          {onTogglePersonalWorkspace && (
+            <button
+              aria-label={translate('shell.personalWorkspace')}
+              aria-pressed={personalWorkspace}
+              title={translate('shell.personalWorkspace')}
+              className='grid size-11 shrink-0 place-items-center rounded-lg border border-border bg-surface text-muted-foreground transition-colors hover:bg-surface-subtle aria-pressed:bg-primary-soft aria-pressed:text-primary-ink'
+              onClick={onTogglePersonalWorkspace}
+              type='button'
+            >
+              <Contact aria-hidden className='size-5' strokeWidth={1.5} />
+            </button>
+          )}
 
           <button
             aria-current={profileActive ? 'page' : undefined}

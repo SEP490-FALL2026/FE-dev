@@ -88,12 +88,12 @@ export function FinanceCostCentersView({
     <FinancePage
       title={translate('costCenters')}
       actions={
-        <FinanceButton variant='primary' onClick={() => setCreating(true)}>
+        <FinanceButton variant='primary' disabled={!budgetYear} onClick={() => setCreating(true)}>
           {translate('costCenterActions.create')}
         </FinanceButton>
       }
     >
-      <MissingCostCentersNotice onAdd={() => setCreating(true)} />
+      {budgetYear && <MissingCostCentersNotice year={budgetYear} onAdd={() => setCreating(true)} />}
       <FinanceToolbar>
         <FinanceSearch
           label={translate('searchCenters')}
@@ -220,7 +220,9 @@ export function FinanceCostCentersView({
         <FinancePagination pagination={centers.pagination} onPageChange={setPage} />
         {budgets.data?.truncated && <p className='text-xs text-muted-foreground'>{translate('listTruncated')}</p>}
       </FinanceQueryState>
-      {creating && <CostCenterCreateDialog onClose={() => setCreating(false)} />}
+      {creating && budgetYear && (
+        <CostCenterCreateDialog key={budgetYear} year={budgetYear} onClose={() => setCreating(false)} />
+      )}
     </FinancePage>
   )
 }

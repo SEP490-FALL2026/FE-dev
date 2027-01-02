@@ -26,12 +26,14 @@ export function EmployeeLiveCreateView({
   const [busy, setBusy] = useState(false)
   const [nextMode, setNextMode] = useState<{ mode: RequestMode; planId?: string } | null>(null)
   const value = searchParams.get('mode')
+  const requestedPlan = searchParams.get('planId') ?? ''
   const mode: RequestMode = value === 'group' || value === 'renewal' || value === 'return' ? value : 'individual'
   const changeMode = (next: { mode: RequestMode; planId?: string }) => {
     setDirty(false)
     setNextMode(null)
     setSearchParams({
       tab: 'create-request',
+      ...(searchParams.get('workspace') === 'personal' ? { workspace: 'personal' } : {}),
       mode: next.mode,
       ...(next.planId ? { planId: next.planId } : {})
     })
@@ -65,6 +67,12 @@ export function EmployeeLiveCreateView({
           <LiveCreateForm
             key={`${mode}:${searchParams.get('assignmentId') ?? ''}:${searchParams.get('planId') ?? ''}`}
             mode={mode}
+            initialPlanId={
+              (mode === 'individual' || mode === 'group') &&
+              /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(requestedPlan)
+                ? requestedPlan
+                : ''
+            }
             assignmentId={searchParams.get('assignmentId') ?? ''}
             onSelectTab={onSelectTab}
             onDirty={() => setDirty(true)}

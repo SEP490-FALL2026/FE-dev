@@ -11,6 +11,5 @@ export type ControlledWaitListResponseDtoDataItemsItemStepKind =
 
 export const ControlledWaitListResponseDtoDataItemsItemStepKind = {
   NEED: 'NEED',
-  SPEND_APPROVAL: 'SPEND_APPROVAL',
-  IT_ASSESSMENT: 'IT_ASSESSMENT'
+  SPEND_APPROVAL: 'SPEND_APPROVAL'
 } as const

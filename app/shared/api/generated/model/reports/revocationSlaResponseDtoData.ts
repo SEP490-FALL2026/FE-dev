@@ -9,7 +9,6 @@ import type { RevocationSlaResponseDtoDataGroupBy } from './revocationSlaRespons
 import type { RevocationSlaResponseDtoDataPagination } from './revocationSlaResponseDtoDataPagination'
 import type { RevocationSlaResponseDtoDataRowsItem } from './revocationSlaResponseDtoDataRowsItem'
 import type { RevocationSlaResponseDtoDataSource } from './revocationSlaResponseDtoDataSource'
-import type { RevocationSlaResponseDtoDataTransferReRequests } from './revocationSlaResponseDtoDataTransferReRequests'
 
 /**
  * @nullable
@@ -23,19 +22,19 @@ export type RevocationSlaResponseDtoData = {
   source: RevocationSlaResponseDtoDataSource
   groupBy: RevocationSlaResponseDtoDataGroupBy
   /**
-   * The departures or transfers whose every task of revocation is completed.
+   * The units (departures, transfers, or standalone tasks) whose every task of revocation is completed.
    * @minimum 0
    * @maximum 9007199254740991
    */
   completed: number
   /**
-   * Of those, the ones completed by the first working day of their window, the deadline of the IT Admin.
+   * Of those, the ones completed on or before their deadline (`dueOn`).
    * @minimum 0
    * @maximum 9007199254740991
    */
   onTime: number
   /**
-   * Open and past the deadline today. A departure is overdue as the list of departures says (`revocationOverdue=true`), a right with no task opened included; a transfer, by a task still to do.
+   * Open and past the deadline today. A departure is overdue as the list of departures says (`revocationOverdue=true`), a right with no task opened included; a transfer or standalone task, by an open task past its deadline.
    * @minimum 0
    * @maximum 9007199254740991
    */
@@ -59,5 +58,4 @@ export type RevocationSlaResponseDtoData = {
    */
   rows: RevocationSlaResponseDtoDataRowsItem[]
   pagination: RevocationSlaResponseDtoDataPagination
-  transferReRequests: RevocationSlaResponseDtoDataTransferReRequests
 } | null

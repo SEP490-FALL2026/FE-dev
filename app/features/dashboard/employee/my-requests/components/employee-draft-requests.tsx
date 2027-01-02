@@ -102,18 +102,30 @@ export function EmployeeDraftRequests({
                 render: (draft) => formatDateTime(draft.createdAt)
               }
             ]}
-            renderAction={(draft) => (
-              <details className='relative inline-block'>
-                <summary
-                  className='grid size-11 cursor-pointer list-none place-items-center rounded-md text-muted-foreground transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden'
-                  aria-label={translate('redesign.actions')}
+            renderAction={(draft) => {
+              const deleteButton = (
+                <EmployeeButton
+                  disabled={busy || feedback.blocked}
+                  onClick={() => {
+                    submission.reset()
+                    setAction({ id: draft.id, kind: 'delete' })
+                  }}
                 >
-                  <MoreHorizontal aria-hidden strokeWidth={1.5} className='mx-auto size-5' />
-                </summary>
-                <div className='absolute right-0 z-10 grid min-w-44 gap-2 rounded-md border border-border bg-surface p-2 shadow-md'>
-                  {canRequest && (
+                  {translate('deleteDraft')}
+                </EmployeeButton>
+              )
+              if (!canRequest || !canSubmitEmployeeDraft(draft.kind)) return deleteButton
+              return (
+                <details className='relative inline-block'>
+                  <summary
+                    className='grid size-11 cursor-pointer list-none place-items-center rounded-md text-muted-foreground transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden'
+                    aria-label={translate('redesign.actions')}
+                  >
+                    <MoreHorizontal aria-hidden strokeWidth={1.5} className='mx-auto size-5' />
+                  </summary>
+                  <div className='absolute right-0 z-10 grid min-w-44 gap-2 rounded-md border border-border bg-surface p-2 shadow-md'>
                     <EmployeeButton
-                      disabled={busy || feedback.blocked || !canSubmitEmployeeDraft(draft.kind)}
+                      disabled={busy || feedback.blocked}
                       onClick={() => {
                         submission.reset()
                         setAction({ id: draft.id, kind: 'submit' })
@@ -121,19 +133,11 @@ export function EmployeeDraftRequests({
                     >
                       {translate('submitDraft')}
                     </EmployeeButton>
-                  )}
-                  <EmployeeButton
-                    disabled={busy || feedback.blocked}
-                    onClick={() => {
-                      submission.reset()
-                      setAction({ id: draft.id, kind: 'delete' })
-                    }}
-                  >
-                    {translate('deleteDraft')}
-                  </EmployeeButton>
-                </div>
-              </details>
-            )}
+                    {deleteButton}
+                  </div>
+                </details>
+              )
+            }}
           />
         )}
         <EmployeePagination pagination={query.data?.data?.pagination} onPage={onPage} busy={query.isFetching} />
@@ -141,7 +145,7 @@ export function EmployeeDraftRequests({
       {action && (
         <Dialog
           presentation='sheet'
-          title={translate('draftConfirm')}
+          title={translate(action.kind === 'delete' ? 'deleteDraftConfirm' : 'submitDraftConfirm')}
           hint={translate(action.kind === 'delete' ? 'deleteHint' : 'submitDraftHint')}
           onClose={() => {
             if (!busy) setAction(null)
@@ -168,7 +172,7 @@ export function EmployeeDraftRequests({
             >
               {feedback.retrySeconds
                 ? translate('retryAfter', { seconds: feedback.retrySeconds })
-                : translate('confirm')}
+                : translate(action.kind === 'delete' ? 'deleteDraft' : 'submitDraft')}
             </EmployeeButton>
           </div>
         </Dialog>

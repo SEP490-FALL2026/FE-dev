@@ -19,5 +19,7 @@ export type DeviceSessionResponseDtoData = {
   acceptFromAt: string | null
   /** @nullable */
   acceptUntilAt: string | null
+  /** True when the machine is ACTIVE and the notice in force includes AI account identity. */
+  accountIdentityAcknowledged: boolean
   allowlist: DeviceSessionResponseDtoDataAllowlist
 } | null

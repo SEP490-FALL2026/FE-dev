@@ -9,6 +9,6 @@
 export type ItAdminDashboardResponseDtoDataCalendar = {
   /** Today: the first day of the calendar of the next working days. */
   from: string
-  /** The tenth working day after today. The rows of `upcoming` are the departures handing over with the last working day from `from` to `to` (`offboardingCaseList`: `state=HANDING_OVER&lastWorkingDayFrom&lastWorkingDayTo`); the transfers whose grace ends in the same days are read from `departmentTransferList` with `graceEndsFrom=from` and `graceEndsBefore` the day after `to`. */
+  /** The tenth working day after today. The rows of `upcoming` are the departures handing over with the last working day from `from` to `to` (`offboardingCaseList`: `state=HANDING_OVER&lastWorkingDayFrom&lastWorkingDayTo`). */
   to: string
 }

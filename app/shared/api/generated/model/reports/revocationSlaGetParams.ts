@@ -18,7 +18,7 @@ export type RevocationSlaGetParams = {
    */
   to?: string
   /**
-   * Only the departures (`OFFBOARDING`) or only the transfers (`TRANSFER`); both when left out.
+   * Only departures (`OFFBOARDING`), only transfers (`TRANSFER`), or only standalone revocation tasks (`TASK`); all three when left out.
    */
   source?: RevocationSlaGetSource
   /**

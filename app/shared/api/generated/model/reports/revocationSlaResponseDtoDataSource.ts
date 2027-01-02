@@ -14,5 +14,6 @@ export type RevocationSlaResponseDtoDataSource =
 
 export const RevocationSlaResponseDtoDataSource = {
   OFFBOARDING: 'OFFBOARDING',
-  TRANSFER: 'TRANSFER'
+  TRANSFER: 'TRANSFER',
+  TASK: 'TASK'
 } as const

@@ -16,7 +16,7 @@ import { EmployeePlacementForm } from './employee-placement-form'
 import { EmployeeEventForm, type EmployeeEventKind } from './employee-event-form'
 import { SuperAdminTransferView } from '../../transfer/views/super-admin-transfer-view'
 import { useSelfPersonnel } from '../../shared/hooks/use-self-personnel'
-import { organizationToday } from '../../shared/organization-today'
+import { organizationToday } from '~/shared/lib/organization-today'
 
 export function EmployeeDetail({
   employeeId,
@@ -409,9 +409,17 @@ export function EmployeeDetail({
                           {placement.department.name}
                         </p>
                         <p className='text-right font-mono text-xs tabular-nums text-muted-foreground'>
-                          {formatDate(placement.validFrom)}
-                          {' → '}
-                          {placement.validTo ? formatDate(placement.validTo) : translate('directory.current')}
+                          {placement.validTo ? (
+                            <>
+                              {formatDate(placement.validFrom)} → {formatDate(placement.validTo)}
+                            </>
+                          ) : placement.validFrom > organizationToday() ? (
+                            translate('directory.scheduledFrom', { date: formatDate(placement.validFrom) })
+                          ) : (
+                            <>
+                              {formatDate(placement.validFrom)} → {translate('directory.current')}
+                            </>
+                          )}
                         </p>
                       </li>
                     ))}

@@ -14,6 +14,7 @@ export interface RecordOffboardingBodyDto {
   lastWorkingDay?: string
   accessBlockMode: RecordOffboardingBodyDtoAccessBlockMode
   /**
+   * Số hoặc mã quyết định / văn bản làm căn cứ (vd. "QĐ nghỉ việc số 12/2026"); không tải văn bản gốc.
    * @minLength 1
    * @maxLength 500
    */

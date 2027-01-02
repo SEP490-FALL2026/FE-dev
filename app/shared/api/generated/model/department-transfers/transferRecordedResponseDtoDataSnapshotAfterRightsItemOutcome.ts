@@ -11,7 +11,5 @@ export type TransferRecordedResponseDtoDataSnapshotAfterRightsItemOutcome =
 
 export const TransferRecordedResponseDtoDataSnapshotAfterRightsItemOutcome = {
   REVOKED: 'REVOKED',
-  ENDED: 'ENDED',
-  REGRANTED: 'REGRANTED',
-  TAKEN_OVER: 'TAKEN_OVER'
+  ENDED: 'ENDED'
 } as const

@@ -25,11 +25,14 @@ export function EmployeeAssignmentPicker({
   const fieldId = useId()
   const hintId = `${fieldId}-hint`
   const errorId = `${fieldId}-error`
-  const choices = assignments.items.map((item) => ({
-    value: item.assignmentId,
-    label: `${item.application.name} · ${item.plan.name}`,
-    description: `${translate(`softwareRights.statuses.${item.status}`)} · ${translate('requestAssignment.period', { from: formatDate(item.effectiveFrom), to: item.expectedEndDate ? formatDate(item.expectedEndDate) : translate('requestAssignment.noEnd') })}`
-  }))
+  const choices = assignments.items.map((item) => {
+    const endDate = item.validUntil ?? item.expectedEndDate
+    return {
+      value: item.assignmentId,
+      label: `${item.application.name} · ${item.plan.name}`,
+      description: `${translate(`softwareRights.statuses.${item.status}`)} · ${translate('requestAssignment.period', { from: formatDate(item.effectiveFrom), to: endDate ? formatDate(endDate) : translate('requestAssignment.noEnd') })}`
+    }
+  })
   const selected = choices.find((choice) => choice.value === value)
   const renewal = assignments.mode === 'renewal'
   const missing = assignments.query.isSuccess && !assignments.query.isFetching && !!value && !selected

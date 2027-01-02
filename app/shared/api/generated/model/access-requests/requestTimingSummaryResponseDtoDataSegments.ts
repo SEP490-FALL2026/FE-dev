@@ -6,14 +6,12 @@
  * OpenAPI spec version: 1.0
  */
 import type { RequestTimingSummaryResponseDtoDataSegmentsGRANT } from './requestTimingSummaryResponseDtoDataSegmentsGRANT'
-import type { RequestTimingSummaryResponseDtoDataSegmentsITASSESSMENT } from './requestTimingSummaryResponseDtoDataSegmentsITASSESSMENT'
 import type { RequestTimingSummaryResponseDtoDataSegmentsNEED } from './requestTimingSummaryResponseDtoDataSegmentsNEED'
 import type { RequestTimingSummaryResponseDtoDataSegmentsQUEUEWAIT } from './requestTimingSummaryResponseDtoDataSegmentsQUEUEWAIT'
 import type { RequestTimingSummaryResponseDtoDataSegmentsSPENDDECISION } from './requestTimingSummaryResponseDtoDataSegmentsSPENDDECISION'
 
 export type RequestTimingSummaryResponseDtoDataSegments = {
   NEED: RequestTimingSummaryResponseDtoDataSegmentsNEED
-  IT_ASSESSMENT: RequestTimingSummaryResponseDtoDataSegmentsITASSESSMENT
   QUEUE_WAIT: RequestTimingSummaryResponseDtoDataSegmentsQUEUEWAIT
   SPEND_DECISION: RequestTimingSummaryResponseDtoDataSegmentsSPENDDECISION
   GRANT: RequestTimingSummaryResponseDtoDataSegmentsGRANT

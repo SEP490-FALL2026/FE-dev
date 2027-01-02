@@ -11,9 +11,7 @@ export type TransferRecordedResponseDtoDataPhase =
 
 export const TransferRecordedResponseDtoDataPhase = {
   PENDING: 'PENDING',
-  IN_GRACE: 'IN_GRACE',
   REVOKING: 'REVOKING',
   CLOSED: 'CLOSED',
-  CANCELLED: 'CANCELLED',
-  SUPERSEDED: 'SUPERSEDED'
+  CANCELLED: 'CANCELLED'
 } as const

@@ -2,7 +2,7 @@ export const devicePrivacy = {
   stopRequest: {
     action: 'Yêu cầu dừng thu thập',
     hint: 'Gửi yêu cầu để IT dừng thu thập trên máy này. Việc thu thập dừng sau khi IT hoàn tất xử lý.',
-    pending: 'Yêu cầu dừng thu thập đang chờ IT xử lý.',
+    pending: 'Đang chờ IT xử lý yêu cầu dừng. Máy vẫn có thể gửi dữ liệu cho đến khi IT hoàn tất.',
     sent: 'Đã gửi yêu cầu tới IT. Việc thu thập chưa dừng.',
     uncertain: 'Chưa xác định được kết quả gửi. Kiểm tra trạng thái máy trước khi thử lại.',
     invalid: {
@@ -25,6 +25,40 @@ export const devicePrivacy = {
   purpose: 'Mục đích',
   retention: 'Thời gian lưu giữ',
   stopRight: 'Quyền dừng thu thập',
+  showDevices: 'Máy của tôi và quyền riêng tư',
+  hideDevices: 'Ẩn máy của tôi và quyền riêng tư',
+  accountIdentity: 'Nhận diện tài khoản AI',
+  identityIncluded:
+    'Sau khi bạn xác nhận, công cụ sẽ gửi cho công ty địa chỉ email, số câu trả lời và số token theo từng tài khoản AI đã dùng trên máy này.',
+  identityExcluded:
+    'Công cụ có thể đọc và lưu email tài khoản AI trên máy. Theo phiên bản này, email không được gửi cho công ty.',
+  requiresReacknowledgement: 'Bạn cần xác nhận phiên bản mới trước khi máy tiếp tục gửi dữ liệu.',
+  confirmIdentity:
+    'Tôi đã đọc thông báo và xác nhận việc gửi cho công ty email cùng số liệu sử dụng theo từng tài khoản AI trên máy này.',
+  reacknowledge: 'Cần xác nhận lại',
+  confirmNew: 'Xác nhận lại thông báo',
+  partialHint: 'Máy chỉ ghi nhận được một phần hoạt động. Các số hiển thị là mức tối thiểu.',
+  dayActive: 'Có lượt dùng trên máy',
+  dayNoActivity: 'Chưa ghi nhận lượt dùng trên máy',
+  previousVersion: 'Lần xác nhận trước thuộc phiên bản {{version}}.',
+  collectionPaused: 'Máy tạm dừng gửi dữ liệu cho đến khi bạn xác nhận thông báo mới.',
+  resume: 'Xác nhận để bật lại thu thập',
+  resumeHint: 'Khi bạn xác nhận, máy sẽ được phép gửi lại dữ liệu theo thông báo hiện hành.',
+  colleagueUsage: 'Lượt dùng tài khoản của đồng nghiệp được tính cho chủ tài khoản.',
+  externalUsage: 'Lượt dùng tài khoản ngoài công ty không được tính cho suất công ty cấp.',
+  accounts: 'Theo tài khoản',
+  backToUsage: 'Quay lại số liệu theo ngày',
+  unattributedResponses: 'Câu trả lời chưa xác định tài khoản',
+  accountCountHint:
+    'Mỗi số là mức cao nhất trong ngày. Cộng các tài khoản và mục chưa xác định có thể vượt tổng số câu trả lời.',
+  emptyAccounts: 'Chưa có dữ liệu theo tài khoản cho ngày và công cụ này.',
+  emailUnavailable: 'Chưa xác định được email',
+  accountGroups: {
+    OWN: 'Tài khoản của bạn',
+    COLLEAGUE: 'Tài khoản của đồng nghiệp',
+    OTHER: 'Tài khoản ngoài công ty',
+    UNKNOWN: 'Chưa xác định chủ tài khoản'
+  },
   includesToolStatus: 'Có thu thập trạng thái đăng nhập và hạn mức công cụ',
   yes: 'Có',
   no: 'Không',
@@ -42,7 +76,8 @@ export const devicePrivacy = {
   acknowledged: 'Đã xác nhận thông báo thu thập.',
   usage: 'Dữ liệu sử dụng theo ngày',
   status: 'Trạng thái công cụ',
-  usageHint: 'Số câu trả lời và token AI, chỉ trong khoảng thời gian bạn giữ thiết bị.',
+  usageHint:
+    'Số câu trả lời và token AI ghi nhận trên máy trong thời gian bạn giữ máy, gồm cả lượt dùng bằng tài khoản khác.',
   emptyUsage: 'Chưa có dữ liệu sử dụng trong khoảng thời gian này',
   emptyStatus: 'Chưa có dữ liệu trạng thái công cụ',
   from: 'Từ ngày',
@@ -72,8 +107,21 @@ export const devicePrivacy = {
   previous: 'Trước',
   next: 'Sau',
   page: 'Trang {{page}} / {{total}}',
-  export: 'Xuất dữ liệu cá nhân',
-  exportUnavailable: 'Chức năng yêu cầu xuất dữ liệu cá nhân hiện chưa khả dụng.',
+  export: 'Tải dữ liệu cá nhân',
+  exportUnavailable: 'Chưa thể tải tệp dữ liệu cá nhân.',
+  exportPreview: 'Xem trước phạm vi dữ liệu dự kiến',
+  exportScope: {
+    included: {
+      label: 'Dữ liệu của bạn',
+      description: 'Hồ sơ, lịch sử phòng ban, quyền sử dụng, yêu cầu, thiết bị và số liệu sử dụng.'
+    },
+    excluded: {
+      label: 'Dữ liệu loại trừ',
+      description:
+        'Nhận xét của người duyệt, đánh giá của AI, kết luận rà soát suất không sử dụng và dữ liệu của người khác.'
+    }
+  },
+  exportLimit: 'Giới hạn dự kiến là 5 lần tải trong 24 giờ.',
   errors: {
     unavailable: 'Không tải được dữ liệu. Vui lòng thử lại.',
     forbidden: 'Bạn không còn quyền truy cập dữ liệu này.',
@@ -116,7 +164,7 @@ export const devicePrivacy = {
   },
   blocked: {
     COLLECTOR_NOT_INSTALLED: 'Máy này không cài công cụ thu thập nên không cần xác nhận.',
-    SIGNATURE_RECORD_MISSING: 'Cần lưu bản thông báo đã ký trước.',
+    SIGNATURE_RECORD_MISSING: 'Liên hệ IT để lưu bản thông báo BM-06 đã ký trước khi xác nhận.',
     NOTICE_NOT_PUBLISHED: 'Chưa có thông báo thu thập được công bố.',
     REGISTRATION_ENDED: 'Đăng ký này đã kết thúc.',
     ALREADY_ACKNOWLEDGED: 'Thông báo hiện hành đã được xác nhận.'

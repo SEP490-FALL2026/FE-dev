@@ -24,6 +24,7 @@ export const FINANCE_TAB_KEYS = [
   'period-report',
   'cost-centers',
   'budget-adjustments',
+  'budget-parameters',
   'seat-charges',
   'stock-review',
   'policies',

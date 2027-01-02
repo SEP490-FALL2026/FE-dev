@@ -7,7 +7,7 @@ export const managerGhost = {
   outcomes: {
     KEPT: 'Seat kept.',
     EXEMPTED: 'Exemption recorded.',
-    RECLAIM_DECIDED: 'Revocation decision recorded. IT will handle the task after the grace period.',
+    RECLAIM_DECIDED: 'Decision recorded. A revocation task has been created for IT.',
     LEFT_TO_EXPIRE: 'Access will be left to expire; no revocation task was created.'
   },
   exemptionHint: 'Choose a real date after today, no more than 12 months ahead.',
@@ -39,10 +39,20 @@ export const managerGhost = {
   onlyReclaim: 'An answer is “No”. Only Reclaim is available.',
   selfHint: 'This is your own seat. Your decision and reason will be recorded for audit.',
   reclaimHint:
-    'IT may revoke after 7 calendar days. Access expiring within one month is left to expire without a revocation task.',
+    'By default, IT can revoke access immediately after your decision. Access due to expire within a month expires on its own without a revocation task.',
   notDecidable: 'This recommendation is no longer awaiting your decision. Return to the queue to review current items.',
   paused:
-    'This recommendation is paused while the employee is on extended leave or in a transfer grace period. You cannot decide it now. It will be checked again when the employee returns or the grace period ends.',
+    'Decisions are paused during extended leave or while access is being revoked following a department transfer.',
+  resumed: 'This recommendation closed because the seat was used again. No further decision is needed.',
+  deviceSource: 'Company device data',
+  lowConfidence: 'Low confidence',
+  outsideAccount: 'External account activity',
+  outsideDays: 'Days using an external account · {{days}}',
+  otherAccountDays: 'Days using an external account',
+  otherAccountHint:
+    'On these days the holder used the tool on a company device with another account. This activity does not count toward the company seat.',
+  estimatedMonthly: 'Estimated monthly savings',
+  due: 'Decision due',
   refresh: 'Refresh recommendation',
   tiers: { MONITOR: 'Monitor', REVIEW: 'Review', ACTION: 'Action required' },
   confidences: { HIGH: 'High', MEDIUM: 'Medium', LOW: 'Low' },

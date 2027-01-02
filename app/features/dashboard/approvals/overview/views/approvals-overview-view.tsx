@@ -31,7 +31,7 @@ export function ApprovalsOverviewView({ onSelectTab }: OverviewProps) {
   const spend = useSpendApprovalList(countParams)
   const budgets = useBudgetVersionList({ ...countParams, state: BudgetVersionListState.SENT })
   return (
-    <ApprovalsPage title={translate('title')} description={translate('overview.description')}>
+    <ApprovalsPage title={translate('title')}>
       <div className='grid gap-3 sm:grid-cols-2'>
         <ApprovalsWorkCard
           icon={ClipboardCheck}

@@ -10,7 +10,7 @@ import { DepartmentLookup } from '../../shared/components/department-lookup'
 import { value } from '../../shared/components/personnel-form'
 import { usePersonnelMutationFeedback } from '../../shared/hooks/use-personnel-mutation-feedback'
 import { getAdminError } from '../../shared/hooks/admin-errors'
-import { organizationToday } from '../../shared/organization-today'
+import { organizationToday } from '~/shared/lib/organization-today'
 
 export function EmployeePlacementForm({
   employee,

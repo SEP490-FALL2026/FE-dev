@@ -13,7 +13,12 @@ import { AdminField, AdminFormDialog, adminButtonClass, adminInputClass } from '
 import { useAdminMutationFeedback } from '../../shared/hooks/use-admin-mutation-feedback'
 import { useDashboardFormat } from '../../../dashboard-ui'
 import { CongestionDetails } from '../components/congestion-details'
+import { MonitoringNoticePanel } from '../components/monitoring-notice-panel'
+import { RoleRightsPanel } from '../components/role-rights-panel'
 import { OperationsReports } from '../components/operations-reports'
+import { AuditTrailPanel } from '../components/audit-trail-panel'
+import { RequestTimingReport } from '../components/request-timing-report'
+import { GhostSeatAdminPanel } from '../components/ghost-seat-admin-panel'
 import { UnplacedWorkDesignationsPanel } from '../components/unplaced-work-designations-panel'
 import { ControlledWaitsPanel } from '../components/controlled-waits-panel'
 import {
@@ -28,7 +33,12 @@ const MONITORING_VIEWS = [
   'workspaces',
   'licenseLots',
   'deviceReturns',
+  'monitoringNotice',
+  'roleRights',
   'sla',
+  'requestTiming',
+  'ghostSeats',
+  'auditTrail',
   'auditFlags'
 ] as const
 type MonitoringView = (typeof MONITORING_VIEWS)[number]
@@ -48,7 +58,10 @@ export function SuperAdminOperationsView() {
         const updated = new URLSearchParams(previous)
         if (next === 'workflow') updated.delete('view')
         else updated.set('view', next)
-        if (next !== 'workspaces') updated.delete('flag')
+        if (next !== 'workspaces') {
+          updated.delete('flag')
+          updated.delete('workspaceId')
+        }
         updated.delete('invoiceTaskId')
         return updated
       },
@@ -106,6 +119,16 @@ export function SuperAdminOperationsView() {
           <LicenseLotsMonitoringPanel />
         ) : report === 'deviceReturns' ? (
           <DeviceReturnsMonitoringPanel />
+        ) : report === 'monitoringNotice' ? (
+          <MonitoringNoticePanel />
+        ) : report === 'roleRights' ? (
+          <RoleRightsPanel />
+        ) : report === 'auditTrail' ? (
+          <AuditTrailPanel />
+        ) : report === 'requestTiming' ? (
+          <RequestTimingReport />
+        ) : report === 'ghostSeats' ? (
+          <GhostSeatAdminPanel />
         ) : (
           <OperationsReports key={report} report={report} />
         )}

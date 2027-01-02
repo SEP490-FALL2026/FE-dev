@@ -1,5 +1,10 @@
 export const managerIntegration = {
   personalSoftware: 'My software',
+  expiry: 'Expiry reminders',
+  expiryHint:
+    'This list only includes reminders sent to you seven days before access expires. Employees can request their own renewals.',
+  noExpiry: 'No expiry reminders for your team yet',
+  expiryDate: 'Expiry date',
   personalSoftwareViews: { current: 'Current rights', ended: 'Ended rights' },
   personalSoftwareStates: {
     UPCOMING: 'Upcoming',
@@ -50,7 +55,7 @@ export const managerIntegration = {
   noReturns: 'No return requests to display',
   returnTitle: 'Return an assigned right',
   returnDetail: 'Return request details',
-  returnHint: 'A return queues revocation for IT. Access remains until IT completes the revocation.',
+  returnHint: 'IT will receive the revocation request. Access ends on the recorded end date.',
   alreadyRevoking: 'This right is already being revoked.',
   submitReturn: 'Request return',
   requestedOn: 'Requested on',

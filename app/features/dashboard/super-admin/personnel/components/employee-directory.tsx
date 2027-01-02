@@ -18,6 +18,8 @@ import { employeeWorkStates } from '../enums/employee-work-state'
 import { employmentTypes } from '../enums/employment-type'
 import { EmployeeDetail } from './employee-detail'
 import { useEmployeeDirectory } from '../hooks/use-employee-directory'
+import { useQuery } from '@tanstack/react-query'
+import { employeeProfileLookup } from '~/shared/api/generated/operations/profile/employee-profile-lookup'
 
 export function EmployeeDirectory({
   onCorrect,
@@ -38,6 +40,18 @@ export function EmployeeDirectory({
   const filterId = useId()
   const [role, setRole] = useState<AppUserListRole | ''>(initialRole)
   const query = useEmployeeDirectory(params, role)
+  const employeeIds = query.items.map((employee) => employee.id)
+  const profiles = useQuery({
+    queryKey: ['employee-profiles', employeeIds],
+    enabled: !employeeId && employeeIds.length > 0,
+    queryFn: async ({ signal }) => {
+      const response = await employeeProfileLookup({ employeeIds }, undefined, signal)
+      return new Map(response.data?.items.map((profile) => [profile.employeeId, profile]))
+    },
+    staleTime: 60_000,
+    gcTime: 0,
+    refetchInterval: 14 * 60_000
+  })
   const filtersActive = !!role || Object.keys(params).some((key) => key !== 'page' && key !== 'pageSize')
   const openProfile = (id: string) => {
     setSearchParams((previous) => {
@@ -209,18 +223,35 @@ export function EmployeeDirectory({
               {
                 key: 'employee',
                 label: translate('directory.employee'),
-                render: (employee) => (
-                  <div className='min-w-0'>
-                    <button
-                      type='button'
-                      title={employee.fullName}
-                      className='block min-h-11 max-w-64 truncate rounded-sm text-left font-medium text-primary-ink outline-none hover:underline focus-visible:ring-2 focus-visible:ring-primary md:min-h-8'
-                      onClick={() => openProfile(employee.id)}
-                    >
-                      {employee.fullName}
-                    </button>
-                  </div>
-                )
+                render: (employee) => {
+                  const profile = profiles.data?.get(employee.id)
+                  const avatar = profile?.avatar
+                  return (
+                    <div className='flex min-w-0 items-center gap-2'>
+                      {avatar && (
+                        <img
+                          className='size-9 rounded-full object-cover'
+                          src={avatar.url}
+                          alt=''
+                          referrerPolicy='no-referrer'
+                        />
+                      )}
+                      <div className='min-w-0'>
+                        <button
+                          type='button'
+                          title={employee.fullName}
+                          className='block min-h-11 max-w-64 truncate rounded-sm text-left font-medium text-primary-ink outline-none hover:underline focus-visible:ring-2 focus-visible:ring-primary md:min-h-8'
+                          onClick={() => openProfile(employee.id)}
+                        >
+                          {employee.fullName}
+                        </button>
+                        {profile?.workPhone && (
+                          <span className='font-mono text-xs text-muted-foreground'>{profile.workPhone}</span>
+                        )}
+                      </div>
+                    </div>
+                  )
+                }
               },
               {
                 key: 'code',

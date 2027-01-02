@@ -1,4 +1,64 @@
 export const itAdmin = {
+  usageWithoutSeat: {
+    title: 'Activity without an assigned seat',
+    open: 'Open',
+    closed: 'Closed',
+    unknownEmployee: 'Employee code unavailable',
+    unknownApplication: 'Application name unavailable',
+    activity: 'Uncovered activity from {{first}} to {{last}}'
+  },
+  machineSeat: {
+    personal: 'Personal seats and machine accounts',
+    filter: 'Filter by IT Admin seat holder',
+    all: 'All seat holders',
+    flag: 'Machine account',
+    enable: 'Mark as a machine account',
+    edit: 'Edit machine account reason',
+    disable: 'Remove machine account flag',
+    reason: 'Reason for machine account use'
+  },
+  vendorReconciliation: {
+    title: 'Vendor account discrepancies',
+    state: 'Status',
+    source: 'Source',
+    allSources: 'All sources',
+    states: { OPEN: 'Open', DECIDED: 'Decided' },
+    sources: {
+      NO_ASSIGNMENT: 'Activity without a seat',
+      UNMATCHED_IDENTITY: 'Unmatched identity',
+      INVOICE_DIFFERENCE: 'Invoice discrepancy',
+      COLLECTOR_UNLISTED: 'Unlisted tool'
+    },
+    internal: 'Company records',
+    vendor: 'Vendor records',
+    decide: 'Record decision',
+    decisions: { FALSE_ALARM: 'False alarm', OUT_OF_PROCESS: 'Outside process' },
+    asset: 'Account ownership',
+    chooseAsset: 'Choose account ownership',
+    company: 'Company account',
+    personal: 'Personal account',
+    note: 'Decision note'
+  },
+  roleRights: {
+    invalidBeneficiary: 'The recipient is ineligible or does not hold the spending approver role.',
+    endRequired: 'This recipient requires an expected end date.',
+    title: 'Role-based rights',
+    back: 'Back to stock',
+    grant: 'Grant role-based right',
+    empty: 'No role-based rights.',
+    eligibility:
+      'Grant only to a spending approver from stock you manage. The server checks eligibility on submission.',
+    beneficiary: 'Beneficiary employee ID',
+    beneficiaryHint: 'Use the UUID of the employee record. The employee code and account ID are separate identifiers.',
+    sourceKind: 'Source type',
+    subscription: 'Subscription',
+    line: 'Subscription line with free seats',
+    lot: 'License lot',
+    choose: 'Choose',
+    account: 'Vendor account identifier',
+    end: 'Expected end date',
+    unknown: 'The result is unknown. Close this dialog and check the list before trying again.'
+  },
   selfService: {
     requests: 'My requests',
     create: 'Request software',
@@ -53,6 +113,7 @@ export const itAdmin = {
     personalRequests: 'My requests',
     personalSoftwareRequest: 'Request software',
     purchaseInvoices: 'Purchase invoices',
+    vendorReconciliation: 'Vendor account discrepancies',
     departmentSoftware: 'Configure department software',
     catalogPlans: 'Software plans',
     workspaces: 'Workspaces',
@@ -78,8 +139,6 @@ export const itAdmin = {
   title: 'IT operations',
   stock: {
     personalNoPool: 'Personal rights are managed per person without a subscription pool.',
-    catalogHint:
-      'Browse software plans and their shared stock. Availability is shown when the server has an active stock record.',
     internal: 'Internal software',
     other: 'Other provisioning',
     internalNoSubscription: 'Internal software does not use subscriptions.',
@@ -103,7 +162,6 @@ export const itAdmin = {
     seatsHint: 'Track purchased and occupied seats.',
     keysHint: 'Import and manage license keys by subscription.',
     choosePlan: 'Choose a software plan',
-    choosePlanHint: 'Open a plan to view subscriptions and manage its stock.',
     select: 'View subscriptions',
     subscriptions: 'Subscriptions',
     purchased: 'Purchased',

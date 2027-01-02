@@ -7,7 +7,10 @@
  */
 
 export type OffboardingPageResponseDtoDataItemsItemRevocation = {
-  /** @nullable */
+  /**
+   * The revocation deadline of the departure: the last working day itself (the IT Admin is late from the next day). Null for a case closed or cancelled before the rule.
+   * @nullable
+   */
   dueOn: string | null
   overdue: boolean
   /**

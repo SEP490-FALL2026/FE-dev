@@ -2,7 +2,7 @@ export const devicePrivacy = {
   stopRequest: {
     action: 'Request collection stop',
     hint: 'Ask IT to stop collection on this device. Collection stops after IT completes the request.',
-    pending: 'A collection stop request is awaiting IT.',
+    pending: 'IT is reviewing your stop request. The device can still send data until IT completes it.',
     sent: 'Your request has been sent to IT. Collection has not stopped yet.',
     uncertain: 'The request outcome is unknown. Check the current device status before trying again.',
     invalid: {
@@ -25,6 +25,40 @@ export const devicePrivacy = {
   purpose: 'Purpose',
   retention: 'Retention',
   stopRight: 'Right to stop',
+  showDevices: 'My devices and privacy',
+  hideDevices: 'Hide my devices and privacy',
+  accountIdentity: 'AI account identification',
+  identityIncluded:
+    'After you acknowledge this notice, the tool will send the company the email address, response count and token count for each AI account used on this device.',
+  identityExcluded:
+    'The tool may read and store AI account email addresses on this device. Under this version, the addresses are not sent to the company.',
+  requiresReacknowledgement: 'Acknowledge the new version before the device can resume sending data.',
+  confirmIdentity:
+    'I have read this notice and acknowledge that the company will receive email addresses and usage counts for each AI account on this device.',
+  reacknowledge: 'New acknowledgement required',
+  confirmNew: 'Acknowledge new notice',
+  partialHint: 'Only part of the activity was observed. The counts shown are minimum values.',
+  dayActive: 'Activity recorded on this device',
+  dayNoActivity: 'No activity recorded on this device',
+  previousVersion: 'You previously acknowledged version {{version}}.',
+  collectionPaused: 'The device has paused reporting until you acknowledge the new notice.',
+  resume: 'Acknowledge and resume collection',
+  resumeHint: 'Acknowledging this notice allows the device to send data again under the current terms.',
+  colleagueUsage: 'Usage on a colleague’s account is credited to the account owner.',
+  externalUsage: 'External account activity does not count toward a company seat.',
+  accounts: 'By account',
+  backToUsage: 'Back to daily usage',
+  unattributedResponses: 'Responses with no identified account',
+  accountCountHint:
+    'Each count is the highest value recorded for the day. Account counts plus unidentified responses may exceed the daily response count.',
+  emptyAccounts: 'No account breakdown is available for this tool and day.',
+  emailUnavailable: 'Email unavailable',
+  accountGroups: {
+    OWN: 'Your account',
+    COLLEAGUE: 'Colleague account',
+    OTHER: 'External account',
+    UNKNOWN: 'Account owner unknown'
+  },
   includesToolStatus: 'Includes tool login and quota status',
   yes: 'Yes',
   no: 'No',
@@ -42,7 +76,8 @@ export const devicePrivacy = {
   acknowledged: 'Monitoring notice acknowledged.',
   usage: 'Daily usage',
   status: 'Tool status',
-  usageHint: 'AI response and token counts, visible only for the period you held this device.',
+  usageHint:
+    'AI responses and tokens recorded on this device while you held it, including activity from other accounts.',
   emptyUsage: 'No usage records for this period',
   emptyStatus: 'No tool status records',
   from: 'From date',
@@ -72,8 +107,20 @@ export const devicePrivacy = {
   previous: 'Previous',
   next: 'Next',
   page: 'Page {{page}} of {{total}}',
-  export: 'Personal data export',
-  exportUnavailable: 'Requesting a personal data export is not available yet.',
+  export: 'Download personal data',
+  exportUnavailable: 'Personal data downloads are not available yet.',
+  exportPreview: 'Preview the planned download contents',
+  exportScope: {
+    included: {
+      label: 'Your data',
+      description: 'Profile, department history, software access, requests, devices and usage records.'
+    },
+    excluded: {
+      label: 'Excluded data',
+      description: 'Reviewer comments, AI assessments, unused seat review conclusions and other people’s data.'
+    }
+  },
+  exportLimit: 'The planned limit is 5 downloads in 24 hours.',
   errors: {
     unavailable: 'Could not load the data. Please try again.',
     forbidden: 'You no longer have permission to access this data.',
@@ -116,7 +163,7 @@ export const devicePrivacy = {
   },
   blocked: {
     COLLECTOR_NOT_INSTALLED: 'This device has no collector installed, so acknowledgement is not required.',
-    SIGNATURE_RECORD_MISSING: 'A signed notice must be recorded first.',
+    SIGNATURE_RECORD_MISSING: 'Contact IT to record your signed BM-06 notice before acknowledging.',
     NOTICE_NOT_PUBLISHED: 'No monitoring notice has been published.',
     REGISTRATION_ENDED: 'This registration has ended.',
     ALREADY_ACKNOWLEDGED: 'The current notice is already acknowledged.'

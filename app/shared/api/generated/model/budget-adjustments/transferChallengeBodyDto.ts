@@ -31,6 +31,6 @@ export interface TransferChallengeBodyDto {
   reason: string
   /** Only for TRANSFER: the department changed its Cost Center in the year and what is left moves to the new one; such a transfer is not held to the forecast of the end of the year, and takes at most what is left of the budget of the old Cost Center after what it used. */
   transferReason?: TransferChallengeBodyDtoTransferReason
-  /** Only TRANSFER may name this field; TO_SHARED_POOL and FROM_SHARED_POOL reject it with VALIDATION_ERROR. The request of a head the transfer is made from: it must still wait (BUDGET_ADJUSTMENT_REQUEST.NOT_OPEN), be of the same year, and name as its Cost Center the one that gives (GIVE) or receives (ASK) (BUDGET_ADJUSTMENT_REQUEST.MISMATCH); the other Cost Center and the amount are Finance's. Making the transfer answers the request and tells the head. */
+  /** TRANSFER may answer GIVE or ASK. FROM_SHARED_POOL may answer ASK for its receiving Cost Center. TO_SHARED_POOL rejects this field with VALIDATION_ERROR. The request of a head the transfer is made from: it must still wait (BUDGET_ADJUSTMENT_REQUEST.NOT_OPEN), be of the same year, and name as its Cost Center the one that gives (GIVE) or receives (ASK) (BUDGET_ADJUSTMENT_REQUEST.MISMATCH); the other Cost Center and the amount are Finance's. Making the transfer answers the request and tells the head. */
   adjustmentRequestId?: string
 }

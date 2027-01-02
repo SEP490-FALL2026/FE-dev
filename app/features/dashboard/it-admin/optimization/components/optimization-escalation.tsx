@@ -69,6 +69,7 @@ export function OptimizationEscalation({
       title={results ? t('result') : t('escalate')}
       onClose={() => onClose(!!results)}
       pending={submit.isPending}
+      hideCancel={!!results}
       submitLabel={results ? t('close') : t('confirmSend')}
       submitDisabled={!results && !ready}
       onSubmit={(event) => {

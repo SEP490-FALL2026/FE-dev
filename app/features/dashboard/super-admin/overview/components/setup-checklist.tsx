@@ -26,6 +26,11 @@ function SetupStage({ step, onSelectTab }: { step: SetupStep; onSelectTab: Super
       [translate('overview.redesign.subscriptions'), facts.subscriptions]
     )
   if (facts && 'assignments' in facts) stats.push([translate('overview.redesign.assignments'), facts.assignments])
+  if (facts && 'initialRecords' in facts)
+    stats.push(
+      [translate('overview.facts.initialRecords'), facts.initialRecords],
+      [translate('overview.facts.signaturesMissing'), facts.signaturesMissing]
+    )
   if (facts && 'activeDepartments' in facts)
     stats.push(
       [translate('overview.facts.activeDepartments'), facts.activeDepartments],

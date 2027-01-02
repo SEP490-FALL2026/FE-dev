@@ -86,7 +86,9 @@ export function AdminFormDialog({
   onSubmit,
   pending,
   submitLabel,
+  cancelLabel,
   submitDisabled = false,
+  hideCancel = false,
   page = false,
   wide = false,
   size = 'default',
@@ -98,7 +100,9 @@ export function AdminFormDialog({
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
   pending: boolean
   submitLabel?: string
+  cancelLabel?: string
   submitDisabled?: boolean
+  hideCancel?: boolean
   page?: boolean
   wide?: boolean
   size?: 'default' | 'large'
@@ -190,9 +194,11 @@ export function AdminFormDialog({
               </fieldset>
             </div>
             <footer className='flex shrink-0 justify-end gap-3 border-t border-border bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]'>
-              <button type='button' disabled={pending} onClick={onClose} className={adminButtonClass}>
-                {translate('cancel')}
-              </button>
+              {!hideCancel && (
+                <button type='button' disabled={pending} onClick={onClose} className={adminButtonClass}>
+                  {cancelLabel ?? translate('cancel')}
+                </button>
+              )}
               <button
                 type='submit'
                 disabled={pending || submitDisabled || retrySeconds > 0}

@@ -13,5 +13,6 @@ export const DepartmentToolsResponseDtoDataItemsItemSource = {
   BASELINE: 'BASELINE',
   HANDOVER: 'HANDOVER',
   REQUEST: 'REQUEST',
-  RENEWAL_CARRY: 'RENEWAL_CARRY'
+  RENEWAL_CARRY: 'RENEWAL_CARRY',
+  ROLE_RIGHT: 'ROLE_RIGHT'
 } as const

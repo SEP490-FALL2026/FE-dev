@@ -20,7 +20,13 @@ export function SubscriptionPeriodFields({
         </ItField>
       ))}
       <ItField label={t('deadline.declared')} hint={t('deadline.hint')}>
-        <ItDateInput name='noticeDeadline' defaultValue={ subscription.noticeDeadline?.source === 'DECLARED' ? (subscription.noticeDeadline.value ?? '') : '' } className={itInputClass} />
+        <ItDateInput
+          name='noticeDeadline'
+          defaultValue={
+            subscription.noticeDeadline?.source === 'DECLARED' ? (subscription.noticeDeadline.value ?? '') : ''
+          }
+          className={itInputClass}
+        />
       </ItField>
       <ItField label={t('noticePeriodDays')}>
         <input

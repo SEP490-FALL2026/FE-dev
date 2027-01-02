@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 import { getBudgetSummaryQueryKey } from '~/shared/api/generated/operations/budgets/budget-summary'
 import { getBudgetCommitmentListQueryKey } from '~/shared/api/generated/operations/budget-commitments/budget-commitment-list'
 import { getBudgetCyclePackageQueryKey } from '~/shared/api/generated/operations/budget-cycles/budget-cycle-package'
@@ -11,6 +12,7 @@ import {
 } from '~/shared/api/generated/operations/budget-versions'
 import { FinanceEmailConfirmationDialog } from '../../shared/components/finance-email-confirmation-dialog'
 import { getFinanceError } from '../../shared/finance-errors'
+import { formatMoney } from '../../shared/finance-money'
 import { useFinanceFeedback } from '../../shared/hooks/use-finance-feedback'
 import { budgetQueryKeys } from '../budget-query-keys'
 
@@ -34,7 +36,7 @@ export function BudgetVersionIssueDialog({
   onIssued: () => void
   onStale: () => void
 }) {
-  const { t: translate } = useTranslation('financeBudget')
+  const { t: translate, i18n } = useTranslation('financeBudget')
   const [selection] = useState(() => versions.slice())
   const [uncertain, setUncertain] = useState(false)
   const versionIds = selection.map((version) => version.id)
@@ -54,7 +56,29 @@ export function BudgetVersionIssueDialog({
       title={translate('issue.title')}
       submitLabel={translate('issue.confirm')}
       requestCode={() => budgetVersionIssueChallengeCreate({ versionIds })}
-      confirm={(data) => budgetVersionIssue({ versionIds, ...data })}
+      confirm={async (data) => {
+        const result = await budgetVersionIssue({ versionIds, ...data })
+        const warnings = result.data?.warnings ?? []
+        if (warnings.length) {
+          toast.warning(translate('carriedOver.title'), {
+            id: 'budget-issue-shortfall',
+            duration: 10_000,
+            description: (
+              <ul className='max-h-40 list-inside list-disc overflow-auto'>
+                {warnings.map(({ versionId, shortfallMinor }) => (
+                  <li key={versionId}>
+                    {translate('issue.carriedOverWarning', {
+                      department: selection.find((version) => version.id === versionId)?.costCenter.name ?? versionId,
+                      amount: formatMoney({ amount: shortfallMinor, currency: 'VND' }, i18n.language)
+                    })}
+                  </li>
+                ))}
+              </ul>
+            )
+          })
+        }
+        return result
+      }}
       onSuccess={feedback.onSuccess}
       onError={async (error, stage) => {
         const stale = error.response?.data?.error?.code === 'BUDGET_VERSION.NOT_AWAITING_ISSUE'

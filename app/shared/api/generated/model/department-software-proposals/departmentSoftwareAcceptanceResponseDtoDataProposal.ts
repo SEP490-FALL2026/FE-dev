@@ -6,14 +6,20 @@
  * OpenAPI spec version: 1.0
  */
 import type { DepartmentSoftwareAcceptanceResponseDtoDataProposalDepartment } from './departmentSoftwareAcceptanceResponseDtoDataProposalDepartment'
+import type { DepartmentSoftwareAcceptanceResponseDtoDataProposalIntake } from './departmentSoftwareAcceptanceResponseDtoDataProposalIntake'
+import type { DepartmentSoftwareAcceptanceResponseDtoDataProposalKind } from './departmentSoftwareAcceptanceResponseDtoDataProposalKind'
 import type { DepartmentSoftwareAcceptanceResponseDtoDataProposalProposedBy } from './departmentSoftwareAcceptanceResponseDtoDataProposalProposedBy'
+import type { DepartmentSoftwareAcceptanceResponseDtoDataProposalReview } from './departmentSoftwareAcceptanceResponseDtoDataProposalReview'
 import type { DepartmentSoftwareAcceptanceResponseDtoDataProposalState } from './departmentSoftwareAcceptanceResponseDtoDataProposalState'
 
 export type DepartmentSoftwareAcceptanceResponseDtoDataProposal = {
   proposalId: string
+  kind: DepartmentSoftwareAcceptanceResponseDtoDataProposalKind
   department: DepartmentSoftwareAcceptanceResponseDtoDataProposalDepartment
-  applicationId: string
-  applicationName: string
+  /** @nullable */
+  applicationId: string | null
+  /** @nullable */
+  applicationName: string | null
   /**
    * The https link to the logo image that the IT Admin pasted, or null. The server never checks it: it may be broken, so show the first letter of the name when the image does not load.
    * @nullable
@@ -24,6 +30,10 @@ export type DepartmentSoftwareAcceptanceResponseDtoDataProposal = {
   /** @nullable */
   planName: string | null
   reason: string
+  /** @nullable */
+  intake: DepartmentSoftwareAcceptanceResponseDtoDataProposalIntake
+  /** @nullable */
+  review: DepartmentSoftwareAcceptanceResponseDtoDataProposalReview
   state: DepartmentSoftwareAcceptanceResponseDtoDataProposalState
   proposedBy: DepartmentSoftwareAcceptanceResponseDtoDataProposalProposedBy
   proposedAt: string

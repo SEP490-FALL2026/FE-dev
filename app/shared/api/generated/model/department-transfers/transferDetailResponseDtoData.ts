@@ -10,9 +10,9 @@ import type { TransferDetailResponseDtoDataClosure } from './transferDetailRespo
 import type { TransferDetailResponseDtoDataCommitmentsReleasedItem } from './transferDetailResponseDtoDataCommitmentsReleasedItem'
 import type { TransferDetailResponseDtoDataEmployee } from './transferDetailResponseDtoDataEmployee'
 import type { TransferDetailResponseDtoDataFrom } from './transferDetailResponseDtoDataFrom'
-import type { TransferDetailResponseDtoDataGrace } from './transferDetailResponseDtoDataGrace'
 import type { TransferDetailResponseDtoDataHeadSuccessor } from './transferDetailResponseDtoDataHeadSuccessor'
 import type { TransferDetailResponseDtoDataItHandover } from './transferDetailResponseDtoDataItHandover'
+import type { TransferDetailResponseDtoDataMoneyBack } from './transferDetailResponseDtoDataMoneyBack'
 import type { TransferDetailResponseDtoDataOldRightsItem } from './transferDetailResponseDtoDataOldRightsItem'
 import type { TransferDetailResponseDtoDataPhase } from './transferDetailResponseDtoDataPhase'
 import type { TransferDetailResponseDtoDataSnapshot } from './transferDetailResponseDtoDataSnapshot'
@@ -31,8 +31,6 @@ export type TransferDetailResponseDtoData = {
   status: TransferDetailResponseDtoDataStatus
   phase: TransferDetailResponseDtoDataPhase
   /** @nullable */
-  grace: TransferDetailResponseDtoDataGrace
-  /** @nullable */
   groundsNote: string | null
   /** @nullable */
   headSuccessor: TransferDetailResponseDtoDataHeadSuccessor
@@ -48,8 +46,17 @@ export type TransferDetailResponseDtoData = {
   closure: TransferDetailResponseDtoDataClosure
   /** @maxItems 200 */
   oldRights: TransferDetailResponseDtoDataOldRightsItem[]
-  /** @maxItems 200 */
+  /**
+   * Deprecated: use moneyBack.unusedRightMonths. What went back to the budget of the old department the day the transfer took effect, by currency; empty in the minimal projection an IT Admin reads.
+   * @deprecated
+   * @maxItems 200
+   */
   commitmentsReleased: TransferDetailResponseDtoDataCommitmentsReleasedItem[]
+  /**
+   * Money returned to the old department budget when the transfer took effect; null before effective or in the minimal IT Admin projection.
+   * @nullable
+   */
+  moneyBack: TransferDetailResponseDtoDataMoneyBack
   /** @nullable */
   snapshot: TransferDetailResponseDtoDataSnapshot
   /** @nullable */

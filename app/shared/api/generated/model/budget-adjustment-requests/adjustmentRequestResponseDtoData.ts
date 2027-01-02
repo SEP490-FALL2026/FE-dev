@@ -7,9 +7,11 @@
  */
 import type { AdjustmentRequestResponseDtoDataAmount } from './adjustmentRequestResponseDtoDataAmount'
 import type { AdjustmentRequestResponseDtoDataAnsweredBy } from './adjustmentRequestResponseDtoDataAnsweredBy'
+import type { AdjustmentRequestResponseDtoDataAttachmentsItem } from './adjustmentRequestResponseDtoDataAttachmentsItem'
 import type { AdjustmentRequestResponseDtoDataCostCenter } from './adjustmentRequestResponseDtoDataCostCenter'
 import type { AdjustmentRequestResponseDtoDataCounterpartCostCenter } from './adjustmentRequestResponseDtoDataCounterpartCostCenter'
 import type { AdjustmentRequestResponseDtoDataDirection } from './adjustmentRequestResponseDtoDataDirection'
+import type { AdjustmentRequestResponseDtoDataFormLines } from './adjustmentRequestResponseDtoDataFormLines'
 import type { AdjustmentRequestResponseDtoDataRequestedBy } from './adjustmentRequestResponseDtoDataRequestedBy'
 import type { AdjustmentRequestResponseDtoDataState } from './adjustmentRequestResponseDtoDataState'
 
@@ -49,4 +51,8 @@ export type AdjustmentRequestResponseDtoData = {
    * @nullable
    */
   adjustmentId: string | null
+  /** @maxItems 5 */
+  attachments: AdjustmentRequestResponseDtoDataAttachmentsItem[]
+  /** @nullable */
+  formLines: AdjustmentRequestResponseDtoDataFormLines
 } | null

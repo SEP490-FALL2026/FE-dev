@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
+import { OffboardingCaseListRoleFlag } from '~/shared/api/generated/model/offboarding-cases'
 import { OffboardingDetail } from './offboarding-detail'
 import { useTranslation } from 'react-i18next'
 import {
@@ -9,7 +10,10 @@ import {
 import { useOffboardingCaseChangeLastDay } from '~/shared/api/generated/operations/offboarding-cases/offboarding-case-change-last-day'
 import { useOffboardingCaseMarkLeft } from '~/shared/api/generated/operations/offboarding-cases/offboarding-case-mark-left'
 import { useOffboardingCaseCancel } from '~/shared/api/generated/operations/offboarding-cases/offboarding-case-cancel'
-import { getOffboardingCaseGetQueryKey } from '~/shared/api/generated/operations/offboarding-cases/offboarding-case-get'
+import {
+  getOffboardingCaseGetQueryKey,
+  useOffboardingCaseGet
+} from '~/shared/api/generated/operations/offboarding-cases/offboarding-case-get'
 import { getOffboardingCaseRightListQueryKey } from '~/shared/api/generated/operations/offboarding-cases/offboarding-case-right-list'
 import { getOffboardingCaseChangeListQueryKey } from '~/shared/api/generated/operations/offboarding-cases/offboarding-case-change-list'
 import { AdminQueryState } from '../../shared/components/admin-query-state'
@@ -32,6 +36,7 @@ export function OffboardingPanel() {
   const [page, setPage] = useState(1)
   const [searchParams, setSearchParams] = useSearchParams()
   const selectedId = searchParams.get('offboardingId')
+  const roleFlag = Object.values(OffboardingCaseListRoleFlag).find((flag) => flag === searchParams.get('roleFlag'))
   const select = (id: string | null) =>
     setSearchParams((previous) => {
       const next = new URLSearchParams(previous)
@@ -41,7 +46,10 @@ export function OffboardingPanel() {
     })
   const [state, setState] = useState<'HANDING_OVER' | 'LEFT'>('HANDING_OVER')
   const [action, setAction] = useState<Action | null>(null)
-  const query = useOffboardingCaseList({ page, pageSize: 20, state }, { query: { enabled: !selectedId } })
+  const actionCase = useOffboardingCaseGet(action?.id ?? '', {
+    query: { enabled: action?.kind === 'change', retry: false }
+  })
+  const query = useOffboardingCaseList({ page, pageSize: 20, state, roleFlag }, { query: { enabled: !selectedId } })
   const feedback = usePersonnelMutationFeedback(
     [
       getOffboardingCaseListQueryKey(),
@@ -81,7 +89,7 @@ export function OffboardingPanel() {
               title={translate('ui.offboardingTitle')}
               hint={data ? translate('ui.recordCount', { count: data.pagination.totalItems }) : undefined}
             />
-            <div className='w-full sm:w-72'>
+            <div className='grid w-full gap-3 sm:w-auto sm:grid-cols-2'>
               <AdminField label={translate('offboardingFilter')} description=''>
                 <AdminSelect
                   value={state}
@@ -94,6 +102,26 @@ export function OffboardingPanel() {
                     label: translate(`codes.${code}`)
                   }))}
                   placeholder={translate('ui.pickOffboardingState')}
+                />
+              </AdminField>
+              <AdminField label={translate('roleFlagFilter')} description=''>
+                <AdminSelect
+                  value={roleFlag ?? ''}
+                  clearable
+                  onChange={(next) => {
+                    setPage(1)
+                    setSearchParams((previous) => {
+                      const updated = new URLSearchParams(previous)
+                      if (next) updated.set('roleFlag', next)
+                      else updated.delete('roleFlag')
+                      return updated
+                    })
+                  }}
+                  options={Object.values(OffboardingCaseListRoleFlag).map((flag) => ({
+                    value: flag,
+                    label: translate(`roleFlags.${flag}`)
+                  }))}
+                  placeholder={translate('allRoleFlags')}
                 />
               </AdminField>
             </div>
@@ -118,9 +146,15 @@ export function OffboardingPanel() {
                           >
                             {translate('changeLastDay')}
                           </button>
-                          <button className={adminButtonClass} onClick={() => setAction({ kind: 'left', id: item.id })}>
-                            {translate('markLeft')}
-                          </button>
+                          {item.pastLastDay && (
+                            <button
+                              className={adminButtonClass}
+                              title={translate('markLeftAutomaticHint')}
+                              onClick={() => setAction({ kind: 'left', id: item.id })}
+                            >
+                              {translate('markLeft')}
+                            </button>
+                          )}
                           <button
                             className={adminButtonClass}
                             onClick={() => setAction({ kind: 'cancel', id: item.id })}
@@ -136,7 +170,11 @@ export function OffboardingPanel() {
                     {translate('lastDay', { date: formatDate(item.lastWorkingDay) })}
                   </p>
                   <PersonnelCode code={item.state} values={offboardingStates} />
+                  {item.roleFlags.EMERGENCY_ACCOUNT_HOLDER && <p>{translate('roleFlags.EMERGENCY_ACCOUNT_HOLDER')}</p>}
                   {item.pastLastDay && <p className='text-warning'>{translate('overdue')}</p>}
+                  {item.state === handingOver && !item.closed && item.pastLastDay && (
+                    <p className='text-sm text-muted-foreground'>{translate('markLeftAutomaticHint')}</p>
+                  )}
                 </PersonnelCard>
               ))}
             </PersonnelList>
@@ -144,15 +182,33 @@ export function OffboardingPanel() {
           </AdminQueryState>
         </>
       )}
-      {action && (
+      {action && action.kind === 'change' && (actionCase.isPending || actionCase.isError) && (
+        <AdminQueryState query={actionCase}>{null}</AdminQueryState>
+      )}
+      {action && (action.kind !== 'change' || actionCase.data?.data) && (
         <PersonnelForm
           title={translate(titles[action.kind])}
           pending={pending}
           basis={action.kind !== 'left' ? 'note' : false}
+          successorContext={
+            action.kind === 'change' && actionCase.data?.data?.department
+              ? {
+                  departmentId: actionCase.data.data.department.id,
+                  employeeId: actionCase.data.data.employee.id,
+                  dateField: 'lastWorkingDay',
+                  dayAfter: true,
+                  optional: true
+                }
+              : undefined
+          }
           onClose={() => setAction(null)}
           fields={
             action.kind === 'change'
-              ? [{ name: 'lastWorkingDay', type: 'date' }, { name: 'reason', maxLength: 1000 }, ...successorFields]
+              ? [
+                  { name: 'lastWorkingDay', type: 'date' },
+                  { name: 'reason', maxLength: 1000 },
+                  ...(actionCase.data?.data?.department ? successorFields : [])
+                ]
               : action.kind === 'left'
                 ? []
                 : [{ name: 'reason', maxLength: 1000 }]

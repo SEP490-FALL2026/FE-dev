@@ -28,7 +28,7 @@ import { customAxios } from '../../../mutator/custom-axios'
 import type { ErrorType } from '../../../mutator/custom-axios'
 
 /**
- * @summary Read my own transfer while the grace lasts
+ * @summary Read my own active department transfer
  */
 export const meDepartmentTransferGet = (options?: SecondParameter<typeof customAxios>, signal?: AbortSignal) => {
   return customAxios<MeDepartmentTransferGet200>(
@@ -112,7 +112,7 @@ export function useMeDepartmentTransferGet<
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Read my own transfer while the grace lasts
+ * @summary Read my own active department transfer
  */
 
 export function useMeDepartmentTransferGet<

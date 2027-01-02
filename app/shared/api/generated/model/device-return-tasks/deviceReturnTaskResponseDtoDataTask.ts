@@ -15,7 +15,16 @@ export type DeviceReturnTaskResponseDtoDataTask = {
   id: string
   device: DeviceReturnTaskResponseDtoDataTaskDevice
   employee: DeviceReturnTaskResponseDtoDataTaskEmployee
-  offboardingCaseId: string
+  /**
+   * Offboarding case that opened the return task, or null when opened by a department transfer.
+   * @nullable
+   */
+  offboardingCaseId: string | null
+  /**
+   * Department transfer that opened the PC return task, or null when opened by an offboarding case.
+   * @nullable
+   */
+  transferId: string | null
   /** @nullable */
   department: DeviceReturnTaskResponseDtoDataTaskDepartment
   /** @maxItems 2 */

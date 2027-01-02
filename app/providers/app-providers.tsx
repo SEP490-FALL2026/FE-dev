@@ -1,6 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { Suspense, useEffect, useState } from 'react'
 import { I18nextProvider } from 'react-i18next'
+import { toast } from 'sonner'
 
 import { createQueryClient } from '~/shared/api/query-client'
 import { i18n, initializeBrowserLanguage } from '~/shared/i18n/i18n'
@@ -13,10 +14,21 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(createQueryClient)
 
   useEffect(() => {
+    function showLanguageLoadError() {
+      toast.error(i18n.t('errors:languageLoadError'), {
+        id: 'language-load-error',
+        duration: Infinity,
+        action: { label: i18n.t('errors:reloadPage'), onClick: () => window.location.reload() }
+      })
+    }
+    i18n.on('failedLoading', showLanguageLoadError)
     void initializeBrowserLanguage()
     configureAuthQueryClient(queryClient)
     void initializeAuthSession()
-    return () => configureAuthQueryClient(null)
+    return () => {
+      i18n.off('failedLoading', showLanguageLoadError)
+      configureAuthQueryClient(null)
+    }
   }, [queryClient])
 
   return (

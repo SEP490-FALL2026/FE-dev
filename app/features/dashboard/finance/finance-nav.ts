@@ -30,6 +30,7 @@ export type FinanceTranslationKey =
   | 'catalog'
   | 'periodClose'
   | 'budgetAdjustments'
+  | 'budgetParameters'
   | 'seatCharges'
   | 'stockReview'
   | 'policies'
@@ -53,6 +54,7 @@ export const financeAreas: readonly FinanceArea[] = [
     tabs: [
       { key: 'cost-centers', icon: Building2, translationKey: 'costCenters' },
       { key: 'budget-adjustments', icon: Landmark, translationKey: 'budgetAdjustments' },
+      { key: 'budget-parameters', icon: Landmark, translationKey: 'budgetParameters' },
       { key: 'seat-charges', icon: Layers, translationKey: 'seatCharges' },
       { key: 'stock-review', icon: Boxes, translationKey: 'stockReview' },
       { key: 'period-close', icon: CalendarRange, translationKey: 'periodClose' }

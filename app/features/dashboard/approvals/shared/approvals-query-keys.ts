@@ -11,9 +11,6 @@ export function isApprovalRelatedKey(queryKey: readonly unknown[]) {
     path === 'approvals-pending-sequence' ||
     isRequestWorkflowKey(queryKey) ||
     isRequestFinancialKey(queryKey) ||
-    (typeof path === 'string' &&
-      /\/api\/v1\/(access-requests|spend-approvals|spend-batches|budget-versions|budget-commitments|budgets|notifications)(\/|$)/.test(
-        path
-      ))
+    (typeof path === 'string' && /\/api\/v1\/budget-versions(\/|$)/.test(path))
   )
 }

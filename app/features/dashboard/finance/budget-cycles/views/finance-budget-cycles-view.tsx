@@ -31,7 +31,6 @@ export function FinanceBudgetCyclesView({ itemId, onSelectTab }: BudgetViewProps
   return (
     <FinancePage
       title={translate('budgetCycle.title')}
-      description={translate('screen.cyclesDescription')}
       actions={
         <FinanceButton variant='primary' onClick={() => setCreating(true)}>
           {translate('budgetCycle.create')}

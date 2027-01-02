@@ -9,7 +9,7 @@ import type { SuperAdminDashboardResponseDtoDataSectionsTransfersRevokingReason 
 import type { SuperAdminDashboardResponseDtoDataSectionsTransfersRevokingState } from './superAdminDashboardResponseDtoDataSectionsTransfersRevokingState'
 
 /**
- * The transfers whose grace is over and whose old rights are being taken back.
+ * The transfers that took effect and are not yet closed, whose old-department rights are being taken back.
  */
 export type SuperAdminDashboardResponseDtoDataSectionsTransfersRevoking = {
   /** COUNTED: count is how many, in the scope of the caller. AT_SOURCE: the rows are listed by sourceOperationId in the same scope and are not counted here. NOT_AVAILABLE: the data has no source yet; reason says why. A section that is not counted is never shown as zero. */

@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { useBudgetAttachmentComplete } from '~/shared/api/generated/operations/budgets/budget-attachment-complete'
 import { useBudgetAttachmentDiscard } from '~/shared/api/generated/operations/budgets/budget-attachment-discard'
 import { useBudgetVersionAttachmentDeclare } from '~/shared/api/generated/operations/budgets/budget-version-attachment-declare'
+import { useBudgetCycleAttachmentDeclare } from '~/shared/api/generated/operations/budgets/budget-cycle-attachment-declare'
 import { PresignedUploadError, uploadToPresignedUrl } from '~/shared/api/presigned-upload'
 import { completeUpload, isUploadPending } from '../../shared/complete-upload'
 import { useFinanceFeedback } from '../../shared/hooks/use-finance-feedback'
@@ -25,16 +26,20 @@ function contentTypeOf(file: File) {
 }
 
 /** Declare -> upload to storage -> complete. A declared upload that never completes is discarded. */
-export function useBudgetAttachmentUpload(versionId: string, queryKeys: readonly QueryKey[]) {
+export function useBudgetAttachmentUpload(
+  target: { versionId: string } | { year: number },
+  queryKeys: readonly QueryKey[]
+) {
   const { t: translate } = useTranslation('finance')
   const queryClient = useQueryClient()
   const feedback = useFinanceFeedback(queryKeys)
   const declare = useBudgetVersionAttachmentDeclare()
+  const declareCycle = useBudgetCycleAttachmentDeclare()
   const complete = useBudgetAttachmentComplete()
   const discard = useBudgetAttachmentDiscard()
   const [uploadingName, setUploadingName] = useState<string>()
 
-  const upload = async (file: File) => {
+  const upload = async (file: File, purpose?: 'CEILING' | 'FORM') => {
     if (uploadingName) return
     const problem = attachmentFileProblem(file)
     if (problem) {
@@ -44,10 +49,12 @@ export function useBudgetAttachmentUpload(versionId: string, queryKeys: readonly
     setUploadingName(file.name)
     let declaredId: string | undefined
     try {
-      const declared = await declare.mutateAsync({
-        id: versionId,
-        data: { fileName: file.name, contentType: contentTypeOf(file), sizeBytes: file.size }
-      })
+      const metadata = { fileName: file.name, contentType: contentTypeOf(file), sizeBytes: file.size }
+      const declared =
+        'year' in target
+          ? purpose && (await declareCycle.mutateAsync({ year: target.year, data: { ...metadata, purpose } }))
+          : await declare.mutateAsync({ id: target.versionId, data: metadata })
+      if (!declared) return
       if (!declared.data) throw new PresignedUploadError(null)
       declaredId = declared.data.attachment.id
       await uploadToPresignedUrl(declared.data.upload, file)

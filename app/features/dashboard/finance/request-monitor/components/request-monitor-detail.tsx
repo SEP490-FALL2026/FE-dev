@@ -72,7 +72,7 @@ export function RequestMonitorDetail({ id, onBack }: { id: string; onBack: () =>
             <RequestPlanSwitch request={request} />
             <TicketReference reference={request.ticketRef} />
             <RequestReply reply={request.latestReply} />
-            <RequestProgressPanel id={id} state={request.state} />
+            <RequestProgressPanel id={id} state={request.state} routingMode={request.routing.mode} />
             <FinanceStatGrid columns={4}>
               <FinanceStat
                 label={translate('stateLabel')}

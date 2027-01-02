@@ -16,6 +16,8 @@ import { ItChoiceSelect } from '../../shared/components/it-choice-select'
 import { ItPagination } from '../../shared/components/it-pagination'
 import { useItMutationFeedback } from '../../shared/hooks/use-it-mutation-feedback'
 import { CatalogPlanRules, readPlanRules } from './catalog-plan-rules'
+import { CatalogVendorField } from './catalog-vendor-field'
+import { getVendorProposalListQueryKey } from '~/shared/api/generated/operations/vendor-dictionary'
 
 export const uuidPattern = '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}'
 
@@ -44,6 +46,7 @@ export function CatalogApplicationForm({
   const feedback = useItMutationFeedback(
     [
       getApplicationListQueryKey(),
+      getVendorProposalListQueryKey(),
       getPlanListQueryKey(),
       ...(application ? [getApplicationGetQueryKey(application.id)] : [])
     ],
@@ -99,6 +102,7 @@ export function CatalogApplicationForm({
           (value) => value === form.get('provision')
         )
         const vendorName = String(form.get('vendor') ?? '').trim()
+        const dictionaryServiceLineId = String(form.get('dictionaryServiceLineId') ?? '')
         const rules = provision ? readPlanRules(form, provision) : null
         const logoUrl = String(form.get('logoUrl') ?? '').trim()
         const homepageUrl = String(form.get('homepageUrl') ?? '').trim()
@@ -113,7 +117,7 @@ export function CatalogApplicationForm({
         create.mutate({
           data: {
             name,
-            ...(vendorName ? { vendorName } : {}),
+            ...(provision === 'K5' ? {} : dictionaryServiceLineId ? { dictionaryServiceLineId } : { vendorName }),
             ...(homepageUrl ? { homepageUrl } : {}),
             ...(logoUrl ? { logoUrl } : {}),
             ...(domains.length ? { domains } : {}),
@@ -124,7 +128,7 @@ export function CatalogApplicationForm({
         })
       }}
     >
-      <ItField label={t('name')} hint={t('help.name')}>
+      <ItField label={t('name')}>
         <input
           placeholder={translatePlaceholder('appName')}
           name='name'
@@ -154,18 +158,7 @@ export function CatalogApplicationForm({
               {t('creation.useExisting', { name: duplicateName })}
             </button>
           )}
-          <h2 className='section-accent text-lg font-semibold tracking-tight'>{t('creation.applicationSection')}</h2>
-          {provisioning !== 'K5' && (
-            <ItField label={t('vendor')} hint={t('help.vendor')}>
-              <input
-                placeholder={translatePlaceholder('vendor')}
-                name='vendor'
-                required={!!provisioning}
-                maxLength={1000}
-                className={itInputClass}
-              />
-            </ItField>
-          )}
+          {provisioning !== 'K5' && <CatalogVendorField required={!!provisioning} />}
           <div className='grid gap-4 sm:grid-cols-2 [&>.it-form-field]:row-span-3 [&>.it-form-field]:grid-rows-subgrid'>
             <ItField label={t('creation.homepage')}>
               <input
@@ -230,7 +223,7 @@ export function CatalogApplicationForm({
             />
           </ItField>
           <h2 className='section-accent text-lg font-semibold tracking-tight'>{t('creation.planSection')}</h2>
-          <ItField label={t('planName')} hint={t('applicationPlanHint')}>
+          <ItField label={t('planName')}>
             <input
               placeholder={translatePlaceholder('planName')}
               name='planName'
@@ -246,7 +239,6 @@ export function CatalogApplicationForm({
                 *
               </span>
             </legend>
-            <p className='text-sm text-muted-foreground'>{t('applicationProvisionHint')}</p>
             {Object.values(CreateApplicationBodyDtoPlanProvisioningType).map((value) => (
               <label key={value} className='flex min-h-11 items-center gap-3'>
                 <input type='radio' name='provision' value={value} required onChange={() => setProvisioning(value)} />

@@ -85,6 +85,12 @@ export function RenewalDetail({ id, onBack }: { id: string; onBack: () => void }
                     className='flex flex-wrap justify-between gap-3 rounded-md border border-border p-3 text-sm'
                   >
                     <span>{line.plan.name}</span>
+                    <span>
+                      {translate('emergencySeats')}:{' '}
+                      {typeof line.emergencySeats === 'number'
+                        ? formatNumber(line.emergencySeats)
+                        : translate('emergencySeatsUnavailable')}
+                    </span>
                     <span className='text-right font-mono tabular-nums'>
                       {translate('target')}: {formatNumber(line.target)}
                     </span>

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { Children, Fragment, isValidElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Inbox } from 'lucide-react'
 import { WorkspaceEmptyState } from '~/shared/ui/workspace-empty-state'
@@ -18,6 +18,15 @@ export function PersonnelList({ children, empty }: { children: ReactNode; empty:
     <div className='grid gap-3'>{children}</div>
   )
 }
+// Actions can be conditional and grouped in fragments. Count only rendered choices.
+function cardActions(children: ReactNode): ReactNode[] {
+  return Children.toArray(children).flatMap((child) =>
+    isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment
+      ? cardActions(child.props.children)
+      : [child]
+  )
+}
+
 export function PersonnelCard({
   title,
   children,
@@ -28,13 +37,15 @@ export function PersonnelCard({
   actions?: ReactNode
 }) {
   const { t: translate } = useTranslation('adminPersonnel')
+  const choices = cardActions(actions)
   return (
     <article className='min-w-0 rounded-xl border border-border/80 bg-surface p-4 shadow-[0_1px_2px_rgb(0_0_0/4%)] transition-colors duration-150 hover:border-primary/30 sm:p-5'>
       <div className='flex flex-wrap items-start justify-between gap-3'>
         <h3 className='min-w-0 truncate font-semibold' title={title}>
           {title}
         </h3>
-        {actions && (
+        {choices.length === 1 && choices[0]}
+        {choices.length > 1 && (
           <details className='relative shrink-0'>
             <summary className={`${adminButtonClass} cursor-pointer list-none`}>{translate('actions')}</summary>
             <div className='absolute right-0 z-10 mt-1 grid min-w-48 gap-1 rounded-md border border-border bg-surface p-2 shadow-lg'>

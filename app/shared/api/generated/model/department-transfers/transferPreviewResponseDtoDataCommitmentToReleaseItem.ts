@@ -8,6 +8,5 @@
 
 export type TransferPreviewResponseDtoDataCommitmentToReleaseItem = {
   currency: string
-  /** The smallest unit of the currency, as a string. */
   amountMinor: string
 }

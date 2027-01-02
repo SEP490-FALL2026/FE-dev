@@ -380,7 +380,7 @@ export const financeReview = {
     neverChanged: 'Still the default',
     resultCount: '{{count}} results',
     noAdjustments: 'No adjustment matches these filters.',
-    noPeriods: 'No period has been closed for this year yet. Close a finished month to start the review.',
+    noPeriods: 'No quarters have been closed for this year.',
     explanationsDue: 'Explanations due {{date}}'
   }
 } as const

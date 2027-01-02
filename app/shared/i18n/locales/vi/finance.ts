@@ -1,4 +1,5 @@
 export const finance = {
+  budgetParameters: 'Tham số ngân sách',
   policies: 'Thư viện chính sách',
   budgetAdjustments: 'Chuyển ngân sách',
   seatCharges: 'Chi phí theo suất',
@@ -331,6 +332,10 @@ export const finance = {
     MANUAL: 'Ghi nhận thủ công'
   },
   errors: {
+    belowCarriedOver: 'Ngân sách thấp hơn chi phí chuyển năm đã duyệt.',
+    belowCarriedOverWithPending: 'Ngân sách chưa đủ chi phí chuyển năm khi tính cả yêu cầu chờ duyệt chi.',
+    versionFormInvalid: 'Tệp BM-12 chưa hợp lệ. Hãy kiểm tra lại trước khi gửi.',
+    carriedOverShortfallDetail: 'Số tiền còn thiếu · {{value}}',
     cycleExists: 'Năm này đã có kỳ lập ngân sách.',
     cycleYearPast: 'Chỉ tạo được kỳ của năm hiện tại hoặc các năm sau.',
     cycleDeadlinesInvalid: 'Hạn duyệt phải sau hoặc bằng hạn nộp.',

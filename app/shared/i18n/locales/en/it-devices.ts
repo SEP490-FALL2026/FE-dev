@@ -1,4 +1,18 @@
 export const itDevices = {
+  accountIdentityNotice: 'This notice includes sending the email addresses of AI accounts used on the company device.',
+  officialHolderId: 'Receiving employee ID',
+  officialHolderIdHint:
+    'Use the official employee ID from the handover record when the recipient is in another department.',
+  enterOfficialHolderId: 'Enter recipient ID',
+  chooseHolderFromDirectory: 'Choose recipient from directory',
+  accountUsage: {
+    title: 'Usage by account',
+    noEmail: 'No email',
+    empty: 'No account information available.',
+    unattributed: 'Responses without an identified account',
+    independentCounts: 'Counts are independent maxima and may not add up to the total.',
+    groups: { OWN: 'Device holder account', COLLEAGUE: 'Colleague account', OTHER: 'Other account', UNKNOWN: 'Unknown' }
+  },
   noteOptional: 'Note (optional)',
   conditionNoteOptional: 'Condition note (optional)',
   voidReasonOptional: 'Void reason (optional)',

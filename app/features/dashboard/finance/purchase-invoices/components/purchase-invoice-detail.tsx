@@ -6,6 +6,7 @@ import {
   getPurchaseInvoiceListQueryKey,
   getPurchaseInvoiceMissingPeriodListQueryKey,
   usePurchaseInvoiceGet,
+  usePurchaseInvoiceReconciliationGet,
   usePurchaseInvoiceReturn
 } from '~/shared/api/generated/operations/purchase-invoices'
 import { getInvoiceTaskListQueryKey } from '~/shared/api/generated/operations/invoice-tasks'
@@ -24,6 +25,8 @@ import {
   financeInputClass
 } from '../../shared/components/finance-ui'
 import { formatMoney } from '../../shared/finance-money'
+import { FinanceTable } from '../../shared/components/finance-table'
+import type { InvoiceReconciliationResponseDtoDataReconciliationRowsItem } from '~/shared/api/generated/model/purchase-invoices'
 import { formatInvoiceDate, invoiceLabelText, invoiceSpend } from '../invoice-label'
 import { useDocumentLink } from '../hooks/use-document-link'
 import { usePurchasesFeedback } from '../hooks/use-purchases-feedback'
@@ -57,6 +60,41 @@ export function PurchaseInvoiceDetail({ id, onBack, onOpenInvoice, onOpenRequest
   const money = (value: { amount: string; currency: string } | null) =>
     value ? formatMoney(value, i18n.language) : translate('none')
   const awaiting = query.isSuccess && !query.isFetching && invoice?.state === 'SUBMITTED'
+  const reconciliationQuery = usePurchaseInvoiceReconciliationGet(id, {
+    query: { enabled: invoice?.state === 'SUBMITTED' }
+  })
+  const reconciliation = reconciliationQuery.data?.data?.reconciliation
+  const hasFileValues = reconciliation?.rows.some((row) => row.file != null) ?? false
+  const reconciliationFields = {
+    quantity: 'invoice.quantity',
+    unitPriceOriginal: 'invoice.unitPriceOriginal',
+    net: 'invoice.netAmount',
+    deductibleTax: 'invoice.deductibleTax',
+    nonDeductibleTax: 'invoice.nonDeductibleTax',
+    issuedOn: 'invoice.issuedOn',
+    serviceMonth: 'invoice.servicePeriodMonth'
+  } as const
+  const reconciliationValue = (
+    field: InvoiceReconciliationResponseDtoDataReconciliationRowsItem['field'],
+    value: InvoiceReconciliationResponseDtoDataReconciliationRowsItem['file'],
+    mismatch = false
+  ) => {
+    const display =
+      typeof value === 'object'
+        ? money(value)
+        : field === 'issuedOn' && typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
+          ? formatInvoiceDate(value, i18n.language)
+          : value
+    return mismatch ? (
+      <span className='inline-flex items-center gap-1 text-warning-ink'>
+        <AlertTriangle aria-hidden className='size-3.5 shrink-0' strokeWidth={1.5} />
+        <span className='sr-only'>{translate('invoice.reconciliation.mismatch')}</span>
+        {display}
+      </span>
+    ) : (
+      display
+    )
+  }
   const chargedCostCenter = invoice?.chargedCostCenterId
     ? costCenters.data?.data?.items.find((item) => item.id === invoice.chargedCostCenterId)
     : null
@@ -73,7 +111,11 @@ export function PurchaseInvoiceDetail({ id, onBack, onOpenInvoice, onOpenRequest
             {awaiting && (
               <>
                 <FinanceButton onClick={() => setReturning(true)}>{translate('invoice.return')}</FinanceButton>
-                <FinanceButton variant='primary' onClick={() => setSigning(true)}>
+                <FinanceButton
+                  variant='primary'
+                  disabled={!reconciliation || reconciliationQuery.isFetching || reconciliationQuery.isError}
+                  onClick={() => setSigning(true)}
+                >
                   {translate('invoice.confirm')}
                 </FinanceButton>
               </>
@@ -274,6 +316,51 @@ export function PurchaseInvoiceDetail({ id, onBack, onOpenInvoice, onOpenRequest
                   )}
                 </dl>
               </FinanceSection>
+              {invoice.state === 'SUBMITTED' && (
+                <FinanceSection title={translate('invoice.reconciliation.title')}>
+                  <FinanceQueryState query={reconciliationQuery}>
+                    <FinanceTable
+                      items={reconciliation?.rows ?? []}
+                      rowKey={(row) => row.field}
+                      columns={[
+                        {
+                          key: 'field',
+                          label: translate('invoice.reconciliation.field'),
+                          render: (row) => translate(reconciliationFields[row.field], { defaultValue: row.field })
+                        },
+                        {
+                          key: 'entered',
+                          label: translate('invoice.reconciliation.entered'),
+                          numeric: true,
+                          render: (row) => reconciliationValue(row.field, row.entered)
+                        },
+                        {
+                          key: 'approved',
+                          label: translate('invoice.reconciliation.approved'),
+                          numeric: true,
+                          render: (row) => reconciliationValue(row.field, row.approved, row.mismatch)
+                        },
+                        ...(hasFileValues
+                          ? [
+                              {
+                                key: 'file',
+                                label: translate('invoice.reconciliation.file'),
+                                numeric: true,
+                                render: (row: InvoiceReconciliationResponseDtoDataReconciliationRowsItem) =>
+                                  reconciliationValue(row.field, row.file, row.fileMismatch)
+                              }
+                            ]
+                          : [])
+                      ]}
+                    />
+                    {reconciliation && !hasFileValues && (
+                      <p className='text-sm text-muted-foreground'>
+                        {translate('invoice.reconciliation.noFileValues')}
+                      </p>
+                    )}
+                  </FinanceQueryState>
+                </FinanceSection>
+              )}
               <FinanceSection title={translate('invoice.documents')}>
                 <ul className='flex flex-wrap gap-2'>
                   {invoice.documents.map((document, index) => (

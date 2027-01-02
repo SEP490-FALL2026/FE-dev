@@ -8,11 +8,11 @@
 
 export type UsageEmployeeSoftwareGetParams = {
   /**
-   * A calendar date as YYYY-MM-DD; it must exist (2026-02-30 is refused).
+   * A calendar date as YYYY-MM-DD; it must exist (2026-02-30 is refused). Khoảng tối đa 1 năm theo lịch: ngày kết thúc không quá ngày bắt đầu cộng 1 năm trừ 1 ngày (bắt đầu 29/02 thì ngày cuối là 28/02 năm sau).
    */
   from?: string
   /**
-   * A calendar date as YYYY-MM-DD; it must exist (2026-02-30 is refused).
+   * A calendar date as YYYY-MM-DD; it must exist (2026-02-30 is refused). Khoảng tối đa 1 năm theo lịch: ngày kết thúc không quá ngày bắt đầu cộng 1 năm trừ 1 ngày (bắt đầu 29/02 thì ngày cuối là 28/02 năm sau).
    */
   to?: string
 }

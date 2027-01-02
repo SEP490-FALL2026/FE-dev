@@ -1,4 +1,6 @@
 ﻿export const itProvisioning = {
+  expiryChanged: 'The right has changed. Close this dialog and review the list.',
+  grantUnknownOutcome: 'The result is unknown. Close this dialog and review the request or task before trying again.',
   awaitingAssignment: 'This task is waiting for Super Admin to assign an IT Admin.',
   sla: {
     requestUnavailable: 'The request details are unavailable. Reload them before granting access.',
@@ -79,6 +81,9 @@
     }
   },
   expiry: 'Subscription deadlines',
+  expiredRights: 'Overdue assignments',
+  noDepartment: 'No department',
+  viewRevocationTask: 'View revocation task',
   subscriptionExpiry: {
     title: 'Subscription expiry',
     hint: 'Subscriptions assigned to you. The server determines the upcoming and expired periods.',
@@ -166,7 +171,8 @@
   kind: 'Kind',
   attempts: 'Attempts',
   attemptCount: '{{count}} / {{max}}',
-  waitSeconds: 'Waiting {{count}} seconds',
+  elapsed: 'Time since creation',
+  elapsedFinal: 'Total time to resolution',
   unavailable: 'Unavailable',
   steps: 'Execution steps',
   doneWhen: 'Completion condition',
@@ -249,6 +255,7 @@
     failure: 'Report failure',
     retry: 'Retry task',
     closeFailed: 'Close as failed',
+    handOff: 'Move to manual processing',
     cancel: 'Cancel withdrawn request task',
     revocation: 'Complete revocation',
     accessCut: 'Record access cut'

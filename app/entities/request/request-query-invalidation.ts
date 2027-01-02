@@ -4,6 +4,8 @@ import { matchQuery, type QueryClient, type QueryKey } from '@tanstack/react-que
 export function isRequestWorkflowKey(queryKey: readonly unknown[]) {
   const path = queryKey[0]
   if (path === 'request-ticket-queue') return true
+  // Only the current step holder can fetch analysis. A decision can transfer that right immediately.
+  if (typeof path === 'string' && path.endsWith('/decision-analysis')) return false
   return (
     typeof path === 'string' &&
     (/\/api\/v1\/(access-requests|request-tickets|need-decisions|spend-queue|spend-batches|spend-approvals)(\/|$)/.test(

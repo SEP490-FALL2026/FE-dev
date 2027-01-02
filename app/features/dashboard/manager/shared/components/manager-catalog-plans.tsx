@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { isGroupPlan } from '~/entities/request/is-group-plan'
 import { useTranslation } from 'react-i18next'
 import { useRequestablePlanList } from '~/shared/api/generated/operations/requestable-software/requestable-plan-list'
 import type { RequestablePlanPageResponseDtoDataItemsItem } from '~/shared/api/generated/model/requestable-software/requestablePlanPageResponseDtoDataItemsItem'
@@ -19,6 +20,7 @@ export function ManagerCatalogPlans({
   onChange,
   disabled,
   invalid,
+  group = false,
   guidanceOnly = false,
   allowedPlanIds
 }: {
@@ -27,6 +29,7 @@ export function ManagerCatalogPlans({
   onChange: (plan: CatalogPlan | null) => void
   disabled: boolean
   invalid?: boolean
+  group?: boolean
   guidanceOnly?: boolean
   allowedPlanIds?: string[]
 }) {
@@ -40,7 +43,7 @@ export function ManagerCatalogPlans({
     { query: { enabled: !disabled && !!applicationId } }
   )
   const items = (!query.isError ? (query.data?.data?.items ?? []) : []).filter(
-    (plan) => !allowedPlanIds || allowedPlanIds.includes(plan.id)
+    (plan) => (!group || isGroupPlan(plan)) && (!allowedPlanIds || allowedPlanIds.includes(plan.id))
   )
   const pagination = !query.isError ? query.data?.data?.pagination : undefined
   const priceLabel = (plan: CatalogPlan) =>
@@ -58,7 +61,9 @@ export function ManagerCatalogPlans({
           clearable={guidanceOnly}
           placeholder={manager(applicationId ? 'ui.placeholders.plan' : 'ui.placeholders.planFirst')}
           loading={query.isFetching}
-          emptyText={query.isError ? manager('ui.loadFailed') : translate('catalog.noPlans')}
+          emptyText={
+            query.isError ? manager('ui.loadFailed') : translate(group ? 'catalog.noGroupPlans' : 'catalog.noPlans')
+          }
           onSearchChange={(next) => {
             setSearch(next)
             setPageSize(PAGE_SIZE)
@@ -69,7 +74,6 @@ export function ManagerCatalogPlans({
           onChange={(next) => onChange(items.find((plan) => plan.id === next) ?? null)}
         />
       </ManagerField>
-      <p className='-mt-3 text-xs leading-relaxed text-muted-foreground'>{translate('catalog.planHint')}</p>
       {!guidanceOnly && value && !value.canSubmit && (
         <p className='text-sm leading-relaxed text-warning-ink'>{translate('catalog.draftOnly')}</p>
       )}

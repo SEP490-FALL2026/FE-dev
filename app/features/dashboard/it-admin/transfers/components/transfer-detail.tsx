@@ -32,7 +32,6 @@ export function TransferDetail({ id, onBack }: { id: string; onBack: () => void 
     transfer.oldRights.some(
       (right) =>
         right.state !== 'ENDED' &&
-        !right.regranted &&
         (!right.revocation || right.revocation.status === 'CLOSED_FAILED' || right.revocation.status === 'FAILED')
     )
   const canReopen = hasReopenableRights && newDeptAccess.canAct && !query.isFetching && !query.isError
@@ -79,18 +78,6 @@ export function TransferDetail({ id, onBack }: { id: string; onBack: () => void 
                   {translate(`phases.${transfer.phase}`, { defaultValue: translate('unknown') })}
                 </dd>
               </div>
-              {transfer.grace && (
-                <>
-                  <div>
-                    <dt className='text-xs text-muted-foreground'>{translate('graceEndsOn')}</dt>
-                    <dd className='mt-1 font-mono text-sm tabular-nums'>{formatDate(transfer.grace.endsOn)}</dd>
-                  </div>
-                  <div>
-                    <dt className='text-xs text-muted-foreground'>{translate('graceReminderOn')}</dt>
-                    <dd className='mt-1 font-mono text-sm tabular-nums'>{formatDate(transfer.grace.reminderOn)}</dd>
-                  </div>
-                </>
-              )}
               {transfer.commitmentsReleased.length > 0 && (
                 <div className='sm:col-span-2'>
                   <dt className='text-xs text-muted-foreground'>{translate('commitmentsReleased')}</dt>
@@ -102,19 +89,14 @@ export function TransferDetail({ id, onBack }: { id: string; onBack: () => void 
                 </div>
               )}
             </dl>
-            <p className='text-sm text-muted-foreground [text-wrap:pretty]'>
-              {translate(`phaseHints.${transfer.phase}`, { defaultValue: '' })}
-            </p>
+            {hasReopenableRights && newDeptAccess.canAct && (
+              <p className='text-sm text-muted-foreground [text-wrap:pretty]'>{translate('phaseHints.REVOKING')}</p>
+            )}
             {transfer.closure && (
               <p className='text-sm text-success-ink'>
-                {translate(
-                  transfer.phase === TransferPhase.SUPERSEDED
-                    ? 'supersededAt'
-                    : transfer.closure.closedBySystem
-                      ? 'closedBySystem'
-                      : 'closedAt',
-                  { at: formatDateTime(transfer.closure.closedAt) }
-                )}
+                {translate(transfer.closure.closedBySystem ? 'closedBySystem' : 'closedAt', {
+                  at: formatDateTime(transfer.closure.closedAt)
+                })}
               </p>
             )}
             {transfer.cancellation && (

@@ -57,6 +57,7 @@ export function OptimizationRecommendationList({
                   </span>
                 </p>
                 <div className='flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-muted-foreground'>
+                  {item.usageLabels?.includes('OTHER_ACCOUNT') && <span>{translate('otherAccountLabel')}</span>}
                   <span>
                     {translate(`optimization.groups.${item.group}`, { defaultValue: translate('unavailable') })}
                   </span>

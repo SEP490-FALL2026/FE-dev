@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { AlertTriangle, Building2, KeyRound, Laptop } from 'lucide-react'
 import { WorkspaceListFlag } from '~/shared/api/generated/model/workspaces'
@@ -30,7 +30,14 @@ export function WorkspacesMonitoringPanel() {
   const rawFlag = searchParams.get('flag')
   const flag = isWorkspaceFlag(rawFlag) ? rawFlag : ''
   const [page, setPage] = useState(1)
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const selectedId = searchParams.get('workspaceId')
+  const setSelectedId = (id: string | null) =>
+    setSearchParams((previous) => {
+      const next = new URLSearchParams(previous)
+      if (id) next.set('workspaceId', id)
+      else next.delete('workspaceId')
+      return next
+    })
   const listQuery = useWorkspaceList({ page, pageSize: 20, ...(flag ? { flag } : {}) })
   const detailQuery = useWorkspaceGet(selectedId ?? '', { query: { enabled: Boolean(selectedId) } })
 
@@ -79,6 +86,43 @@ export function WorkspacesMonitoringPanel() {
                   </dd>
                 </div>
               </dl>
+              <Link
+                className={adminButtonClass}
+                to={`/dashboard/super-admin?tab=accounts&section=responsibilities&workspaceId=${encodeURIComponent(workspace.id)}`}
+              >
+                {translate('oversight.readOnly.changeResponsible')}
+              </Link>
+              <div className='space-y-2 rounded-md bg-surface-subtle/60 p-3'>
+                <h3 className='text-sm font-semibold'>{translate('oversight.readOnly.emergency.title')}</h3>
+                {workspace.emergencyAccount ? (
+                  <dl className='grid gap-3 text-sm sm:grid-cols-2'>
+                    <div>
+                      <dt>{translate('oversight.readOnly.emergency.identity')}</dt>
+                      <dd className='break-all'>{workspace.emergencyAccount.identity}</dd>
+                    </div>
+                    <div>
+                      <dt>{translate('oversight.readOnly.emergency.holder')}</dt>
+                      <dd>{workspace.emergencyAccount.holder.name}</dd>
+                    </div>
+                    <div>
+                      <dt>{translate('oversight.readOnly.emergency.seat')}</dt>
+                      <dd>
+                        {translate(`oversight.readOnly.emergency.states.${workspace.emergencyAccount.seatState}`, {
+                          defaultValue: workspace.emergencyAccount.seatState
+                        })}
+                      </dd>
+                    </div>
+                    {workspace.emergencyAccount.subscriptionLine && (
+                      <div>
+                        <dt>{translate('oversight.readOnly.emergency.line')}</dt>
+                        <dd>{workspace.emergencyAccount.subscriptionLine.planName}</dd>
+                      </div>
+                    )}
+                  </dl>
+                ) : (
+                  <p className='text-sm text-muted-foreground'>{translate('oversight.readOnly.emergency.none')}</p>
+                )}
+              </div>
               {workspace.flags.length > 0 && (
                 <div className='flex flex-wrap gap-2'>
                   {workspace.flags.map((itemFlag) => (

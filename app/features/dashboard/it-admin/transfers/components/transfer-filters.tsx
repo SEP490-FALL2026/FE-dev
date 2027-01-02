@@ -29,9 +29,7 @@ export function TransferFilters({
           status: Object.values(TransferStatus).find((value) => value === status),
           employeeId: employeeId || undefined,
           effectiveFrom: String(form.get('effectiveFrom') ?? '') || undefined,
-          effectiveTo: String(form.get('effectiveTo') ?? '') || undefined,
-          graceEndsFrom: String(form.get('graceEndsFrom') ?? '') || undefined,
-          graceEndsBefore: String(form.get('graceEndsBefore') ?? '') || undefined
+          effectiveTo: String(form.get('effectiveTo') ?? '') || undefined
         })
       }}
     >
@@ -54,13 +52,9 @@ export function TransferFilters({
           onSelect={setEmployeeId}
         />
       </div>
-      <div className='field-bar grid gap-4 sm:grid-cols-2 xl:grid-cols-[repeat(4,minmax(0,1fr))_auto]'>
-        {(['effectiveFrom', 'effectiveTo', 'graceEndsFrom', 'graceEndsBefore'] as const).map((key) => (
-          <ItField
-            key={key}
-            label={translate(key)}
-            hint={key === 'graceEndsBefore' ? translate('graceEndsBeforeHint') : undefined}
-          >
+      <div className='field-bar grid gap-4 sm:grid-cols-2 xl:grid-cols-[repeat(2,minmax(0,1fr))_auto]'>
+        {(['effectiveFrom', 'effectiveTo'] as const).map((key) => (
+          <ItField key={key} label={translate(key)}>
             <ItDateInput name={key} defaultValue={params[key] ?? ''} className={itInputClass} />
           </ItField>
         ))}

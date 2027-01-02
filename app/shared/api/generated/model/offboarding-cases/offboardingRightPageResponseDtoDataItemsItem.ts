@@ -19,7 +19,6 @@ export type OffboardingRightPageResponseDtoDataItemsItem = {
   provisioningType: OffboardingRightPageResponseDtoDataItemsItemProvisioningType
   /** @nullable */
   revocationNote: string | null
-  dataLossOnRemoval: boolean
   /** @nullable */
   grantReason: string | null
   effectiveFrom: string

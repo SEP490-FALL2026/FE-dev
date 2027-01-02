@@ -1,9 +1,11 @@
 import { ArrowUpRight, BadgeCheck, Boxes, ClipboardCheck, Landmark, Send, UserX, Wallet } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useManagerDashboardGet } from '~/shared/api/generated/operations/dashboards/manager-dashboard-get'
+import { MineResponseDtoDataBudgetStatus } from '~/shared/api/generated/model/budgets/mineResponseDtoDataBudgetStatus'
 import { useDashboardFormat } from '../../../dashboard-ui'
 import type { ManagerTabKey } from '../../enums'
-import { ManagerQueryState, ManagerSection } from '../../shared/components/manager-api-ui'
+import { ManagerMoney, ManagerQueryState, ManagerSection } from '../../shared/components/manager-api-ui'
+import type { useManagerOverviewBudget } from '../hooks/use-manager-overview-budget'
 import { DASHBOARD_STATE } from '../enums/dashboard-state'
 
 const cards = [
@@ -16,9 +18,11 @@ const cards = [
   { key: 'spending', icon: Wallet }
 ] as const
 export function ManagerDashboardSummary({
-  onSelectTab
+  onSelectTab,
+  source
 }: {
   onSelectTab: (tab: ManagerTabKey, params?: Record<string, string>) => void
+  source: ReturnType<typeof useManagerOverviewBudget>
 }) {
   const { t: translate } = useTranslation('manager')
   const { formatDate, formatNumber } = useDashboardFormat()
@@ -28,6 +32,26 @@ export function ManagerDashboardSummary({
     if (!data) return null
 
     const section = data.sections[card.key]
+    const { budget } = source
+    if (
+      card.key === 'spending' &&
+      section.state === DASHBOARD_STATE.NOT_AVAILABLE &&
+      data.department.id === source.departmentId &&
+      budget?.status === MineResponseDtoDataBudgetStatus.ACTIVE &&
+      budget.effectiveBudget
+    )
+      return (
+        <dl key={card.key} className='min-w-0 space-y-1 px-1 py-2 text-sm'>
+          {(['spent', 'committed'] as const).map((key) => (
+            <div key={key} className='flex flex-wrap items-baseline justify-between gap-x-3'>
+              <dt className='text-muted-foreground'>{translate(`overviewBudget.${key}`)}</dt>
+              <dd className='ml-auto break-all text-right font-semibold'>
+                <ManagerMoney money={budget[key]} />
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )
     const counted =
       section.state === DASHBOARD_STATE.COUNTED &&
       typeof section.count === 'number' &&

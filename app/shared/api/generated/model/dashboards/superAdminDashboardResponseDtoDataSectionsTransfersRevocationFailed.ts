@@ -9,7 +9,7 @@ import type { SuperAdminDashboardResponseDtoDataSectionsTransfersRevocationFaile
 import type { SuperAdminDashboardResponseDtoDataSectionsTransfersRevocationFailedState } from './superAdminDashboardResponseDtoDataSectionsTransfersRevocationFailedState'
 
 /**
- * The transfers whose grace is over that have at least one open right with a closed-failed transfer revocation and no live revocation task.
+ * The effective, unclosed transfers that have at least one open right with a closed-failed transfer revocation and no live revocation task.
  */
 export type SuperAdminDashboardResponseDtoDataSectionsTransfersRevocationFailed = {
   /** COUNTED: count is how many, in the scope of the caller. AT_SOURCE: the rows are listed by sourceOperationId in the same scope and are not counted here. NOT_AVAILABLE: the data has no source yet; reason says why. A section that is not counted is never shown as zero. */

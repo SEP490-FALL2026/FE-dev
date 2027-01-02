@@ -3,12 +3,32 @@ import { adminImportImpact } from './admin-import-impact'
 import { adminPersonnelHelp } from './admin-personnel-help'
 
 export const adminPersonnel = {
+  successorCandidates: {
+    enterDate: 'Chọn ngày trước để tải ứng viên kế nhiệm.',
+    unavailable: 'Không nhận được danh sách ứng viên. Vui lòng thử lại.',
+    choose: 'Chọn người kế nhiệm',
+    empty: 'Không có ứng viên đủ điều kiện.',
+    notRequired: 'Không cần người kế nhiệm cho ngày này.'
+  },
+  roleFlagFilter: 'Vai trò liên quan',
+  allRoleFlags: 'Tất cả vai trò',
+  markLeftAutomaticHint:
+    'Hệ thống tự ghi nhận nghỉ việc sau ngày làm việc cuối; thao tác này dùng khi cần xử lý dự phòng.',
+  roleFlags: {
+    SUPER_ADMIN_HOLDER: 'Người giữ Super Admin',
+    FINANCE: 'Tài chính',
+    SPENDING_APPROVER: 'Người duyệt chi',
+    IT_ADMIN_IN_CHARGE: 'IT Admin phụ trách',
+    DEPARTMENT_HEAD: 'Trưởng phòng',
+    WORKSPACE_OWNER: 'Chủ sở hữu Workspace',
+    EMERGENCY_ACCOUNT_HOLDER: 'Người giữ tài khoản quản trị khẩn cấp'
+  },
   ...adminEmployeeDirectory,
   ...adminImportImpact,
   ...adminPersonnelHelp,
   fieldPlaceholder: 'Nhập {{field}}',
   placeholders: {
-    groundsNote: 'Nhập thông tin quyết định hoặc văn bản nhân sự có thẩm quyền',
+    groundsNote: 'Nhập số quyết định hoặc nội dung chính',
     employeeCode: 'Ví dụ: EMP-001',
     fullName: 'Nhập họ và tên đầy đủ',
     workEmail: 'Ví dụ: nhanvien@congty.vn',
@@ -91,7 +111,8 @@ export const adminPersonnel = {
     'Nhập đầy đủ thông tin quyết định hoặc văn bản nhân sự có thẩm quyền. Thông báo biến động của trưởng phòng không thay thế được văn bản này.',
   eventHelp:
     'Chọn nhân viên và phòng ban đích. Nếu là trưởng phòng, cần chỉ định người kế nhiệm hợp lệ trước khi ghi nhận điều chuyển hoặc nghỉ việc.',
-  memberHelp: 'Xem danh sách thành viên theo từng phòng ban. Chọn nhân viên để cập nhật hồ sơ; để trống các mục không thay đổi.',
+  memberHelp:
+    'Xem danh sách thành viên theo từng phòng ban. Chọn nhân viên để cập nhật hồ sơ; để trống các mục không thay đổi.',
   successorConflict: 'Chỉ chọn người kế nhiệm hoặc xác nhận không có người kế nhiệm, không chọn đồng thời.',
   impact: {
     preview: 'Xem trước tác động',
@@ -105,7 +126,7 @@ export const adminPersonnel = {
     graceEndsOn: 'Ngày kết thúc ân hạn',
     graceReminderOn: 'Ngày gửi nhắc',
     requestsCancelled: 'Yêu cầu đang mở sẽ tự động hủy',
-    provisioningInFlight: 'Yêu cầu đang trong quá trình cấp quyền (IT Admin cần kiểm tra)',
+    provisioningInFlight: 'Đang cấp quyền, IT cần kiểm tra',
     commitmentReleased: 'Ngân sách hoàn trả',
     responsibilities: 'Trách nhiệm IT Admin cần bàn giao',
     responsibilityCounts: '{{subscriptions}} thuê bao · {{applications}} ứng dụng',
@@ -113,7 +134,7 @@ export const adminPersonnel = {
     rightsToRevoke: 'Quyền cần thu hồi: {{count}}',
     notRevocable: 'hình thức cấp này không tạo tác vụ thu hồi tự động',
     vendorAdminRoles: 'Quyền quản trị tại nhà cung cấp',
-    confirmHint: 'Dữ liệu chưa được lưu. Nhấn xác nhận để lưu; nếu bạn chỉnh sửa thông tin, hệ thống sẽ tính lại tác động.'
+    confirmHint: 'Nếu sửa thông tin, bạn cần xem lại tác động trước khi lưu.'
   },
   transferRoute: '{{from}} → {{to}}',
   transferEventOption: '{{employee}} · {{from}} → {{to}} · {{date}}',
@@ -125,7 +146,8 @@ export const adminPersonnel = {
   noticeNote: 'Ghi chú: {{note}}',
   noticeSender: 'Người gửi: {{name}}',
   noticeDue: 'Hạn xác minh: {{date}}',
-  noticeHelp: 'Vui lòng xác minh văn bản có thẩm quyền trước khi ghi nhận hoặc liên kết sự kiện. Thông báo đổi chức danh cần được kiểm tra.',
+  noticeHelp:
+    'Vui lòng xác minh văn bản có thẩm quyền trước khi ghi nhận hoặc liên kết sự kiện. Thông báo đổi chức danh cần được kiểm tra.',
   overdue: 'Quá hạn',
   upload: 'Tải tệp lên để xem trước',
   downloadTemplate: 'Tải tệp mẫu (.xlsx)',
@@ -146,6 +168,10 @@ export const adminPersonnel = {
   importIdPlaceholder: 'Nhập mã lần nhập nhân sự đã tạo trước đó',
   refreshPreview: 'Làm mới xem trước',
   confirmImport: 'Xác nhận nhập',
+  importQuestion: 'Nhập nhân viên từ tệp “{{file}}”?',
+  cancelQuestion: 'Hủy lần nhập tệp “{{file}}”?',
+  backToPreview: 'Quay lại',
+  importResultTitle: 'Kết quả nhập tệp',
   cancelImport: 'Hủy lần nhập',
   importSummary: '{{valid}} hợp lệ · {{errors}} lỗi · {{same}} không đổi · {{different}} khác biệt',
   importResult: 'Đã tạo {{created}} nhân viên · {{errors}} lỗi',
@@ -158,7 +184,7 @@ export const adminPersonnel = {
   allRows: 'Tất cả dòng',
   invalidFile: 'Vui lòng chọn tệp CSV hoặc XLSX có dung lượng tối đa 2 MB.',
   fields: {
-    groundsNote: 'Căn cứ có thẩm quyền',
+    groundsNote: 'Quyết định hoặc văn bản làm căn cứ',
     blockAccessNow: 'Chặn quyền truy cập ngay',
     cancelPendingTransfer: 'Hủy lịch điều chuyển đang chờ',
     employeeId: 'Nhân viên',

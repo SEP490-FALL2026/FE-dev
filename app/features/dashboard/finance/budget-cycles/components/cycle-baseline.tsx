@@ -33,6 +33,11 @@ export function CycleBaseline({ baseline }: { baseline: Baseline }) {
           />
           <FinanceStat label={translate('budgetCycle.baseline.poolIdle')} value={String(pool.seatsIdle)} />
           <FinanceStat label={translate('budgetCycle.baseline.poolSoftware')} value={String(pool.softwareTotal)} />
+          <FinanceStat label={translate('budgetCycle.baseline.emergencySeats')} value={pool.seatsEmergency} />
+          <FinanceStat
+            label={translate('budgetCycle.baseline.emergencyCost')}
+            value={money(pool.emergencyAnnualCost)}
+          />
         </FinanceStatGrid>
       )}
       {pool?.hasUnknownCost && (
@@ -50,6 +55,9 @@ export function CycleBaseline({ baseline }: { baseline: Baseline }) {
                 </th>
                 <th scope='col' className={head}>
                   {translate('budgetCycle.baseline.poolIdle')}
+                </th>
+                <th scope='col' className={head}>
+                  {translate('budgetCycle.baseline.emergencySeats')}
                 </th>
                 <th scope='col' className={head}>
                   {translate('budgetCycle.baseline.seats')}
@@ -72,6 +80,7 @@ export function CycleBaseline({ baseline }: { baseline: Baseline }) {
                     {item.application} · {item.plan}
                   </td>
                   <td className={cell}>{item.seatsIdle}</td>
+                  <td className={cell}>{item.seatsEmergency}</td>
                   <td className={cell}>
                     {item.seatsAssigned} / {item.seatsPurchased}
                   </td>

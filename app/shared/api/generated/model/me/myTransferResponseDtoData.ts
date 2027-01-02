@@ -6,7 +6,6 @@
  * OpenAPI spec version: 1.0
  */
 import type { MyTransferResponseDtoDataFrom } from './myTransferResponseDtoDataFrom'
-import type { MyTransferResponseDtoDataGrace } from './myTransferResponseDtoDataGrace'
 import type { MyTransferResponseDtoDataRightsItem } from './myTransferResponseDtoDataRightsItem'
 import type { MyTransferResponseDtoDataTo } from './myTransferResponseDtoDataTo'
 
@@ -18,7 +17,6 @@ export type MyTransferResponseDtoData = {
   from: MyTransferResponseDtoDataFrom
   to: MyTransferResponseDtoDataTo
   effectiveOn: string
-  grace: MyTransferResponseDtoDataGrace
   /** @maxItems 200 */
   rights: MyTransferResponseDtoDataRightsItem[]
 } | null

@@ -1,7 +1,7 @@
 export const itAdminOffboardingExtra = {
   kicker: 'Thu hồi tài nguyên nhân sự nghỉ việc',
   subtitle:
-    'Quy trình thu hồi 3 bước: Bàn giao dữ liệu, thu hồi mã bản quyền phần mềm & hủy thông tin xác thực tài khoản dịch vụ, và khóa tài khoản đăng nhập công ty',
+    'Bàn giao dữ liệu, thu hồi bản quyền và thông tin đăng nhập tài khoản dịch vụ, sau đó khóa tài khoản công ty.',
   lastDay: 'Ngày cuối:',
   assignedResources: 'tài nguyên gán',
   accountLocked: 'Tài khoản đã khóa',

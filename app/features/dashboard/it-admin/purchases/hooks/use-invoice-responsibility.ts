@@ -15,8 +15,6 @@ export function useInvoiceResponsibility(link: PurchaseInvoiceSubmitBodyDtoLink)
   })
   const record = link.subscriptionId ? subscription : link.licenseLotId ? lot : undefined
   const byDepartment = Boolean(link.requestId) || (Boolean(link.licenseLotId) && lot.data?.data?.purpose === 'REQUEST')
-  const bySeatPurchaseOnly =
-    Boolean(link.seatPurchaseId) && !link.subscriptionId && !link.licenseLotId && !link.requestId
   const requestId = link.requestId ?? lot.data?.data?.requestId ?? ''
   const request = useAccessRequestGet(requestId, {
     query: { enabled: byDepartment && !!requestId, retry: false, staleTime: 0 }
@@ -31,9 +29,7 @@ export function useInvoiceResponsibility(link: PurchaseInvoiceSubmitBodyDtoLink)
     me.data?.data?.roles.includes('IT_ADMIN') === true &&
     (byDepartment
       ? request.isSuccess && !request.isFetching && scope.canAct
-      : bySeatPurchaseOnly
-        ? true
-        : !!responsibleId && responsibleId === me.data?.data?.employee.id)
+      : !!responsibleId && responsibleId === me.data?.data?.employee.id)
   return {
     canSubmit,
     ready: ready && (!byDepartment || (request.isSuccess && scope.ready)),

@@ -232,7 +232,7 @@ export const financeReview: Shape<typeof en> = {
     appliedToCommitment: 'Đã trừ vào cam kết',
     poolTitle: 'Chi phí kho dùng chung',
     poolHint:
-      'Chi phí đã trả gồm phần đã phân cho các phòng và phần chưa phân bổ. Phần đã phân vẫn tính cả các phòng chưa có trung tâm chi phí.',
+      'Chi phí đã trả gồm phần chưa phân bổ và phần đã chia cho các phòng, kể cả phòng chưa có trung tâm chi phí.',
     paid: 'Đã trả',
     paidUnknown: 'Chưa biết số suất hoặc giá',
     invoiced: 'Hóa đơn',
@@ -382,7 +382,7 @@ export const financeReview: Shape<typeof en> = {
     neverChanged: 'Đang dùng mặc định',
     resultCount: '{{count}} kết quả',
     noAdjustments: 'Không có điều chỉnh nào khớp bộ lọc.',
-    noPeriods: 'Năm này chưa có kỳ nào được chốt. Chốt một tháng đã kết thúc để bắt đầu rà soát.',
+    noPeriods: 'Chưa chốt quý nào trong năm này.',
     explanationsDue: 'Hạn giải trình {{date}}'
   }
 }

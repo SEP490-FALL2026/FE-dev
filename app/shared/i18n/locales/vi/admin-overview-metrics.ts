@@ -5,6 +5,11 @@ export const overviewMetrics = {
   atSource: 'Xem chi tiết danh sách',
   unavailable: 'Chưa khả dụng',
   noSource: 'Chưa có nguồn dữ liệu',
+  reasons: {
+    FINANCE_FIGURES_NOT_DELIVERED: 'Chưa có dữ liệu tài chính',
+    USAGE_DATA_NOT_DELIVERED: 'Chưa có dữ liệu sử dụng',
+    NO_DATA_SOURCE: 'Chưa có nguồn dữ liệu'
+  },
   missing: 'Chưa có số liệu tổng quan',
   review: 'Xem {{name}}',
   sections: {

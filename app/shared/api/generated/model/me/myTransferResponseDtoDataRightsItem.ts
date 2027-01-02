@@ -18,5 +18,4 @@ export type MyTransferResponseDtoDataRightsItem = {
   state: MyTransferResponseDtoDataRightsItemState
   /** @nullable */
   revocation: MyTransferResponseDtoDataRightsItemRevocation
-  regranted: boolean
 }

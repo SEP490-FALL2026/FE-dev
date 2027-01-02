@@ -10,7 +10,7 @@ export const itTransfers = {
   title: 'Department transfers',
   listTitle: 'Transfer list',
   listCount: '{{count}} transfers',
-  hint: 'Old rights stay for a 5-working-day grace period from the effective day. After it, the system opens revocation tasks for the IT Admin of the new department and closes the transfer itself.',
+  hint: 'On the effective day, the system transfers the employee and opens tasks to revoke old rights. The transfer closes automatically when no old rights remain.',
   back: 'Back to transfers',
   refresh: 'Refresh transfer',
   details: 'View transfer',
@@ -36,7 +36,7 @@ export const itTransfers = {
   closedAt: 'Closed on {{at}}',
   cancelledAt: 'Cancelled on {{at}}',
   viewRevocationTask: 'View revocation task',
-  reopenRevocations: 'Reopen failed revocations',
+  reopenRevocations: 'Recreate revocation tasks',
   reopenRevocationsHint:
     'Only the acting IT Admin of the new department can reopen failed or missed transfer revocations.',
   accessMethods: {
@@ -70,8 +70,7 @@ export const itTransfers = {
   phaseHints: {
     IN_GRACE:
       'The person keeps the old rights until the grace period ends and may request the same software again in the new department.',
-    REVOKING:
-      'Revocation tasks are open in the queue of the new department’s IT Admin. The transfer closes when the last one is completed.'
+    REVOKING: 'Some rights have missing or failed revocation tasks.'
   },
   rightStates: {
     HELD: 'Still held',

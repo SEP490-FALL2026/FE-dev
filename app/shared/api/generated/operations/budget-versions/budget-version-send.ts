@@ -9,19 +9,30 @@ import type { SecondParameter } from './budget-versions.helpers'
 import { useMutation } from '@tanstack/react-query'
 import type { MutationFunction, QueryClient, UseMutationOptions, UseMutationResult } from '@tanstack/react-query'
 
-import type { BudgetVersionSend200, ErrorEnvelopeDto } from '../../model'
+import type { BudgetVersionSend200, ErrorEnvelopeDto, SendVersionBodyDto } from '../../model'
 
 import { env } from '~/shared/config/env'
 
 import { customAxios } from '../../../mutator/custom-axios'
-import type { ErrorType } from '../../../mutator/custom-axios'
+import type { ErrorType, BodyType } from '../../../mutator/custom-axios'
 
 /**
  * @summary Send a version to the spending approver
  */
-export const budgetVersionSend = (id: string, options?: SecondParameter<typeof customAxios>, signal?: AbortSignal) => {
+export const budgetVersionSend = (
+  id: string,
+  sendVersionBodyDto: BodyType<SendVersionBodyDto>,
+  options?: SecondParameter<typeof customAxios>,
+  signal?: AbortSignal
+) => {
   return customAxios<BudgetVersionSend200>(
-    { url: `${env.API_BASE_URL}/api/v1/budget-versions/${id}/submission`, method: 'POST', signal },
+    {
+      url: `${env.API_BASE_URL}/api/v1/budget-versions/${id}/submission`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: sendVersionBodyDto,
+      signal
+    },
     options
   )
 }
@@ -30,9 +41,19 @@ export const getBudgetVersionSendMutationOptions = <
   TError = ErrorType<ErrorEnvelopeDto>,
   TContext = unknown
 >(options?: {
-  mutation?: UseMutationOptions<Awaited<ReturnType<typeof budgetVersionSend>>, TError, { id: string }, TContext>
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof budgetVersionSend>>,
+    TError,
+    { id: string; data: BodyType<SendVersionBodyDto> },
+    TContext
+  >
   request?: SecondParameter<typeof customAxios>
-}): UseMutationOptions<Awaited<ReturnType<typeof budgetVersionSend>>, TError, { id: string }, TContext> => {
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof budgetVersionSend>>,
+  TError,
+  { id: string; data: BodyType<SendVersionBodyDto> },
+  TContext
+> => {
   const mutationKey = ['budgetVersionSend']
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
@@ -40,17 +61,20 @@ export const getBudgetVersionSendMutationOptions = <
       : { ...options, mutation: { ...options.mutation, mutationKey } }
     : { mutation: { mutationKey }, request: undefined }
 
-  const mutationFn: MutationFunction<Awaited<ReturnType<typeof budgetVersionSend>>, { id: string }> = (props) => {
-    const { id } = props ?? {}
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof budgetVersionSend>>,
+    { id: string; data: BodyType<SendVersionBodyDto> }
+  > = (props) => {
+    const { id, data } = props ?? {}
 
-    return budgetVersionSend(id, requestOptions)
+    return budgetVersionSend(id, data, requestOptions)
   }
 
   return { mutationFn, ...mutationOptions }
 }
 
 export type BudgetVersionSendMutationResult = NonNullable<Awaited<ReturnType<typeof budgetVersionSend>>>
-
+export type BudgetVersionSendMutationBody = BodyType<SendVersionBodyDto>
 export type BudgetVersionSendMutationError = ErrorType<ErrorEnvelopeDto>
 
 /**
@@ -58,10 +82,20 @@ export type BudgetVersionSendMutationError = ErrorType<ErrorEnvelopeDto>
  */
 export const useBudgetVersionSend = <TError = ErrorType<ErrorEnvelopeDto>, TContext = unknown>(
   options?: {
-    mutation?: UseMutationOptions<Awaited<ReturnType<typeof budgetVersionSend>>, TError, { id: string }, TContext>
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof budgetVersionSend>>,
+      TError,
+      { id: string; data: BodyType<SendVersionBodyDto> },
+      TContext
+    >
     request?: SecondParameter<typeof customAxios>
   },
   queryClient?: QueryClient
-): UseMutationResult<Awaited<ReturnType<typeof budgetVersionSend>>, TError, { id: string }, TContext> => {
+): UseMutationResult<
+  Awaited<ReturnType<typeof budgetVersionSend>>,
+  TError,
+  { id: string; data: BodyType<SendVersionBodyDto> },
+  TContext
+> => {
   return useMutation(getBudgetVersionSendMutationOptions(options), queryClient)
 }

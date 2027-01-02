@@ -5,12 +5,13 @@ export const requestPlanSwitch = {
   confirm: 'Confirm replacement and update preview',
   refresh: 'Reload replacement preview',
   confirmHint:
-    'The new plan replaces {{name}}. IT will revoke the old plan within 2 working days after the new access is granted.',
+    'The new plan replaces {{name}}. Within the same subscription period, the switch happens in place when access is granted.',
   revocationUnderWay: 'Revocation of this plan is already in progress.',
   replaces: 'Replaces {{name}}',
   selectionUnavailable: 'The selected plan cannot be replaced right now. Reload the preview or select another plan.',
   detailOutcomes: {
     PENDING: 'The previous plan stays active until the new plan is granted.',
+    IN_PLACE: 'Switched within the same subscription period. No separate revocation is needed.',
     REVOKE_AFTER_GRANT: 'Revocation of the old plan has been scheduled.',
     NOTHING_TO_REVOKE: 'The old access ended before the new plan was granted.',
     NOT_REVOKED: 'The old access requires manual review by IT.'
@@ -60,6 +61,7 @@ export const requestPlanSwitch = {
     'This returned request cannot change its replacement source. Withdraw it and create a new plan change request.',
   outcomes: {
     PENDING: 'The previous plan stays active until the new plan is granted.',
+    IN_PLACE: 'Switched within the same subscription period. No separate revocation is needed.',
     REVOKE_AFTER_GRANT: 'The previous plan is queued for revocation.',
     NOTHING_TO_REVOKE: 'The previous access has already ended.',
     NOT_REVOKED: 'The previous plan needs manual review before it can be revoked.'

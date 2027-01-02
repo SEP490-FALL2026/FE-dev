@@ -25,4 +25,8 @@ export interface ExplainLineBodyDto {
   action: string
   /** What the department already knows it will need to the end of the year. */
   knownNeedsToYearEnd: ExplainLineBodyDtoKnownNeedsToYearEnd
+  /** The BM-10 workbook required for a positive amount. */
+  needsFormAttachmentId?: string
+  /** @maxItems 5 */
+  evidenceAttachmentIds?: string[]
 }

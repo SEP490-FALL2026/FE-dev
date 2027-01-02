@@ -1,4 +1,5 @@
 import { getAccessRequestTimingsGetQueryKey } from '~/shared/api/generated/operations/access-requests/access-request-timings-get'
+import { getMeAccessRequestListQueryKey } from '~/shared/api/generated/operations/me/me-access-request-list'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -18,10 +19,10 @@ import {
   ManagerSection,
   ManagerStatus
 } from '../../shared/components/manager-api-ui'
-import { LINE_STATE } from '../enums/withdrawal'
+import { canWithdrawLine } from '~/entities/request/enums/withdrawal'
 import { ManagerWithdrawDialog } from './manager-withdraw-dialog'
 
-export function ManagerLineWithdrawals({ id }: { id: string }) {
+export function ManagerLineWithdrawals({ id, own }: { id: string; own: boolean }) {
   const { t: translate } = useTranslation('manager')
   const paging = useManagerPage('withdrawLinePage')
   const query = useAccessRequestLineList(id, { page: paging.page, pageSize: paging.pageSize })
@@ -29,8 +30,9 @@ export function ManagerLineWithdrawals({ id }: { id: string }) {
   const [selected, setSelected] = useState<{ id: string; name: string } | null>(null)
   const action = useManagerAction({
     mutationFn: ({ employeeId, reason }: { employeeId: string; reason: string }) =>
-      accessRequestLineWithdraw(id, employeeId, { reason }),
+      accessRequestLineWithdraw(id, employeeId, reason ? { reason } : {}),
     invalidate: [
+      getMeAccessRequestListQueryKey(),
       getAccessRequestLineListQueryKey(id),
       getAccessRequestGetQueryKey(id),
       getAccessRequestTimingsGetQueryKey(id),
@@ -51,13 +53,7 @@ export function ManagerLineWithdrawals({ id }: { id: string }) {
             {line.employee.fullName}
           </span>
           <ManagerStatus value={line.state} />
-          {[
-            LINE_STATE.AWAITING_NEED,
-            LINE_STATE.NEED_CONFIRMED,
-            LINE_STATE.APPROVED,
-            LINE_STATE.EXECUTING,
-            LINE_STATE.FAILED
-          ].some((state) => state === line.state) && (
+          {canWithdrawLine(line.state, true) && (
             <ManagerButton
               disabled={action.blocked}
               onClick={() => setSelected({ id: line.employee.employeeId, name: line.employee.fullName })}
@@ -70,6 +66,7 @@ export function ManagerLineWithdrawals({ id }: { id: string }) {
       <ManagerPagination pagination={data?.pagination} onPage={paging.onPage} busy={query.isFetching} />
       {selected && (
         <ManagerWithdrawDialog
+          own={own}
           key={selected.id}
           title={translate('integration.withdrawNamed', { name: selected.name })}
           action={action}

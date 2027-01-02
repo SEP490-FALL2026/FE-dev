@@ -33,5 +33,6 @@ export interface NoticeVersionBodyDto {
    */
   stopRight: string
   includesToolStatus: boolean
+  includesAccountIdentity?: boolean
   requiresReacknowledgement: boolean
 }

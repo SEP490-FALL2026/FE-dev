@@ -3,7 +3,7 @@ export const managerTeam = {
   documentTitle: 'Nhóm của tôi | SaaS-Sentry',
   subtitle: 'Xem và quản lý thành viên nhóm cùng quyền truy cập phần mềm của họ.',
   createRequest: 'Tạo yêu cầu cho nhân viên',
-  requestUnavailable: 'Chức năng tạo yêu cầu cho nhân viên sẽ khả dụng khi tích hợp quy trình backend.',
+  requestUnavailable: 'Bạn chưa thể tạo yêu cầu thay nhân viên tại đây.',
   role: 'Quản lý',
   breadcrumb: 'Đường dẫn điều hướng',
   demo: 'Dữ liệu mẫu: số tổng quan theo thiết kế; mẫu cung cấp 8 trong 18 hồ sơ thành viên. Bộ lọc và xuất dữ liệu sử dụng 8 hồ sơ này.',
@@ -49,5 +49,5 @@ export const managerTeam = {
   perPage: '{{count}} / trang',
   detailTitle: 'Chi tiết thành viên',
   close: 'Đóng chi tiết thành viên',
-  sampleProfile: 'Hồ sơ mẫu · Chi tiết quyền truy cập từng phần mềm đang chờ tích hợp backend.'
+  sampleProfile: 'Hồ sơ mẫu chưa có thông tin quyền theo từng phần mềm.'
 } as const

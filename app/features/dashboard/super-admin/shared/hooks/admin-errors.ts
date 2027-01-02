@@ -1,6 +1,9 @@
 import axios from 'axios'
 
 const contractErrorKeys = {
+  'GHOST_SEAT.APPLICATION_INTERNAL': 'internalThreshold',
+  'GHOST_SEAT.APPLICATION_NOT_FOUND': 'thresholdAppMissing',
+  'GHOST_SEAT.THRESHOLD_ORDER': 'thresholdOrder',
   'APPLICATION.RESPONSIBLE_NOT_IT_ADMIN': 'ineligible',
   'APPLICATION.RESPONSIBILITY_NOT_YOURS': 'forbidden',
   'SUBSCRIPTION.RESPONSIBLE_NOT_IT_ADMIN': 'ineligible',
@@ -19,6 +22,7 @@ const contractErrorKeys = {
   'PERSONNEL.SUCCESSOR_REQUIRED': 'successorRequired',
   'APP_USER.ACCESS_BLOCK_NOT_RELEASABLE': 'activeDepartureBlock',
   'DEPARTMENT.IT_ADMIN_LIMIT_REACHED': 'itAdminLimit',
+  'DEPARTMENT.OUTSIDE_BUDGET_PERIOD': 'outsideBudgetPeriod',
   'POLICY.STEP_SET_FIXED': 'policyStepsFixed',
   'POLICY.SYSTEM_ITEM_UNKNOWN': 'policyStepsFixed',
   'POLICY_LIBRARY.CROSS_CHECK_TEXT_FIXED': 'policyCrossCheckTextFixed',

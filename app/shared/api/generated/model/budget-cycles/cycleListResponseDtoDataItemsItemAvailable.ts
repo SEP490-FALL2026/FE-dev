@@ -7,7 +7,7 @@
  */
 
 /**
- * The annual ceiling less sharedPoolReserveEffective: what the budgets of the departments may add up to (checked when a version is sent); below nothing is shown as zero.
+ * Tổng ngân sách được chia cho các phòng ban cộng lại: Trần trừ dự phòng hiệu lực, không nhỏ hơn 0; không chia sẵn cho từng phòng.
  */
 export type CycleListResponseDtoDataItemsItemAvailable = {
   amount: string

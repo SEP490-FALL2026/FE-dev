@@ -7,6 +7,7 @@
  */
 
 /**
+ * IN_PLACE: gói mới thay gói cũ ngay trong cùng kỳ thuê bao lúc hoàn tất cấp; không có tác vụ thu hồi.
  * @nullable
  */
 export type AccessRequestResponseDtoDataRequestPlanSwitchOutcome =
@@ -16,5 +17,6 @@ export type AccessRequestResponseDtoDataRequestPlanSwitchOutcome =
 export const AccessRequestResponseDtoDataRequestPlanSwitchOutcome = {
   REVOKE_AFTER_GRANT: 'REVOKE_AFTER_GRANT',
   NOTHING_TO_REVOKE: 'NOTHING_TO_REVOKE',
-  NOT_REVOKED: 'NOT_REVOKED'
+  NOT_REVOKED: 'NOT_REVOKED',
+  IN_PLACE: 'IN_PLACE'
 } as const

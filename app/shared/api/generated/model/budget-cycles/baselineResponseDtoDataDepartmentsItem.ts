@@ -8,6 +8,7 @@
 import type { BaselineResponseDtoDataDepartmentsItemCarriedOverNextYear } from './baselineResponseDtoDataDepartmentsItemCarriedOverNextYear'
 import type { BaselineResponseDtoDataDepartmentsItemCarriedOverShortfall } from './baselineResponseDtoDataDepartmentsItemCarriedOverShortfall'
 import type { BaselineResponseDtoDataDepartmentsItemEstimatedAnnualCost } from './baselineResponseDtoDataDepartmentsItemEstimatedAnnualCost'
+import type { BaselineResponseDtoDataDepartmentsItemPendingCarriedOver } from './baselineResponseDtoDataDepartmentsItemPendingCarriedOver'
 import type { BaselineResponseDtoDataDepartmentsItemSoftwareItem } from './baselineResponseDtoDataDepartmentsItemSoftwareItem'
 import type { BaselineResponseDtoDataDepartmentsItemSpentThisYear } from './baselineResponseDtoDataDepartmentsItemSpentThisYear'
 
@@ -21,7 +22,9 @@ export type BaselineResponseDtoDataDepartmentsItem = {
   spentThisYear: BaselineResponseDtoDataDepartmentsItemSpentThisYear
   /** What the Cost Center carries into the year of the cycle: the amount already saved for it by the requests approved so far (a right with an end at what its approval kept, a right with no end at twelve months of its monthly price), the figure the base of its version is filled in with. Zero when it has none, and for a department with no Cost Center. */
   carriedOverNextYear: BaselineResponseDtoDataDepartmentsItemCarriedOverNextYear
-  /** The red flag: the newest version of the Cost Center for the year has a base and a reserve (its total) below carriedOverNextYear. False when it has none; it never stops anything. */
+  /** Next-year amount of requests still waiting for the spending approver; not part of carriedOverNextYear. */
+  pendingCarriedOver: BaselineResponseDtoDataDepartmentsItemPendingCarriedOver
+  /** Flags the newest version when its base plus reserve is below what approved requests carry into the year. False when there is no version. Sending also requires cover for requests waiting for the spending approver. Approval and issuance can proceed with a shortfall. */
   belowCarriedOver: boolean
   /** What the base and the reserve of that version lack of carriedOverNextYear: zero when they cover it or when there is no version. */
   carriedOverShortfall: BaselineResponseDtoDataDepartmentsItemCarriedOverShortfall

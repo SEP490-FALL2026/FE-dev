@@ -10,6 +10,14 @@ import { managerRequestForm } from './manager-request-form'
 import { managerBudgetForm } from './manager-budget-form'
 import { managerBudgetReviewV2 } from './manager-budget-review-v2'
 export const manager = {
+  cycleHistory: {
+    title: 'Department budget cycles',
+    empty: 'There are no published cycles for this department.',
+    submission: 'Submission deadline',
+    decision: 'Decision deadline',
+    proposal: 'Proposal status',
+    version: 'Latest version status'
+  },
   budgetReviewV2: managerBudgetReviewV2,
   analysis: managerAnalysis,
   crossCheck: {
@@ -141,6 +149,8 @@ export const manager = {
   lookupStep3Hint: 'Approve or reject when the step is assigned to you.',
   selected: '{{count}} selected',
   batchQueue: 'Requests awaiting submission',
+  queueAmount: 'Amount awaiting submission',
+  queueAmountUnavailable: 'Amount awaiting submission unavailable',
   tableTotal: '{{count}} records',
   tableTotal_one: '{{count}} record',
   tableTotal_other: '{{count}} records',
@@ -215,6 +225,9 @@ export const manager = {
   beneficiaries: 'Beneficiaries',
   created: 'Created requests',
   ready: 'Ready to submit',
+  previouslyBlocked: 'Previous submission blocked',
+  canResubmit: 'Ready to resubmit',
+  lastReserveCheck: 'Reserve at last submission',
   notReady: 'Needs correction',
   batchHint: 'Only requests marked ready by the server can be submitted. Each request receives its own result.',
   proposal: 'Budget proposal',
@@ -253,7 +266,7 @@ export const manager = {
   usageGap:
     'Usage, ghost-seat recommendations and periodic access reviews are not available. Transfer reviews are available separately.',
   validation: 'Check the highlighted fields',
-  confirmAction: 'Confirm this action with the server?',
+  reviewDecision: 'Review decision',
   uncertain:
     'The previous action may have been recorded. Reload and inspect the resource before making another decision.',
   refreshOutcome: 'Reload to check the result',

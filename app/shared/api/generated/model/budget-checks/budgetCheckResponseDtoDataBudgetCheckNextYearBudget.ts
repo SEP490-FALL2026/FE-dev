@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0
  */
 import type { BudgetCheckResponseDtoDataBudgetCheckNextYearBudgetApproved } from './budgetCheckResponseDtoDataBudgetCheckNextYearBudgetApproved'
+import type { BudgetCheckResponseDtoDataBudgetCheckNextYearBudgetCeilingRemainingAfter } from './budgetCheckResponseDtoDataBudgetCheckNextYearBudgetCeilingRemainingAfter'
 import type { BudgetCheckResponseDtoDataBudgetCheckNextYearBudgetRemaining } from './budgetCheckResponseDtoDataBudgetCheckNextYearBudgetRemaining'
 import type { BudgetCheckResponseDtoDataBudgetCheckNextYearBudgetRemainingAfter } from './budgetCheckResponseDtoDataBudgetCheckNextYearBudgetRemainingAfter'
 
@@ -25,4 +26,7 @@ export type BudgetCheckResponseDtoDataBudgetCheckNextYearBudget = {
   /** @nullable */
   remainingAfter: BudgetCheckResponseDtoDataBudgetCheckNextYearBudgetRemainingAfter
   warning: boolean
+  /** @nullable */
+  ceilingRemainingAfter: BudgetCheckResponseDtoDataBudgetCheckNextYearBudgetCeilingRemainingAfter
+  ceilingWarning: boolean
 } | null

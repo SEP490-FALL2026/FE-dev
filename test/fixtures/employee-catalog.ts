@@ -32,8 +32,7 @@ export const catalogPlan: RequestablePlanPageResponseDtoDataItemsItem = {
 export const catalogPlanDetails: NonNullable<RequestablePlanResponseDtoData> = {
   ...catalogPlan,
   vendorName: 'Test Vendor',
-  sharingPolicy: 'NOT_ALLOWED',
-  dataLossOnRemoval: true
+  sharingPolicy: 'NOT_ALLOWED'
 }
 export const employeeCatalogHandlers = [
   http.get('*/api/v1/me/department-transfer', () => HttpResponse.json({ success: true, data: null })),

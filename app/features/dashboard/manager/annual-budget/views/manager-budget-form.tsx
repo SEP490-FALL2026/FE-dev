@@ -1,3 +1,5 @@
+import { ManagerBudgetCheck, ManagerWorkbookError } from '../components/manager-budget-check'
+import { useBudgetFormCheck } from '../hooks/use-budget-form-check'
 import { useState } from 'react'
 import { ArrowLeft, Landmark } from 'lucide-react'
 import { ManagerPageHeader } from '../../shared/components/manager-page-header'
@@ -117,6 +119,9 @@ function ProposalForm({
   const [params] = useSearchParams()
   const [draftYear, setDraftYear] = useState(year)
   const attachments = useBudgetAttachments()
+  const [rawAmount, setRawAmount] = useState(initialAmount ?? '')
+  const { formAttachmentId } = attachments
+  const check = useBudgetFormCheck(attachments.blocked ? undefined : formAttachmentId, rawAmount)
   const budgetContext = useBudgetContext(draftYear, costCenterId)
   const validCostCenter = isResourceId(costCenterId ?? '')
   const action = useManagerAction({
@@ -125,6 +130,7 @@ function ProposalForm({
         ? budgetProposalResubmit(id, {
             requestedAmount: body.requestedAmount,
             ...(body.note ? { note: body.note } : {}),
+            formAttachmentId: body.formAttachmentId,
             attachmentIds: body.attachmentIds
           })
         : budgetProposalSubmit(body),
@@ -145,6 +151,13 @@ function ProposalForm({
       void navigate({ pathname: '/dashboard/manager', search: next.toString() })
     }
   })
+  const cannotSubmit =
+    action.blocked ||
+    attachments.blocked ||
+    !check.valid ||
+    !validCostCenter ||
+    !budgetContext.cycleOpen ||
+    attachments.selected.length > BUDGET_PROPOSAL_FILE_LIMIT
   return (
     <ManagerFormErrors fields={action.fields}>
       <ManagerBudgetContext year={draftYear} context={budgetContext} />
@@ -153,29 +166,23 @@ function ProposalForm({
         onSubmit={(event) => {
           event.preventDefault()
           if (!event.currentTarget.reportValidity()) return
-          if (
-            action.blocked ||
-            attachments.blocked ||
-            !validCostCenter ||
-            !budgetContext.cycleOpen ||
-            attachments.selected.length < 1 ||
-            attachments.selected.length > BUDGET_PROPOSAL_FILE_LIMIT
-          )
-            return
+          if (cannotSubmit || !formAttachmentId) return
           const form = new FormData(event.currentTarget)
           const note = String(form.get('note') ?? '').trim()
           const amount = String(form.get('requestedAmount') ?? '')
+          if (rawAmount !== amount || draftYear !== Number(form.get('year'))) return
           if (!new RegExp(`^${budgetAmountPattern}$`).test(amount) || !isValidMoneyAmount(amount)) return
           action.mutate({
             year: Number(form.get('year')),
             costCenterId,
             requestedAmount: { amount },
             ...(note ? { note } : {}),
+            formAttachmentId,
             attachmentIds: attachments.selected
           })
         }}
       >
-        <fieldset disabled={action.blocked} className='space-y-6'>
+        <fieldset disabled={action.blocked} className='min-w-0 space-y-6'>
           <ManagerSection title={translate('proposal')}>
             <div className='grid items-start gap-4 sm:grid-cols-2'>
               <ManagerField label={translate('budgetForm.costCenter')}>
@@ -210,6 +217,7 @@ function ProposalForm({
                   placeholder={translate('ui.placeholders.requestedAmount')}
                   required
                   defaultValue={initialAmount}
+                  onAmountChange={setRawAmount}
                 />
               </ManagerField>
               <ManagerField label={translate('note')}>
@@ -233,8 +241,11 @@ function ProposalForm({
           <ManagerBudgetAttachments
             files={attachments}
             disabled={action.blocked}
-            invalid={action.fields.includes('attachmentIds')}
+            invalid={action.fields.includes('attachmentIds') || action.fields.includes('formAttachmentId')}
           />
+          {formAttachmentId && !attachments.blocked && <ManagerBudgetCheck check={check} amount={rawAmount} />}
+          {action.variables?.formAttachmentId === formAttachmentId &&
+            action.variables?.requestedAmount.amount === rawAmount && <ManagerWorkbookError error={action.error} />}
           {id && (
             <ManagerSection title={translate('budgetForm.previousFiles')}>
               <p className='mb-4 text-sm text-muted-foreground'>{translate('budgetForm.previousHint')}</p>
@@ -244,19 +255,7 @@ function ProposalForm({
         </fieldset>
         <ManagerActionState action={action} />
         <div className='sticky bottom-0 flex justify-end border-t border-border/60 bg-background py-4 pb-[calc(1rem+env(safe-area-inset-bottom))]'>
-          <ManagerButton
-            primary
-            type='submit'
-            disabled={
-              action.blocked ||
-              attachments.blocked ||
-              !validCostCenter ||
-              !budgetContext.cycleOpen ||
-              attachments.selected.length < 1 ||
-              attachments.selected.length > BUDGET_PROPOSAL_FILE_LIMIT
-            }
-            busy={action.isPending}
-          >
+          <ManagerButton primary type='submit' disabled={cannotSubmit} busy={action.isPending}>
             {action.retrySeconds
               ? translate('retryAfter', { seconds: action.retrySeconds })
               : translate(id ? 'resubmit' : 'submit')}

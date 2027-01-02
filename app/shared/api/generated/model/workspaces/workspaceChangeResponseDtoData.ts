@@ -30,7 +30,7 @@ export type WorkspaceChangeResponseDtoData = {
    * @maximum 9007199254740991
    */
   workingAdminCount: number
-  /** @maxItems 3 */
+  /** @maxItems 5 */
   flags: WorkspaceChangeResponseDtoDataFlagsItem[]
   /** @nullable */
   responsibleItAdmin: WorkspaceChangeResponseDtoDataResponsibleItAdmin

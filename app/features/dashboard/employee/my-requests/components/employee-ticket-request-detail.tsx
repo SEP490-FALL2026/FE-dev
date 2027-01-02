@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useRequestTicketGet } from '~/shared/api/generated/operations/request-tickets/request-ticket-get'
 import { getAccessRequestGetQueryOptions } from '~/shared/api/generated/operations/access-requests/access-request-get'
 import { sumDecimalMoney } from '~/shared/lib/sum-decimal-money'
+import { canRequesterWithdraw } from '~/entities/request/enums/withdrawal'
 import { TicketWithdraw } from '~/entities/request/tickets/ticket-withdraw'
 import { isEmployeeResourceId } from '../../shared/employee-identifiers'
 import { EmployeePageHeader } from '../../shared/components/employee-page-header'
@@ -236,9 +237,11 @@ export function EmployeeTicketRequestDetail({
               )}
             </details>
           </section>
-          {canRequest && employeeId === ticket.requester.employeeId && (
-            <TicketWithdraw ticket={ticket} blocked={loading || incomplete} />
-          )}
+          {canRequest &&
+            employeeId === ticket.requester.employeeId &&
+            requests.some((item) => item && canRequesterWithdraw(item)) && (
+              <TicketWithdraw ticket={ticket} blocked={loading || incomplete} />
+            )}
         </>
       )}
     </div>

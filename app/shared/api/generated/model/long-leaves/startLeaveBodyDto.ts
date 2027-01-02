@@ -13,6 +13,7 @@ export interface StartLeaveBodyDto {
   /** A calendar date as YYYY-MM-DD; it must exist (2026-02-30 is refused). */
   approvedReturnOn: string
   /**
+   * Số hoặc mã quyết định / văn bản làm căn cứ (vd. "QĐ nghỉ việc số 12/2026"); không tải văn bản gốc.
    * @minLength 1
    * @maxLength 500
    */

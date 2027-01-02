@@ -46,7 +46,6 @@ export function CatalogPlanDetail({
                 [translate('pricingModel'), enumLabel(detail.pricingModel)],
                 [translate('catalogDetail.controlLevel'), enumLabel(detail.controlLevel)],
                 [translate('catalogDetail.sharingPolicy'), enumLabel(detail.sharingPolicy)],
-                [translate('catalogDetail.dataLossOnRemoval'), yesNo(detail.dataLossOnRemoval)],
                 [translate('catalogDetail.hasAdminConsole'), yesNo(detail.hasAdminConsole)]
               ]}
             />

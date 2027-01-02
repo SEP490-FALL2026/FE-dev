@@ -282,7 +282,11 @@ function Tools({
               </div>
             )
           },
-          { key: 'kind', label: translate('kind'), render: (item) => <ManagerStatus value={item.kind} /> },
+          {
+            key: 'kind',
+            label: translate('toolDetail.assignmentKind'),
+            render: (item) => <ManagerStatus value={item.kind} />
+          },
           {
             key: 'since',
             label: translate('since'),

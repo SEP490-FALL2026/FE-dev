@@ -1,4 +1,6 @@
 export const itProvisioning = {
+  expiryChanged: 'Trạng thái quyền đã thay đổi. Đóng cửa sổ và kiểm tra lại danh sách.',
+  grantUnknownOutcome: 'Chưa xác định được kết quả. Đóng cửa sổ và kiểm tra lại yêu cầu hoặc tác vụ trước khi thử lại.',
   awaitingAssignment: 'Tác vụ đang chờ quản trị viên hệ thống chỉ định người xử lý.',
   sla: {
     requestUnavailable: 'Chưa tải được chi tiết yêu cầu. Hãy tải lại trước khi cấp quyền.',
@@ -72,6 +74,9 @@ export const itProvisioning = {
     }
   },
   expiry: 'Hạn thuê bao',
+  expiredRights: 'Quyền quá hạn',
+  noDepartment: 'Chưa xếp phòng',
+  viewRevocationTask: 'Xem tác vụ thu hồi',
   subscriptionExpiry: {
     title: 'Hạn thuê bao',
     hint: 'Thuê bao bạn phụ trách. Hệ thống xác định kỳ sắp hết hạn và đã hết hạn.',
@@ -123,7 +128,7 @@ export const itProvisioning = {
   accessRequired: 'Cần vai trò quản trị viên công nghệ thông tin để thực hiện cấp quyền.',
   reviewBoundary: 'Kiểm tra ranh giới tài khoản dịch vụ',
   boundaryReviewHint:
-    'Xác nhận mục đích sử dụng thuộc tài khoản dịch vụ (phi cá nhân). Từ chối sẽ kết thúc yêu cầu và hoàn trả khoản cam kết ngân sách. Hệ thống kiểm tra trường hợp cần Quản trị viên IT khác quyết định.',
+    'Xác nhận mục đích dùng tài khoản dịch vụ. Từ chối sẽ đóng yêu cầu và giải phóng ngân sách đã giữ. Có thể cần IT khác duyệt.',
   servicePurpose: 'Mục đích tài khoản dịch vụ',
   accountOwner: 'Nhân viên chịu trách nhiệm',
   department: 'Phòng ban',
@@ -136,7 +141,7 @@ export const itProvisioning = {
   serviceAccountRequired: 'Nhập tên tài khoản dịch vụ.',
   accountHint: 'Nhập tên tài khoản nếu đã biết.',
   accountEmail: 'Email tài khoản',
-  accountEmailHint: 'Dùng email công ty. Để trống để sử dụng email công việc của người thụ hưởng.',
+  accountEmailHint: 'Dùng email công ty. Nếu để trống, hệ thống dùng email trong hồ sơ.',
   missingWorkEmail: 'Hồ sơ nhân viên chưa có email công việc. Nhờ quản trị viên hệ thống bổ sung trước khi cấp quyền.',
   workEmail: 'Email công việc người thụ hưởng',
   approvedResponsible: 'Dùng nhân viên chịu trách nhiệm đã được duyệt',
@@ -146,7 +151,7 @@ export const itProvisioning = {
     REJECT: 'Từ chối phạm vi tài khoản dịch vụ'
   },
   boundaryNotReviewable: 'Yêu cầu tài khoản dịch vụ không còn chờ quyết định ranh giới. Hãy tải lại hàng đợi.',
-  title: 'Thực thi cấp quyền',
+  title: 'Cấp và thu hồi quyền',
   description: 'Thực hiện cấp và thu hồi đã duyệt, kèm bằng chứng.',
   back: 'Về hàng đợi',
   tasks: 'Hàng đợi tác vụ',
@@ -161,18 +166,19 @@ export const itProvisioning = {
   kind: 'Loại',
   attempts: 'Số lần thử',
   attemptCount: '{{count}} / {{max}}',
-  waitSeconds: 'Đã chờ {{count}} giây',
+  elapsed: 'Thời gian từ lúc tạo đến nay',
+  elapsedFinal: 'Tổng thời gian xử lý',
   unavailable: 'Chưa có thông tin',
   steps: 'Các bước thực hiện',
   doneWhen: 'Điều kiện hoàn tất',
   evidence: 'Bằng chứng',
   reason: 'Lý do',
   confirm: 'Xác nhận',
-  confirmHint: 'Chỉ xác nhận sau khi đã thực hiện công việc. Bằng chứng cần mô tả kết quả đã kiểm tra.',
+  confirmHint: 'Chỉ xác nhận khi bạn đã thực hiện xong và kiểm tra kết quả.',
   departureConfirmHint: 'Chỉ xác nhận sau khi đã hoàn tất thu hồi và lưu ảnh bằng chứng.',
   departureEvidenceHint: 'Dán đường dẫn Drive chứa ảnh bằng chứng đã thu hồi.',
   departureEvidencePlaceholder: 'https://drive.google.com/...',
-  cancelHint: 'Chỉ hủy khi yêu cầu liên quan đã được rút. Máy chủ kiểm tra điều kiện này.',
+  cancelHint: 'Chỉ có thể hủy tác vụ sau khi người gửi rút yêu cầu.',
   completion: 'Kết quả thu hồi',
   k1Checklist: {
     title: 'Các bước thu hồi tài khoản cá nhân',
@@ -181,7 +187,7 @@ export const itProvisioning = {
       DEPARTURE: 'Thu hồi khi nghỉ việc',
       STILL_EMPLOYED: 'Thu hồi của người đang làm việc'
     },
-    hint: 'Hệ thống không tự động thao tác trên Google hoặc Microsoft 365. Vui lòng thực hiện từng bước trên hệ thống nhà cung cấp, sau đó đánh dấu hoàn tất kèm thời điểm thực tế tại đây.',
+    hint: 'Thực hiện trên Google hoặc Microsoft 365 rồi ghi thời điểm hoàn tất từng bước tại đây.',
     doneAt: 'Thời điểm thực hiện: {{step}}',
     steps: {
       COMPANY_EMAIL_REGISTERED: 'Đăng ký bằng địa chỉ thư điện tử công ty của chính người được cấp',
@@ -217,11 +223,10 @@ export const itProvisioning = {
   withdrawalReasonHint: 'Giải thích vì sao không được dùng lại khóa (1–500 ký tự).',
   purchaseReasonRequired: 'Kho đã hết và có quyền đang thu hồi. Nhập lý do cần mua (1–500 ký tự).',
   purchaseReasonOptional: 'Kho đã hết. Hệ thống sẽ ghi nhận mua; có thể nhập lý do (tối đa 500 ký tự).',
-  grantHint:
-    'Bắt đầu cấp quyền sẽ giữ một ghế. Hoàn tất tác vụ sau khi thực hiện cấp thật. Máy chủ kiểm tra sức chứa và điều kiện cấp.',
+  grantHint: 'Khi bạn bắt đầu, hệ thống sẽ giữ một suất cho người được cấp quyền.',
   subscription: 'Thuê bao',
-  automaticSubscription: 'Dùng mặc định của máy chủ nếu được hỗ trợ',
-  purchaseWhenEmpty: 'Mua thêm một ghế hoặc khóa vì kho đã hết',
+  automaticSubscription: 'Tự chọn thuê bao nếu có thể',
+  purchaseWhenEmpty: 'Mua thêm một suất hoặc khóa vì kho đã hết',
   grantQueueChanged: 'Hàng đợi đang cập nhật hoặc yêu cầu không còn khả dụng. Chờ dữ liệu mới trước khi xác nhận.',
   licenseKey: 'Khóa bản quyền',
   licenseKeyHint: 'Chọn khóa còn trống thuộc thuê bao của tác vụ. Chỉ hiển thị khóa đã che nội dung.',
@@ -241,6 +246,7 @@ export const itProvisioning = {
     failure: 'Báo thất bại',
     retry: 'Thử lại tác vụ',
     closeFailed: 'Đóng thất bại',
+    handOff: 'Chuyển sang xử lý thủ công',
     cancel: 'Hủy tác vụ của yêu cầu đã rút',
     revocation: 'Hoàn tất thu hồi',
     accessCut: 'Ghi nhận ngắt truy cập'

@@ -6,6 +6,8 @@
  * OpenAPI spec version: 1.0
  */
 import type { WorkspaceChangeResponseDtoDataEmergencyAccountHolder } from './workspaceChangeResponseDtoDataEmergencyAccountHolder'
+import type { WorkspaceChangeResponseDtoDataEmergencyAccountSeatState } from './workspaceChangeResponseDtoDataEmergencyAccountSeatState'
+import type { WorkspaceChangeResponseDtoDataEmergencyAccountSubscriptionLine } from './workspaceChangeResponseDtoDataEmergencyAccountSubscriptionLine'
 
 /**
  * @nullable
@@ -15,4 +17,7 @@ export type WorkspaceChangeResponseDtoDataEmergencyAccount = {
   occupiesSeat: boolean
   holder: WorkspaceChangeResponseDtoDataEmergencyAccountHolder
   lastReviewedOn: string
+  seatState: WorkspaceChangeResponseDtoDataEmergencyAccountSeatState
+  /** @nullable */
+  subscriptionLine: WorkspaceChangeResponseDtoDataEmergencyAccountSubscriptionLine
 } | null

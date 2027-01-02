@@ -29,4 +29,6 @@ export interface BudgetProposalBodyDto {
    * @maxItems 10
    */
   attachmentIds: string[]
+  /** The BM-10 workbook, which must be included in attachmentIds. */
+  formAttachmentId: string
 }

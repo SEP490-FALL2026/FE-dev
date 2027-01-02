@@ -6,13 +6,72 @@
  * OpenAPI spec version: 1.0
  */
 
-export interface DepartmentSoftwareProposalBodyDto {
-  applicationId: string
-  /** @nullable */
-  planId?: string | null
-  /**
-   * @minLength 1
-   * @maxLength 500
-   */
-  reason: string
-}
+export type DepartmentSoftwareProposalBodyDto =
+  | {
+      kind?: 'CATALOG'
+      applicationId: string
+      /** @nullable */
+      planId?: string | null
+      /**
+       * @minLength 1
+       * @maxLength 500
+       */
+      reason: string
+    }
+  | {
+      kind: 'NEW_APPLICATION'
+      /**
+       * @minLength 1
+       * @maxLength 200
+       */
+      softwareName: string
+      /**
+       * @minLength 1
+       * @maxLength 500
+       */
+      homepageUrl: string
+      /**
+       * @minLength 1
+       * @maxLength 200
+       */
+      vendorName: string
+      /**
+       * @minLength 1
+       * @maxLength 2000
+       */
+      purpose: string
+      /**
+       * @minimum 1
+       * @maximum 10000
+       */
+      expectedUsers: number
+      dataClass: 'NONE' | 'INTERNAL' | 'PERSONAL' | 'SENSITIVE'
+      needsSso: boolean
+      /**
+       * @maxLength 1000
+       * @nullable
+       */
+      integrationNote?: string | null
+      /**
+       * @minLength 1
+       * @maxLength 2000
+       */
+      alternativesConsidered: string
+      internalSoftware: boolean
+      /**
+       * @maxLength 500
+       * @nullable
+       */
+      expectedPlanNote?: string | null
+      /**
+       * @minLength 1
+       * @maxLength 500
+       * @nullable
+       */
+      referenceUrl?: string | null
+      /**
+       * @minLength 1
+       * @maxLength 500
+       */
+      reason: string
+    }

@@ -16,6 +16,12 @@ export type CreateApplicationBodyDtoPlan = {
   /** @maxLength 1000 */
   name: string
   provisioningType: CreateApplicationBodyDtoPlanProvisioningType
+  /**
+   * @minLength 1
+   * @maxLength 100
+   * @nullable
+   */
+  tier?: string | null
   /** How a K4 plan is bound once bought: ACCOUNT (a seat of a person, the default of a K4 plan), DEVICE_KEY (a key that goes on a machine) or DEVICE_BUNDLED (comes with the machine: no key, no price, no console). A plan of another kind has none. */
   keyBinding?: CreateApplicationBodyDtoPlanKeyBinding
   controlLevel?: CreateApplicationBodyDtoPlanControlLevel
@@ -24,7 +30,6 @@ export type CreateApplicationBodyDtoPlan = {
    * @nullable
    */
   revocationNote?: string | null
-  dataLossOnRemoval?: boolean
   sharingPolicy?: CreateApplicationBodyDtoPlanSharingPolicy
   hasAdminConsole?: boolean
   /** The price before tax in dong, a decimal string in major units, currency VND: K1/K2, one seat for one month (a yearly price over 12); K4, price of one license. Used by a request when no subscription of the plan has a price. K5 has none. */

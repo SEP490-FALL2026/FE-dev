@@ -51,7 +51,8 @@ export function FinanceAdjustmentsView({
   const [costCenterId, setCostCenterId] = useState('')
   const [creating, setCreating] = useState(false)
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const viewingRequests = itemId === 'requests'
+  const linkedRequestId = itemId?.startsWith('request:') ? itemId.slice('request:'.length) : undefined
+  const viewingRequests = itemId === 'requests' || !!linkedRequestId
   const filters = {
     ...(validYear(year) ? { year: Number(year) } : {}),
     ...(state ? { state } : {}),
@@ -124,7 +125,7 @@ export function FinanceAdjustmentsView({
         </FinanceButton>
       </div>
       {viewingRequests ? (
-        <AdjustmentRequests />
+        <AdjustmentRequests key={linkedRequestId ?? 'requests'} initialRequestId={linkedRequestId} />
       ) : (
         <>
           {cycleOpen && cycle && (

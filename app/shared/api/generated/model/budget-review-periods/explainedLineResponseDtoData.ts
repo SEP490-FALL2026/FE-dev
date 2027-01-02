@@ -5,8 +5,10 @@
  * Internal software license and technology cost API. A text field whose description says it is trimmed has its leading and trailing whitespace removed before it is checked; for the other text fields the description makes no such promise. Localized user-facing text follows the Accept-Language header (vi or en; defaults to vi) and sets Content-Language; success envelopes preserve the machine key in message and include the localized text (or null when untranslated) in messageText.
  * OpenAPI spec version: 1.0
  */
+import type { ExplainedLineResponseDtoDataEvidenceItem } from './explainedLineResponseDtoDataEvidenceItem'
 import type { ExplainedLineResponseDtoDataExplanation } from './explainedLineResponseDtoDataExplanation'
 import type { ExplainedLineResponseDtoDataExplanationStatus } from './explainedLineResponseDtoDataExplanationStatus'
+import type { ExplainedLineResponseDtoDataNeedsForm } from './explainedLineResponseDtoDataNeedsForm'
 
 /**
  * @nullable
@@ -18,4 +20,8 @@ export type ExplainedLineResponseDtoData = {
   explanationStatus: ExplainedLineResponseDtoDataExplanationStatus
   /** @nullable */
   explanation: ExplainedLineResponseDtoDataExplanation
+  /** @nullable */
+  needsForm: ExplainedLineResponseDtoDataNeedsForm
+  /** @maxItems 5 */
+  evidence: ExplainedLineResponseDtoDataEvidenceItem[]
 } | null

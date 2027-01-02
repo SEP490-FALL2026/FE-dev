@@ -43,6 +43,12 @@ export function CatalogApplicationPlans({ query }: { query: ReturnType<typeof us
             <li key={plan.id} className='rounded-md bg-surface-subtle px-3 py-2'>
               <span>
                 {plan.name} · {t(`applicationProvisionValues.${plan.provisioningType}`, { defaultValue: t('unknown') })}
+                {plan.tier && (
+                  <>
+                    {' '}
+                    · {t('planTier')}: {plan.tier}
+                  </>
+                )}
               </span>
             </li>
           ))}

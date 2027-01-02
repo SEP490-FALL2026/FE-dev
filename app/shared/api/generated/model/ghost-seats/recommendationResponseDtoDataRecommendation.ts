@@ -75,12 +75,12 @@ export type RecommendationResponseDtoDataRecommendation = {
    * @nullable
    */
   activityAfterDecisionOn: string | null
-  /** What the days rest on that is weaker than a vendor report (P-05), and LOW_CONFIDENCE. */
+  /** Additional evidence labels: P-05 (collector source), LOW_CONFIDENCE, and OTHER_ACCOUNT (used on a company device with an outside account). */
   usageLabels: string[]
   /** @nullable */
   potentialSaving: RecommendationResponseDtoDataRecommendationPotentialSaving
   createdAt: string
-  /** What the recommendation was made from, by its group; written once. */
+  /** What the recommendation was made from, by its group; IT Admin receives the full evidence, while a head of department receives the shortened head evidence (SoD-2). For G3/G4 both include otherAccountDays (days the holder used an outside account on a company device with no credited use; null for older recommendations, never emails). */
   evidence: RecommendationResponseDtoDataRecommendationEvidence
   /**
    * A calendar date as YYYY-MM-DD.

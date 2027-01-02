@@ -9,23 +9,34 @@ import type { SecondParameter } from './department-software-proposals.helpers'
 import { useMutation } from '@tanstack/react-query'
 import type { MutationFunction, QueryClient, UseMutationOptions, UseMutationResult } from '@tanstack/react-query'
 
-import type { DepartmentSoftwareProposalAccept200, ErrorEnvelopeDto } from '../../model'
+import type {
+  DepartmentSoftwareProposalAccept200,
+  DepartmentSoftwareProposalAcceptBody,
+  ErrorEnvelopeDto
+} from '../../model'
 
 import { env } from '~/shared/config/env'
 
 import { customAxios } from '../../../mutator/custom-axios'
-import type { ErrorType } from '../../../mutator/custom-axios'
+import type { ErrorType, BodyType } from '../../../mutator/custom-axios'
 
 /**
  * @summary Accept a proposal: the place goes in the list of the department
  */
 export const departmentSoftwareProposalAccept = (
   id: string,
+  departmentSoftwareProposalAcceptBody?: BodyType<DepartmentSoftwareProposalAcceptBody>,
   options?: SecondParameter<typeof customAxios>,
   signal?: AbortSignal
 ) => {
   return customAxios<DepartmentSoftwareProposalAccept200>(
-    { url: `${env.API_BASE_URL}/api/v1/department-software-proposals/${id}/acceptance`, method: 'POST', signal },
+    {
+      url: `${env.API_BASE_URL}/api/v1/department-software-proposals/${id}/acceptance`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: departmentSoftwareProposalAcceptBody,
+      signal
+    },
     options
   )
 }
@@ -37,14 +48,14 @@ export const getDepartmentSoftwareProposalAcceptMutationOptions = <
   mutation?: UseMutationOptions<
     Awaited<ReturnType<typeof departmentSoftwareProposalAccept>>,
     TError,
-    { id: string },
+    { id: string; data?: BodyType<DepartmentSoftwareProposalAcceptBody> },
     TContext
   >
   request?: SecondParameter<typeof customAxios>
 }): UseMutationOptions<
   Awaited<ReturnType<typeof departmentSoftwareProposalAccept>>,
   TError,
-  { id: string },
+  { id: string; data?: BodyType<DepartmentSoftwareProposalAcceptBody> },
   TContext
 > => {
   const mutationKey = ['departmentSoftwareProposalAccept']
@@ -54,12 +65,13 @@ export const getDepartmentSoftwareProposalAcceptMutationOptions = <
       : { ...options, mutation: { ...options.mutation, mutationKey } }
     : { mutation: { mutationKey }, request: undefined }
 
-  const mutationFn: MutationFunction<Awaited<ReturnType<typeof departmentSoftwareProposalAccept>>, { id: string }> = (
-    props
-  ) => {
-    const { id } = props ?? {}
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof departmentSoftwareProposalAccept>>,
+    { id: string; data?: BodyType<DepartmentSoftwareProposalAcceptBody> }
+  > = (props) => {
+    const { id, data } = props ?? {}
 
-    return departmentSoftwareProposalAccept(id, requestOptions)
+    return departmentSoftwareProposalAccept(id, data, requestOptions)
   }
 
   return { mutationFn, ...mutationOptions }
@@ -68,7 +80,7 @@ export const getDepartmentSoftwareProposalAcceptMutationOptions = <
 export type DepartmentSoftwareProposalAcceptMutationResult = NonNullable<
   Awaited<ReturnType<typeof departmentSoftwareProposalAccept>>
 >
-
+export type DepartmentSoftwareProposalAcceptMutationBody = BodyType<DepartmentSoftwareProposalAcceptBody> | undefined
 export type DepartmentSoftwareProposalAcceptMutationError = ErrorType<ErrorEnvelopeDto>
 
 /**
@@ -79,7 +91,7 @@ export const useDepartmentSoftwareProposalAccept = <TError = ErrorType<ErrorEnve
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof departmentSoftwareProposalAccept>>,
       TError,
-      { id: string },
+      { id: string; data?: BodyType<DepartmentSoftwareProposalAcceptBody> },
       TContext
     >
     request?: SecondParameter<typeof customAxios>
@@ -88,7 +100,7 @@ export const useDepartmentSoftwareProposalAccept = <TError = ErrorType<ErrorEnve
 ): UseMutationResult<
   Awaited<ReturnType<typeof departmentSoftwareProposalAccept>>,
   TError,
-  { id: string },
+  { id: string; data?: BodyType<DepartmentSoftwareProposalAcceptBody> },
   TContext
 > => {
   return useMutation(getDepartmentSoftwareProposalAcceptMutationOptions(options), queryClient)

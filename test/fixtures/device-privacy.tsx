@@ -37,6 +37,7 @@ export const notice: NonNullable<MonitoringNoticeResponseDtoData> = {
   retention: 'Six months',
   stopRight: 'Contact IT',
   includesToolStatus: true,
+  includesAccountIdentity: false,
   requiresReacknowledgement: false,
   publishedAt: '2026-11-01T00:00:00Z'
 }
@@ -45,6 +46,8 @@ export const usage: MyDeviceUsagePageResponseDtoDataItemsItem = {
   tool: 'CODEX',
   experimental: false,
   coverage: 'COVERED',
+  accounts: [],
+  unattributedResponses: 0,
   responses: 0,
   totalTokens: 0,
   active: false,

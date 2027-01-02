@@ -11,7 +11,6 @@ import { ItControlledWaits } from './it-controlled-waits'
 
 export function ItDepartmentWork({ onBack }: { onBack: () => void }) {
   const { t: translate } = useTranslation('itDepartmentWork')
-  const { t: translatePlaceholder } = useTranslation('itPlaceholders')
   const [view, setView] = useState<'departments' | 'warnings' | 'waits'>('departments')
   const [selected, setSelected] = useState<{ id: string; name: string; code: string }>()
   const { draft, setDraft, search, page, setPage } = useCatalogSearch()
@@ -52,11 +51,10 @@ export function ItDepartmentWork({ onBack }: { onBack: () => void }) {
         <DepartmentWarnings onSelect={setSelected} />
       ) : (
         <>
-          <p className='text-sm text-muted-foreground'>{translate('scopeHint')}</p>
           <div className='max-w-md'>
-            <ItField label={translate('search')} hint={translate('searchHint')}>
+            <ItField label={translate('search')}>
               <input
-                placeholder={translatePlaceholder('searchEmployee')}
+                placeholder={translate('searchHint')}
                 type='search'
                 maxLength={100}
                 value={draft}
@@ -108,8 +106,7 @@ function DepartmentWarnings({
   const query = useDepartmentWarningList({ page, pageSize: 20 })
   return (
     <section className='space-y-4'>
-      <h2 className='section-accent text-lg font-semibold tracking-tight'>{translate('warnings')}</h2>
-      <p className='text-sm text-muted-foreground'>{translate('warningHint')}</p>
+      <h2 className='sr-only'>{translate('warnings')}</h2>
       <ItQueryState query={query}>
         {query.data?.data?.items.length ? (
           <div className='divide-y divide-border/50 rounded-lg border border-border/70 bg-surface'>

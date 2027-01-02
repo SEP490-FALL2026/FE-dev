@@ -13,6 +13,7 @@ import { getMeAccessRequestListQueryKey } from '~/shared/api/generated/operation
 import { useAdminRetryDelay } from '~/shared/lib/use-retry-delay'
 import { useItMutationFeedback } from '../hooks/use-it-mutation-feedback'
 import { ItFormDialog, itButtonClass } from './it-form'
+import { requestContractErrorKey } from '~/entities/request/request-contract-errors'
 
 /** Only mounted for the owner of a returned request; the server rechecks withdrawal eligibility. */
 export function ItRequestWithdrawal({ id, onWithdrawn }: { id: string; onWithdrawn: () => void }) {
@@ -48,6 +49,13 @@ export function ItRequestWithdrawal({ id, onWithdrawn }: { id: string; onWithdra
         onWithdrawn()
       },
       onError: async (error) => {
+        if (requestContractErrorKey(error) === 'withdrawalAfterDecision') {
+          await client.invalidateQueries({ queryKey: getAccessRequestGetQueryKey(id) })
+          await client.invalidateQueries({ queryKey: getMeAccessRequestListQueryKey() })
+          setConfirming(false)
+          toast.error(translate('withdrawalAfterDecision'), { id: 'it-request-withdrawal' })
+          return
+        }
         if (axios.isAxiosError(error) && (!error.response || error.response.status >= 500)) setUncertain(true)
         await feedback.onError(error)
       },

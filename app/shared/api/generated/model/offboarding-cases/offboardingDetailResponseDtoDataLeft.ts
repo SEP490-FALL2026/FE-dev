@@ -15,4 +15,6 @@ export type OffboardingDetailResponseDtoDataLeft = {
   /** @nullable */
   leftByAppUserId: string | null
   leftByProcedure: boolean
+  /** True when the hourly sweep marked the departure left. */
+  leftBySystem?: boolean
 } | null

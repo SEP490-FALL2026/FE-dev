@@ -35,5 +35,4 @@ export type RequestablePlanResponseDtoData = {
   vendorName: string | null
   /** @nullable */
   sharingPolicy: RequestablePlanResponseDtoDataSharingPolicy
-  dataLossOnRemoval: boolean
 } | null

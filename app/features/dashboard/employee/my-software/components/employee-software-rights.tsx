@@ -179,14 +179,18 @@ export function EmployeeSoftwareRights({
           },
           {
             key: 'end',
-            label: translate(view === SOFTWARE_RIGHT_VIEW.ended ? 'softwareRights.validUntil' : 'expiresOn'),
+            label: translate('softwareRights.validUntil'),
             align: 'right',
             render: (item) => {
-              const endDate = view === SOFTWARE_RIGHT_VIEW.ended ? item.validUntil : item.expectedEndDate
+              const endDate = item.validUntil ?? (view === SOFTWARE_RIGHT_VIEW.current ? item.expectedEndDate : null)
               return (
                 <div>
                   {endDate ? (
-                    formatDate(endDate)
+                    item.validUntil ? (
+                      formatDate(endDate)
+                    ) : (
+                      translate('softwareRights.estimatedEnd', { date: formatDate(endDate) })
+                    )
                   ) : (
                     <span className='font-sans text-xs text-muted-foreground'>
                       {translate('softwareRights.noEndDate')}

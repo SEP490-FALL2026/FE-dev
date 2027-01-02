@@ -1,10 +1,5 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { departmentSoftwareProposalCreate } from '~/shared/api/generated/operations/department-software-proposals/department-software-proposal-create'
-import { getDepartmentSoftwareProposalListQueryKey } from '~/shared/api/generated/operations/department-software-proposals/department-software-proposal-list'
-import { getDepartmentSoftwareListQueryKey } from '~/shared/api/generated/operations/department-software-list/department-software-list'
-import { getMeDepartmentSoftwareListQueryKey } from '~/shared/api/generated/operations/department-software-list/me-department-software-list'
-import type { DepartmentSoftwareProposalBodyDto } from '~/shared/api/generated/model/department-software-proposals/departmentSoftwareProposalBodyDto'
 import type { RequestablePlanPageResponseDtoDataItemsItem } from '~/shared/api/generated/model/requestable-software/requestablePlanPageResponseDtoDataItemsItem'
 import type { WorkspaceChoice } from '~/shared/ui/workspace-choice-select'
 import { Dialog } from '../../../dashboard-ui'
@@ -17,27 +12,28 @@ import {
   ManagerFormErrors,
   managerInputClass
 } from '../../shared/components/manager-api-ui'
-import { useManagerAction } from '../../shared/hooks/use-manager-action'
+import { PROPOSAL_KIND } from '../enums/proposal-intake'
+import { useSoftwareProposal } from '../hooks/use-software-proposal'
 
-export function ManagerSoftwareProposalForm({ departmentId, onClose }: { departmentId: string; onClose: () => void }) {
+export function ManagerSoftwareProposalForm({
+  departmentId,
+  onClose,
+  onPending,
+  onNew,
+  onSubmitted
+}: {
+  departmentId: string
+  onClose: () => void
+  onPending: () => void
+  onNew: () => void
+  onSubmitted: () => void
+}) {
   const { t } = useTranslation('requestFlow')
   const { t: manager } = useTranslation('manager')
   const [application, setApplication] = useState<WorkspaceChoice | null>(null)
   const [plan, setPlan] = useState<RequestablePlanPageResponseDtoDataItemsItem | null>(null)
   const [reason, setReason] = useState('')
-  const action = useManagerAction({
-    mutationFn: async (body: DepartmentSoftwareProposalBodyDto) => {
-      const response = await departmentSoftwareProposalCreate(body)
-      if (!response.data?.proposal) throw new Error('Missing proposal result')
-      return response
-    },
-    invalidate: [
-      getDepartmentSoftwareProposalListQueryKey(),
-      getDepartmentSoftwareListQueryKey(departmentId),
-      getMeDepartmentSoftwareListQueryKey()
-    ],
-    onSuccess: onClose
-  })
+  const action = useSoftwareProposal(departmentId, onSubmitted)
   return (
     <Dialog
       presentation='sheet'
@@ -55,6 +51,7 @@ export function ManagerSoftwareProposalForm({ departmentId, onClose }: { departm
             event.preventDefault()
             if (!application || !reason.trim() || action.blocked) return
             action.mutate({
+              kind: PROPOSAL_KIND.CATALOG,
               applicationId: application.value,
               ...(plan ? { planId: plan.id } : {}),
               reason: reason.trim()
@@ -96,6 +93,16 @@ export function ManagerSoftwareProposalForm({ departmentId, onClose }: { departm
             </ManagerField>
           </fieldset>
           <ManagerActionState action={action} />
+          {action.conflict === 'departmentSoftware.duplicate' && (
+            <ManagerButton disabled={action.isPending} onClick={onPending}>
+              {t('departmentSoftware.pendingProposals')}
+            </ManagerButton>
+          )}
+          {action.conflict === 'departmentSoftware.notInCatalog' && (
+            <ManagerButton disabled={action.isPending} onClick={onNew}>
+              {t('departmentSoftware.newProposal')}
+            </ManagerButton>
+          )}
           <div className='flex flex-wrap justify-end gap-3 border-t border-border/60 pt-4'>
             <ManagerButton disabled={action.isPending} onClick={onClose}>
               {manager('cancel')}

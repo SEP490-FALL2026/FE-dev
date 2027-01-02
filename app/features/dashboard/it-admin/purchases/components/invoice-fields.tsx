@@ -55,7 +55,12 @@ export function InvoiceFields({
         }
         if (key === 'unitPrice' || key === 'netAmount' || key === 'deductibleTax' || key === 'nonDeductibleTax') {
           return (
-            <ItField key={key} label={translate(key)} hint={translate(`hints.${key}`)} error={fieldErrors[key]}>
+            <ItField
+              key={key}
+              label={translate(key)}
+              hint={key === 'netAmount' && draft.currency !== 'VND' ? translate('hints.netAmount') : undefined}
+              error={fieldErrors[key]}
+            >
               <MoneyInput
                 name={key}
                 placeholder={translatePlaceholder(`invoice.${key}`)}
@@ -73,7 +78,7 @@ export function InvoiceFields({
         }
         if (key === 'issuedOn') {
           return (
-            <ItField key={key} label={translate(key)} hint={translate(`hints.${key}`)} error={fieldErrors?.[key]}>
+            <ItField key={key} label={translate(key)} error={fieldErrors?.[key]}>
               <ItDateInput
                 name={key}
                 className={itInputClass}
@@ -102,7 +107,7 @@ export function InvoiceFields({
         }
         const type = key === 'quantity' ? 'number' : 'text'
         return (
-          <ItField key={key} label={translate(key)} hint={translate(`hints.${key}`)} error={fieldErrors?.[key]}>
+          <ItField key={key} label={translate(key)} error={fieldErrors?.[key]}>
             <input
               name={key}
               placeholder={translatePlaceholder(`invoice.${key}`)}
@@ -120,11 +125,7 @@ export function InvoiceFields({
           </ItField>
         )
       })}
-      <AdminField
-        label={translate('currency')}
-        description={fieldErrors.currency ? undefined : translate('hints.currency')}
-        error={fieldErrors.currency}
-      >
+      <AdminField label={translate('currency')} error={fieldErrors.currency}>
         <SearchableSelect
           aria-label={translate('currency')}
           placeholder={translate('chooseCurrency')}
@@ -145,7 +146,6 @@ export function InvoiceFields({
       </AdminField>
       <ItChoiceSelect
         label={translate('paymentSource')}
-        hint={translate('hints.paymentSource')}
         required
         value={draft.paymentSource}
         disabled={disabled}

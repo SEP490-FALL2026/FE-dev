@@ -1,4 +1,14 @@
 export const itPurchases = {
+  manage: {
+    edit: 'Edit contract',
+    link: 'Link subscription',
+    unlink: 'Unlink subscription',
+    confirmUnlink: 'Unlink {{application}} · {{plan}} from {{contract}}?',
+    note: 'Contract note',
+    reason: 'Reason for change',
+    dates: 'End date must be on or after the start date.',
+    uncertain: 'Refresh the contract before retrying. The last change could not be confirmed.'
+  },
   listTitle: 'Contracts',
   contractOverview: 'Contract details',
   contractInformation: 'Contract information',

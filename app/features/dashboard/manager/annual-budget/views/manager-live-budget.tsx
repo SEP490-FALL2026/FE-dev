@@ -29,6 +29,7 @@ import {
 import { ManagerBudgetContext } from '../components/manager-budget-context'
 import { useBudgetContext } from '../hooks/use-budget-context'
 import { ManagerCurrentBudget } from '../components/manager-current-budget'
+import { ManagerBudgetLines } from '../components/manager-budget-lines'
 import { ManagerBudgetFiles } from '../components/manager-budget-files'
 import { ManagerBudgetVersions } from '../components/manager-budget-versions'
 import { ManagerVersionFiles } from '../components/manager-version-files'
@@ -38,6 +39,7 @@ import { ManagerBudgetNavigation } from '../components/manager-budget-navigation
 import { budgetView } from '../budget-navigation'
 import { ManagerInYearBudget } from './manager-in-year-budget'
 import { useBudgetScope } from '../hooks/use-budget-scope'
+import { ManagerBudgetCycleHistory } from '../components/manager-budget-cycle-history'
 
 export function managerBudgetYear(params: URLSearchParams) {
   const year = Number(params.get('year'))
@@ -137,6 +139,9 @@ export function ManagerLiveBudget() {
               />
             </ManagerSection>
           </div>
+          {!scope.isError && isResourceId(scope.departmentId) && (
+            <ManagerBudgetCycleHistory key={scope.departmentId} departmentId={scope.departmentId} />
+          )}
           {isResourceId(proposalId) && (
             <ProposalDetail
               key={proposalId}
@@ -206,6 +211,7 @@ function ProposalDetail({
             </div>
           )}
           <ProposalAmount money={proposal.requestedAmount} note={proposal.note} />
+          {proposal.formLines && <ManagerBudgetLines {...proposal.formLines} />}
           <ManagerBudgetFiles id={id} />
           <div className='flex flex-wrap justify-end gap-3'>
             {cycleOpen && proposal.state === PROPOSAL_STATE.SUBMITTED && (
@@ -235,7 +241,6 @@ function ProposalDetail({
         <Dialog
           presentation='sheet'
           title={translate('withdraw')}
-          hint={translate('confirmAction')}
           onClose={() => {
             if (!action.isPending) setConfirm(false)
           }}

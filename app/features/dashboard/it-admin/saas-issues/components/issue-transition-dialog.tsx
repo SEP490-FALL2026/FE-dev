@@ -29,12 +29,19 @@ export function IssueTransitionDialog({
   const upload = useItEvidenceUpload('SAAS_ISSUE_EVIDENCE')
   const { t: evidenceText } = useTranslation('itEvidence')
   const { t: translate } = useTranslation('itIssues')
-  const states = nextIssueStates(issue.state).filter((state) => state !== ISSUE_STATE.WAITING_REPORTER)
+  const states = nextIssueStates(issue.state)
   const [to, setTo] = useState(states[0] ?? ISSUE_STATE.IN_PROGRESS)
+  const [question, setQuestion] = useState('')
   const [text, setText] = useState('')
   const [vendorTicketRef, setVendorTicketRef] = useState('')
   const [originalId, setOriginalId] = useState('')
   const requiresFiles = mode === 'duplicate' || to === ISSUE_STATE.RESOLVED
+  const askingReporter = mode === 'transition' && to === ISSUE_STATE.WAITING_REPORTER
+  const canSubmit =
+    canAct &&
+    (!requiresFiles || upload.ready) &&
+    (mode !== 'duplicate' || !!originalId.trim()) &&
+    (!askingReporter || !!question.trim())
   const feedback = useItMutationFeedback([...queryKeys, getItEvidenceQueryKey('SAAS_ISSUE', issue.id)], onClose)
   const mutationFeedback = {
     ...feedback,
@@ -51,16 +58,15 @@ export function IssueTransitionDialog({
       pending={transition.isPending || duplicate.isPending || upload.pending}
       onClose={onClose}
       submitLabel={translate('save')}
-      submitDisabled={!canAct || (requiresFiles && !upload.ready) || (mode === 'duplicate' && !originalId)}
+      submitDisabled={!canSubmit}
       onSubmit={(event) => {
         event.preventDefault()
-        if (!canAct || (requiresFiles && !upload.ready) || transition.isPending || duplicate.isPending) return
+        if (!canSubmit || upload.pending || transition.isPending || duplicate.isPending) return
         if (mode === 'duplicate') {
-          if (originalId.trim())
-            duplicate.mutate({
-              id: issue.id,
-              data: { ofIssueId: originalId.trim(), reason: text.trim(), evidenceDocumentIds: upload.ids }
-            })
+          duplicate.mutate({
+            id: issue.id,
+            data: { ofIssueId: originalId.trim(), reason: text.trim(), evidenceDocumentIds: upload.ids }
+          })
           return
         }
         if (!states.includes(to)) return
@@ -68,9 +74,12 @@ export function IssueTransitionDialog({
           id: issue.id,
           data: {
             to,
+            ...(askingReporter ? { message: question.trim() } : {}),
             ...(to === ISSUE_STATE.RESOLVED ? { evidenceDocumentIds: upload.ids } : {}),
             ...(to === ISSUE_STATE.RESOLVED && text.trim() ? { resolution: text.trim() } : {}),
-            ...(vendorTicketRef.trim() ? { vendorTicketRef: vendorTicketRef.trim() } : {})
+            ...(to === ISSUE_STATE.WAITING_PROVIDER && vendorTicketRef.trim()
+              ? { vendorTicketRef: vendorTicketRef.trim() }
+              : {})
           }
         })
       }}
@@ -93,6 +102,18 @@ export function IssueTransitionDialog({
             if (next) setTo(next)
           }}
         />
+      )}
+      {askingReporter && (
+        <ItField label={translate('reporterQuestion')}>
+          <textarea
+            required
+            maxLength={2000}
+            className={itInputClass}
+            placeholder={translate('messagePlaceholder')}
+            value={question}
+            onChange={(event) => setQuestion(event.target.value)}
+          />
+        </ItField>
       )}
       {requiresFiles && (
         <ItField label={evidenceText('note')}>

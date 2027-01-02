@@ -1,4 +1,23 @@
 export const itDepartmentSoftware = {
+  acceptReview: {
+    applicationMismatch: 'Ứng dụng không khớp tên hoặc tên miền của đề xuất.',
+    kindMismatch: 'Loại gói không khớp loại phần mềm trong đề xuất.',
+    securityRequired: 'Cần ý kiến bảo mật cho đề xuất này.',
+    openCatalog: 'Tạo ứng dụng hoặc gói trong danh mục',
+    title: 'Nhận đề xuất phần mềm mới',
+    application: 'Ứng dụng trong danh mục',
+    plan: 'Gói trong danh mục',
+    choose: 'Chọn',
+    control: 'Mức độ kiểm soát',
+    evidence: 'Bằng chứng bảo mật',
+    dataLocation: 'Nơi lưu dữ liệu',
+    securityOpinion: 'Ý kiến bảo mật',
+    adminConsole: 'Có bảng điều khiển quản trị',
+    sso: 'Hỗ trợ đăng nhập một lần',
+    memberExport: 'Xuất được danh sách thành viên',
+    controls: { FULL: 'Đầy đủ', PARTIAL: 'Một phần', UNCONTROLLABLE: 'Không kiểm soát được' },
+    evidenceValues: { SOC2: 'SOC 2', ISO27001: 'ISO 27001', OTHER: 'Khác', NONE: 'Không có' }
+  },
   title: 'Phần mềm gợi ý theo phòng ban',
   tabs: {
     configuration: 'Cấu hình phần mềm',

@@ -13,6 +13,5 @@ export type GroupResponseDtoDataRequestLimitExemption =
   (typeof GroupResponseDtoDataRequestLimitExemption)[keyof typeof GroupResponseDtoDataRequestLimitExemption] | null
 
 export const GroupResponseDtoDataRequestLimitExemption = {
-  TRANSFER_GRACE: 'TRANSFER_GRACE',
   ROLE_ENDED: 'ROLE_ENDED'
 } as const

@@ -57,7 +57,7 @@ export const ghostSeat = {
   view: 'Xem',
   viewSeat: 'Xem {{application}} của {{employee}}',
   moreActions: 'Thao tác khác cho {{application}} — {{employee}}',
-  actionsUnavailable: 'Quyết định rà soát cần quy trình backend và chưa khả dụng trong bản xem trước.',
+  actionsUnavailable: 'Bạn chỉ có thể xem kết quả trong bản minh họa.',
   empty: 'Không tìm thấy bản quyền không hoạt động',
   emptyHint: 'Thử từ khóa khác hoặc đặt lại bộ lọc.',
   results: 'Hiển thị {{from}}–{{to}} trong {{total}} kết quả được cung cấp',
@@ -67,6 +67,5 @@ export const ghostSeat = {
   page: 'Trang {{count, number}}',
   details: 'Chi tiết bản quyền',
   close: 'Đóng chi tiết bản quyền',
-  detailsHint:
-    'Bảng này hiển thị bản ghi mẫu được cung cấp. Chưa có lịch sử hoạt động, cơ sở đề xuất, lý do miễn trừ và quy trình phê duyệt. Không thực hiện thay đổi quyền truy cập hay bản quyền tại đây.'
+  detailsHint: 'Dữ liệu mẫu chỉ để xem. Bạn chưa thể thay đổi quyền hoặc bản quyền tại đây.'
 } as const

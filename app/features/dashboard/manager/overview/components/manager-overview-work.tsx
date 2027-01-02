@@ -86,7 +86,7 @@ export function ManagerOverviewWork({
               },
               { key: 'status', label: translate('status'), render: (item) => <ManagerStatus value={item.stage} /> }
             ]}
-            onOpen={(item) => onSelectTab('request-approval', { id: item.requestId })}
+            onOpen={(item) => onSelectTab('request-approval', { id: item.requestId, returnTo: 'overview' })}
           />
         )}
       </ManagerSection>

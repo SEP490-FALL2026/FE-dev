@@ -56,6 +56,7 @@ export interface DashboardSidebarProps {
   employeeSelfServiceOnly?: boolean
   managerSelfService?: boolean
   managerUpcomingBudget?: boolean
+  personalWorkspace?: boolean
   activeApprovalParent: string
   activeApprovalTab: ApprovalTabKey
   activeEmployeeParent: string
@@ -84,6 +85,7 @@ export function DashboardSidebar({
   employeeSelfServiceOnly = false,
   managerSelfService = false,
   managerUpcomingBudget = false,
+  personalWorkspace = false,
   activeApprovalParent,
   activeEmployeeParent,
   activeFinanceTab,
@@ -158,7 +160,7 @@ export function DashboardSidebar({
           {t('shell.menu')}
         </p>
         <nav aria-label={t('navigation.label')} className='flex-1 overflow-y-auto px-4 pb-5'>
-          {isItAdmin ? (
+          {isItAdmin && !personalWorkspace ? (
             <ItSidebarNav
               activeTab={activeTab}
               activeParent={activeParent}
@@ -166,7 +168,7 @@ export function DashboardSidebar({
               onSelectTab={onSelectItAdminTab}
               toggleSection={toggleSection}
             />
-          ) : isEmployee || managerSelfService ? (
+          ) : isEmployee || managerSelfService || personalWorkspace ? (
             <ul className='space-y-1.5'>
               {managerUpcomingBudget && (
                 <li>

@@ -66,11 +66,14 @@ export function MyDeviceStopRequest({
       }
     }
   })
-  const eligible =
-    !device.endedAt &&
-    Object.values(AcknowledgementState).includes(device.acknowledgementState) &&
-    device.acknowledgementState !== AcknowledgementState.STOPPED &&
-    device.acknowledgementState !== AcknowledgementState.ENDED
+  if (
+    device.endedAt ||
+    (device.acknowledgementState !== AcknowledgementState.ACKNOWLEDGED &&
+      device.acknowledgementState !== AcknowledgementState.UNACKNOWLEDGED)
+  )
+    return null
+  const blocked =
+    refreshing || device.stopRequestPending || completedAttempt || uncertain || checking || retrySeconds > 0
   return (
     <section className='space-y-2 border-t border-border/60 pt-4'>
       <p className='text-sm text-muted-foreground'>
@@ -78,26 +81,9 @@ export function MyDeviceStopRequest({
       </p>
       <DeviceButton
         busy={mutation.isPending}
-        disabled={
-          !eligible ||
-          refreshing ||
-          device.stopRequestPending ||
-          completedAttempt ||
-          uncertain ||
-          checking ||
-          retrySeconds > 0
-        }
+        disabled={blocked}
         onClick={() => {
-          if (
-            lock.current ||
-            !eligible ||
-            refreshing ||
-            device.stopRequestPending ||
-            completedAttempt ||
-            uncertain ||
-            retrySeconds > 0
-          )
-            return
+          if (lock.current || blocked) return
           lock.current = true
           mutation.mutate({ id: device.registrationId, data: {} })
         }}

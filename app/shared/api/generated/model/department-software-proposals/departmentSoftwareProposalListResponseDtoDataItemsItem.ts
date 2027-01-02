@@ -6,14 +6,20 @@
  * OpenAPI spec version: 1.0
  */
 import type { DepartmentSoftwareProposalListResponseDtoDataItemsItemDepartment } from './departmentSoftwareProposalListResponseDtoDataItemsItemDepartment'
+import type { DepartmentSoftwareProposalListResponseDtoDataItemsItemIntake } from './departmentSoftwareProposalListResponseDtoDataItemsItemIntake'
+import type { DepartmentSoftwareProposalListResponseDtoDataItemsItemKind } from './departmentSoftwareProposalListResponseDtoDataItemsItemKind'
 import type { DepartmentSoftwareProposalListResponseDtoDataItemsItemProposedBy } from './departmentSoftwareProposalListResponseDtoDataItemsItemProposedBy'
+import type { DepartmentSoftwareProposalListResponseDtoDataItemsItemReview } from './departmentSoftwareProposalListResponseDtoDataItemsItemReview'
 import type { DepartmentSoftwareProposalListResponseDtoDataItemsItemState } from './departmentSoftwareProposalListResponseDtoDataItemsItemState'
 
 export type DepartmentSoftwareProposalListResponseDtoDataItemsItem = {
   proposalId: string
+  kind: DepartmentSoftwareProposalListResponseDtoDataItemsItemKind
   department: DepartmentSoftwareProposalListResponseDtoDataItemsItemDepartment
-  applicationId: string
-  applicationName: string
+  /** @nullable */
+  applicationId: string | null
+  /** @nullable */
+  applicationName: string | null
   /**
    * The https link to the logo image that the IT Admin pasted, or null. The server never checks it: it may be broken, so show the first letter of the name when the image does not load.
    * @nullable
@@ -24,6 +30,10 @@ export type DepartmentSoftwareProposalListResponseDtoDataItemsItem = {
   /** @nullable */
   planName: string | null
   reason: string
+  /** @nullable */
+  intake: DepartmentSoftwareProposalListResponseDtoDataItemsItemIntake
+  /** @nullable */
+  review: DepartmentSoftwareProposalListResponseDtoDataItemsItemReview
   state: DepartmentSoftwareProposalListResponseDtoDataItemsItemState
   proposedBy: DepartmentSoftwareProposalListResponseDtoDataItemsItemProposedBy
   proposedAt: string

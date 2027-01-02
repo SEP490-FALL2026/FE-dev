@@ -5,9 +5,11 @@ import {
   getFunctionalGroupListQueryKey
 } from '~/shared/api/generated/operations/functional-groups/functional-group-list'
 import { useFunctionalGroupCreate } from '~/shared/api/generated/operations/functional-groups/functional-group-create'
+import { useFunctionalGroupUpdate } from '~/shared/api/generated/operations/functional-groups/functional-group-update'
+import type { FunctionalGroupPageResponseDtoDataItemsItem } from '~/shared/api/generated/model/functional-groups'
 import { ItQueryState, ItEmpty } from '../../shared/components/it-query-state'
 import { ItPagination } from '../../shared/components/it-pagination'
-import { ItField, ItFormDialog, itInputClass, itPrimaryClass } from '../../shared/components/it-form'
+import { ItField, ItFormDialog, itButtonClass, itInputClass, itPrimaryClass } from '../../shared/components/it-form'
 import { ItChoiceSelect } from '../../shared/components/it-choice-select'
 import { useItMutationFeedback } from '../../shared/hooks/use-it-mutation-feedback'
 import { getItError } from '../../shared/hooks/it-errors'
@@ -16,7 +18,7 @@ import { FunctionalGroupStatus } from '../enums/functional-group-status'
 export function CatalogFunctionalGroups() {
   const { t: translate } = useTranslation('itCatalog')
   const [page, setPage] = useState(1)
-  const [creating, setCreating] = useState(false)
+  const [editing, setEditing] = useState<FunctionalGroupPageResponseDtoDataItemsItem | 'create'>()
   const query = useFunctionalGroupList({ page, pageSize: 20 })
   return (
     <section className='space-y-4 rounded-lg border border-border bg-surface p-5'>
@@ -24,7 +26,7 @@ export function CatalogFunctionalGroups() {
         <h2 className='section-accent text-lg font-semibold tracking-tight [text-wrap:balance]'>
           {translate('groups.title')}
         </h2>
-        <button type='button' className={itPrimaryClass} onClick={() => setCreating(true)}>
+        <button type='button' className={itPrimaryClass} onClick={() => setEditing('create')}>
           {translate('groups.create')}
         </button>
       </header>
@@ -40,6 +42,11 @@ export function CatalogFunctionalGroups() {
                 <span className='text-sm text-muted-foreground'>
                   {translate(`groups.states.${group.status}`, { defaultValue: translate('unknown') })}
                 </span>
+                {group.systemKey === null && (
+                  <button type='button' className={itButtonClass} onClick={() => setEditing(group)}>
+                    {translate('groups.edit')}
+                  </button>
+                )}
               </article>
             ))}
           </div>
@@ -48,35 +55,43 @@ export function CatalogFunctionalGroups() {
         )}
       </ItQueryState>
       <ItPagination page={page} total={query.data?.data?.pagination.totalItems ?? 0} pageSize={20} onChange={setPage} />
-      {creating && <GroupCreateDialog onClose={() => setCreating(false)} />}
+      {editing && (
+        <GroupDialog group={editing === 'create' ? undefined : editing} onClose={() => setEditing(undefined)} />
+      )}
     </section>
   )
 }
 
-function GroupCreateDialog({ onClose }: { onClose: () => void }) {
+function GroupDialog({ group, onClose }: { group?: FunctionalGroupPageResponseDtoDataItemsItem; onClose: () => void }) {
   const { t: translate } = useTranslation('itCatalog')
   const { t: translatePlaceholder } = useTranslation('itPlaceholders')
-  const [name, setName] = useState('')
+  const [name, setName] = useState(group?.name ?? '')
+  const [status, setStatus] = useState(group?.status ?? FunctionalGroupStatus.ACTIVE)
   const [uncertain, setUncertain] = useState(false)
   const feedback = useItMutationFeedback([getFunctionalGroupListQueryKey()], onClose)
-  const mutation = useFunctionalGroupCreate({
-    mutation: {
-      ...feedback,
-      onError: async (error) => {
-        setUncertain(getItError(error).key === 'unknownOutcome')
-        await feedback.onError(error)
-      }
+  const options = {
+    ...feedback,
+    onError: async (error: unknown) => {
+      setUncertain(getItError(error).key === 'unknownOutcome')
+      await feedback.onError(error)
     }
-  })
+  }
+  const create = useFunctionalGroupCreate({ mutation: options })
+  const update = useFunctionalGroupUpdate({ mutation: options })
+  const pending = create.isPending || update.isPending
+  const canSubmit =
+    Boolean(name.trim()) && !uncertain && (!group || group.name !== name.trim() || group.status !== status)
   return (
     <ItFormDialog
-      title={translate('groups.create')}
+      title={translate(group ? 'groups.edit' : 'groups.create')}
       onClose={onClose}
-      pending={mutation.isPending}
-      submitDisabled={!name.trim() || uncertain}
+      pending={pending}
+      submitDisabled={!canSubmit}
       onSubmit={(event) => {
         event.preventDefault()
-        if (name.trim() && !uncertain && !mutation.isPending) mutation.mutate({ data: { name: name.trim() } })
+        if (!canSubmit || pending) return
+        if (group) update.mutate({ id: group.id, data: { name: name.trim(), status } })
+        else create.mutate({ data: { name: name.trim() } })
       }}
     >
       <ItField label={translate('groups.name')} hint={translate('groups.nameHint')}>
@@ -89,6 +104,27 @@ function GroupCreateDialog({ onClose }: { onClose: () => void }) {
           onChange={(event) => setName(event.target.value)}
         />
       </ItField>
+      {group && (
+        <ItField label={translate('groups.status')}>
+          <select
+            className={itInputClass}
+            value={status}
+            onChange={(event) => {
+              setStatus(
+                event.target.value === FunctionalGroupStatus.INACTIVE
+                  ? FunctionalGroupStatus.INACTIVE
+                  : FunctionalGroupStatus.ACTIVE
+              )
+            }}
+          >
+            {Object.values(FunctionalGroupStatus).map((value) => (
+              <option key={value} value={value}>
+                {translate(`groups.states.${value}`)}
+              </option>
+            ))}
+          </select>
+        </ItField>
+      )}
       {uncertain && (
         <p role='status' className='text-sm text-danger-ink'>
           {translate('groups.uncertain')}

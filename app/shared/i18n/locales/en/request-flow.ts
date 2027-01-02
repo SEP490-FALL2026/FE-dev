@@ -75,9 +75,16 @@ export const requestFlow = {
   indefinite: 'No expected end date',
   termMonths: 'Term of use (months)',
   longTerm: 'Long-term use',
-  termHint: 'Enter 1 to {{max}} months, or select long-term use (permanent employees only).',
+  blockedParty: {
+    UNPLACED: 'A request participant has no department.',
+    SPENDING_APPROVER: 'A spending approver cannot be the requester or beneficiary.'
+  },
+  previewUnavailable: 'This request cannot be submitted. Review the plan and eligibility requirements.',
+  yearEnd: 'Until year-end (31 December)',
+  withdrawalAfterDecision: 'A decision has been made. You can no longer withdraw this request.',
+  termHint: 'Enter 1 to {{max}} months or select year-end.',
   termHintRequired: 'Required, from 1 to {{max}} months.',
-  termHintK1: 'K1 plans: enter 1 to 12 months. The permitted term also depends on the employment contract end date.',
+  termHintK1: 'Monthly plans allow access until year-end. Annual plans require exactly 12 months.',
   planBoundToDevice: 'This software is tied to a company device. Contact IT Admin for help.',
   employeeNotStarted: 'The employee has not started work yet, so this action is unavailable.',
   vendorChargeUntilRenewal: 'Vendor charges until {{date}} (estimate)',
@@ -90,8 +97,7 @@ export const requestFlow = {
     TERM_REQUIRED: 'Enter the term of use in months.',
     TERM_MONTHS_OUT_OF_RANGE: 'The term must be a whole number from 1 to 12 months.',
     TERM_NOT_ASKED: 'This plan is a one-time purchase, so no term is needed.',
-    TERM_LONG_TERM_NOT_ALLOWED:
-      'Contractors, collaborators and interns can only be granted access for a number of months.',
+    TERM_LONG_TERM_NOT_ALLOWED: 'Invalid term. Check the plan type and employment contract end date.',
     TERM_CONTRACT_ENDED: 'This person’s contract has ended, so access cannot be granted.',
     K1_ANNUAL_TERM_FIXED: 'Annual K1 plans require a term of exactly 12 months.',
     K1_ANNUAL_CONTRACT_TOO_SHORT:

@@ -127,7 +127,7 @@ export function BudgetAttachments({
     target === 'version'
       ? [getBudgetVersionAttachmentListQueryKey(ownerId), getBudgetVersionHistoryListQueryKey(ownerId)]
       : [getBudgetProposalAttachmentListQueryKey(ownerId)]
-  const { upload, uploadingName } = useBudgetAttachmentUpload(ownerId, queryKeys)
+  const { upload, uploadingName } = useBudgetAttachmentUpload({ versionId: ownerId }, queryKeys)
   const removeFeedback = useFinanceFeedback(queryKeys, () => setRemoving(undefined))
   const removeMutation = useBudgetVersionAttachmentRemove({ mutation: removeFeedback })
   const linkFeedback = useFinanceFeedback([])

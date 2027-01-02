@@ -9,10 +9,12 @@ import type { ReviewPeriodDetailResponseDtoDataItemsItemBase } from './reviewPer
 import type { ReviewPeriodDetailResponseDtoDataItemsItemChangedAfterSnapshot } from './reviewPeriodDetailResponseDtoDataItemsItemChangedAfterSnapshot'
 import type { ReviewPeriodDetailResponseDtoDataItemsItemCommitted } from './reviewPeriodDetailResponseDtoDataItemsItemCommitted'
 import type { ReviewPeriodDetailResponseDtoDataItemsItemCostCenter } from './reviewPeriodDetailResponseDtoDataItemsItemCostCenter'
+import type { ReviewPeriodDetailResponseDtoDataItemsItemEvidenceItem } from './reviewPeriodDetailResponseDtoDataItemsItemEvidenceItem'
 import type { ReviewPeriodDetailResponseDtoDataItemsItemExplanation } from './reviewPeriodDetailResponseDtoDataItemsItemExplanation'
 import type { ReviewPeriodDetailResponseDtoDataItemsItemExplanationStatus } from './reviewPeriodDetailResponseDtoDataItemsItemExplanationStatus'
 import type { ReviewPeriodDetailResponseDtoDataItemsItemForecast } from './reviewPeriodDetailResponseDtoDataItemsItemForecast'
 import type { ReviewPeriodDetailResponseDtoDataItemsItemLight } from './reviewPeriodDetailResponseDtoDataItemsItemLight'
+import type { ReviewPeriodDetailResponseDtoDataItemsItemNeedsForm } from './reviewPeriodDetailResponseDtoDataItemsItemNeedsForm'
 import type { ReviewPeriodDetailResponseDtoDataItemsItemPendingSpend } from './reviewPeriodDetailResponseDtoDataItemsItemPendingSpend'
 import type { ReviewPeriodDetailResponseDtoDataItemsItemPriceIncrease } from './reviewPeriodDetailResponseDtoDataItemsItemPriceIncrease'
 import type { ReviewPeriodDetailResponseDtoDataItemsItemPriorYearReleased } from './reviewPeriodDetailResponseDtoDataItemsItemPriorYearReleased'
@@ -61,6 +63,10 @@ export type ReviewPeriodDetailResponseDtoDataItemsItem = {
   paceBasisPoints: number | null
   /** The light of the Cost Center at the close: RED when the forecast is above the base and the reserve; YELLOW when it is above the base or the pace is above 110 % of the schedule; UNDER from June when the forecast is under 70 % of the base; GREEN otherwise. It only warns: it blocks no request. */
   light: ReviewPeriodDetailResponseDtoDataItemsItemLight
+  /** @nullable */
+  needsForm: ReviewPeriodDetailResponseDtoDataItemsItemNeedsForm
+  /** @maxItems 5 */
+  evidence: ReviewPeriodDetailResponseDtoDataItemsItemEvidenceItem[]
   /** NOT_REQUIRED: a month, or a Cost Center that is green, is not asked. PENDING: asked and waiting for the head of the department. EXPLAINED: the head explained. UNEXPLAINED: Finance signed the quarter before the head explained. NO_HEAD: the department had no head the day the quarter opened, so nobody is asked and the quarter does not wait for it (not held against it). */
   explanationStatus: ReviewPeriodDetailResponseDtoDataItemsItemExplanationStatus
   /**

@@ -14,6 +14,4 @@ export type TransferRecordedResponseDtoDataClosure = {
   /** @nullable */
   closedByAppUserId: string | null
   closedBySystem: boolean
-  /** @nullable */
-  supersededByCaseId: string | null
 } | null

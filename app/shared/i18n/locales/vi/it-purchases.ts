@@ -1,4 +1,14 @@
 export const itPurchases = {
+  manage: {
+    edit: 'Sửa hợp đồng',
+    link: 'Gắn thuê bao',
+    unlink: 'Gỡ thuê bao',
+    confirmUnlink: 'Gỡ {{application}} · {{plan}} khỏi hợp đồng {{contract}}?',
+    note: 'Ghi chú hợp đồng',
+    reason: 'Lý do sửa',
+    dates: 'Ngày kết thúc phải từ ngày bắt đầu trở đi.',
+    uncertain: 'Chưa xác định được kết quả. Tải lại hợp đồng trước khi thử lại.'
+  },
   listTitle: 'Danh sách hợp đồng',
   contractOverview: 'Chi tiết hợp đồng',
   contractInformation: 'Thông tin hợp đồng',
@@ -45,7 +55,7 @@ export const itPurchases = {
   lookupHint: 'Dùng mã tham chiếu đã lưu để mở hợp đồng hoặc chứng từ.',
   upload: 'Tải tệp đính kèm',
   uploadHint:
-    'Tệp được tải lên kho, xác minh rồi gắn vĩnh viễn vào hợp đồng này. Thao tác không thay đổi số ghế đã mua hoặc chi phí.',
+    'Tệp được tải lên kho, xác minh rồi gắn vĩnh viễn vào hợp đồng này. Thao tác không thay đổi số suất đã mua hoặc chi phí.',
   file: 'Tệp chứng từ',
   fileHint: 'Tối đa 1 GB; định dạng tệp cần được máy chủ chấp nhận.',
   invalidFile: 'Chọn tệp không rỗng, tối đa 1 GB và tên không quá 400 ký tự.',

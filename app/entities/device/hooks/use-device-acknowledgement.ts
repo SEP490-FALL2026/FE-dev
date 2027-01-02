@@ -10,6 +10,7 @@ import { getDeviceListQueryKey } from '~/shared/api/generated/operations/devices
 import { getItAdminDashboardGetQueryKey } from '~/shared/api/generated/operations/dashboards/it-admin-dashboard-get'
 import { getMeGetQueryOptions } from '~/shared/api/generated/operations/me/me-get'
 import { recordAdminRetryDelay, useAdminRetryDelay } from '~/shared/lib/use-retry-delay'
+import type { MonitoringNoticeResponseDtoData } from '~/shared/api/generated/model/monitoring-notices/monitoringNoticeResponseDtoData'
 import { getDevicePrivacyError } from '../device-privacy-errors'
 
 export function useDeviceAcknowledgement(deviceId: string, onSuccess: () => void) {
@@ -19,6 +20,7 @@ export function useDeviceAcknowledgement(deviceId: string, onSuccess: () => void
   const [checking, setChecking] = useState(false)
   const retrySeconds = useAdminRetryDelay()
   const submitting = useRef(false)
+  const submittedVersion = useRef<number | undefined>(undefined)
   const refresh = () =>
     Promise.all(
       [
@@ -34,7 +36,11 @@ export function useDeviceAcknowledgement(deviceId: string, onSuccess: () => void
       retry: false,
       onSuccess: async (result, variables) => {
         // A missing acknowledgement is an uncertain write, never a fabricated success.
-        if (!result.data?.id || result.data.registrationId !== variables.id) {
+        if (
+          !result.data?.id ||
+          result.data.registrationId !== variables.id ||
+          result.data.noticeVersionNumber !== submittedVersion.current
+        ) {
           setUncertain(true)
           toast.error(translate('errors.uncertain'), { id: 'device-acknowledgement' })
           await refresh()
@@ -46,6 +52,12 @@ export function useDeviceAcknowledgement(deviceId: string, onSuccess: () => void
       },
       onError: async (error) => {
         const failure = getDevicePrivacyError(error, true)
+        if (failure.status === 409 && failure.key === 'already') {
+          await refresh()
+          toast.success(translate('errors.already'), { id: 'device-acknowledgement' })
+          onSuccess()
+          return
+        }
         setUncertain(failure.key === 'uncertain')
         recordAdminRetryDelay(client, error)
         toast.error(translate(`errors.${failure.key}`), { id: 'device-acknowledgement' })
@@ -63,10 +75,11 @@ export function useDeviceAcknowledgement(deviceId: string, onSuccess: () => void
     uncertain,
     checking,
     retrySeconds,
-    submit: (registrationId: string, noticeVersionId: string) => {
+    submit: (registrationId: string, notice: NonNullable<MonitoringNoticeResponseDtoData>) => {
       if (submitting.current || mutation.isPending || uncertain || checking || retrySeconds) return
       submitting.current = true
-      mutation.mutate({ id: registrationId, data: { noticeVersionId } })
+      submittedVersion.current = notice.versionNumber
+      mutation.mutate({ id: registrationId, data: { noticeVersionId: notice.id } })
     },
     recheck: async () => {
       if (checking || retrySeconds) return

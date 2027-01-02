@@ -16,7 +16,6 @@ export type DeparturePreviewResponseDtoDataRightsToRevokeItem = {
   provisioningType: string
   /** A task can take the seat away; false for the kinds with no revocation yet. */
   revocable: boolean
-  dataLossOnRemoval: boolean
   /**
    * The note of the plan on how the seat is taken away.
    * @nullable

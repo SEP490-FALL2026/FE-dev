@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0
  */
 import type { InvoiceReconciliationResponseDtoDataReconciliationBasis } from './invoiceReconciliationResponseDtoDataReconciliationBasis'
+import type { InvoiceReconciliationResponseDtoDataReconciliationFileSource } from './invoiceReconciliationResponseDtoDataReconciliationFileSource'
 import type { InvoiceReconciliationResponseDtoDataReconciliationFlagsItem } from './invoiceReconciliationResponseDtoDataReconciliationFlagsItem'
 import type { InvoiceReconciliationResponseDtoDataReconciliationRowsItem } from './invoiceReconciliationResponseDtoDataReconciliationRowsItem'
 
@@ -17,5 +18,7 @@ export type InvoiceReconciliationResponseDtoDataReconciliation = {
   rows: InvoiceReconciliationResponseDtoDataReconciliationRowsItem[]
   /** @maxItems 3 */
   flags: InvoiceReconciliationResponseDtoDataReconciliationFlagsItem[]
+  /** @nullable */
+  fileSource?: InvoiceReconciliationResponseDtoDataReconciliationFileSource
   basis?: InvoiceReconciliationResponseDtoDataReconciliationBasis
 }

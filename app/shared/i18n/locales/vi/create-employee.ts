@@ -36,8 +36,7 @@ export const createEmployee = {
   approvalHint: 'Yêu cầu sẽ đi qua quy trình phê duyệt tiêu chuẩn.',
   cancel: 'Hủy',
   next: 'Tiếp theo',
-  nextUnavailable:
-    'Bản xem trước hiện chỉ có bước chọn nhân viên. Bước chọn phần mềm và các bước sau đang chờ mẫu giao diện cùng hợp đồng API backend.',
+  nextUnavailable: 'Bản xem trước chỉ cho phép chọn nhân viên.',
   summary: 'Tóm tắt yêu cầu',
   fields: {
     employee: 'Nhân viên',

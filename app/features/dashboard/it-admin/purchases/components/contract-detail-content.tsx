@@ -1,4 +1,6 @@
 import { FileText, Layers3 } from 'lucide-react'
+import { useState } from 'react'
+import { ContractActionDialog, type ContractAction } from './contract-actions'
 import { useTranslation } from 'react-i18next'
 import type { ContractResponseDtoDataContract } from '~/shared/api/generated/model/contracts'
 import { useItFormat as useDashboardFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
@@ -18,6 +20,7 @@ export function ContractDetailContent({
   const { t } = useTranslation('itPurchases')
   const { t: catalog } = useTranslation('itCatalog')
   const { formatDate, formatDateTime } = useDashboardFormat()
+  const [action, setAction] = useState<ContractAction>()
   return (
     <div className='space-y-6'>
       <header className='space-y-4 border-b border-border pb-5'>
@@ -29,6 +32,14 @@ export function ContractDetailContent({
               {t(`contractStates.${contract.status}`, { defaultValue: t('unknown') })}
             </span>
           </div>
+          <button
+            type='button'
+            className={itButtonClass}
+            disabled={uploadingDisabled}
+            onClick={() => setAction('edit')}
+          >
+            {t('manage.edit')}
+          </button>
           <button type='button' className={itPrimaryClass} disabled={uploadingDisabled} onClick={onUpload}>
             {t('upload')}
           </button>
@@ -73,6 +84,16 @@ export function ContractDetailContent({
         <div className='flex items-center gap-2 border-b border-border pb-3'>
           <Layers3 aria-hidden strokeWidth={1.5} className='size-5 text-primary' />
           <h2 className='section-accent text-lg font-semibold tracking-tight'>{t('subscriptions')}</h2>
+          {contract.vendor && (
+            <button
+              type='button'
+              className={itButtonClass}
+              disabled={uploadingDisabled}
+              onClick={() => setAction('link')}
+            >
+              {t('manage.link')}
+            </button>
+          )}
         </div>
         {contract.subscriptions.length ? (
           <div className='divide-y divide-border rounded-lg border border-border bg-surface'>
@@ -88,6 +109,14 @@ export function ContractDetailContent({
                 <span className='rounded-md bg-surface-subtle px-2.5 py-1 text-xs font-medium'>
                   {catalog(`enums.${subscription.status}`, { defaultValue: t('unknown') })}
                 </span>
+                <button
+                  type='button'
+                  className={itButtonClass}
+                  disabled={uploadingDisabled}
+                  onClick={() => setAction(subscription)}
+                >
+                  {t('manage.unlink')}
+                </button>
               </article>
             ))}
           </div>
@@ -130,6 +159,7 @@ export function ContractDetailContent({
         )}
         {contract.truncated?.documents && <p className='text-sm text-muted-foreground'>{t('documentsTruncated')}</p>}
       </section>
+      {action && <ContractActionDialog contract={contract} action={action} onClose={() => setAction(undefined)} />}
     </div>
   )
 }

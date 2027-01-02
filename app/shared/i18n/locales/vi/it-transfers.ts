@@ -1,7 +1,7 @@
 export const itTransfers = {
   cancellation: {
     title: 'Yêu cầu còn mở của phòng cũ',
-    hint: 'Chỉ đóng yêu cầu hoặc dòng của nhân viên đã chuyển phòng. Cần lý do quyết định; nếu đang cấp thì phải kèm tệp chứng minh đã dừng việc tại nhà cung cấp.',
+    hint: 'Chỉ đóng phần yêu cầu của người đã chuyển phòng. Ghi rõ lý do và đính kèm bằng chứng nếu đã bắt đầu cấp quyền.',
     closeRequest: 'Đóng yêu cầu do chuyển phòng',
     closeLine: 'Đóng dòng nhân viên do chuyển phòng',
     reason: 'Lý do đóng (bắt buộc)',
@@ -10,7 +10,7 @@ export const itTransfers = {
   title: 'Điều chuyển phòng ban',
   listTitle: 'Danh sách điều chuyển',
   listCount: '{{count}} điều chuyển',
-  hint: 'Quyền cũ được giữ trong ân hạn 5 ngày làm việc kể từ ngày hiệu lực. Hết ân hạn, hệ thống mở tác vụ thu hồi cho quản trị viên công nghệ thông tin phụ trách phòng mới và tự đóng điều chuyển.',
+  hint: 'Hồ sơ tự đóng sau khi thu hồi hết quyền ở phòng cũ.',
   back: 'Về danh sách điều chuyển',
   refresh: 'Làm mới điều chuyển',
   details: 'Xem điều chuyển',
@@ -36,9 +36,9 @@ export const itTransfers = {
   closedAt: 'Đã đóng lúc {{at}}',
   cancelledAt: 'Đã hủy lúc {{at}}',
   viewRevocationTask: 'Xem tác vụ thu hồi',
-  reopenRevocations: 'Mở lại thu hồi thất bại',
+  reopenRevocations: 'Tạo lại tác vụ thu hồi',
   reopenRevocationsHint:
-    'Chỉ quản trị viên IT đang phụ trách phòng ban mới mới có thể mở lại các tác vụ thu hồi bị lỗi hoặc bỏ sót.',
+    'Chỉ quản trị viên IT phụ trách phòng tiếp nhận mới có thể tạo lại tác vụ bị lỗi hoặc còn thiếu.',
   accessMethods: {
     K1: 'Tài khoản cá nhân',
     K2: 'Suất sử dụng trong không gian làm việc',
@@ -69,8 +69,7 @@ export const itTransfers = {
   },
   phaseHints: {
     IN_GRACE: 'Người chuyển giữ quyền cũ tới hết ân hạn và có thể xin lại cùng phần mềm ở phòng mới.',
-    REVOKING:
-      'Tác vụ thu hồi đang nằm trong hàng đợi của quản trị viên công nghệ thông tin phụ trách phòng mới. Điều chuyển đóng khi tác vụ cuối hoàn tất.'
+    REVOKING: 'Một số quyền chưa có tác vụ thu hồi hoặc tác vụ trước đã thất bại.'
   },
   rightStates: {
     HELD: 'Còn giữ',

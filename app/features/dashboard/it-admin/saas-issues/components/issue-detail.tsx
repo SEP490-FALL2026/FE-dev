@@ -1,4 +1,5 @@
 import { ItEvidenceFiles } from '../../shared/components/it-evidence-files'
+import { SaasIssueConversation } from '~/entities/request/components/saas-issue-conversation'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSaasIssueGet, getSaasIssueGetQueryKey } from '~/shared/api/generated/operations/saas-issues/saas-issue-get'
@@ -9,9 +10,11 @@ import { itButtonClass } from '../../shared/components/it-form'
 import { ISSUE_STATE, knownIssueState, nextIssueStates } from '../enums/issue-state'
 import { IssueTransitionDialog } from './issue-transition-dialog'
 import { useItWorkAccess } from '../../shared/hooks/use-it-work-access'
+import { useItFormat } from '../../shared/hooks/use-it-format'
 
 export function IssueDetail({ id, onClose }: { id: string; onClose: () => void }) {
   const { t: translate } = useTranslation('itIssues')
+  const { formatDateTime } = useItFormat()
   const [dialog, setDialog] = useState<'transition' | 'duplicate' | null>(null)
   const query = useSaasIssueGet(id)
   const issue = query.data?.data
@@ -47,6 +50,11 @@ export function IssueDetail({ id, onClose }: { id: string; onClose: () => void }
               <h2 className='text-sm font-semibold'>{translate('description')}</h2>
               <p className='text-sm whitespace-pre-wrap'>{issue.description}</p>
               {issue.resolution && <p className='text-sm whitespace-pre-wrap'>{issue.resolution}</p>}
+              {issue.reopenUntil && (
+                <p className='text-sm text-muted-foreground'>
+                  {translate('reopenUntil', { date: formatDateTime(issue.reopenUntil) })}
+                </p>
+              )}
               <div className='flex flex-wrap gap-3'>
                 {nextIssueStates(issue.state).length > 0 && (
                   <button
@@ -71,6 +79,7 @@ export function IssueDetail({ id, onClose }: { id: string; onClose: () => void }
               </div>
             </section>
             <ItEvidenceFiles ownerKind='SAAS_ISSUE' ownerId={id} />
+            <SaasIssueConversation key={id} issue={issue} reporter={false} canWrite={canManage} />
             {dialog && (
               <IssueTransitionDialog
                 key={dialog}

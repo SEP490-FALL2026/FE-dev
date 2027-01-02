@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0
  */
 import type { ProposalResponseDtoDataProposalCostCenter } from './proposalResponseDtoDataProposalCostCenter'
+import type { ProposalResponseDtoDataProposalFormLines } from './proposalResponseDtoDataProposalFormLines'
 import type { ProposalResponseDtoDataProposalRequestedAmount } from './proposalResponseDtoDataProposalRequestedAmount'
 import type { ProposalResponseDtoDataProposalReturned } from './proposalResponseDtoDataProposalReturned'
 import type { ProposalResponseDtoDataProposalState } from './proposalResponseDtoDataProposalState'
@@ -31,6 +32,8 @@ export type ProposalResponseDtoDataProposal = {
   total: ProposalResponseDtoDataProposalTotal
   /** The amount the head asked for the whole year (BM-10). */
   requestedAmount: ProposalResponseDtoDataProposalRequestedAmount
+  /** @nullable */
+  formLines: ProposalResponseDtoDataProposalFormLines
   /**
    * What the head wrote beside the amount; null when nothing.
    * @nullable

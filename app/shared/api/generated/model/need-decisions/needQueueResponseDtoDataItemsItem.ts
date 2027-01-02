@@ -9,6 +9,7 @@ import type { NeedQueueResponseDtoDataItemsItemBeneficiary } from './needQueueRe
 import type { NeedQueueResponseDtoDataItemsItemDeciderRole } from './needQueueResponseDtoDataItemsItemDeciderRole'
 import type { NeedQueueResponseDtoDataItemsItemDepartment } from './needQueueResponseDtoDataItemsItemDepartment'
 import type { NeedQueueResponseDtoDataItemsItemPlan } from './needQueueResponseDtoDataItemsItemPlan'
+import type { NeedQueueResponseDtoDataItemsItemPlanSwitch } from './needQueueResponseDtoDataItemsItemPlanSwitch'
 import type { NeedQueueResponseDtoDataItemsItemPricing } from './needQueueResponseDtoDataItemsItemPricing'
 import type { NeedQueueResponseDtoDataItemsItemRequester } from './needQueueResponseDtoDataItemsItemRequester'
 import type { NeedQueueResponseDtoDataItemsItemStepKind } from './needQueueResponseDtoDataItemsItemStepKind'
@@ -32,6 +33,8 @@ export type NeedQueueResponseDtoDataItemsItem = {
   slaWorkingDays: number
   /** A calendar date as YYYY-MM-DD. */
   dueOn: string
+  /** @nullable */
+  planSwitch: NeedQueueResponseDtoDataItemsItemPlanSwitch
   /** @nullable */
   plan: NeedQueueResponseDtoDataItemsItemPlan
   /** @nullable */

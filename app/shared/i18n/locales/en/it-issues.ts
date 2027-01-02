@@ -1,4 +1,5 @@
 export const itIssues = {
+  reopenUntil: 'The reporter can reopen until {{date}}',
   title: 'SaaS issues',
   subtitle: 'Triage, work on and close software issue reports from the departments you look after.',
   chooseDepartment: 'Choose a department',
@@ -14,6 +15,7 @@ export const itIssues = {
   state: 'State',
   all: 'All',
   reporter: 'Reporter',
+  reporterQuestion: 'Question for the reporter',
   plan: 'Application / plan',
   code: 'Report code',
   created: 'Created',

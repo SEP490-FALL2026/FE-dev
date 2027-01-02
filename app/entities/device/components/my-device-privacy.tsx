@@ -6,7 +6,9 @@ import { useWorkspaceFormat } from '~/shared/hooks/use-workspace-format'
 import { WorkspaceSection } from '~/shared/ui/workspace-section'
 import { WorkspaceDataTable } from '~/shared/ui/workspace-data-table'
 import { AcknowledgementState } from '../enums/acknowledgement-state'
-import { DeviceButton, DevicePagination, DeviceQueryState, DeviceValue } from './device-privacy-ui'
+import { DeviceButton, DevicePagination, DeviceQueryState } from './device-privacy-ui'
+import { DeviceConsentStatus } from './device-consent-status'
+import { canConfirmNotice, needsReacknowledgement } from '../device-consent'
 import { DeviceAcknowledgement } from './device-acknowledgement'
 import { isMonitoringNoticeNotPublished } from '../device-privacy-errors'
 import { MonitoringNoticeContent } from './monitoring-notice-content'
@@ -16,7 +18,7 @@ import { MyDeviceStopRequest } from './my-device-stop-request'
 import type { ReactNode } from 'react'
 import type { MyDevicePageResponseDtoDataItemsItem } from '~/shared/api/generated/model/my-devices/myDevicePageResponseDtoDataItemsItem'
 
-/** Holder self-service, shared by Employee and IT; never calls privileged device routes. */
+/** Holder self-service uses only the signed-in user’s registrations. */
 export function MyDevicePrivacy({
   renderDevices
 }: {
@@ -31,13 +33,20 @@ export function MyDevicePrivacy({
   const [registrationId, setRegistrationId] = useState<string>()
   const [view, setView] = useState<'usage' | 'status'>('usage')
   const [acknowledging, setAcknowledging] = useState(false)
-  const query = useMyDeviceList({ page, pageSize: 20 })
+  const query = useMyDeviceList(
+    { page, pageSize: 20 },
+    { query: { refetchOnMount: 'always', refetchOnWindowFocus: 'always' } }
+  )
   const noticeQuery = useMonitoringNoticeCurrentGet()
   const data = !query.isError ? query.data?.data : undefined
   const noticeUnpublished = isMonitoringNoticeNotPublished(noticeQuery.error)
   const notice = !noticeQuery.isError ? noticeQuery.data?.data : undefined
   const device = data?.items.find((item) => item.registrationId === registrationId)
-  const knownState = device && Object.values(AcknowledgementState).includes(device.acknowledgementState)
+  const showConfirm =
+    device &&
+    !device.endedAt &&
+    (device.acknowledgementState === AcknowledgementState.UNACKNOWLEDGED ||
+      device.acknowledgementState === AcknowledgementState.STOPPED)
   return (
     <div className='space-y-6'>
       {!registrationId && (
@@ -133,24 +142,7 @@ export function MyDevicePrivacy({
                     {
                       key: 'acknowledgement',
                       label: translate('acknowledgement'),
-                      render: (item) => (
-                        <>
-                          <DeviceValue value={item.acknowledgementState} />
-                          {item.stopRequestPending && (
-                            <p className='text-xs text-muted-foreground'>{translate('stopRequest.pending')}</p>
-                          )}
-                          {item.acknowledgedVersionNumber !== null && (
-                            <p className='text-xs text-muted-foreground'>
-                              {translate('acknowledgedVersion', { version: item.acknowledgedVersionNumber })}
-                            </p>
-                          )}
-                          {item.blockedReason && (
-                            <p className='mt-1 text-xs text-muted-foreground'>
-                              <DeviceValue value={item.blockedReason} blocked />
-                            </p>
-                          )}
-                        </>
-                      )
+                      render: (item) => <DeviceConsentStatus device={item} />
                     }
                   ]}
                 />
@@ -163,22 +155,23 @@ export function MyDevicePrivacy({
               <p className='truncate text-sm text-muted-foreground' title={device.hostname}>
                 {device.hostname}
               </p>
-              <div className='flex flex-wrap items-center gap-3 text-sm'>
-                <DeviceValue value={device.acknowledgementState} />
-                {device.acknowledgementState !== AcknowledgementState.NOT_REQUIRED && (
+              <div className='flex flex-wrap items-start justify-between gap-3'>
+                <DeviceConsentStatus device={device} detail />
+                {showConfirm && (
                   <DeviceButton
-                    disabled={!knownState || !device.canAcknowledge || query.isFetching}
+                    disabled={!canConfirmNotice(device) || query.isFetching}
                     onClick={() => setAcknowledging(true)}
                   >
-                    {translate('acknowledge')}
+                    {translate(
+                      device.acknowledgementState === AcknowledgementState.STOPPED
+                        ? 'resume'
+                        : needsReacknowledgement(device)
+                          ? 'confirmNew'
+                          : 'acknowledge'
+                    )}
                   </DeviceButton>
                 )}
               </div>
-              {device.blockedReason && (
-                <p className='text-sm text-muted-foreground'>
-                  <DeviceValue value={device.blockedReason} blocked />
-                </p>
-              )}
               <MyDeviceStopRequest
                 key={`stop:${device.registrationId}`}
                 device={device}

@@ -6,11 +6,13 @@
  * OpenAPI spec version: 1.0
  */
 import type { BudgetSummaryResponseDtoDataSharedPoolLinesDeviceLotPurchases } from './budgetSummaryResponseDtoDataSharedPoolLinesDeviceLotPurchases'
+import type { BudgetSummaryResponseDtoDataSharedPoolLinesEmergencySeat } from './budgetSummaryResponseDtoDataSharedPoolLinesEmergencySeat'
 import type { BudgetSummaryResponseDtoDataSharedPoolLinesIdleCost } from './budgetSummaryResponseDtoDataSharedPoolLinesIdleCost'
 import type { BudgetSummaryResponseDtoDataSharedPoolLinesInvoiceVariance } from './budgetSummaryResponseDtoDataSharedPoolLinesInvoiceVariance'
 import type { BudgetSummaryResponseDtoDataSharedPoolLinesInvoiceVarianceInReview } from './budgetSummaryResponseDtoDataSharedPoolLinesInvoiceVarianceInReview'
 import type { BudgetSummaryResponseDtoDataSharedPoolLinesReplacementKeys } from './budgetSummaryResponseDtoDataSharedPoolLinesReplacementKeys'
 import type { BudgetSummaryResponseDtoDataSharedPoolLinesReserve } from './budgetSummaryResponseDtoDataSharedPoolLinesReserve'
+import type { BudgetSummaryResponseDtoDataSharedPoolLinesRoleRight } from './budgetSummaryResponseDtoDataSharedPoolLinesRoleRight'
 import type { BudgetSummaryResponseDtoDataSharedPoolLinesTotal } from './budgetSummaryResponseDtoDataSharedPoolLinesTotal'
 
 /**
@@ -18,6 +20,8 @@ import type { BudgetSummaryResponseDtoDataSharedPoolLinesTotal } from './budgetS
  */
 export type BudgetSummaryResponseDtoDataSharedPoolLines = {
   idleCost: BudgetSummaryResponseDtoDataSharedPoolLinesIdleCost
+  roleRight: BudgetSummaryResponseDtoDataSharedPoolLinesRoleRight
+  emergencySeat: BudgetSummaryResponseDtoDataSharedPoolLinesEmergencySeat
   invoiceVariance: BudgetSummaryResponseDtoDataSharedPoolLinesInvoiceVariance
   invoiceVarianceInReview: BudgetSummaryResponseDtoDataSharedPoolLinesInvoiceVarianceInReview
   deviceLotPurchases: BudgetSummaryResponseDtoDataSharedPoolLinesDeviceLotPurchases

@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { ManagerButton, ManagerQueryState, ManagerSection } from '../../shared/components/manager-api-ui'
 import { BUDGET_ATTACHMENT_STATUS } from '../enums/attachment-status'
-import { budgetFileAccept, budgetFileType } from '../hooks/budget-file-upload'
+import { budgetFileAccept, budgetFileType, isBudgetWorkbook } from '../hooks/budget-file-upload'
 import type { useBudgetAttachments } from '../hooks/use-budget-attachments'
-import { BUDGET_PROPOSAL_FILE_LIMIT, BUDGET_DRAFT_FILE_LIMIT } from '../budget-limits'
+import { BUDGET_DRAFT_FILE_LIMIT } from '../budget-limits'
 
 export function ManagerBudgetAttachments({
   files,
@@ -20,6 +20,7 @@ export function ManagerBudgetAttachments({
   const { t: translate } = useTranslation('manager')
   const input = useRef<HTMLInputElement>(null)
   const errorId = useId()
+  const workbookGroup = useId()
   const retrySeconds = Math.max(0, Math.ceil((files.retryAt - files.now) / 1000))
   const locked = disabled || files.busy || retrySeconds > 0
   return (
@@ -31,7 +32,9 @@ export function ManagerBudgetAttachments({
         aria-invalid={invalid || undefined}
         aria-describedby={invalid ? errorId : undefined}
       >
-        <p className='text-sm text-muted-foreground'>{translate('budgetForm.attachmentHint')}</p>
+        <p className='text-sm text-muted-foreground'>
+          {translate(files.requiresForm ? 'budgetForm.attachmentHint' : 'budgetForm.evidenceHint')}
+        </p>
         <p id={errorId} className='min-h-5 text-xs text-danger'>
           {invalid ? translate('budgetForm.notAttachable') : null}
         </p>
@@ -40,7 +43,7 @@ export function ManagerBudgetAttachments({
             disabled={
               locked ||
               files.uncertain ||
-              files.selected.length >= BUDGET_PROPOSAL_FILE_LIMIT ||
+              files.selected.length >= files.limit ||
               files.items.length >= BUDGET_DRAFT_FILE_LIMIT
             }
             busy={files.busy}
@@ -50,7 +53,7 @@ export function ManagerBudgetAttachments({
             {retrySeconds ? translate('retryAfter', { seconds: retrySeconds }) : translate('budgetForm.chooseFile')}
           </ManagerButton>
           <span className='font-mono text-xs tabular-nums'>
-            {translate('budgetForm.selectedFiles', { count: files.selected.length })}
+            {translate('budgetForm.selectedFiles', { count: files.selected.length, limit: files.limit })}
           </span>
         </div>
         <input
@@ -62,7 +65,7 @@ export function ManagerBudgetAttachments({
           disabled={
             locked ||
             files.uncertain ||
-            files.selected.length >= BUDGET_PROPOSAL_FILE_LIMIT ||
+            files.selected.length >= files.limit ||
             files.items.length >= BUDGET_DRAFT_FILE_LIMIT
           }
           aria-label={translate('budgetForm.selectFile')}
@@ -98,11 +101,11 @@ export function ManagerBudgetAttachments({
             const selected = files.selected.includes(file.id)
             return (
               <li key={file.id} className='flex flex-wrap items-center gap-3 py-3'>
-                <label className='flex min-h-11 min-w-0 flex-1 items-center gap-3 text-sm'>
+                <label className='flex min-h-11 min-w-0 basis-full items-center gap-3 text-sm md:min-w-40 md:flex-1'>
                   <input
                     type='checkbox'
                     checked={selected}
-                    disabled={locked || (!selected && (!ready || files.selected.length >= BUDGET_PROPOSAL_FILE_LIMIT))}
+                    disabled={locked || (!selected && (!ready || files.selected.length >= files.limit))}
                     onChange={(event) =>
                       files.setSelected((previous) =>
                         event.target.checked
@@ -120,6 +123,19 @@ export function ManagerBudgetAttachments({
                     </span>
                   </span>
                 </label>
+                {files.requiresForm && selected && isBudgetWorkbook(file) && (
+                  <label className='flex min-h-11 items-center gap-2 text-sm font-medium'>
+                    <input
+                      type='radio'
+                      name={workbookGroup}
+                      aria-label={`${translate('budgetForm.workbook')} · ${file.fileName}`}
+                      checked={files.formAttachmentId === file.id}
+                      disabled={locked || !ready}
+                      onChange={() => files.chooseWorkbook(file.id)}
+                    />
+                    {translate('budgetForm.workbook')}
+                  </label>
+                )}
                 <span className='font-mono text-xs tabular-nums'>
                   {translate('budgetForm.fileBytes', { size: new Intl.NumberFormat().format(file.sizeBytes) })}
                 </span>
@@ -139,6 +155,11 @@ export function ManagerBudgetAttachments({
             )
           })}
         </ul>
+        {files.requiresForm && !files.formAttachmentId && (
+          <p className='text-sm text-warning-ink' role='status'>
+            {translate('budgetForm.chooseWorkbook')}
+          </p>
+        )}
       </div>
     </ManagerSection>
   )

@@ -1,4 +1,23 @@
 export const itDepartmentSoftware = {
+  acceptReview: {
+    applicationMismatch: 'The application does not match the proposal name or domain.',
+    kindMismatch: 'The plan type does not match the proposed software.',
+    securityRequired: 'A security opinion is required for this proposal.',
+    openCatalog: 'Create an application or plan in the catalog',
+    title: 'Accept new software proposal',
+    application: 'Catalog application',
+    plan: 'Catalog plan',
+    choose: 'Choose',
+    control: 'Control level',
+    evidence: 'Security evidence',
+    dataLocation: 'Data location',
+    securityOpinion: 'Security opinion',
+    adminConsole: 'Admin console available',
+    sso: 'Single sign-on available',
+    memberExport: 'Member export available',
+    controls: { FULL: 'Full', PARTIAL: 'Partial', UNCONTROLLABLE: 'Uncontrollable' },
+    evidenceValues: { SOC2: 'SOC 2', ISO27001: 'ISO 27001', OTHER: 'Other', NONE: 'None' }
+  },
   title: 'Department software suggestions',
   tabs: {
     configuration: 'Software configuration',

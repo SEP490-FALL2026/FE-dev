@@ -19,7 +19,6 @@ import type { AccessRequestResponseDtoDataRequestPlan } from './accessRequestRes
 import type { AccessRequestResponseDtoDataRequestPlanSwitch } from './accessRequestResponseDtoDataRequestPlanSwitch'
 import type { AccessRequestResponseDtoDataRequestPolicy } from './accessRequestResponseDtoDataRequestPolicy'
 import type { AccessRequestResponseDtoDataRequestPricing } from './accessRequestResponseDtoDataRequestPricing'
-import type { AccessRequestResponseDtoDataRequestProposal } from './accessRequestResponseDtoDataRequestProposal'
 import type { AccessRequestResponseDtoDataRequestRenewal } from './accessRequestResponseDtoDataRequestRenewal'
 import type { AccessRequestResponseDtoDataRequestRequester } from './accessRequestResponseDtoDataRequestRequester'
 import type { AccessRequestResponseDtoDataRequestRouting } from './accessRequestResponseDtoDataRequestRouting'
@@ -40,8 +39,6 @@ export type AccessRequestResponseDtoDataRequest = {
   routing: AccessRequestResponseDtoDataRequestRouting
   /** @nullable */
   plan: AccessRequestResponseDtoDataRequestPlan
-  /** @nullable */
-  proposal: AccessRequestResponseDtoDataRequestProposal
   department: AccessRequestResponseDtoDataRequestDepartment
   /** @nullable */
   costCenter: AccessRequestResponseDtoDataRequestCostCenter
@@ -60,6 +57,8 @@ export type AccessRequestResponseDtoDataRequest = {
    * @nullable
    */
   termMonths: number | null
+  /** True when no term in months was submitted and the right ends on 31 December of the start year. */
+  termUntilYearEnd: boolean
   /** @nullable */
   expectedEndDate: string | null
   /** @nullable */

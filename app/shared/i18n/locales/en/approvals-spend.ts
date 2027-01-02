@@ -122,6 +122,8 @@ export const approvalsSpend = {
   nextYearApproved: 'Approved',
   nextYearRemaining: 'Left before this request',
   nextYearRemainingAfter: 'Left after this request',
+  nextYearCeilingRemaining: 'Next-year ceiling remaining after this request',
+  nextYearCeilingWarning: 'The amount for {{year}} exceeds the annual ceiling. Approval can proceed.',
   nextYearNoBudget: 'Year {{year}} has no approved budget yet, so the next-year part cannot be compared.',
   nextYearWarning:
     'The next-year part exceeds the approved budget of {{year}}. This is a warning only; you can still approve.',

@@ -22,6 +22,7 @@ export type MonitoringNoticeResponseDtoData = {
   retention: string
   stopRight: string
   includesToolStatus: boolean
+  includesAccountIdentity: boolean
   requiresReacknowledgement: boolean
   publishedAt: string
 } | null

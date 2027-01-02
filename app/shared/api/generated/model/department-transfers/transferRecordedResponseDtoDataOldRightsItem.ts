@@ -18,5 +18,4 @@ export type TransferRecordedResponseDtoDataOldRightsItem = {
   state: TransferRecordedResponseDtoDataOldRightsItemState
   /** @nullable */
   revocation: TransferRecordedResponseDtoDataOldRightsItemRevocation
-  regranted: boolean
 }

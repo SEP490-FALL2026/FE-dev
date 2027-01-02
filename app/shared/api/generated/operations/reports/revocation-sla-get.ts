@@ -28,7 +28,7 @@ import { customAxios } from '../../../mutator/custom-axios'
 import type { ErrorType } from '../../../mutator/custom-axios'
 
 /**
- * @summary Read the SLA of the revocations of leavers and movers
+ * @summary Read the SLA of revocations for departures, transfers, and tasks
  */
 export const revocationSlaGet = (
   params?: RevocationSlaGetParams,
@@ -122,7 +122,7 @@ export function useRevocationSlaGet<
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Read the SLA of the revocations of leavers and movers
+ * @summary Read the SLA of revocations for departures, transfers, and tasks
  */
 
 export function useRevocationSlaGet<

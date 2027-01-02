@@ -44,8 +44,8 @@ export const itInvoices = {
     }
   },
   responsibleHint:
-    'Chỉ quản trị viên công nghệ thông tin phụ trách mới được nộp hóa đơn này. Nhân viên phụ trách: {{id}}. Liên hệ quản trị viên hệ thống nếu cần đổi người phụ trách.',
-  seatPurchase: 'Đợt mua suất sử dụng liên kết',
+    'Chỉ IT phụ trách mới có thể nộp hóa đơn. Người phụ trách hiện tại là {{id}}. Liên hệ quản trị hệ thống để thay đổi.',
+  seatPurchase: 'Đợt mua thêm suất',
   periodInvoice: 'Hóa đơn kỳ thuê bao',
   coveredLines: 'Các dòng trên hóa đơn',
   coveredLinesHint: 'Để trống nếu hóa đơn bao gồm toàn bộ dòng.',
@@ -54,7 +54,7 @@ export const itInvoices = {
     retryAction: 'Đọc lại hóa đơn',
     selectFile: 'Tệp hóa đơn để đọc tự động',
     reading: 'Đang đọc hóa đơn…',
-    hint: 'Hỗ trợ trích xuất tự động từ tệp PDF (tối đa 3 trang) hoặc ảnh PNG/JPEG (tối đa 5 MB). Luôn kiểm tra lại các trường trước khi xem trước và nộp.',
+    hint: 'Đọc được PDF tối đa 3 trang hoặc ảnh PNG, JPEG tối đa 5 MB. Kiểm tra lại thông tin trước khi nộp.',
     simulatedBadge: 'Giả lập — không phải AI',
     ocrBanner: 'Đọc từ ảnh (OCR) — vui lòng kiểm tra lại từng ô trước khi xác nhận.',
     truncated: 'Nội dung tệp hóa đơn quá dài nên chỉ đọc một phần; hãy đối chiếu kỹ toàn bộ chứng từ.',
@@ -136,7 +136,7 @@ export const itInvoices = {
     },
     checks: {
       NUMBER_TAKEN: 'Số hóa đơn này có thể đã được ghi nhận cho nhà cung cấp.',
-      SEAT_PURCHASE_LIKELY: 'Hóa đơn có thể là lần mua thêm seat. Hãy kiểm tra liên kết lần mua.',
+      SEAT_PURCHASE_LIKELY: 'Hóa đơn có thể là lần mua thêm suất. Hãy kiểm tra liên kết lần mua.',
       TAX_TOTAL_MISMATCH: 'Các khoản thuế đọc được không khớp với tổng thuế.',
       TAX_RATE_MISMATCH: 'Thuế suất và số tiền thuế đọc được không khớp.',
       LINE_AMOUNT_MISMATCH: 'Thành tiền từng dòng không khớp với số lượng và đơn giá.',
@@ -145,7 +145,7 @@ export const itInvoices = {
       FUTURE_ISSUE_DATE: 'Ngày phát hành hóa đơn nằm ở tương lai.'
     }
   },
-  link: 'Liên kết mua',
+  link: 'Giao dịch liên quan',
   exchange: {
     title: 'Quy đổi ngoại tệ',
     hint: 'Chọn tỷ giá trong bảng hoặc nhập tay. Đối chiếu số ước tính với số VND thực bị trừ và sửa số tiền trước thuế nếu cần.',
@@ -256,19 +256,10 @@ export const itInvoices = {
   returnReason: 'Lý do trả lại',
   amount: 'Số tiền trước thuế',
   due: 'Hạn nộp hóa đơn',
-  sourceHint:
-    'Mỗi hóa đơn thuộc một yêu cầu đã duyệt hoặc một thuê bao. Nộp hóa đơn không tự cấp quyền hoặc xác nhận thanh toán.',
   hints: {
-    number: 'Nhập số hóa đơn do nhà cung cấp ghi trên chứng từ.',
-    issuedOn: 'Nhập ngày được ghi trên hóa đơn.',
-    month: 'Chọn tháng được thanh toán; tháng này xác định năm ghi nhận chi phí.',
-    quantity: 'Nhập số suất sử dụng hoặc khóa bản quyền trên hóa đơn.',
+    month: 'Tháng sử dụng quyết định năm ghi nhận chi phí.',
     unitPrice: 'Nhập giá một đơn vị trên hóa đơn. Không tự quy đổi tiền tệ.',
-    currency: 'Chọn loại tiền được ghi trên hóa đơn.',
     netAmount: 'Nhập số tiền thực bị trừ bằng đồng Việt Nam, chưa gồm thuế.',
-    deductibleTax: 'Ghi riêng phần thuế được khấu trừ. Nhập 0 hoặc để trống nếu không có.',
-    nonDeductibleTax: 'Nhập phần thuế được tính vào chi phí. Nhập 0 hoặc để trống nếu không có.',
-    paymentSource: 'Chọn nguồn tiền đã dùng để thanh toán hóa đơn.',
     document: 'Tải bản gốc định dạng PDF, PNG hoặc JPEG. Đính kèm từ một đến hai mươi tệp.',
     subscription: 'Chọn thuê bao của giao dịch mua hoặc gia hạn này.'
   },

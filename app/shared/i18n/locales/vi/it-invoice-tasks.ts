@@ -1,8 +1,7 @@
 export const itInvoiceTasks = {
   title: 'Hóa đơn cần nộp',
   hint: 'Các kỳ thanh toán cần hóa đơn. Tác vụ được giao cho IT đang phụ trách.',
-  lifecycleHint:
-    'Nộp hóa đơn thì nghĩa vụ được bao phủ sẽ đóng. Finance trả lại thì tác vụ mở lại. Hóa đơn tách dòng cần bao phủ đủ các dòng của kỳ.',
+  lifecycleHint: 'Nộp đủ các dòng của kỳ để đóng tác vụ. Nếu bộ phận tài chính trả lại hóa đơn, tác vụ sẽ mở lại.',
   status: 'Trạng thái tác vụ',
   source: 'Nguồn tác vụ',
   deadline: 'Hạn nộp hóa đơn',

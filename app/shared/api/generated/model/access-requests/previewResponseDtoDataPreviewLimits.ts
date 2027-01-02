@@ -8,17 +8,6 @@
 import type { PreviewResponseDtoDataPreviewLimitsRefusal } from './previewResponseDtoDataPreviewLimitsRefusal'
 
 export type PreviewResponseDtoDataPreviewLimits = {
-  /**
-   * @minimum 0
-   * @maximum 9007199254740991
-   */
-  openNewCount: number
-  /**
-   * @maximum 9007199254740991
-   * @exclusiveMinimum 0
-   */
-  openNewMax: number
-  resetsOn: string
   /** @nullable */
   refusal: PreviewResponseDtoDataPreviewLimitsRefusal
   /** @nullable */

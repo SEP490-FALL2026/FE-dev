@@ -11,7 +11,7 @@ export interface GrantBodyDto {
   requestId: string
   subscriptionId?: string
   /**
-   * The company address to grant a paid right to. Leave it empty or omit the field to use the work email of the person.
+   * Bỏ trống: cấp thường dùng email công việc; đổi tại chỗ dùng tài khoản của quyền cũ. Gửi kèm khi đổi tại chỗ phải trùng tài khoản của quyền cũ; gửi chuỗi rỗng khi đổi tại chỗ bị từ chối.
    * @maxLength 254
    */
   accountIdentifier?: string

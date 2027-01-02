@@ -58,6 +58,12 @@ export function GhostRevocationRecovery({
     retry: false
   })
   const target = recommendations.data?.length === 1 ? recommendations.data[0] : undefined
+  const detail = useQuery({
+    queryKey: getGhostSeatRecommendationGetQueryKey(target?.id ?? ''),
+    queryFn: () => ghostSeatRecommendationGet(target!.id),
+    enabled: !!target && confirm
+  })
+  const otherAccountDays = detail.data?.data?.recommendation.evidence.otherAccountDays
   const feedback = useItMutationFeedback([
     getProvisioningTaskListQueryKey(),
     getProvisioningTaskGetQueryKey(task.id),
@@ -121,6 +127,11 @@ export function GhostRevocationRecovery({
           }}
         >
           <p>{t('reopenHint')}</p>
+          {typeof otherAccountDays === 'number' && Number.isFinite(otherAccountDays) && (
+            <p>
+              {t('otherAccountDays')}: {t('optimization.days', { count: otherAccountDays })}
+            </p>
+          )}
         </ItFormDialog>
       )}
     </section>

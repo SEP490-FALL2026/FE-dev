@@ -3,7 +3,7 @@ export const teamSoftware = {
   subtitle: 'Tổng quan bản quyền phần mềm và mức sử dụng trong nhóm.',
   documentTitle: 'Phần mềm / Mức sử dụng của nhóm | SaaS-Sentry',
   sample:
-    'Giao diện minh họa. Số tổng và tỷ lệ biểu đồ là các giá trị mẫu độc lập, không cộng từ tám dòng trong bảng. Ghế không hoạt động có thể trùng nhóm mức sử dụng. Tỷ lệ sử dụng giữ theo dữ liệu mẫu được cung cấp.',
+    'Giao diện minh họa. Số tổng và tỷ lệ biểu đồ là các giá trị mẫu độc lập, không cộng từ tám dòng trong bảng. Suất chưa dùng có thể trùng nhóm mức sử dụng. Tỷ lệ sử dụng giữ theo dữ liệu mẫu được cung cấp.',
   period: 'Kỳ báo cáo',
   from: 'Từ ngày',
   to: 'Đến ngày',
@@ -20,7 +20,7 @@ export const teamSoftware = {
   available: 'Còn trống',
   usage: 'Tỷ lệ sử dụng',
   expiring: 'Sắp hết hạn',
-  ghost: 'Ghế không hoạt động',
+  ghost: 'Suất chưa dùng',
   monthlyCost: 'Chi phí tháng dự kiến',
   status: 'Trạng thái',
   actions: 'Thao tác',
@@ -29,7 +29,7 @@ export const teamSoftware = {
     total: 'Tổng bản quyền',
     inUse: 'Bản quyền đang dùng',
     available: 'Bản quyền còn trống',
-    ghost: 'Ghế không hoạt động'
+    ghost: 'Suất chưa dùng'
   },
   across: 'Trong toàn nhóm',
   allocated: 'Đã mua / Được phân bổ',
@@ -45,11 +45,11 @@ export const teamSoftware = {
     high: 'Sử dụng cao (≥ 80%)',
     medium: 'Sử dụng vừa (50–79%)',
     low: 'Sử dụng thấp (< 50%)',
-    ghost: 'Không dùng / Ghế không hoạt động'
+    ghost: 'Chưa sử dụng'
   },
-  ghostDetected: 'Phát hiện {{value}} ghế không hoạt động',
+  ghostDetected: 'Phát hiện {{value}} suất chưa dùng',
   ghostHint: 'Xem xét để tối ưu chi phí bản quyền.',
-  reviewGhost: 'Xem ghế không hoạt động',
+  reviewGhost: 'Xem suất chưa dùng',
   viewAll: 'Xem mức sử dụng tất cả phần mềm',
   search: 'Tìm phần mềm',
   searchPlaceholder: 'Tìm phần mềm...',
@@ -62,7 +62,7 @@ export const teamSoftware = {
   legendValue: '{{value}} ({{percent}})',
   organizationUnavailable: 'Mẫu chưa cung cấp dữ liệu phân bổ theo cơ cấu tổ chức.',
   moreFilters: 'Bộ lọc bổ sung',
-  ghostOnly: 'Có ghế không hoạt động',
+  ghostOnly: 'Có suất chưa dùng',
   expiringOnly: 'Hết hạn trong 30 ngày',
   empty: 'Không tìm thấy phần mềm',
   emptyHint: 'Điều chỉnh từ khóa hoặc đặt lại bộ lọc.',
@@ -74,7 +74,7 @@ export const teamSoftware = {
   page: 'Trang {{value}}',
   details: 'Xem chi tiết {{name}}',
   rowDetails: 'Chi tiết mẫu của {{name}}',
-  detailsHint: 'Phân bổ từng nhân viên, lịch sử hoạt động và thao tác bản quyền đang chờ kết nối backend.',
+  detailsHint: 'Bản xem trước chưa có phân bổ theo nhân viên, lịch sử sử dụng và tùy chọn quản lý bản quyền.',
   categories: {
     design: 'Thiết kế & Tạo mẫu',
     development: 'Nền tảng phát triển',

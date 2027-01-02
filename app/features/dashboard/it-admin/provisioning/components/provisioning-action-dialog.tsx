@@ -28,6 +28,7 @@ import { useProvisioningEvidenceUpload } from '../hooks/use-provisioning-evidenc
 import { ItEvidenceUpload } from '../../shared/components/it-evidence-upload'
 import { EvidencePurpose } from '../enums/evidence-stage'
 import { getItError } from '../../shared/hooks/it-errors'
+import { TaskDecision } from '../enums/task-decision'
 
 export function ProvisioningActionDialog({
   task,
@@ -108,7 +109,8 @@ export function ProvisioningActionDialog({
     !card.isError &&
     !card.isFetching &&
     !!currentTask &&
-    canOperateTask(currentTask, me.data?.data?.employee.id)
+    canOperateTask(currentTask, me.data?.data?.employee.id) &&
+    (action !== 'handOff' || currentTask.availableDecisions.includes(TaskDecision.HAND_OFF))
   const k1Template = completesK1 ? (card.data?.data?.task.k1Checklist ?? null) : null
   const k1Problem = k1Template ? k1ChecklistProblem(k1Template, k1Ticks) : null
   const feedback = useItMutationFeedback(
@@ -142,6 +144,8 @@ export function ProvisioningActionDialog({
           return api.provisioningTaskReportFailure(id, { reason: reason.trim() })
         case 'retry':
           return api.provisioningTaskRetry(id)
+        case 'handOff':
+          return api.provisioningTaskHandOff(id, {})
         case 'closeFailed':
           return api.provisioningTaskCloseFailed(id, { reason: reason.trim() })
         case 'cancel':
@@ -283,9 +287,11 @@ export function ProvisioningActionDialog({
           {translate(currentTask.awaitingItAdmin ? 'awaitingAssignment' : 'readOnlyTask')}
         </p>
       )}
-      <p className='text-sm text-muted-foreground'>
-        {translate(departureRevocation ? 'departureConfirmHint' : action === 'cancel' ? 'cancelHint' : 'confirmHint')}
-      </p>
+      {(needsEvidence || action === 'cancel') && (
+        <p className='text-sm text-muted-foreground'>
+          {translate(departureRevocation ? 'departureConfirmHint' : action === 'cancel' ? 'cancelHint' : 'confirmHint')}
+        </p>
+      )}
       {grantsK1 && k1Template && <K1ChecklistFields template={k1Template} ticks={k1Ticks} onChange={setK1Ticks} />}
       {needsKey && !task.subscriptionId && task.plan?.planId && task.requestId && (
         <>

@@ -4,7 +4,15 @@ import { RequestProcessingProgress } from '~/entities/request/components/request
 import type { AccessRequestState } from '~/entities/request/enums/access-request-state'
 import { EmployeeQueryState, EmployeeSection } from '../../shared/components/employee-api-ui'
 
-export function LiveRequestTimings({ id, state }: { id: string; state?: AccessRequestState }) {
+export function LiveRequestTimings({
+  id,
+  state,
+  routingMode
+}: {
+  id: string
+  state?: AccessRequestState
+  routingMode: string
+}) {
   const { t: translate } = useTranslation('employee')
   const query = useAccessRequestTimingsGet(id)
   const timings = !query.isError ? query.data?.data?.timings : undefined
@@ -12,7 +20,7 @@ export function LiveRequestTimings({ id, state }: { id: string; state?: AccessRe
   return (
     <EmployeeSection title={translate('timeline')}>
       <EmployeeQueryState query={query} empty={!timings} />
-      {timings && <RequestProcessingProgress timings={timings} state={state} />}
+      {timings && <RequestProcessingProgress timings={timings} state={state} routingMode={routingMode} />}
     </EmployeeSection>
   )
 }

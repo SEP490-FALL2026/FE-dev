@@ -14,6 +14,5 @@ export type AccessRequestResponseDtoDataRequestLimitExemption =
   | null
 
 export const AccessRequestResponseDtoDataRequestLimitExemption = {
-  TRANSFER_GRACE: 'TRANSFER_GRACE',
   ROLE_ENDED: 'ROLE_ENDED'
 } as const

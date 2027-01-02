@@ -7,7 +7,8 @@ export const adminImportImpact = {
     missingHeads: 'Phòng ban chưa có trưởng phòng',
     missingHeadsHelp: 'Các yêu cầu từ những phòng ban này sẽ tạm chờ cho đến khi có trưởng phòng.',
     reviewTitle: 'Nhân viên cần rà soát: {{count}}',
-    reviewHelp: 'Các nhân viên này hiện đang được cấp bản quyền nhưng không có trong tệp. Việc nhập sẽ không tự đánh dấu họ nghỉ việc.',
+    reviewHelp:
+      'Các nhân viên này hiện đang được cấp bản quyền nhưng không có trong tệp. Việc nhập sẽ không tự đánh dấu họ nghỉ việc.',
     reviewShown: 'Đang hiển thị {{shown}} / {{total}} nhân viên.',
     seats: '{{count}} suất bản quyền đang cấp'
   }

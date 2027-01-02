@@ -10,11 +10,10 @@ import { ItRenewalsView } from './renewals/views/it-renewals-view'
 import { ItPurchaseDocumentsView } from './purchases/views/it-purchase-documents-view'
 import { ItTransfersView } from './transfers/views/it-transfers-view'
 import { ItOverviewView } from './overview/views/it-overview-view'
+import { ItDepartmentWork } from './overview/components/it-department-work'
 import { ItProvisioningView } from './provisioning/views/it-provisioning-view'
-import { ItDeptCatalogView } from './dept-catalog/views/it-dept-catalog-view'
 import { ItOffboardingView } from './offboarding/views/it-offboarding-view'
 import { ItSaasIssuesView } from './saas-issues/views/it-saas-issues-view'
-import { ItShadowItView } from './shadow-it/views/it-shadow-it-view'
 import { ItUnavailableView } from './shared/components/it-unavailable-view'
 import { ItDevicesView } from './device-collectors/views/it-devices-view'
 import { TaskScope } from './provisioning/enums/task-scope'
@@ -26,7 +25,12 @@ import { ItPersonalRequestsView } from './self-service/views/it-personal-request
 import { ItPersonalSoftwareRequestView } from './self-service/views/it-personal-software-request-view'
 import { TicketView } from '~/entities/request/tickets/ticket-view'
 import { ItRequestDetail } from './shared/components/it-request-detail'
+import { ItVendorDiscrepancies } from './reconciliation/views/it-vendor-discrepancies'
+import { UsageWithoutSeat } from './reconciliation/views/usage-without-seat'
 
+const ItDeptCatalogView = lazy(() =>
+  import('./dept-catalog/views/it-dept-catalog-view').then((module) => ({ default: module.ItDeptCatalogView }))
+)
 const ItInvoicesView = lazy(() =>
   import('./purchases/views/it-invoices-view').then((module) => ({ default: module.ItInvoicesView }))
 )
@@ -100,7 +104,11 @@ function ItAdminContent({
     case 'personal-software-request':
       return <ItPersonalSoftwareRequestView onSelectTab={onSelectTab} />
     case 'overview':
-      return <ItOverviewView onSelectTab={onSelectTab} />
+      return params.get('view') === 'departments' ? (
+        <ItDepartmentWork onBack={() => onSelectTab('overview')} />
+      ) : (
+        <ItOverviewView onSelectTab={onSelectTab} />
+      )
     case 'provisioning':
       return (
         <ItProvisioningView
@@ -116,6 +124,12 @@ function ItAdminContent({
       return <ItSharedStockView onOpenGrants={() => onSelectTab('provisioning', { queue: 'grants' })} />
     case 'stock-review':
       return <ItStockReviewView />
+    case 'reconciliation':
+      return params.get('source') === 'NO_ASSIGNMENT' ? (
+        <UsageWithoutSeat />
+      ) : (
+        <ItVendorDiscrepancies initialSource={params.get('source') ?? undefined} />
+      )
     case 'dept-catalog':
       return (
         <ItDeptCatalogView
@@ -177,7 +191,7 @@ function ItAdminContent({
     case 'transfers':
       return <ItTransfersView key={itemId ?? tab} initialId={itemId} />
     case 'shadow-it':
-      return <ItShadowItView key={itemId ?? tab} initialRequestId={itemId} onSelectTab={onSelectTab} />
+      return <Navigate replace to='?tab=department-software&softwareView=proposals' />
     case 'device-collectors':
       return <ItDevicesView key={itemId ?? tab} initialId={itemId} />
     case 'license-optimization':

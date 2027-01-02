@@ -286,6 +286,15 @@ function AppointUnplacedWorkDialog({
     !designee ||
     !trimmedReason ||
     selectedWorks.length === 0 ||
+    selectedWorks.some((work) =>
+      work.workKind === 'OFFBOARDING_CASE'
+        ? offboardingsQuery.isFetching ||
+          offboardingsQuery.isError ||
+          !matchingOffboardings.some((item) => item.id === work.workId)
+        : deviceReturnTasksQuery.isFetching ||
+          deviceReturnTasksQuery.isError ||
+          !matchingDeviceTasks.some((item) => item.id === work.workId)
+    ) ||
     employeesQuery.isFetching ||
     adminsQuery.isFetching
 
@@ -343,7 +352,8 @@ function AppointUnplacedWorkDialog({
         <div className='space-y-3 rounded-lg border border-border/70 bg-surface-subtle/40 p-3'>
           <div>
             <p className='text-sm font-medium'>{translate('unplacedWork.works')}</p>
-            <p className='text-xs text-muted-foreground'>{translate('unplacedWork.worksHelp')}</p>
+            {offboardingsQuery.isError && <AdminQueryState query={offboardingsQuery}>{null}</AdminQueryState>}
+            {deviceReturnTasksQuery.isError && <AdminQueryState query={deviceReturnTasksQuery}>{null}</AdminQueryState>}
           </div>
 
           {matchingOffboardings.length > 0 && (
@@ -407,7 +417,9 @@ function AppointUnplacedWorkDialog({
             </div>
           )}
 
-          {!offboardingsQuery.isFetching &&
+          {offboardingsQuery.isSuccess &&
+            deviceReturnTasksQuery.isSuccess &&
+            !offboardingsQuery.isFetching &&
             !deviceReturnTasksQuery.isFetching &&
             matchingOffboardings.length === 0 &&
             matchingDeviceTasks.length === 0 && (

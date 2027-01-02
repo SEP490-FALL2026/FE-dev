@@ -21,7 +21,7 @@ export type RenewalResponseDtoDataRequestCost = {
    */
   termCutAt: string | null
   /**
-   * The months that have begun by the end of the term, each counted whole; null for a right with no end.
+   * The months that have begun by the end of the term, each counted whole; null for a legacy record with no term.
    * @minimum -9007199254740991
    * @maximum 9007199254740991
    * @nullable

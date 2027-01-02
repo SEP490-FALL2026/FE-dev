@@ -1,3 +1,4 @@
+import { ACCESS_REQUEST_ROUTING } from '~/entities/request/enums/access-request-routing'
 import { ACCESS_REQUEST_STATE } from '~/entities/request/enums/access-request-state'
 import {
   ArrowLeft,
@@ -22,11 +23,11 @@ import {
   EmployeeStatus
 } from '../../shared/components/employee-api-ui'
 import { EmployeeRequestWithdrawal } from '../components/employee-request-withdrawal'
-import { canOfferWithdrawal, REQUEST_TYPE } from '../enums/request-actions'
+import { canRequesterWithdraw } from '~/entities/request/enums/withdrawal'
+import { REQUEST_TYPE } from '../enums/request-actions'
 import { LiveRequestLines } from '../components/live-request-lines'
 import { LiveRequestTimings } from '../components/live-request-timings'
 import { EmployeeMoney } from '../../shared/components/employee-money'
-import { LiveRequestAssessment } from '../components/live-request-assessment'
 import { EmployeeRequestSpend } from '../components/employee-request-spend'
 import { RequestHistoryDisclosure } from '~/entities/request/components/request-history-disclosure'
 import { requestTermLabel } from '~/entities/request/term-months'
@@ -79,14 +80,12 @@ function EmployeeSingleRequestDetail({
   const request = result && 'request' in result ? result.request : undefined
   const draft = result && 'draft' in result ? result.draft : undefined
 
-  const softwareTitle =
-    request?.plan?.applicationName ?? request?.proposal?.softwareName ?? translate('redesign.requestSummary')
-  const planSubtitle =
-    request?.plan?.planName ?? (request?.proposal ? translate('proposal') : translate('redesign.softwareDetails'))
+  const softwareTitle = request?.plan?.applicationName ?? translate('redesign.requestSummary')
+  const planSubtitle = request?.plan?.planName ?? translate('redesign.softwareDetails')
 
   if (embedded) {
     if (!request || !canRequest || request.requester.employeeId !== employeeId) return null
-    const canWithdraw = canOfferWithdrawal(request.state)
+    const canWithdraw = canRequesterWithdraw(request)
     const canRevise = request.state === ACCESS_REQUEST_STATE.AWAITING_REQUESTER_REVISION
     if (!canWithdraw && !canRevise) return null
     return (
@@ -124,7 +123,7 @@ function EmployeeSingleRequestDetail({
           }
         />
       )}
-      {request && !embedded && <LiveRequestTimings id={id} state={request.state} />}
+      {request && !embedded && <LiveRequestTimings id={id} state={request.state} routingMode={request.routing.mode} />}
       {request && !embedded && <RequestReply reply={request.latestReply} />}
       <div className='space-y-6'>
         <div className='space-y-6'>
@@ -262,19 +261,21 @@ function EmployeeSingleRequestDetail({
                           {translate('plan')}
                         </dt>
                         <dd className='mt-1 truncate font-medium text-foreground'>
-                          {request.plan?.planName ?? translate('proposal')}
+                          {request.plan?.planName ?? translate('noValue')}
                         </dd>
                       </div>
 
-                      <div className='border-b border-border/40 pb-3 sm:border-b-0 sm:pb-0'>
-                        <dt className='flex items-center gap-1.5 text-xs text-muted-foreground'>
-                          <Clock strokeWidth={1.5} className='size-3.5' />
-                          {translate('currentAssignee')}
-                        </dt>
-                        <dd className='mt-1 truncate font-medium text-foreground'>
-                          {request.needStep.assignee?.fullName ?? translate('awaitingAssignment')}
-                        </dd>
-                      </div>
+                      {request.routing.mode === ACCESS_REQUEST_ROUTING.VIA_HEAD && (
+                        <div className='border-b border-border/40 pb-3 sm:border-b-0 sm:pb-0'>
+                          <dt className='flex items-center gap-1.5 text-xs text-muted-foreground'>
+                            <Clock strokeWidth={1.5} className='size-3.5' />
+                            {translate('currentAssignee')}
+                          </dt>
+                          <dd className='mt-1 truncate font-medium text-foreground'>
+                            {request.needStep.assignee?.fullName ?? translate('awaitingAssignment')}
+                          </dd>
+                        </div>
+                      )}
 
                       <div className='pb-1'>
                         <dt className='flex items-center gap-1.5 text-xs text-muted-foreground'>
@@ -314,10 +315,16 @@ function EmployeeSingleRequestDetail({
                     />
                   )}
                 {request.type === REQUEST_TYPE.GROUP_GRANT && (
-                  <LiveRequestLines id={id} isRequester={request.requester.employeeId === employeeId} />
+                  <LiveRequestLines
+                    revising={request.state === ACCESS_REQUEST_STATE.AWAITING_REQUESTER_REVISION}
+                    id={id}
+                    isRequester={
+                      canRequest && request.requester.employeeId === employeeId && canRequesterWithdraw(request)
+                    }
+                  />
                 )}
 
-                {request.requester.employeeId === employeeId && canOfferWithdrawal(request.state) && (
+                {canRequest && request.requester.employeeId === employeeId && canRequesterWithdraw(request) && (
                   <div className='flex justify-end border-t border-border/60 pt-4'>
                     <EmployeeRequestWithdrawal id={id} />
                   </div>
@@ -325,7 +332,6 @@ function EmployeeSingleRequestDetail({
               </div>
             )}
           </EmployeeSection>
-          {request?.proposal && <LiveRequestAssessment id={id} />}
         </div>
       </div>
     </div>

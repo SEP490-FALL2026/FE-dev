@@ -16,7 +16,7 @@ export type CycleListResponseDtoDataItemsItem = {
    * @maximum 9007199254740991
    */
   year: number
-  /** A calendar date as YYYY-MM-DD. */
+  /** Hạn chót nộp đề xuất (ngày cuối được nộp; kỳ khóa nhận từ ngày hôm sau). */
   submissionDeadline: string
   /** A calendar date as YYYY-MM-DD. */
   decisionDeadline: string
@@ -34,11 +34,11 @@ export type CycleListResponseDtoDataItemsItem = {
   reserveEditable: boolean
   /** The entered reserve is strictly above the configured warning percentage of the annual ceiling. This flag alone does not reject saving; the separate cap can reject it. */
   reserveShareWarning: boolean
-  /** The annual ceiling less sharedPoolReserveEffective: what the budgets of the departments may add up to (checked when a version is sent); below nothing is shown as zero. */
+  /** Tổng ngân sách được chia cho các phòng ban cộng lại: Trần trừ dự phòng hiệu lực, không nhỏ hơn 0; không chia sẵn cho từng phòng. */
   available: CycleListResponseDtoDataItemsItemAvailable
   status: CycleListResponseDtoDataItemsItemStatus
   /**
-   * When Finance opened the cycle; null while it is a draft.
+   * Thời điểm Finance mở kỳ — từ đây các phòng bắt đầu nộp đề xuất.
    * @nullable
    */
   openedAt: string | null

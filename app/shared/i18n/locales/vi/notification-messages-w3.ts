@@ -28,16 +28,16 @@ export const notificationMessagesW3 = {
     body: 'Lần mua chỗ đã quá hạn nộp hóa đơn ({{dueOn}}). Vui lòng nộp hóa đơn.'
   },
   SEAT_LEDGER_VENDOR_RECORDED: {
-    title: 'Đã ghi nhận điều chỉnh seat theo nhà cung cấp',
-    body: 'Đã ghi nhận điều chỉnh {{delta}} seat theo nhà cung cấp cho thuê bao, hiệu lực {{effectiveOn}}.'
+    title: 'Đã điều chỉnh số suất theo xác nhận của nhà cung cấp',
+    body: 'Số suất của thuê bao thay đổi {{delta}} từ ngày {{effectiveOn}}.'
   },
   SUBSCRIPTION_PRICE_REVIEW: {
     title: 'Cần cập nhật giá tháng thuê bao',
     body: 'Hóa đơn lệch do tỷ giá hoặc phí thẻ. Hãy kiểm tra giá tháng của dòng thuê bao.'
   },
   IDLE_SEAT_COST_RATIO_HIGH: {
-    title: 'Chi phí seat trống vượt ngưỡng 10%',
-    body: 'Chi phí seat trống tháng {{month}} là {{ratioPercent}}%, vượt 10%.'
+    title: 'Chi phí suất trống vượt ngưỡng 10%',
+    body: 'Chi phí suất trống tháng {{month}} là {{ratioPercent}}%, vượt 10%.'
   },
   LICENSE_LOT_IDLE_COST_HIGH: {
     title: 'Chi phí license trống vượt ngưỡng 10%',

@@ -54,7 +54,7 @@ export function SuperAdminPersonnelView({
       <AdminPageHeader
         icon={UsersRound}
         title={translate('title')}
-        subtitle={formPage ? undefined : translate(`ui.sectionHint.${tab}`)}
+        subtitle={!formPage && tab === 'notices' ? translate('ui.sectionHint.notices') : undefined}
         actions={
           showDirectoryActions && (
             <>

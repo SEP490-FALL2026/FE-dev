@@ -11,6 +11,5 @@ export type CongestionStepsResponseDtoDataItemsItemStepKind =
 
 export const CongestionStepsResponseDtoDataItemsItemStepKind = {
   NEED: 'NEED',
-  IT_ASSESSMENT: 'IT_ASSESSMENT',
   SPEND_APPROVAL: 'SPEND_APPROVAL'
 } as const

@@ -16,4 +16,9 @@ export type UpdateWorkspaceBodyDtoEmergencyAccount = {
   holderEmployeeId: string
   /** A calendar date as YYYY-MM-DD; it must exist (2026-02-30 is refused). */
   lastReviewedOn: string
+  /**
+   * Omit to keep the selected line, send null to unselect it, or send a line UUID to select it.
+   * @nullable
+   */
+  subscriptionLineId?: string | null
 } | null

@@ -75,10 +75,20 @@ export function OffboardingDetails({
                   {translate(`states.${item.state}`, { defaultValue: translate('states.UNKNOWN') })}
                 </p>
               </div>
-              <button className={itButtonClass} onClick={() => void detail.refetch()}>
+              <button
+                className={itButtonClass}
+                onClick={() => {
+                  void detail.refetch()
+                  if (!item.department) void access.designation.refetch()
+                  else void access.departments.refetch()
+                }}
+              >
                 {translate('refresh')}
               </button>
             </div>
+            {item.roleFlags.EMERGENCY_ACCOUNT_HOLDER && (
+              <p className='text-sm'>{translate('roleFlags.EMERGENCY_ACCOUNT_HOLDER')}</p>
+            )}
             <OffboardingCaseStatus
               item={item}
               active={active}
@@ -86,18 +96,20 @@ export function OffboardingDetails({
               onLock={() => setAction({ kind: 'lock', caseId: id })}
               onMailboxLock={() => setAction({ kind: 'mailbox', caseId: id })}
             />
-            <ItEvidenceFiles ownerKind='OFFBOARDING_CASE' ownerId={id} />
+            {access.canAct && <ItEvidenceFiles ownerKind='OFFBOARDING_CASE' ownerId={id} />}
             {item.itHandover && <ItHandoverPanel handover={item.itHandover} />}
             <section className='space-y-3'>
               <div className='flex flex-wrap items-center justify-between gap-2'>
                 <h3 className='font-semibold [text-wrap:balance]'>{translate('rights')}</h3>
-                <button
-                  disabled={!active || !item.accountLock || !visibleSelected.length || rights.isFetching}
-                  className={itPrimaryClass}
-                  onClick={() => setAction({ kind: 'revoke', caseId: id, assignmentIds: visibleSelected })}
-                >
-                  {translate('actions.revoke')}
-                </button>
+                {!item.closed && rightData?.items.some((right) => right.revocable && !right.revocation) && (
+                  <button
+                    disabled={!active || !item.accountLock || !visibleSelected.length || rights.isFetching}
+                    className={itPrimaryClass}
+                    onClick={() => setAction({ kind: 'revoke', caseId: id, assignmentIds: visibleSelected })}
+                  >
+                    {translate('actions.revoke')}
+                  </button>
+                )}
               </div>
               <ItQueryState query={rights}>
                 <div className='space-y-2'>
@@ -154,7 +166,6 @@ export function OffboardingDetails({
                             )}
                           </div>
                         )}
-                        {right.dataLossOnRemoval && <p className='text-sm text-danger'>{translate('dataLoss')}</p>}
                       </div>
                     </div>
                   ))}
@@ -247,7 +258,9 @@ export function OffboardingDetails({
                 </button>
               )}
             </section>
-            {!authorized && <p className='text-sm text-muted-foreground'>{translate('noPermission')}</p>}
+            {access.ready && !authorized && !item.closed && !cancelled && (
+              <p className='text-sm text-muted-foreground'>{translate('noPermission')}</p>
+            )}
           </>
         ) : (
           <ItEmpty />

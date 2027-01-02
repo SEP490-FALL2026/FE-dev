@@ -10,7 +10,7 @@ export const employeeRequestExtras = {
   },
   serviceAccount: {
     title: 'Tài khoản dịch vụ',
-    hint: 'Dành cho chủ thể phi con người như bot và CI. Bạn chịu trách nhiệm cho tài khoản này; IT phải kiểm tra trước khi cấp. Không nhập mật khẩu hoặc secret.',
+    hint: 'Bạn phụ trách tài khoản dùng cho bot hoặc CI. IT sẽ kiểm tra trước khi cấp. Không nhập mật khẩu hay khóa bí mật.',
     identifier: 'Định danh tài khoản dự kiến',
     purpose: 'Mục đích tự động hóa',
     review: 'Xem lại yêu cầu tài khoản dịch vụ',
@@ -20,7 +20,7 @@ export const employeeRequestExtras = {
   },
   returnHandover: {
     confirm: 'Xác nhận bàn giao khi hoàn trả',
-    hint: 'Xác nhận đã hoàn tất bàn giao dữ liệu cần thiết để IT tiếp tục thu hồi quyền. Xác nhận không đồng nghĩa quyền đã bị thu hồi ngay.',
+    hint: 'Xác nhận đã bàn giao dữ liệu để IT tiếp tục xử lý. Quyền vẫn còn hiệu lực cho đến khi IT thu hồi.',
     done: 'Đã xác nhận bàn giao dữ liệu',
     needed: 'Cần xác nhận bàn giao dữ liệu',
     dueOn: 'Hạn xác nhận {{date}}',

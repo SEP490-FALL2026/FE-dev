@@ -14,5 +14,4 @@ export type ExpiryQueuePageResponseDtoDataItemsItemPlan = {
   applicationName: string
   /** K3 only appears on data created before it was retired: no plan can be declared or changed to it, and a record that still has it can only be read. */
   provisioningType: ExpiryQueuePageResponseDtoDataItemsItemPlanProvisioningType
-  dataLossOnRemoval: boolean
 }

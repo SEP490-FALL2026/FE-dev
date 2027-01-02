@@ -13,6 +13,5 @@ export type RenewalResponseDtoDataRequestLimitExemption =
   (typeof RenewalResponseDtoDataRequestLimitExemption)[keyof typeof RenewalResponseDtoDataRequestLimitExemption] | null
 
 export const RenewalResponseDtoDataRequestLimitExemption = {
-  TRANSFER_GRACE: 'TRANSFER_GRACE',
   ROLE_ENDED: 'ROLE_ENDED'
 } as const

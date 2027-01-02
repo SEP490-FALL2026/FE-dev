@@ -5,6 +5,7 @@
  * Internal software license and technology cost API. A text field whose description says it is trimmed has its leading and trailing whitespace removed before it is checked; for the other text fields the description makes no such promise. Localized user-facing text follows the Accept-Language header (vi or en; defaults to vi) and sets Content-Language; success envelopes preserve the machine key in message and include the localized text (or null when untranslated) in messageText.
  * OpenAPI spec version: 1.0
  */
+import type { DeviceUsagePageResponseDtoDataItemsItemAccountsItem } from './deviceUsagePageResponseDtoDataItemsItemAccountsItem'
 import type { DeviceUsagePageResponseDtoDataItemsItemCoverage } from './deviceUsagePageResponseDtoDataItemsItemCoverage'
 import type { DeviceUsagePageResponseDtoDataItemsItemTool } from './deviceUsagePageResponseDtoDataItemsItemTool'
 
@@ -26,5 +27,13 @@ export type DeviceUsagePageResponseDtoDataItemsItem = {
   totalTokens: number
   active: boolean
   generatedAt: string
+  /**
+   * Highest count of responses received without an account attribution; each figure is an independent maximum across batches, so account counts plus unattributedResponses may exceed responses.
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  unattributedResponses: number
+  /** Accounts observed for this tool on this day, ordered by responses descending, email ascending (nulls last). Each figure is an independent maximum across batches and may not sum to responses. */
+  accounts: DeviceUsagePageResponseDtoDataItemsItemAccountsItem[]
   registrationId: string
 }

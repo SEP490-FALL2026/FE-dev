@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'motion/react'
-import { lazy, Suspense, useState, useSyncExternalStore } from 'react'
+import { lazy, Suspense, useRef, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 
@@ -16,6 +16,7 @@ import { DashboardHeader } from './components/dashboard-header'
 import { DashboardLed } from './components/dashboard-led'
 import { SharedProfileView } from './components/shared-profile-view'
 import { DashboardSidebar } from './components/dashboard-sidebar'
+import { FinanceWorkAlerts, SpendingWorkAlerts } from './components/dashboard-work-alerts'
 import './components/dashboard-shell.css'
 
 // Role views
@@ -47,6 +48,7 @@ export function DashboardPage({ role }: { role: UserRole }) {
   const { t: tErrors } = useTranslation('errors')
   const shouldReduceMotion = useReducedMotion()
   const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false)
+  const main = useRef<HTMLElement>(null)
   const auth = useSyncExternalStore(subscribeAuthSession, getAuthState, getAuthState)
   const fullName = auth.session?.user.employee.fullName ?? ''
   const profile = {
@@ -74,6 +76,7 @@ export function DashboardPage({ role }: { role: UserRole }) {
   const location = useLocation()
   const navigate = useNavigate()
   const tabParam = searchParams.get('tab')
+  const personalWorkspace = !isEmployee && searchParams.get('workspace') === 'personal'
 
   // IT Admin Tabs
   const activeTab: ItAdminTabKey = isItAdmin && isValidItAdminTab(tabParam) ? tabParam : 'overview'
@@ -84,13 +87,16 @@ export function DashboardPage({ role }: { role: UserRole }) {
   const managerBudget =
     isManager && (tabParam === 'annual-budget' || location.pathname.startsWith('/dashboard/manager/annual-budget/'))
   const managerPersonal =
-    managerSelfService && !managerBudget && (personalTab === null || isValidEmployeeTab(personalTab))
+    isManager &&
+    !managerBudget &&
+    ((managerSelfService && (personalTab === null || isValidEmployeeTab(personalTab))) ||
+      (personalTab === 'issue-detail' && !searchParams.has('ticketId')))
 
   // Employee Tabs
   const activeEmployeeTab: EmployeeTabKey =
-    (isEmployee || managerPersonal) && isValidEmployeeTab(personalTab) ? personalTab : 'overview'
+    (isEmployee || managerPersonal || personalWorkspace) && isValidEmployeeTab(personalTab) ? personalTab : 'overview'
   const activeEmployeeParent =
-    isEmployee || managerSelfService ? getParentEmployeeMenuKey(activeEmployeeTab) : 'overview'
+    isEmployee || managerSelfService || personalWorkspace ? getParentEmployeeMenuKey(activeEmployeeTab) : 'overview'
 
   // Manager Tabs
   const managerFormPage = isManager && location.pathname.startsWith('/dashboard/manager/annual-budget/')
@@ -146,8 +152,11 @@ export function DashboardPage({ role }: { role: UserRole }) {
   }
 
   const handleSelectTab = (tab: ItAdminTabKey, extraParams?: Record<string, string>) => updateTab(tab, extraParams)
-  const handleSelectEmployeeTab = (tab: EmployeeTabKey, extraParams?: Record<string, string>) =>
+  const handleSelectEmployeeTab = (tab: EmployeeTabKey, extraParams?: Record<string, string>) => {
+    if (personalWorkspace) return updateTab(tab, { ...extraParams, workspace: 'personal' })
+    if (isManager && !managerSelfService && tab === 'issues') return updateTab('overview', { notifications: 'open' })
     updateTab(tab, extraParams)
+  }
   const handleSelectManagerTab = (tab: ManagerTabKey, extraParams?: Record<string, string>) => {
     const departmentId = searchParams.get('departmentId')
     const next = new URLSearchParams({
@@ -199,6 +208,7 @@ export function DashboardPage({ role }: { role: UserRole }) {
         employeeSelfServiceOnly={false}
         managerSelfService={managerSelfService}
         managerUpcomingBudget={managerSelfService && !!me.data?.data?.upcomingUnits.length}
+        personalWorkspace={personalWorkspace}
         activeApprovalParent={activeApprovalParent}
         activeApprovalTab={activeApprovalTab}
         activeEmployeeParent={activeEmployeeParent}
@@ -227,26 +237,35 @@ export function DashboardPage({ role }: { role: UserRole }) {
           profileActive={tabParam === 'profile'}
           employeeAvatarUrl={me.data?.data?.avatar?.url ?? null}
           mobileNavigationOpen={mobileNavigationOpen}
-          onOpenProfile={() => updateTab('profile')}
+          onOpenProfile={() => handleSelectEmployeeTab('profile')}
+          personalWorkspace={personalWorkspace}
+          onTogglePersonalWorkspace={
+            isEmployee || managerSelfService
+              ? undefined
+              : () => updateTab('overview', personalWorkspace ? undefined : { workspace: 'personal' })
+          }
           onToggleMobileNavigation={() => setMobileNavigationOpen((open) => !open)}
           profile={profile}
           role={role}
         />
 
         <motion.main
+          ref={main}
           animate={{ opacity: 1, y: 0 }}
-          className={`dashboard-main mx-auto min-h-0 w-full max-w-[100rem] flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 lg:px-8 lg:pt-4 lg:pb-8 ${isManager ? 'manager-workspace' : ''}`}
+          className={`dashboard-main mx-auto min-h-0 w-full max-w-[100rem] flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 lg:px-8 lg:pt-4 ${isFinance || isApprover ? 'pb-24 sm:pb-24' : 'lg:pb-8'} ${isManager ? 'manager-workspace' : ''}`}
           initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
           key={
-            isItAdmin
-              ? activeTab
-              : isEmployee
-                ? activeEmployeeTab
-                : isFinance
-                  ? activeFinanceTab
-                  : isApprover
-                    ? `${activeApprovalTab}-${searchParams.get('id') ?? ''}`
-                    : 'general'
+            personalWorkspace
+              ? `personal-${activeEmployeeTab}`
+              : isItAdmin
+                ? activeTab
+                : isEmployee
+                  ? activeEmployeeTab
+                  : isFinance
+                    ? activeFinanceTab
+                    : isApprover
+                      ? `${activeApprovalTab}-${searchParams.get('id') ?? ''}`
+                      : 'general'
           }
           transition={{ duration: 0.25, ease: 'easeOut' }}
         >
@@ -254,6 +273,8 @@ export function DashboardPage({ role }: { role: UserRole }) {
           <PolicyAcknowledgementGate>
             {tabParam === 'profile' ? (
               <SharedProfileView additionalDetails={isManager ? <ManagerProfileDetails /> : undefined} />
+            ) : personalWorkspace ? (
+              <EmployeeScreen tab={activeEmployeeTab} onSelectTab={handleSelectEmployeeTab} />
             ) : isItAdmin ? (
               <ItAdminScreen
                 tab={activeTab}
@@ -295,6 +316,22 @@ export function DashboardPage({ role }: { role: UserRole }) {
             )}
           </PolicyAcknowledgementGate>
         </motion.main>
+        {!mobileNavigationOpen && !personalWorkspace && isFinance && (
+          <FinanceWorkAlerts
+            onSelectTab={(tab, params) => {
+              main.current?.scrollTo({ top: 0 })
+              handleSelectFinanceTab(tab, params)
+            }}
+          />
+        )}
+        {!mobileNavigationOpen && !personalWorkspace && isApprover && (
+          <SpendingWorkAlerts
+            onSelectTab={(tab, params) => {
+              main.current?.scrollTo({ top: 0 })
+              handleSelectApprovalTab(tab, params)
+            }}
+          />
+        )}
       </div>
     </div>
   )

@@ -24,8 +24,10 @@ import { CatalogWorkspaces } from '../components/catalog-workspaces'
 import { CatalogSubscriptionDetail } from '../components/catalog-subscription-detail'
 import { FinanceRenewalHistory } from '../../subscription-renewals/components/renewal-history'
 import { FinanceRenewalDeadlineEvents } from '../../subscription-renewals/components/renewal-deadline-events'
+import { VendorTaxProfiles } from '../components/vendor-tax-profiles'
 
-type CatalogPart = 'applications' | 'contracts' | 'workspaces' | 'renewals'
+export const financeCatalogParts = ['applications', 'contracts', 'workspaces', 'renewals', 'vendors'] as const
+type CatalogPart = (typeof financeCatalogParts)[number]
 
 export function FinanceCatalogView({
   itemId,
@@ -68,7 +70,7 @@ export function FinanceCatalogView({
       page,
       pageSize: 20
     },
-    { query: { enabled: !subscriptionId } }
+    { query: { enabled: part === 'applications' && !subscriptionId } }
   )
   if (subscriptionId || selected) {
     const subscriptionPage = subscriptionId && (
@@ -107,7 +109,7 @@ export function FinanceCatalogView({
   return (
     <FinancePage title={translate('catalog')}>
       <div role='group' aria-label={translate('catalogDetail.parts')} className='flex flex-wrap gap-2'>
-        {(['applications', 'contracts', 'workspaces', 'renewals'] as const).map((value) => (
+        {financeCatalogParts.map((value) => (
           <FinanceButton
             key={value}
             variant={part === value ? 'primary' : 'secondary'}
@@ -119,12 +121,16 @@ export function FinanceCatalogView({
                 ? 'renewalHistory.tab'
                 : value === 'workspaces'
                   ? 'catalogW3.workspaces'
-                  : `catalogDetail.partLabels.${value}`
+                  : value === 'vendors'
+                    ? 'vendorTax.title'
+                    : `catalogDetail.partLabels.${value}`
             )}
           </FinanceButton>
         ))}
       </div>
-      {part === 'renewals' ? (
+      {part === 'vendors' ? (
+        <VendorTaxProfiles />
+      ) : part === 'renewals' ? (
         <>
           <FinanceRenewalHistory />
           <FinanceRenewalDeadlineEvents />

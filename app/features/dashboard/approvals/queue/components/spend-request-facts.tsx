@@ -76,7 +76,7 @@ export function SpendRequestFacts({ approval, isGroup }: { approval: SpendApprov
   }
   return (
     <div className='space-y-6'>
-      <RequestProgressPanel id={approval.requestId} state={request.state} />
+      <RequestProgressPanel id={approval.requestId} state={request.state} routingMode={routing.mode} />
       <div className='flex flex-wrap items-center gap-3'>
         <ApprovalsStatus value={step.state} />
       </div>
@@ -278,6 +278,18 @@ export function SpendRequestFacts({ approval, isGroup }: { approval: SpendApprov
             <p role='status' className={`${noticeClass} border-warning/30 bg-warning/10 text-warning-ink`}>
               <AlertTriangle aria-hidden className='mt-0.5 size-4 shrink-0' strokeWidth={1.5} />
               {translate('nextYearWarning', { year: nextYearBudget.year })}
+            </p>
+          )}
+          {nextYearBudget.ceilingRemainingAfter && (
+            <ApprovalsStat
+              label={translate('nextYearCeilingRemaining')}
+              value={formatMoney(nextYearBudget.ceilingRemainingAfter, i18n.language)}
+            />
+          )}
+          {nextYearBudget.ceilingWarning && (
+            <p role='status' className={`${noticeClass} border-warning/30 bg-warning/10 text-warning-ink`}>
+              <AlertTriangle aria-hidden className='mt-0.5 size-4 shrink-0' strokeWidth={1.5} />
+              {translate('nextYearCeilingWarning', { year: nextYearBudget.year })}
             </p>
           )}
         </ApprovalsSection>

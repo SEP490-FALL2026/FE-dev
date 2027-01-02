@@ -1,4 +1,31 @@
 export const itInventory = {
+  emergencyAccount: {
+    keepDraft: 'Giữ nội dung đã nhập và dùng phiên bản mới',
+    errors: {
+      withoutSeat: 'Chỉ chọn dòng khi tài khoản dùng suất.',
+      notFound: 'Không tìm thấy dòng thuê bao.',
+      notServing: 'Dòng không phục vụ workspace này.',
+      full: 'Dòng đã hết suất. Hãy tải lại và chọn dòng khác.'
+    },
+    title: 'Tài khoản quản trị khẩn cấp',
+    add: 'Thêm tài khoản khẩn cấp',
+    remove: 'Xóa tài khoản khẩn cấp',
+    none: 'Chưa có tài khoản khẩn cấp',
+    identity: 'Định danh tài khoản',
+    holder: 'Người giữ tài khoản',
+    reviewedOn: 'Ngày rà soát gần nhất',
+    occupiesSeat: 'Tài khoản dùng một suất',
+    subscription: 'Thuê bao đang hoạt động',
+    line: 'Dòng thuê bao',
+    choose: 'Chọn',
+    noLine: 'Không chọn dòng',
+    seatState: 'Trạng thái suất',
+    states: {
+      NOT_OCCUPYING: 'Không dùng suất',
+      LINE_NOT_CHOSEN: 'Chưa chọn dòng thuê bao',
+      OCCUPYING: 'Đang dùng suất'
+    }
+  },
   workspaceSubscriptions: 'Các thuê bao trong không gian làm việc',
   noSubscriptions: 'Không gian làm việc này chưa có thuê bao.',
   subscriptionPeriod: '{{start}} → {{end}}',
@@ -18,13 +45,15 @@ export const itInventory = {
   details: 'Chi tiết',
   detailActions: 'Thao tác chi tiết',
   correctionHint:
-    'Ghi chênh lệch giữa số seat thực tế ở nhà cung cấp và sổ trong hệ thống: số dương để tăng, số âm để giảm. Cần kèm bằng chứng từ nhà cung cấp; thao tác này không tự mua seat.',
+    'Nhập số dương để tăng, số âm để giảm. Đính kèm xác nhận của nhà cung cấp. Điều chỉnh này không tạo giao dịch mua.',
   responsible: 'Quản trị viên phụ trách',
   workspaceResponsible: 'Quản trị viên phụ trách không gian làm việc',
   subscriptionResponsible: 'Quản trị viên phụ trách thuê bao',
   readOnly: 'Chỉ quản trị viên phụ trách mới có thể sửa bản ghi này.',
   flag: 'Cảnh báo không gian làm việc',
   flags: {
+    EMERGENCY_LINE_NOT_CHOSEN: 'Chưa chọn dòng thuê bao khẩn cấp',
+    EMERGENCY_HOLDER_NOT_WORKING: 'Người giữ tài khoản khẩn cấp không còn làm việc',
     ADMINS_BELOW_MINIMUM: 'Chưa đủ hai quản trị viên đang làm việc',
     NO_OWNER_EMAIL: 'Thiếu email chủ sở hữu',
     NO_RESPONSIBLE: 'Thiếu quản trị viên phụ trách'
@@ -79,12 +108,12 @@ export const itInventory = {
   purchasedOn: 'Ngày mua',
   pendingPeople: 'Nhân sự đang chờ suất sử dụng',
   purchaseSelectionHints: {
-    STANDARD: 'Chọn từ 1 đến 50 người. Số seat mua thêm bằng số người được chọn.',
-    TIER: 'Chỉ chọn 1 người làm phát sinh nhu cầu. Số seat mua thêm là số seat của bậc đã nhập ở trên.',
-    REPLACE: 'Chỉ chọn 1 người cần gói đích. Giao dịch tăng 1 seat ở dòng này và giảm 1 seat ở dòng nguồn.'
+    STANDARD: 'Chọn từ 1 đến 50 người. Số suất mua thêm bằng số người được chọn.',
+    TIER: 'Chỉ chọn 1 người làm phát sinh nhu cầu. Số suất mua thêm là số suất của bậc đã nhập ở trên.',
+    REPLACE: 'Chỉ chọn 1 người cần gói đích. Giao dịch tăng 1 suất ở dòng này và giảm 1 suất ở dòng nguồn.'
   },
   purchaseSelectedPeople: 'Đã chọn: {{count}} / {{maximum}} người',
-  purchaseSeatQuantity: 'Số seat mua thêm: {{count}}',
+  purchaseSeatQuantity: 'Số suất mua thêm: {{count}}',
   purchaseSelectionReset: 'Kiểu mua này chỉ cho chọn 1 người. Vui lòng chọn lại người cần cấp.',
   purchaseMode: 'Kiểu mua',
   modes: { STANDARD: 'Mua thông thường', TIER: 'Mua theo gói bậc nhà cung cấp', REPLACE: 'Đổi loại suất sử dụng' },
@@ -104,7 +133,7 @@ export const itInventory = {
   seatCounting: 'Cách tính suất sử dụng',
   countingValues: { FIXED: 'Theo số suất đã mua', MEMBERS: 'Tính theo số thành viên thực tế' },
   createHint:
-    'Chọn từ 1 đến 20 gói không gian làm việc dùng chung cùng nhà cung cấp. Mỗi dòng cần đơn giá tháng (VND) và số lượng suất sử dụng.',
+    'Chọn 1–20 gói không gian làm việc chung của cùng nhà cung cấp. Nhập số suất và đơn giá tháng bằng VND cho từng gói.',
   lots: 'Lô khóa bản quyền',
   createLot: 'Tạo lô khóa',
   editLot: 'Sửa lô khóa',

@@ -21,6 +21,7 @@ import { itButtonClass } from '../../shared/components/it-form'
 import { ProvisioningActionDialog } from '../components/provisioning-action-dialog'
 import { canOperateTask, taskActions, type TaskAction } from '../task-actions'
 import { SubscriptionExpiry } from '../components/subscription-expiry'
+import { ProvisioningExpiryQueue } from '../components/provisioning-expiry-queue'
 import { ProvisioningDirectory } from '../components/provisioning-directory'
 import { TaskStatus } from '../enums/task-status'
 import { TaskScope } from '../enums/task-scope'
@@ -32,6 +33,24 @@ import { RequestReply } from '~/entities/request/tickets/request-reply'
 
 type TaskFilters = Omit<ProvisioningTaskListParams, 'channel'>
 
+function formatTaskDuration(seconds: number, language: string) {
+  const parts: string[] = []
+  for (const [unit, size] of [
+    ['day', 86400],
+    ['hour', 3600],
+    ['minute', 60],
+    ['second', 1]
+  ] as const) {
+    const count = Math.floor(seconds / size)
+    if (count || (size === 1 && !parts.length)) {
+      parts.push(new Intl.NumberFormat(language, { style: 'unit', unit, unitDisplay: 'long' }).format(count))
+    }
+    if (parts.length === 2) break
+    seconds %= size
+  }
+  return parts.join(' ')
+}
+
 export function ItProvisioningView({
   initialTaskId,
   initialScope = TaskScope.MINE,
@@ -41,14 +60,14 @@ export function ItProvisioningView({
   initialScope?: TaskScope
   initialQueue?: 'tasks' | 'grants' | 'expiry'
 }) {
-  const { t: translate } = useTranslation('itProvisioning')
+  const { t: translate, i18n } = useTranslation('itProvisioning')
   const navigate = useNavigate()
   const { formatDate } = useDashboardFormat()
   const me = useMeGet({ query: { staleTime: 60000 } })
   const authorized = !me.isError && me.data?.data?.roles.includes('IT_ADMIN') === true
   const actorIds = [me.data?.data?.appUserId ?? '', me.data?.data?.employee.id ?? '']
   const [selectedTask, setSelectedTask] = useState(initialTaskId ?? '')
-  const [queue, setQueue] = useState<'tasks' | 'grants' | 'expiry'>(initialQueue)
+  const [queue, setQueue] = useState<'tasks' | 'grants' | 'expiry' | 'rights'>(initialQueue)
   const [params, setParams] = useState<TaskFilters>({ page: 1, pageSize: 20, scope: initialScope })
   const [action, setAction] = useState<TaskAction | null>(null)
   const list = useQuery({
@@ -90,7 +109,6 @@ export function ItProvisioningView({
       <ItPageHeader
         icon={KeyRound}
         title={translate('title')}
-        subtitle={translate('description')}
         actions={
           selectedTask && (
             <button
@@ -252,11 +270,16 @@ export function ItProvisioningView({
             <button className={itButtonClass} aria-pressed={queue === 'tasks'} onClick={() => setQueue('tasks')}>
               {translate('tasks')}
             </button>
+            <button className={itButtonClass} aria-pressed={queue === 'rights'} onClick={() => setQueue('rights')}>
+              {translate('expiredRights')}
+            </button>
             <button className={itButtonClass} aria-pressed={queue === 'expiry'} onClick={() => setQueue('expiry')}>
               {translate('expiry')}
             </button>
           </div>
-          {queue === 'expiry' ? (
+          {queue === 'rights' ? (
+            <ProvisioningExpiryQueue onOpenTask={setSelectedTask} />
+          ) : queue === 'expiry' ? (
             <SubscriptionExpiry />
           ) : queue === 'grants' ? null : (
             <>
@@ -321,11 +344,18 @@ export function ItProvisioningView({
                           </p>
                           {(item.beneficiary?.workEmail || item.accountIdentifier) && (
                             <p className='mt-0.5 truncate text-xs text-muted-foreground'>
-                              {[item.beneficiary?.workEmail, item.accountIdentifier].filter(Boolean).join(' · ')}
+                              {[...new Set([item.beneficiary?.workEmail, item.accountIdentifier].filter(Boolean))].join(
+                                ' · '
+                              )}
                             </p>
                           )}
                           <p className='mt-1 font-mono text-xs tabular-nums text-muted-foreground'>
-                            {translate('waitSeconds', { count: item.elapsedSeconds })}
+                            {translate(
+                              ['COMPLETED', 'CLOSED_FAILED', 'CANCELLED'].includes(item.status)
+                                ? 'elapsedFinal'
+                                : 'elapsed'
+                            )}
+                            : {formatTaskDuration(item.elapsedSeconds, i18n.resolvedLanguage ?? 'vi')}
                           </p>
                           <p className='mt-1 text-right font-mono text-xs tabular-nums text-muted-foreground'>
                             {translate('sla.dueOn')}:{' '}

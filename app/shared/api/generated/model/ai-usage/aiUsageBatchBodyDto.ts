@@ -8,8 +8,10 @@
 import type { AiUsageBatchBodyDtoDaysItem } from './aiUsageBatchBodyDtoDaysItem'
 
 export interface AiUsageBatchBodyDto {
-  /** When the tool built the batch; of two builds of a day, the later one wins. */
+  /** When the tool built the batch; kept as the latest build instant seen for each day. */
   generatedAt: string
+  /** The acceptFromAt returned by GET /device-session that the tool used to build this batch. */
+  acceptFromAt: string
   /**
    * @minItems 1
    * @maxItems 14

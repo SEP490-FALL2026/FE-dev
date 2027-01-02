@@ -22,7 +22,10 @@ export type RenewalResponseDtoDataRequestPlanSwitch = {
   fromMonthlyPrice: RenewalResponseDtoDataRequestPlanSwitchFromMonthlyPrice
   /** @nullable */
   fromPaidThroughOn: string | null
-  /** @nullable */
+  /**
+   * IN_PLACE: gói mới thay gói cũ ngay trong cùng kỳ thuê bao lúc hoàn tất cấp; không có tác vụ thu hồi.
+   * @nullable
+   */
   outcome: RenewalResponseDtoDataRequestPlanSwitchOutcome
   /** @nullable */
   revocationTaskId: string | null

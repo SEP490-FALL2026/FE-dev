@@ -1,6 +1,35 @@
 import { catalogW3 } from './role-contract-updates'
 import { financeRenewalHistory } from './finance-renewal-history'
 export const financeSettings = {
+  copyCenterId: 'Copy cost center ID',
+  centerIdCopied: 'Cost center ID copied.',
+  copyCenterIdManually: 'Could not copy automatically. Select and copy this ID.',
+  vendorTax: {
+    estimate: {
+      title: 'Tax estimate for {{name}}',
+      label: 'Tax estimate',
+      calculate: 'Estimate tax',
+      amount: 'Amount before tax',
+      currency: 'Currency code',
+      noProfile: 'No tax profile. Tax has not been estimated.',
+      tax: 'Estimated tax',
+      deductible: 'Deductible tax',
+      nonDeductible: 'Non-deductible tax',
+      cost: 'Estimated cost'
+    },
+    title: 'Vendor tax profiles',
+    search: 'Search vendors',
+    missingOnly: 'Missing tax profiles only',
+    vendor: 'Vendor',
+    group: 'Tax group',
+    missing: 'No tax profile',
+    edit: 'Tax profile for {{name}}',
+    type: 'Tax type',
+    rate: 'Tax rate (%)',
+    deductible: 'Deductible',
+    remove: 'Remove tax line',
+    add: 'Add tax line'
+  },
   renewalHistory: financeRenewalHistory,
   catalogW3,
   catalogLots: {
@@ -128,6 +157,9 @@ export const financeSettings = {
   select: 'Select',
   unavailable: 'Unavailable',
   costCenterActions: {
+    openRequests: 'Open paid requests ({{count}})',
+    heldCommitments: 'Held commitments ({{count}})',
+    moreObligations: 'Additional items are not shown.',
     deactivate: 'Deactivate cost center',
     deactivateTitle: 'Deactivate {{code}}',
     deactivateHint:
@@ -282,6 +314,7 @@ export const financeSettings = {
     followUp: 'Vendor follow-up open',
     noOutcome: 'No outcome recorded yet.',
     adjustment: {
+      emergencySeats: 'Emergency admin seats',
       title: 'Adjustment point of the period',
       deadline: 'Deadline',
       deadlineKinds: {

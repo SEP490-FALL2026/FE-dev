@@ -17,7 +17,7 @@ import { customAxios } from '../../../mutator/custom-axios'
 import type { ErrorType, BodyType } from '../../../mutator/custom-axios'
 
 /**
- * @summary Record a vendor-side seat correction on a subscription line
+ * @summary Reconcile the seat count of a subscription line with the vendor
  */
 export const subscriptionLineSeatCorrection = (
   id: string,
@@ -80,7 +80,7 @@ export type SubscriptionLineSeatCorrectionMutationBody = BodyType<SeatCorrection
 export type SubscriptionLineSeatCorrectionMutationError = ErrorType<ErrorEnvelopeDto>
 
 /**
- * @summary Record a vendor-side seat correction on a subscription line
+ * @summary Reconcile the seat count of a subscription line with the vendor
  */
 export const useSubscriptionLineSeatCorrection = <TError = ErrorType<ErrorEnvelopeDto>, TContext = unknown>(
   options?: {

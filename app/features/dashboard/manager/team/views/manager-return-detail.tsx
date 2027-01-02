@@ -27,7 +27,7 @@ export function ManagerReturnDetail({ id, onBack }: { id: string; employeeId: st
         <div className='space-y-6'>
           {/* Main Info Column */}
           <div className='space-y-6'>
-            <ManagerSection title={translate('integration.returnDetail')}>
+            <ManagerSection>
               {/* Software Spotlight Banner */}
               <div className='flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border/60 bg-surface-subtle/50 p-4'>
                 <div className='flex items-center gap-3.5 min-w-0'>
@@ -102,7 +102,6 @@ export function ManagerReturnDetail({ id, onBack }: { id: string; employeeId: st
                 </dt>
                 <dd className='rounded-xl border border-border/60 bg-surface-subtle/50 p-4 text-sm leading-relaxed text-foreground'>
                   <p className='whitespace-pre-wrap break-words [overflow-wrap:anywhere]'>{request.reason}</p>
-                  <p className='mt-2 text-xs text-muted-foreground'>{translate('integration.returnHint')}</p>
                 </dd>
               </div>
 

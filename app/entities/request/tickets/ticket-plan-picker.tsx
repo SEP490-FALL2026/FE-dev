@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { requestablePlanList } from '~/shared/api/generated/operations/requestable-software/requestable-plan-list'
 import type { RequestablePlanPageResponseDtoDataItemsItem } from '~/shared/api/generated/model/requestable-software'
 import { SearchableSelect } from '~/shared/ui/searchable-select'
+import { isGroupPlan } from '../is-group-plan'
 
 export function TicketPlanPicker({
   applicationId,
@@ -11,6 +12,7 @@ export function TicketPlanPicker({
   onChange,
   disabled,
   invalid,
+  group = false,
   paidOnly = true
 }: {
   applicationId: string
@@ -18,6 +20,7 @@ export function TicketPlanPicker({
   onChange: (value: RequestablePlanPageResponseDtoDataItemsItem | null) => void
   disabled: boolean
   invalid: boolean
+  group?: boolean
   paidOnly?: boolean
 }) {
   const { t } = useTranslation('requestFlow')
@@ -39,7 +42,10 @@ export function TicketPlanPicker({
     getNextPageParam: (last) =>
       last.pagination.page < last.pagination.totalPages ? last.pagination.page + 1 : undefined
   })
-  const plans = query.data?.pages.flatMap((page) => page.items).filter((plan) => !paidOnly || plan.costsMoney) ?? []
+  const plans =
+    query.data?.pages
+      .flatMap((page) => page.items)
+      .filter((plan) => (group ? isGroupPlan(plan) : !paidOnly || plan.costsMoney)) ?? []
   return (
     <div className='min-w-0 space-y-2'>
       <p className='text-sm font-medium'>{t('ticket.plan')}</p>

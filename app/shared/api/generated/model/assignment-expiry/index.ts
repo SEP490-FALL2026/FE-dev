@@ -7,7 +7,6 @@
  */
 
 export * from './assignmentExpiryQueueList200'
-export * from './assignmentExpiryQueueListDebt'
 export * from './assignmentExpiryQueueListParams'
 export * from './assignmentExpiryQueueListStatus'
 export * from './assignmentExpiryReminderList200'

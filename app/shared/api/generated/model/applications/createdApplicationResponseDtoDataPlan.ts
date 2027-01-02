@@ -26,6 +26,8 @@ export type CreatedApplicationResponseDtoDataPlan = {
   name: string
   /** K3 only appears on data created before it was retired: no plan can be declared or changed to it, and a record that still has it can only be read. */
   provisioningType: CreatedApplicationResponseDtoDataPlanProvisioningType
+  /** @nullable */
+  tier: string | null
   /**
    * How a K4 plan is bound once bought: ACCOUNT (a seat of a person, the default of a K4 plan), DEVICE_KEY (a key that goes on a machine) or DEVICE_BUNDLED (comes with the machine: no key, no price, no console). A plan of another kind has none.
    * @nullable
@@ -35,7 +37,6 @@ export type CreatedApplicationResponseDtoDataPlan = {
   pricingModel: CreatedApplicationResponseDtoDataPlanPricingModel
   /** @nullable */
   controlLevel: CreatedApplicationResponseDtoDataPlanControlLevel
-  dataLossOnRemoval: boolean
   /** @nullable */
   sharingPolicy: CreatedApplicationResponseDtoDataPlanSharingPolicy
   hasAdminConsole: boolean

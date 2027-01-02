@@ -2,7 +2,7 @@ export const requestApproval = {
   title: 'Chi tiết phê duyệt yêu cầu',
   subtitle: 'Vui lòng kiểm tra thông tin yêu cầu trước khi xử lý.',
   documentTitle: 'Yêu cầu {{id}} | SaaS-Sentry',
-  sample: 'Giao diện minh họa với dữ liệu mẫu. Thao tác phê duyệt đang chờ quy trình backend.',
+  sample: 'Đây là dữ liệu mẫu. Bạn chưa thể duyệt yêu cầu tại đây.',
   partial: 'Yêu cầu này chỉ có thông tin tóm tắt được cung cấp. Chưa có chi tiết bổ sung và lịch sử phê duyệt.',
   dateNote:
     'Ngày gửi thống nhất với bảng Yêu cầu của nhóm. Các ngày tháng 5 khác trong mẫu không được dùng để suy ra hạn xử lý.',

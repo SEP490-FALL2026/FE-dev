@@ -28,7 +28,7 @@ import { customAxios } from '../../../mutator/custom-axios'
 import type { ErrorType } from '../../../mutator/custom-axios'
 
 /**
- * @summary List offboarding device return tasks
+ * @summary List offboarding and transfer device return tasks
  */
 export const deviceReturnTaskList = (
   params?: DeviceReturnTaskListParams,
@@ -122,7 +122,7 @@ export function useDeviceReturnTaskList<
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary List offboarding device return tasks
+ * @summary List offboarding and transfer device return tasks
  */
 
 export function useDeviceReturnTaskList<

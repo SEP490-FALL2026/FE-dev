@@ -13,6 +13,5 @@ export type PreviewResponseDtoDataPreviewLimitExemption =
   (typeof PreviewResponseDtoDataPreviewLimitExemption)[keyof typeof PreviewResponseDtoDataPreviewLimitExemption] | null
 
 export const PreviewResponseDtoDataPreviewLimitExemption = {
-  TRANSFER_GRACE: 'TRANSFER_GRACE',
   ROLE_ENDED: 'ROLE_ENDED'
 } as const

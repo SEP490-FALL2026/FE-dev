@@ -34,7 +34,7 @@ export const itAdminDeviceCollectorsExtra = {
   recordedTokens: 'Token ghi nhận',
   estimate: 'Ước tính',
   dataSource: 'Nguồn thu thập dữ liệu',
-  apiSync: 'Cập nhật tự động qua API',
+  apiSync: 'Tự động cập nhật',
   sessions: 'Dòng thời gian phiên làm việc (Sessions)',
   sessionsHelp: 'Thời điểm bắt đầu/kết thúc, ứng dụng và thiết bị',
   noSessions: 'Không có phiên thao tác nào được ghi nhận trong 30 ngày qua',

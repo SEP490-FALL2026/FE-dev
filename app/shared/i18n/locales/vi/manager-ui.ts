@@ -38,7 +38,7 @@ export const managerUi = {
     personalReason: 'Ví dụ: Cần Miro để điều phối các buổi họp lập kế hoạch của phòng',
     proposalReason: 'Ví dụ: Cả phòng dùng Notion để quản lý tài liệu dự án',
     ghostReason: 'Ví dụ: Nhân viên đã chuyển sang dùng công cụ khác từ tháng trước',
-    renewalReason: 'Ví dụ: Đồng ý giảm ghế vì nhóm đã chuyển một số người sang dự án khác',
+    renewalReason: 'Ví dụ: Đồng ý giảm số suất vì nhóm đã chuyển một số người sang dự án khác',
     returnReason: 'Ví dụ: Nhân viên không còn dùng phần mềm này sau khi kết thúc dự án',
     reserveReason: 'Ví dụ: Khoản này cần cho dự án khách hàng mới, đã thống nhất với Finance',
     withdrawReason: 'Ví dụ: Nhân viên đã chuyển dự án nên không còn cần phần mềm này'

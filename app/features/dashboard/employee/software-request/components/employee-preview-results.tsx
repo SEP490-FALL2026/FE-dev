@@ -101,7 +101,11 @@ export function EmployeePreviewResults({
       )}
       {!preview.canSubmit && (
         <p role='status' className='border-t border-border/60 pt-4 text-sm text-warning-ink'>
-          {t(individual ? 'previewSummary.reviewBeforeSubmit' : 'groupInvalid')}
+          {t(
+            items.some((item) => item.groupCheck?.lines.some((line) => !line.ok))
+              ? 'groupInvalid'
+              : 'previewSummary.reviewBeforeSubmit'
+          )}
         </p>
       )}
     </section>

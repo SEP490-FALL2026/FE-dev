@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { isGroupPlan } from '~/entities/request/is-group-plan'
 import { useTranslation } from 'react-i18next'
 import { getRequestablePlanListQueryOptions } from '~/shared/api/generated/operations/requestable-software/requestable-plan-list'
 import type { RequestablePlanPageResponseDtoDataItemsItem } from '~/shared/api/generated/model/requestable-software/requestablePlanPageResponseDtoDataItemsItem'
@@ -16,6 +17,7 @@ export function EmployeeCatalogPlans({
   onChange,
   disabled,
   invalid,
+  group = false,
   allowDraft = true,
   allowedPlanIds
 }: {
@@ -24,6 +26,7 @@ export function EmployeeCatalogPlans({
   onChange: (plan: CatalogPlan | null) => void
   disabled: boolean
   invalid?: boolean
+  group?: boolean
   allowDraft?: boolean
   allowedPlanIds?: string[]
 }) {
@@ -35,6 +38,9 @@ export function EmployeeCatalogPlans({
       { applicationId, page, pageSize: 20, ...(search ? { search } : {}) },
       { query: { enabled: !disabled && !!applicationId } }
     )
+  )
+  const items = plans.items.filter(
+    (plan) => (!group || isGroupPlan(plan)) && (!allowedPlanIds || allowedPlanIds.includes(plan.id))
   )
   const priceLabel = (plan: CatalogPlan) =>
     Object.values(CATALOG_PRICE_STATUS).includes(plan.price.status)
@@ -55,19 +61,11 @@ export function EmployeeCatalogPlans({
           onSearchChange={setDraft}
           hasMore={plans.hasMore}
           onLoadMore={plans.loadMore}
-          emptyText={translate('catalog.noPlans')}
-          options={plans.items
-            .filter((plan) => !allowedPlanIds || allowedPlanIds.includes(plan.id))
-            .map((plan) => ({ value: plan.id, label: plan.name, description: priceLabel(plan) }))}
-          onChange={(planId) =>
-            onChange(
-              plans.items.find((plan) => plan.id === planId && (!allowedPlanIds || allowedPlanIds.includes(plan.id))) ??
-                null
-            )
-          }
+          emptyText={translate(group ? 'catalog.noGroupPlans' : 'catalog.noPlans')}
+          options={items.map((plan) => ({ value: plan.id, label: plan.name, description: priceLabel(plan) }))}
+          onChange={(planId) => onChange(items.find((plan) => plan.id === planId) ?? null)}
         />
       </EmployeeField>
-      <p className='text-xs leading-relaxed text-muted-foreground'>{translate('catalog.planHint')}</p>
       {plans.query?.isError && <EmployeeQueryState query={plans.query} />}
       {value && !value.canSubmit && (
         <p className='text-sm leading-relaxed text-warning-ink'>

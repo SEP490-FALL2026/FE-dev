@@ -13,6 +13,7 @@ Tạo `.env.e2e` (git bỏ qua, không commit):
 
 ```
 E2E_SEED_PASSWORD=...            # mật khẩu chung của tài khoản seed
+E2E_FINANCE_EMAIL=...            # địa chỉ đăng nhập nếu Finance đã đổi email
 E2E_SUPER_ADMIN_EMAIL=...
 E2E_SUPER_ADMIN_PASSWORD=...
 E2E_EMPLOYEE_EMAIL=...
@@ -39,4 +40,4 @@ Biến tuỳ chọn: `E2E_DELAY_MIN` / `E2E_DELAY_MAX` (ms, mặc định 1000/2
 - `npm run e2e:report` mở báo cáo HTML kèm video, trace.
 
 Test chỉ đọc hoặc dừng trước bước ghi (không gửi/lưu nháp/duyệt/từ chối) vì backend là máy chủ dùng chung.
-Riêng bấm "Tóm tắt N yêu cầu" của AI có tạo một bản ghi lần gọi AI.
+Các ca phân tích gọi `decisionAnalysisList` và mở đánh giá từng hồ sơ. BE có thể ghi nhận lần gọi AI.

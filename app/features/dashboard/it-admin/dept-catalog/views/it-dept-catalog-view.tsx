@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { LibraryBig } from 'lucide-react'
 import { ItPageHeader, ItSegmented } from '../../shared/components/it-page-header'
 import { useTranslation } from 'react-i18next'
@@ -11,6 +12,7 @@ import { CatalogApplicationForm } from '../components/catalog-application-form'
 import { CatalogTermWarnings } from '../components/catalog-term-warnings'
 import { CatalogPlanTerms } from '../components/catalog-plan-terms'
 import { CatalogFunctionalGroups } from '../components/catalog-functional-groups'
+import { VendorDictionary } from '../components/vendor-dictionary'
 import { DepartmentSoftware } from '../components/department-software'
 import { CatalogApplicationCard } from '../components/catalog-application-card'
 import { CatalogPlanSetup, type SetupPlan } from '../components/catalog-plan-setup'
@@ -24,12 +26,14 @@ export function ItDeptCatalogView({
   onBackToDepartments
 }: {
   onSelectTab: (tab: ItAdminTabKey, extraParams?: Record<string, string>) => void
-  initialView?: 'applications' | 'terms' | 'groups'
+  initialView?: 'applications' | 'terms' | 'groups' | 'dictionary'
   departmentId?: string
   departmentName?: string
   onBackToDepartments?: () => void
 }) {
   const { t: translate } = useTranslation('itCatalog')
+  const [urlParams, setUrlParams] = useSearchParams()
+  const returnParams = new URLSearchParams(urlParams.get('returnTo') ?? '')
   const [search, setSearch] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
   useEffect(() => {
@@ -68,6 +72,11 @@ export function ItDeptCatalogView({
     )
   return (
     <section className='space-y-6'>
+      {returnParams.get('tab') === 'department-software' && returnParams.get('departmentId') && (
+        <button type='button' className={itPrimaryClass} onClick={() => setUrlParams(returnParams)}>
+          {translate('returnToProposal')}
+        </button>
+      )}
       <ItPageHeader
         icon={LibraryBig}
         title={translate('title')}
@@ -85,12 +94,15 @@ export function ItDeptCatalogView({
           items={[
             { key: 'groups' as const, label: translate('groups.title') },
             { key: 'applications' as const, label: translate('title') },
+            { key: 'dictionary' as const, label: translate('dictionary.title') },
             { key: 'terms' as const, label: translate('terms.warnings') }
           ]}
           onChange={setView}
         />
       </ItPageHeader>
-      {view === 'groups' ? (
+      {view === 'dictionary' ? (
+        <VendorDictionary />
+      ) : view === 'groups' ? (
         <CatalogFunctionalGroups />
       ) : view === 'terms' ? (
         <CatalogTermWarnings onOpen={setTermsPlan} />

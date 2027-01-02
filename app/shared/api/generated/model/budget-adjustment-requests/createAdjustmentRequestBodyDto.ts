@@ -28,4 +28,12 @@ export interface CreateAdjustmentRequestBodyDto {
    * @maxLength 1000
    */
   reason: string
+  /**
+   * Required for ASK: 1 BM-10 workbook and up to 4 supporting files (1 to 5). Not allowed for GIVE.
+   * @minItems 1
+   * @maxItems 5
+   */
+  attachmentIds?: string[]
+  /** Required for ASK: the BM-10 workbook id, which must be included in attachmentIds. Not allowed for GIVE. */
+  formAttachmentId?: string
 }

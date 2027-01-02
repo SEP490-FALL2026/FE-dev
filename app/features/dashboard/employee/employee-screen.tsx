@@ -74,7 +74,8 @@ export function EmployeeScreen({
       />
     )
   else if (tab === 'profile') content = <EmployeeLiveProfile />
-  else if (tab === 'privacy' || tab === 'data-export' || tab === 'data-usage') content = <EmployeeLivePrivacy />
+  else if (tab === 'privacy' || tab === 'data-export' || tab === 'data-usage')
+    content = <EmployeeLivePrivacy showExport={tab === 'data-export'} />
   else if (tab === 'my-requests')
     content = <EmployeeLiveRequestsView canRequest={canRequest} onSelectTab={onSelectTab} />
   else if (tab === 'request-detail')
@@ -107,7 +108,9 @@ export function EmployeeScreen({
       />
     )
   else if (tab === 'issue-detail')
-    content = <EmployeeIssueDetail key={id} id={id} onBack={() => onSelectTab('issues')} />
+    content = (
+      <EmployeeIssueDetail key={id} id={id} employeeId={user.employee.id} onBack={() => onSelectTab('issues')} />
+    )
   else content = <EmployeeLiveCreateView onSelectTab={onSelectTab} />
   return (
     <div className='space-y-6'>

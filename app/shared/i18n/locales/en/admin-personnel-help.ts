@@ -22,7 +22,8 @@ export const adminPersonnelHelp = {
     employeeCode: 'Use 3–20 letters, numbers or single hyphens. The code is unique and saved in uppercase.',
     departmentCode: 'Optional. Leave blank to create an unplaced employee; assign their first department later.',
     fullName: 'Enter the legal name from the official personnel record, up to 200 characters.',
-    workEmail: 'Optional company email used to provision paid software. Changing it does not change the login email.',
+    workEmail:
+      'Work email is used for sign-in and paid software access. For an existing account, changing it immediately changes the sign-in address and where confirmation codes are sent.',
     employmentType: 'Choose the official employment type. Staff have no contract end date.',
     hireDate: 'The official first day of employment.',
     contractEndDate:
@@ -31,7 +32,7 @@ export const adminPersonnelHelp = {
     departmentId: 'Choose an active department for the first placement.',
     toDepartmentId: 'Choose the active destination department. Unplaced employees need a first placement instead.',
     effectiveFrom: 'The first placement cannot precede today or the employee’s hire date.',
-    effectiveOn: 'The day the transfer takes effect. Review the grace period and rights in the preview.',
+    effectiveOn: 'On this date the employee moves to the new department and IT starts revoking previous access.',
     newEffectiveOn: 'The replacement effective date for this pending transfer.',
     groundsNote: 'Summarize the authorized personnel decision or document in 1–500 characters.',
     reason: 'Explain why this recorded event must change, up to 1,000 characters.',
@@ -48,7 +49,7 @@ export const adminPersonnelHelp = {
     returnedOn: 'The actual return date confirmed by the authorized source.',
     lastWorkingDay: 'The employee’s official last working day. Optional only when access is blocked immediately.',
     lastWorkingDayNotice: 'Official last working day recorded for the notice.',
-    blockAccessNow: 'Block access immediately. Without a last working day the server uses the prior business day.',
+    blockAccessNow: 'Block access immediately. The system records today as the last working day.',
     cancelPendingTransfer: 'Cancel a pending department transfer as part of recording this departure.',
     abrupt: 'Record an unplanned departure using the verified authoritative source.',
     transferCancellationReason: 'Explain why the pending transfer must be cancelled for this departure.',

@@ -13,7 +13,11 @@ export interface RenewalBodyDto {
    * @maximum 9007199254740991
    */
   extensionMonths?: number
-  longTerm?: true
+  /**
+   * Deprecated: long-term rights are no longer allowed (422 ACCESS_REQUEST.TERM_LONG_TERM_NOT_ALLOWED when true). Omit extensionMonths to renew until 31 December of the start year.
+   * @deprecated
+   */
+  longTerm?: boolean
   /**
    * @minLength 1
    * @maxLength 1000

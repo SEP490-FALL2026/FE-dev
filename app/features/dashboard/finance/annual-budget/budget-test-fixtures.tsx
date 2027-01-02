@@ -24,6 +24,7 @@ export const apiVersion: VersionResponseDtoDataVersion = {
   reserveReason: null,
   total: exactMoney,
   carriedOverNextYear: { amount: '0', currency: 'USD' },
+  pendingCarriedOver: { amount: '0', currency: 'USD' },
   belowCarriedOver: false,
   carriedOverShortfall: { amount: '0', currency: 'USD' },
   noProposalSubmitted: false,

@@ -18,6 +18,12 @@ export type SubscriptionRenewalAdjustmentResponseDtoDataAdjustmentSeatsNeeded = 
    */
   heldPastRenewal: number
   /**
+   * Emergency seats included in heldPastRenewal.
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  emergencySeats: number
+  /**
    * @minimum 0
    * @maximum 9007199254740991
    */

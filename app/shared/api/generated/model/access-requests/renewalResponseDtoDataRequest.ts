@@ -19,7 +19,6 @@ import type { RenewalResponseDtoDataRequestPlan } from './renewalResponseDtoData
 import type { RenewalResponseDtoDataRequestPlanSwitch } from './renewalResponseDtoDataRequestPlanSwitch'
 import type { RenewalResponseDtoDataRequestPolicy } from './renewalResponseDtoDataRequestPolicy'
 import type { RenewalResponseDtoDataRequestPricing } from './renewalResponseDtoDataRequestPricing'
-import type { RenewalResponseDtoDataRequestProposal } from './renewalResponseDtoDataRequestProposal'
 import type { RenewalResponseDtoDataRequestRenewal } from './renewalResponseDtoDataRequestRenewal'
 import type { RenewalResponseDtoDataRequestRequester } from './renewalResponseDtoDataRequestRequester'
 import type { RenewalResponseDtoDataRequestRouting } from './renewalResponseDtoDataRequestRouting'
@@ -40,8 +39,6 @@ export type RenewalResponseDtoDataRequest = {
   routing: RenewalResponseDtoDataRequestRouting
   /** @nullable */
   plan: RenewalResponseDtoDataRequestPlan
-  /** @nullable */
-  proposal: RenewalResponseDtoDataRequestProposal
   department: RenewalResponseDtoDataRequestDepartment
   /** @nullable */
   costCenter: RenewalResponseDtoDataRequestCostCenter
@@ -60,6 +57,8 @@ export type RenewalResponseDtoDataRequest = {
    * @nullable
    */
   termMonths: number | null
+  /** True when no term in months was submitted and the right ends on 31 December of the start year. */
+  termUntilYearEnd: boolean
   /** @nullable */
   expectedEndDate: string | null
   /** @nullable */

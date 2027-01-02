@@ -10,6 +10,7 @@ import type { GrantQueueResponseDtoDataItemsItemBoundaryState } from './grantQue
 import type { GrantQueueResponseDtoDataItemsItemDepartment } from './grantQueueResponseDtoDataItemsItemDepartment'
 import type { GrantQueueResponseDtoDataItemsItemExecution } from './grantQueueResponseDtoDataItemsItemExecution'
 import type { GrantQueueResponseDtoDataItemsItemPlan } from './grantQueueResponseDtoDataItemsItemPlan'
+import type { GrantQueueResponseDtoDataItemsItemPlanSwitch } from './grantQueueResponseDtoDataItemsItemPlanSwitch'
 import type { GrantQueueResponseDtoDataItemsItemRequester } from './grantQueueResponseDtoDataItemsItemRequester'
 import type { GrantQueueResponseDtoDataItemsItemState } from './grantQueueResponseDtoDataItemsItemState'
 import type { GrantQueueResponseDtoDataItemsItemStock } from './grantQueueResponseDtoDataItemsItemStock'
@@ -26,6 +27,8 @@ export type GrantQueueResponseDtoDataItemsItem = {
   lineCount: number
   /** @nullable */
   boundaryState: GrantQueueResponseDtoDataItemsItemBoundaryState
+  /** @nullable */
+  planSwitch: GrantQueueResponseDtoDataItemsItemPlanSwitch
   plan: GrantQueueResponseDtoDataItemsItemPlan
   /** The department the request was sent for: the IT Admin works the departments they are in charge of. */
   department: GrantQueueResponseDtoDataItemsItemDepartment

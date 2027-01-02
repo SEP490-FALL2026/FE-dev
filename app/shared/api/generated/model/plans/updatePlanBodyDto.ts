@@ -17,6 +17,12 @@ export interface UpdatePlanBodyDto {
   /** @maxLength 1000 */
   name?: string
   provisioningType?: UpdatePlanBodyDtoProvisioningType
+  /**
+   * @minLength 1
+   * @maxLength 100
+   * @nullable
+   */
+  tier?: string | null
   /** How a K4 plan is bound once bought: ACCOUNT (a seat of a person, the default of a K4 plan), DEVICE_KEY (a key that goes on a machine) or DEVICE_BUNDLED (comes with the machine: no key, no price, no console). A plan of another kind has none. */
   keyBinding?: UpdatePlanBodyDtoKeyBinding
   /** @nullable */
@@ -28,7 +34,6 @@ export interface UpdatePlanBodyDto {
    * @nullable
    */
   revocationNote?: string | null
-  dataLossOnRemoval?: boolean
   /** @nullable */
   sharingPolicy?: UpdatePlanBodyDtoSharingPolicy
   hasAdminConsole?: boolean

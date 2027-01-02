@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   MessageSquare,
   PackageCheck,
+  Scale,
   Warehouse,
   Sparkles,
   UploadCloud,
@@ -27,6 +28,7 @@ export type ItAdminSubMenuItem = {
     | 'stockReview'
     | 'purchaseDocuments'
     | 'purchaseInvoices'
+    | 'vendorReconciliation'
     | 'usageImport'
     | 'deviceCollectors'
     | 'licenseOptimization'
@@ -73,6 +75,7 @@ export const itAdminMenuItems: readonly ItAdminMenuItem[] = [
       { key: 'saas-issues', icon: MessageSquare, translationKey: 'saasIssues' },
       { key: 'purchase-documents', icon: FileText, translationKey: 'purchaseDocuments' },
       { key: 'purchase-invoices', icon: FileText, translationKey: 'purchaseInvoices' },
+      { key: 'reconciliation', icon: Scale, translationKey: 'vendorReconciliation' },
       { key: 'renewals', icon: CalendarClock, translationKey: 'renewals' }
     ]
   },

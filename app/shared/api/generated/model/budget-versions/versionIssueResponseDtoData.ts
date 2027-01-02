@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0
  */
 import type { VersionIssueResponseDtoDataVersionsItem } from './versionIssueResponseDtoDataVersionsItem'
+import type { VersionIssueResponseDtoDataWarningsItem } from './versionIssueResponseDtoDataWarningsItem'
 
 /**
  * @nullable
@@ -13,4 +14,6 @@ import type { VersionIssueResponseDtoDataVersionsItem } from './versionIssueResp
 export type VersionIssueResponseDtoData = {
   /** @maxItems 50 */
   versions: VersionIssueResponseDtoDataVersionsItem[]
+  /** @maxItems 50 */
+  warnings: VersionIssueResponseDtoDataWarningsItem[]
 } | null

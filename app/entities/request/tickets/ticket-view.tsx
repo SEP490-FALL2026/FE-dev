@@ -115,19 +115,11 @@ export function TicketView({
                     </div>
                     <div className='flex flex-wrap gap-2'>
                       {decisionKind === 'spend' && item.routingMode !== 'ONE_STEP' && onOpenBatch && (
-                        <button
-                          type='button'
-                          className={ticketButtonClass}
-                          onClick={() => onOpenBatch(item.requestId)}
-                        >
+                        <button type='button' className={ticketButtonClass} onClick={() => onOpenBatch(item.requestId)}>
                           {t('ticket.openBatch')}
                         </button>
                       )}
-                      <button
-                        type='button'
-                        className={ticketButtonClass}
-                        onClick={() => onOpenRequest(item.requestId)}
-                      >
+                      <button type='button' className={ticketButtonClass} onClick={() => onOpenRequest(item.requestId)}>
                         {t('ticket.details')}
                       </button>
                     </div>

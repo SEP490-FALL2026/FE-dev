@@ -88,6 +88,8 @@ export const approvalsBudget = {
     unknown: 'This version is waiting for a condition the system has not described yet.'
   },
   attachments: {
+    cycleTitle: 'Budget cycle attachments',
+    checkedForm: 'BM-12 used for submission',
     title: 'Supporting documents',
     empty: 'No supporting documents attached.',
     download: 'Download {{name}}',
@@ -184,6 +186,7 @@ export const approvalsBudget = {
     carriedOver: 'Commitments carried into this year'
   },
   inYear: {
+    figures: 'Current budget figures',
     adjustments: 'Adjustments',
     adjustmentsNote: 'View the budget transfers Finance has made and earlier adjustments.',
     status: 'Status',
@@ -230,7 +233,7 @@ export const approvalsBudget = {
     deadlineKinds: { AUTO_RENEWAL_INCIDENT: 'Automatic renewal incident', EXPIRY_MARKED: 'Marked expired' },
     title: 'In-year budget',
     periods: 'Review periods',
-    periodsNote: 'Finance closes each month and signs the quarterly review. This view is read-only.',
+    periodsNote: 'Finance closes and signs quarterly reviews.',
     periodDescription:
       'A picture of each cost center taken when Finance closed the month. Finance signs; you only read.',
     back: 'Back to review periods',

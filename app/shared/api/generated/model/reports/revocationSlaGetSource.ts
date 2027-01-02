@@ -10,5 +10,6 @@ export type RevocationSlaGetSource = (typeof RevocationSlaGetSource)[keyof typeo
 
 export const RevocationSlaGetSource = {
   OFFBOARDING: 'OFFBOARDING',
-  TRANSFER: 'TRANSFER'
+  TRANSFER: 'TRANSFER',
+  TASK: 'TASK'
 } as const

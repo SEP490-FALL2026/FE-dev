@@ -16,7 +16,7 @@ import type { DeparturePreviewResponseDtoDataRightsToRevokeItem } from './depart
  */
 export type DeparturePreviewResponseDtoData = {
   /**
-   * The personal rights the system takes back: for a departure the seats the person holds, which the IT Admin takes away; for a transfer the rights of the old department that the grace ends with, the very ones the system then opens a revocation for (granted after the transfer takes effect, ended or without a revocation are not in it).
+   * The personal rights the system takes back: for a departure the seats the person holds, which the IT Admin takes away; for a transfer the old-department rights held on the effective date that a revocation can take away.
    * @maxItems 200
    */
   rightsToRevoke: DeparturePreviewResponseDtoDataRightsToRevokeItem[]

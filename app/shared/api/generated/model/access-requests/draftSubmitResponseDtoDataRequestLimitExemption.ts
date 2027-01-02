@@ -14,6 +14,5 @@ export type DraftSubmitResponseDtoDataRequestLimitExemption =
   | null
 
 export const DraftSubmitResponseDtoDataRequestLimitExemption = {
-  TRANSFER_GRACE: 'TRANSFER_GRACE',
   ROLE_ENDED: 'ROLE_ENDED'
 } as const

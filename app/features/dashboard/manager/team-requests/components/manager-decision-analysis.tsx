@@ -112,14 +112,7 @@ function DecisionAnalysisCard({
       aria-label={translate(inQueue ? 'analysis.result' : 'analysis.title')}
     >
       <div className='flex flex-wrap items-center justify-between gap-3'>
-        <div>
-          {!inQueue && <h3 className='text-sm font-semibold'>{translate('analysis.title')}</h3>}
-          {!inQueue && (
-            <p className='mt-1 text-sm text-muted-foreground'>
-              {translate(inQueue ? 'analysis.resultHint' : 'analysis.hint')}
-            </p>
-          )}
-        </div>
+        <div>{!inQueue && <h3 className='text-sm font-semibold'>{translate('analysis.title')}</h3>}</div>
         <ManagerButton
           aria-expanded={open}
           onClick={() => {

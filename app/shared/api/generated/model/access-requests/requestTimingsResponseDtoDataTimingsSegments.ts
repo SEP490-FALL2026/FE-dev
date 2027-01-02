@@ -6,7 +6,6 @@
  * OpenAPI spec version: 1.0
  */
 import type { RequestTimingsResponseDtoDataTimingsSegmentsGRANT } from './requestTimingsResponseDtoDataTimingsSegmentsGRANT'
-import type { RequestTimingsResponseDtoDataTimingsSegmentsITASSESSMENT } from './requestTimingsResponseDtoDataTimingsSegmentsITASSESSMENT'
 import type { RequestTimingsResponseDtoDataTimingsSegmentsNEED } from './requestTimingsResponseDtoDataTimingsSegmentsNEED'
 import type { RequestTimingsResponseDtoDataTimingsSegmentsQUEUEWAIT } from './requestTimingsResponseDtoDataTimingsSegmentsQUEUEWAIT'
 import type { RequestTimingsResponseDtoDataTimingsSegmentsSPENDDECISION } from './requestTimingsResponseDtoDataTimingsSegmentsSPENDDECISION'
@@ -14,8 +13,6 @@ import type { RequestTimingsResponseDtoDataTimingsSegmentsSPENDDECISION } from '
 export type RequestTimingsResponseDtoDataTimingsSegments = {
   /** @nullable */
   NEED: RequestTimingsResponseDtoDataTimingsSegmentsNEED
-  /** @nullable */
-  IT_ASSESSMENT: RequestTimingsResponseDtoDataTimingsSegmentsITASSESSMENT
   /** @nullable */
   QUEUE_WAIT: RequestTimingsResponseDtoDataTimingsSegmentsQUEUEWAIT
   /** @nullable */

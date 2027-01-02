@@ -235,7 +235,6 @@ export function ManagerGroupDecisions({
         <Dialog
           presentation='sheet'
           title={translate('decision')}
-          hint={translate('confirmAction')}
           onClose={() => {
             if (!action.isPending) setConfirmation(null)
           }}

@@ -11,6 +11,5 @@ export type AccessRequestResponseDtoDataRequestBranch =
 
 export const AccessRequestResponseDtoDataRequestBranch = {
   INTERNAL_FREE: 'INTERNAL_FREE',
-  PAID_IN_CATALOG: 'PAID_IN_CATALOG',
-  NEW_SOFTWARE: 'NEW_SOFTWARE'
+  PAID_IN_CATALOG: 'PAID_IN_CATALOG'
 } as const

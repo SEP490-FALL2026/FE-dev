@@ -35,7 +35,7 @@ export const itAdminProvisioningExtra = {
   oneUnit: '(Đúng 1 đơn vị)',
   catalogConfig: 'Cấu hình danh mục:',
   purchasedRights: 'Quyền đã mua còn hiệu lực:',
-  provisioningApi: 'API cấp phát tự động:',
+  provisioningApi: 'Cấp quyền tự động',
   credentials: 'Thông tin đã cấp phát (Bảo mật)',
   provisionedAt: 'Cấp lúc:',
   operator: '· Người thao tác:',
@@ -44,12 +44,12 @@ export const itAdminProvisioningExtra = {
   copy: 'Sao chép',
   activationLink: 'Liên kết kích hoạt an toàn:',
   apiKeyName: 'Tên Key định danh:',
-  apiSecret: 'Mã khóa bí mật API:',
+  apiSecret: 'Khóa API bí mật',
   expiresAt: 'Hạn dùng:',
   scope: '· Phạm vi:',
   ssoStatus: 'Trạng thái phân quyền SSO:',
   accountIdentity: 'Định danh tài khoản:',
-  vendorApiError: 'Lỗi từ API nhà cung cấp:',
+  vendorApiError: 'Lỗi từ nhà cung cấp',
   handoverHelp: 'Hướng dẫn xử lý bàn giao:',
   auditTrail: 'Lịch sử vết tác vụ (Audit Trail)',
   backBatches: 'Quay lại danh sách các đợt (',
@@ -117,8 +117,7 @@ export const itAdminProvisioningExtra = {
   provisioning: 'Đang xử lý cấp phát...',
   confirmProvision: 'Xác nhận cấp phát',
   secretTitle: 'Xác nhận xem thông tin bí mật',
-  secretNotice:
-    'Thao tác xem mật khẩu/mã khóa API này sẽ được ghi lại vào nhật ký kiểm toán hệ thống (Audit Trail) kèm định danh tài khoản IT Admin và thời điểm truy cập.',
+  secretNotice: 'Khi bạn xem mật khẩu hoặc khóa API, hệ thống sẽ ghi lại tài khoản và thời điểm truy cập.',
   continue: 'Tôi xác nhận & Tiếp tục',
   recipientMode: 'Chế độ xem giao diện người được cấp',
   employeeNotice: 'Thông báo gửi tới hộp thư nhân viên:',
@@ -128,8 +127,7 @@ export const itAdminProvisioningExtra = {
   planFragment: ', gói',
   recipientHelp:
     'của bạn đã được quản trị viên CNTT cấp phát thành công. Vui lòng truy cập cổng bảo mật cá nhân dưới đây để thiết lập thông tin.',
-  recipientSafety:
-    '* Lưu ý an toàn: Nội dung thông báo này KHÔNG chứa mật khẩu hoặc mã bí mật API nhằm tuân thủ chính sách an ninh thông tin.',
+  recipientSafety: 'Thông báo không chứa mật khẩu hay khóa bí mật.',
   openPortal: 'Mở cổng nhận quyền sử dụng',
   closePreview: 'Đóng chế độ xem',
   moveBetweenBatches: 'Chuyển yêu cầu giữa các đợt đang mở',
@@ -161,7 +159,7 @@ export const itAdminProvisioningExtra = {
   secretsRestored: 'Đã đồng bộ và lưu an toàn thông tin bảo mật từ nhà cung cấp',
   handoverRestored: 'Khôi phục bàn giao thành công! Thông tin đã lưu an toàn.',
   batchShort: 'Đợt',
-  blockedPackage: 'Gói chưa sẵn sàng quyền sử dụng đã mua hoặc cấu hình kết nối API đang ở trạng thái Nháp.',
+  blockedPackage: 'Chưa có suất để cấp hoặc cấu hình kết nối vẫn là bản nháp.',
   batchInDepartment: 'Đợt trong phòng',
   catalogValid: 'Đã cấu hình hợp lệ',
   catalogMissing: 'Chưa cấu hình',
@@ -187,22 +185,22 @@ export const itAdminProvisioningExtra = {
   accessRecorded: 'Đã xác thực quyền và ghi vết truy cập bí mật!',
   portalOpened: 'Đã mở cổng Portal bảo mật của nhân viên',
   unitAccount: 'Tài khoản',
-  unitApiKey: 'API Key',
-  unitSeat: 'Seat',
+  unitApiKey: 'Khóa API',
+  unitSeat: 'Suất',
   unitSso: 'Quyền truy cập SSO',
   provisionedFor: 'Đã cấp thành công 1 {{unit}} cho {{beneficiary}}.',
   demoItems: {
     'REQ-2026-0917-084': {
-      beneficiaryRole: 'Kỹ sư phần mềm cao cấp (Senior Backend Engineer)',
+      beneficiaryRole: 'Kỹ sư phần mềm Backend cấp cao',
       purpose: 'Phân tích tài liệu kiến trúc kỹ thuật và sinh boilerplate code microservices'
     },
     'REQ-2026-0917-085': {
-      beneficiaryRole: 'Kỹ sư phần mềm cao cấp (Senior Backend Engineer)',
+      beneficiaryRole: 'Kỹ sư phần mềm Backend cấp cao',
       purpose: 'Gợi ý code tự động trên IDE VS Code và tự động viết unit tests'
     },
     'REQ-MULTI-01': {
-      beneficiaryRole: 'Lập trình viên Frontend (Web Team)',
-      purpose: 'Hỗ trợ dịch tài liệu và tối ưu hiệu năng frontend'
+      beneficiaryRole: 'Lập trình viên web',
+      purpose: 'Dịch tài liệu và cải thiện tốc độ giao diện'
     },
     'REQ-MULTI-02': { beneficiaryRole: 'Kỹ sư DevOps & Cloud', purpose: 'Viết kịch bản tự động hóa hạ tầng Terraform' },
     'REQ-MULTI-03': { beneficiaryRole: 'Chuyên viên QA/Automation Test', purpose: 'Sinh test case kiểm thử tự động' },
@@ -226,7 +224,7 @@ export const itAdminProvisioningExtra = {
     }
   },
   itSystem: 'Hệ thống IT',
-  provisioningApiSystem: 'Hệ thống API Cấp phát',
+  provisioningApiSystem: 'Dịch vụ cấp quyền',
   demoDetails: {
     'REQ-2026-0917-084': {
       audit0Action: 'Gửi yêu cầu',
@@ -244,37 +242,36 @@ export const itAdminProvisioningExtra = {
     },
     'REQ-MULTI-02': {
       audit0Action: 'Cấp phát thành công',
-      audit0Details: 'Cấp thành công tài khoản OpenAI Workspace qua API'
+      audit0Details: 'Đã cấp tài khoản OpenAI Workspace'
     },
     'REQ-MULTI-03': {
       audit0Action: 'Tách từ đề nghị nhóm',
       audit0Details: 'Tách mục cấp phát 3/3 từ mã đề nghị gốc REQ-2026-MULTI-03. Đang ở hàng đợi Chưa xếp đợt'
     },
     'REQ-ENG-0201': {
-      audit0Action: 'API Cấp phát thất bại',
+      audit0Action: 'Không cấp được quyền',
       audit0Details: 'Nhà cung cấp trả về lỗi 402 Payment Required. Chưa tạo key'
     },
     'REQ-ENG-0202': {
       lastError: 'HTTP Timeout sau 30s — Chưa nhận phản hồi xác nhận từ cổng đối tác Anthropic',
-      audit0Action: 'API Timeout',
-      audit0Details: 'Gọi API sinh key nhưng timeout mạng. Đang chờ IT Admin bấm Kiểm tra lại trạng thái'
+      audit0Action: 'Hết thời gian chờ',
+      audit0Details: 'Chưa nhận được kết quả tạo khóa. IT cần kiểm tra lại trạng thái trước khi tiếp tục.'
     },
     'REQ-ENG-0203': {
       recoveryGuide:
-        'Key đã kích hoạt ở Vendor JetBrains Hub nhưng việc mã hóa lưu Vault nội bộ bị gián đoạn. IT Admin bấm Khôi phục để đọc lại mã key từ JetBrains API và lưu an toàn.',
+        'JetBrains Hub đã kích hoạt khóa nhưng chưa lưu được vào kho nội bộ. Chọn Khôi phục để lấy và lưu lại khóa.',
       audit0Action: 'Lỗi bàn giao Vault',
       audit0Details:
         'Vendor xác nhận thành công mã JB-ORDER-99412-CONFIRMED, nhưng hệ thống nội bộ lỗi lưu trữ bàn giao'
     },
     'REQ-ENG-BLOCKED': {
-      blockReason: 'Chưa có quyền sử dụng đã mua và cổng API cấp phát tự động đang ở trạng thái Nháp (chưa sẵn sàng)',
+      blockReason: 'Chưa có suất để cấp và kết nối tự động vẫn là bản nháp.',
       audit0Action: 'Chờ cấu hình/mua',
-      audit0Details:
-        'Yêu cầu được chuyển vào hàng đợi chờ IT Admin nhập chứng từ mua (IT-06) và kích hoạt API trong danh mục (IT-11)'
+      audit0Details: 'Yêu cầu đang chờ IT bổ sung chứng từ mua và bật kết nối cấp quyền.'
     },
     'REQ-DES-0101': {
       audit0Action: 'Cấp phát hoàn thành',
-      audit0Details: 'Đã cấp seat Figma Organization và gửi thông báo bàn giao'
+      audit0Details: 'Đã cấp suất Figma Organization và gửi thông báo bàn giao'
     },
     'REQ-DES-0102': { audit0Action: 'Gửi yêu cầu', audit0Details: 'Chờ IT Admin cấp phát trong Đợt 1' }
   }

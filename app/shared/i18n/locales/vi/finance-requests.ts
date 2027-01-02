@@ -86,6 +86,8 @@ export const financeRequests = {
     }
   },
   check: {
+    nextYearCeilingRemaining: 'Trần năm sau còn lại sau yêu cầu · {{amount}}',
+    nextYearCeilingWarning: 'Phần chi năm {{year}} vượt Trần năm.',
     title: 'Kiểm tra ngân sách',
     none: 'Chưa có kết quả kiểm tra ngân sách.',
     notReviewed: 'Yêu cầu chưa được gửi duyệt chi nên chưa có kết quả kiểm tra ngân sách.',

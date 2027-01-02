@@ -2,14 +2,15 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ItDateInput, ItField, itButtonClass, itInputClass } from '../../shared/components/it-form'
 import { useUsageNavigation } from '../hooks/use-usage-navigation'
+import { validUsagePeriod } from '../valid-usage-period'
 
 export function UsagePeriod() {
   const { t } = useTranslation('itDepartmentWork')
   const { params, update } = useUsageNavigation()
   const [from, setFrom] = useState(params.get('from') ?? '')
   const [to, setTo] = useState(params.get('to') ?? '')
-  const days = (Date.parse(to) - Date.parse(from)) / 86400000 + 1
-  const valid = (!from && !to) || (!!from && !!to && days > 0 && days <= 366)
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date())
+  const valid = validUsagePeriod(from, to, today)
   return (
     <form
       className='field-bar flex flex-wrap gap-3'
@@ -21,7 +22,7 @@ export function UsagePeriod() {
       <ItField label={t('usage.from')}>
         <ItDateInput className={itInputClass} value={from} onChange={(event) => setFrom(event.target.value)} />
       </ItField>
-      <ItField label={t('usage.to')} hint={t('usage.periodHint')}>
+      <ItField label={t('usage.to')} hint={!from && !to ? t('usage.periodHint') : undefined}>
         <ItDateInput
           className={itInputClass}
           value={to}

@@ -62,7 +62,7 @@ export const ghostDetail = {
   notesTitle: 'Ghi chú',
   addNote: 'Thêm ghi chú...',
   save: 'Lưu',
-  draftHint: 'Chỉ là bản nháp tại trang. Việc lưu cần quy trình backend.',
+  draftHint: 'Bản nháp chỉ hiển thị trên trang này và chưa được lưu.',
   noNotes: 'Chưa có ghi chú cho bản quyền này.',
   notes: {
     managerRole: '(Quản lý)',

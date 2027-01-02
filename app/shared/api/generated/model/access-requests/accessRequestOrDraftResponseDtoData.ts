@@ -12,17 +12,15 @@ export type AccessRequestOrDraftResponseDtoData =
         id: string
         /** SERVICE_ACCOUNT is on records of the earlier releases only: no request for a service account is made any more. */
         type: 'GRANT' | 'SERVICE_ACCOUNT' | 'RENEWAL' | 'GROUP_GRANT'
-        branch: 'INTERNAL_FREE' | 'PAID_IN_CATALOG' | 'NEW_SOFTWARE'
+        branch: 'INTERNAL_FREE' | 'PAID_IN_CATALOG'
         state:
           | 'PENDING'
           | 'WAITING_CONTROLLED'
           | 'AWAITING_EXECUTION'
-          | 'AWAITING_IT_ASSESSMENT'
           | 'AWAITING_SPEND_SUBMISSION'
           | 'AWAITING_SPEND_DECISION'
           | 'AWAITING_REQUESTER_REVISION'
           | 'REJECTED'
-          | 'IT_REJECTED'
           | 'EXECUTING'
           | 'COMPLETED'
           | 'FAILED'
@@ -40,20 +38,6 @@ export type AccessRequestOrDraftResponseDtoData =
           planName: string
           applicationId: string
           applicationName: string
-        } | null
-        /** @nullable */
-        proposal: {
-          softwareName: string
-          homepageUrl: string
-          purpose: string
-          dataDescription: string
-          /**
-           * @maximum 9007199254740991
-           * @exclusiveMinimum 0
-           */
-          expectedUsers: number
-          /** @nullable */
-          existingApplicationId: string | null
         } | null
         department: {
           id: string
@@ -88,6 +72,8 @@ export type AccessRequestOrDraftResponseDtoData =
          * @nullable
          */
         termMonths: number | null
+        /** True when no term in months was submitted and the right ends on 31 December of the start year. */
+        termUntilYearEnd: boolean
         /** @nullable */
         expectedEndDate: string | null
         /** @nullable */
@@ -115,7 +101,7 @@ export type AccessRequestOrDraftResponseDtoData =
           }
         } | null
         /** @nullable */
-        limitExemption: 'TRANSFER_GRACE' | 'ROLE_ENDED' | null
+        limitExemption: 'ROLE_ENDED' | null
         /** @nullable */
         planSwitch: {
           fromAssignmentId: string
@@ -132,8 +118,11 @@ export type AccessRequestOrDraftResponseDtoData =
           } | null
           /** @nullable */
           fromPaidThroughOn: string | null
-          /** @nullable */
-          outcome: 'REVOKE_AFTER_GRANT' | 'NOTHING_TO_REVOKE' | 'NOT_REVOKED' | null
+          /**
+           * IN_PLACE: gói mới thay gói cũ ngay trong cùng kỳ thuê bao lúc hoàn tất cấp; không có tác vụ thu hồi.
+           * @nullable
+           */
+          outcome: 'REVOKE_AFTER_GRANT' | 'NOTHING_TO_REVOKE' | 'NOT_REVOKED' | 'IN_PLACE' | null
           /** @nullable */
           revocationTaskId: string | null
         } | null
@@ -273,7 +262,7 @@ export type AccessRequestOrDraftResponseDtoData =
            */
           termCutAt: string | null
           /**
-           * The months that have begun by the end of the term, each counted whole; null for a right with no end.
+           * The months that have begun by the end of the term, each counted whole; null for a legacy record with no term.
            * @minimum -9007199254740991
            * @maximum 9007199254740991
            * @nullable

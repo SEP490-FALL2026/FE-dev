@@ -10,7 +10,7 @@ export type StockSummaryResponseDtoDataItemsItemStock =
   | {
       kind: 'SEATS'
       /**
-       * The seats bought; null while a subscription of the plan has no quantity (a flat rate), when the seats are not known.
+       * The seats bought today from the seat ledger across the plan’s serving subscription lines; null while a line/subscription of the plan has no quantity (a flat rate), when the seats are not known.
        * @minimum 0
        * @maximum 9007199254740991
        * @nullable

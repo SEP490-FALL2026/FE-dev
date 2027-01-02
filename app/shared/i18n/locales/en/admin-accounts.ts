@@ -1,5 +1,6 @@
 export const adminAccounts = {
   applicationHandover: {
+    lookupUnavailable: 'Application and subscription lookup is not available for Super Admin.',
     title: 'Transfer application responsibility',
     submit: 'Save new administrator',
     help: 'Transfer application management to a technology administrator who currently works here. The change applies to this application across the company.',
@@ -38,12 +39,11 @@ export const adminAccounts = {
   },
   releaseDepartureBlock: 'Release access block after cancelled departure',
   roleHelp: 'Choose the role that will replace the current role. New access permissions apply from the next request.',
-  inviteRoleHelp: 'Choose the initial role for the invited account.',
+  invitationRecipient: 'Invitation and login email: {{email}}',
+  missingWorkEmail: 'No work email',
+  updateProfile: 'Add a work email to the profile',
   spendingApproverInviteHelp:
-    'To appoint a spending approver, invite the person as an employee. Once they activate their account, change their role to spending approver.',
-  employeeHelp: 'Choose an employee without an account. The activation invitation goes to their work email address.',
-  emailFromPersonnel:
-    'The login and invitation address comes from the employee record. Update the record before creating the account to change this address.',
+    'To appoint a spending approver, invite the person as an employee and change their role after activation.',
   retryIn: 'Try again in {{count}}s',
   title: 'Accounts and responsibilities',
   list: 'Accounts',

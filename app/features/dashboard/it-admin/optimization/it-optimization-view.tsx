@@ -25,6 +25,8 @@ import { ItField, ItFormDialog, itButtonClass, itInputClass, itPrimaryClass } fr
 import { useItMutationFeedback } from '../shared/hooks/use-it-mutation-feedback'
 import { useRecommendationAccess } from './hooks/use-recommendation-access'
 import { useItFormat } from '../shared/hooks/use-it-format'
+import { GhostSeatRuleRuns } from '~/entities/license/components/ghost-seat-rule-runs'
+import { OptimizationUsageStatus } from './components/optimization-usage-status'
 
 export function ItOptimizationView() {
   const { t } = useTranslation('itOptimization')
@@ -104,6 +106,19 @@ export function ItOptimizationView() {
                   <dt className='text-sm text-muted-foreground'>{t('status')}</dt>
                   <dd>{t(`optimization.states.${selected.state}`, { defaultValue: t('unavailable') })}</dd>
                 </div>
+                {selected.usageLabels?.includes('OTHER_ACCOUNT') && (
+                  <div>
+                    <dt className='text-sm text-muted-foreground'>{t('otherAccountLabel')}</dt>
+                    <dd>{t('otherAccountDescription')}</dd>
+                  </div>
+                )}
+                {typeof selected.evidence.otherAccountDays === 'number' &&
+                  Number.isFinite(selected.evidence.otherAccountDays) && (
+                    <div>
+                      <dt className='text-sm text-muted-foreground'>{t('otherAccountDays')}</dt>
+                      <dd>{t('optimization.days', { count: selected.evidence.otherAccountDays })}</dd>
+                    </div>
+                  )}
                 {selected.inactiveDays != null && (
                   <div>
                     <dt className='text-sm text-muted-foreground'>{t('optimization.inactiveDays')}</dt>
@@ -188,6 +203,8 @@ export function ItOptimizationView() {
   return (
     <section className='space-y-5'>
       <ItPageHeader icon={Ghost} title={t('optimization.title')} subtitle={t('optimization.description')} />
+      <OptimizationUsageStatus />
+      <GhostSeatRuleRuns />
       <div className='grid gap-4 rounded-lg border border-border bg-surface p-4 sm:grid-cols-2'>
         <ItChoiceSelect
           label={t('status')}
@@ -227,16 +244,13 @@ export function ItOptimizationView() {
           ]}
         />
       </div>
-      <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
-        <div className='flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1'>
-          <p
-            role='status'
-            className={`flex items-center gap-2 text-sm ${selectedCount ? 'font-medium text-primary-ink' : 'text-muted-foreground'}`}
-          >
-            <CheckCheck aria-hidden strokeWidth={1.5} className='size-4 shrink-0' />
-            {selectedCount ? t('selectedCount', { count: selectedCount }) : t('selectionPrompt')}
-          </p>
-          {selectedCount > 0 && (
+      {selectedCount > 0 && (
+        <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
+          <div className='flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1'>
+            <p role='status' className='flex items-center gap-2 text-sm font-medium text-primary-ink'>
+              <CheckCheck aria-hidden strokeWidth={1.5} className='size-4 shrink-0' />
+              {t('selectedCount', { count: selectedCount })}
+            </p>
             <button
               type='button'
               className='min-h-11 rounded-md px-2 text-sm text-muted-foreground transition-colors duration-150 hover:bg-surface-subtle hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary md:min-h-10'
@@ -244,21 +258,13 @@ export function ItOptimizationView() {
             >
               {t('clearSelection')}
             </button>
-          )}
+          </div>
+          <button type='button' className={`${itPrimaryClass} shrink-0`} onClick={() => setEscalating(true)}>
+            <Send aria-hidden strokeWidth={1.5} className='size-4' />
+            {t('escalate')}
+          </button>
         </div>
-        <button
-          type='button'
-          className={`${itPrimaryClass} shrink-0`}
-          disabled={!selectedCount}
-          onClick={() => setEscalating(true)}
-        >
-          <Send aria-hidden strokeWidth={1.5} className='size-4' />
-          {t('escalate')}
-          {selectedCount > 0 && (
-            <span className='rounded bg-primary-foreground/15 px-1.5 py-0.5 text-xs tabular-nums'>{selectedCount}</span>
-          )}
-        </button>
-      </div>
+      )}
       <ItQueryState query={query}>
         {query.data?.data?.items.length ? (
           <OptimizationRecommendationList

@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0
  */
 import type { ApprovalDetailResponseDtoDataSpendApprovalNextYearBudgetApproved } from './approvalDetailResponseDtoDataSpendApprovalNextYearBudgetApproved'
+import type { ApprovalDetailResponseDtoDataSpendApprovalNextYearBudgetCeilingRemainingAfter } from './approvalDetailResponseDtoDataSpendApprovalNextYearBudgetCeilingRemainingAfter'
 import type { ApprovalDetailResponseDtoDataSpendApprovalNextYearBudgetRemaining } from './approvalDetailResponseDtoDataSpendApprovalNextYearBudgetRemaining'
 import type { ApprovalDetailResponseDtoDataSpendApprovalNextYearBudgetRemainingAfter } from './approvalDetailResponseDtoDataSpendApprovalNextYearBudgetRemainingAfter'
 
@@ -25,4 +26,7 @@ export type ApprovalDetailResponseDtoDataSpendApprovalNextYearBudget = {
   /** @nullable */
   remainingAfter: ApprovalDetailResponseDtoDataSpendApprovalNextYearBudgetRemainingAfter
   warning: boolean
+  /** @nullable */
+  ceilingRemainingAfter: ApprovalDetailResponseDtoDataSpendApprovalNextYearBudgetCeilingRemainingAfter
+  ceilingWarning: boolean
 } | null

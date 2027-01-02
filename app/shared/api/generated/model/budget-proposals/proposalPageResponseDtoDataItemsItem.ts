@@ -21,5 +21,13 @@ export type ProposalPageResponseDtoDataItemsItem = {
   /** @nullable */
   previousProposalId: string | null
   total: ProposalPageResponseDtoDataItemsItemTotal
+  /** @nullable */
+  formTotalMinor: string | null
+  /**
+   * @minimum 0
+   * @maximum 200
+   * @nullable
+   */
+  formLineCount: number | null
   submittedAt: string
 }

@@ -43,7 +43,6 @@ export function ManagerLiveBatch({
 }) {
   const { t: translate } = useTranslation('manager')
   const { t: flow } = useTranslation('requestFlow')
-  const { t: employee } = useTranslation('employee')
   const paging = useManagerPage()
   const [, setParams] = useSearchParams()
   const query = useSpendQueueList({ page: paging.page, pageSize: paging.pageSize })
@@ -56,6 +55,10 @@ export function ManagerLiveBatch({
   const currentItems = !query.isError ? (query.data?.data?.items ?? []) : []
   const rows = collectTicketRows(currentItems)
   const selectedItems = currentItems.filter((item) => selected.includes(item.requestId))
+  const selectionInvalid =
+    !selected.length ||
+    selectedItems.length !== selected.length ||
+    selectedItems.some((item) => !item.readyToSubmit || item.budgetOutcome === BUDGET_OUTCOME.BLOCKED)
   const reserveItems = selectedItems.filter(requiresReason)
   // Confirming reserve use inside the batch is step 1.6: one checklist covers every confirmation of the batch.
   const checklist = usePolicyChecklist(POLICY_STEP.RESERVE_CONFIRMATION, confirm && reserveItems.length > 0)
@@ -109,11 +112,20 @@ export function ManagerLiveBatch({
       if (isPolicyVersionChanged(error)) checklist.reload()
     }
   })
+  const canConfirm =
+    !action.blocked &&
+    !query.isFetching &&
+    reserveReady &&
+    !selectionInvalid &&
+    selectedItems.every(
+      (item) =>
+        (!item.replyNoteRequired || replyNotes[item.requestId]?.trim()) &&
+        (!requiresReason(item) || reserveReasons[item.requestId]?.trim())
+    )
   return (
     <div className='space-y-6'>
       <ManagerPageHeader
         title={translate('batch')}
-        description={translate('batchHint')}
         icon={Files}
         actions={
           <>
@@ -123,7 +135,7 @@ export function ManagerLiveBatch({
             </ManagerButton>
             <ManagerButton
               primary
-              disabled={!selectedItems.length || action.blocked || query.isFetching}
+              disabled={selectionInvalid || action.blocked || query.isFetching}
               busy={action.isPending}
               onClick={() => setConfirm(true)}
             >
@@ -136,9 +148,16 @@ export function ManagerLiveBatch({
       <ManagerSection
         title={translate('batchQueue')}
         action={
-          <span className='rounded-md bg-primary-soft/50 px-2.5 py-1.5 text-xs font-medium text-primary-ink'>
-            {translate('selected', { count: selected.length })}
-          </span>
+          <div className='flex flex-wrap items-center gap-2'>
+            {selected.length > 0 && (
+              <ManagerButton disabled={action.isPending} onClick={() => setSelected([])}>
+                {translate('needSelection.clear')}
+              </ManagerButton>
+            )}
+            <span className='rounded-md bg-primary-soft/50 px-2.5 py-1.5 text-xs font-medium text-primary-ink'>
+              {translate('selected', { count: selected.length })}
+            </span>
+          </div>
         }
       >
         <ManagerQueryState
@@ -204,12 +223,12 @@ export function ManagerLiveBatch({
               },
               {
                 key: 'amount',
-                label: translate('amount'),
+                label: translate('queueAmount'),
                 align: 'right',
                 render: (group) => {
-                  const complete = !group[0].ticketRef || group.length === group[0].ticketRef.itemCount
-                  const total = complete ? sumDecimalMoney(group.map((item) => item.amount)) : null
-                  return total ? <ManagerMoney money={total} /> : <span>{employee('requestBundle.unavailable')}</span>
+                  // Other items in the same ticket may still be awaiting need approval.
+                  const total = sumDecimalMoney(group.map((item) => item.amount))
+                  return total ? <ManagerMoney money={total} /> : <span>{translate('queueAmountUnavailable')}</span>
                 }
               },
               {
@@ -232,7 +251,10 @@ export function ManagerLiveBatch({
         )}
         <ManagerPagination
           pagination={query.data?.data?.pagination}
-          onPage={paging.onPage}
+          onPage={(page) => {
+            setSelected([])
+            paging.onPage(page)
+          }}
           busy={query.isFetching || action.isPending}
         />
         <ManagerActionState action={action} />
@@ -244,7 +266,6 @@ export function ManagerLiveBatch({
         <Dialog
           presentation='sheet'
           title={translate('batch')}
-          hint={translate('confirmAction')}
           onClose={() => {
             if (!action.isPending) setConfirm(false)
           }}
@@ -319,34 +340,9 @@ export function ManagerLiveBatch({
             <ManagerButton
               primary
               busy={action.isPending}
-              disabled={
-                action.blocked ||
-                query.isFetching ||
-                !reserveReady ||
-                selectedItems.length !== selected.length ||
-                selectedItems.some(
-                  (item) =>
-                    !item.readyToSubmit ||
-                    item.budgetOutcome === BUDGET_OUTCOME.BLOCKED ||
-                    (item.replyNoteRequired && !replyNotes[item.requestId]?.trim()) ||
-                    (requiresReason(item) && !reserveReasons[item.requestId]?.trim())
-                )
-              }
+              disabled={!canConfirm}
               onClick={() => {
-                if (
-                  !action.blocked &&
-                  !query.isFetching &&
-                  reserveReady &&
-                  selectedItems.length === selected.length &&
-                  selectedItems.every(
-                    (item) =>
-                      item.readyToSubmit &&
-                      item.budgetOutcome !== BUDGET_OUTCOME.BLOCKED &&
-                      (!item.replyNoteRequired || replyNotes[item.requestId]?.trim()) &&
-                      (!requiresReason(item) || reserveReasons[item.requestId]?.trim())
-                  )
-                )
-                  action.mutate(selected)
+                if (canConfirm) action.mutate(selected)
               }}
             >
               {translate('confirm')}

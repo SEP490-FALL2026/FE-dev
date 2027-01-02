@@ -3,6 +3,7 @@ import type { QueueResponseDtoDataItemsItem } from '~/shared/api/generated/model
 import { RequestReserveAmounts } from '~/entities/request/components/request-reserve-amounts'
 import { ManagerButton, ManagerMoney, ManagerStatus } from '../../shared/components/manager-api-ui'
 import { SPEND_QUEUE_STAGE } from '../enums/spend-queue-stage'
+import { BUDGET_OUTCOME } from '../enums/budget-outcome'
 
 export function ManagerSpendQueueStatus({
   items,
@@ -36,7 +37,11 @@ export function ManagerSpendQueueStatus({
           )}
           {(!same || index === 0) && (
             <>
-              <ManagerStatus value={item.stage} />
+              {item.stage === SPEND_QUEUE_STAGE.BLOCKED && !item.blockedReasons.length && !item.replyNoteRequired ? (
+                <p className='text-xs text-muted-foreground'>{translate('previouslyBlocked')}</p>
+              ) : (
+                <ManagerStatus value={item.stage} />
+              )}
               {item.budgetOutcome && <p className='text-xs'>{flow(item.budgetOutcome)}</p>}
               {item.blockedReasons.map((reason) => (
                 <p key={reason} className='text-xs text-warning-ink'>
@@ -45,12 +50,25 @@ export function ManagerSpendQueueStatus({
               ))}
               {item.overBy && <ManagerMoney money={item.overBy} />}
               {item.replyNoteRequired && <p className='text-xs text-warning-ink'>{flow('ticket.replyBatchHint')}</p>}
-              <p className={`text-xs ${item.readyToSubmit ? 'text-success' : 'text-warning-ink'}`}>
-                {translate(item.readyToSubmit ? 'ready' : 'notReady')}
-              </p>
+              {/* readyToSubmit describes price availability, independent of the budget check. */}
+              {!item.readyToSubmit && <p className='text-xs text-warning-ink'>{translate('notReady')}</p>}
+              {item.readyToSubmit &&
+                item.stage !== SPEND_QUEUE_STAGE.RESERVE_CONFIRMATION &&
+                item.budgetOutcome === BUDGET_OUTCOME.WITHIN_BASE &&
+                !item.replyNoteRequired &&
+                !item.blockedReasons.length && (
+                  <p className='text-xs text-success'>
+                    {translate(item.stage === SPEND_QUEUE_STAGE.BLOCKED ? 'canResubmit' : 'ready')}
+                  </p>
+                )}
             </>
           )}
-          <RequestReserveAmounts amounts={item} compact />
+          {item.reserveDraw && item.reserveDrawCap && (
+            <div className='space-y-1'>
+              <p className='text-xs font-medium'>{translate('lastReserveCheck')}</p>
+              <RequestReserveAmounts amounts={item} compact />
+            </div>
+          )}
           {item.stage === SPEND_QUEUE_STAGE.RESERVE_CONFIRMATION && !item.replyNoteRequired && (
             <ManagerButton
               onClick={(event) => {

@@ -6,6 +6,8 @@
  * OpenAPI spec version: 1.0
  */
 import type { TransferPreviewResponseDtoDataCommitmentToReleaseItem } from './transferPreviewResponseDtoDataCommitmentToReleaseItem'
+import type { TransferPreviewResponseDtoDataGrantSummary } from './transferPreviewResponseDtoDataGrantSummary'
+import type { TransferPreviewResponseDtoDataMoneyBack } from './transferPreviewResponseDtoDataMoneyBack'
 import type { TransferPreviewResponseDtoDataOpenRequestsToCancelItem } from './transferPreviewResponseDtoDataOpenRequestsToCancelItem'
 import type { TransferPreviewResponseDtoDataProvisioningInFlightItem } from './transferPreviewResponseDtoDataProvisioningInFlightItem'
 import type { TransferPreviewResponseDtoDataResponsibilities } from './transferPreviewResponseDtoDataResponsibilities'
@@ -16,22 +18,23 @@ import type { TransferPreviewResponseDtoDataRightsToRevokeItem } from './transfe
  */
 export type TransferPreviewResponseDtoData = {
   /**
-   * The personal rights the system takes back: for a departure the seats the person holds, which the IT Admin takes away; for a transfer the rights of the old department that the grace ends with, the very ones the system then opens a revocation for (granted after the transfer takes effect, ended or without a revocation are not in it).
+   * The personal rights the system takes back: for a departure the seats the person holds, which the IT Admin takes away; for a transfer the old-department rights held on the effective date that a revocation can take away.
    * @maxItems 200
    */
   rightsToRevoke: TransferPreviewResponseDtoDataRightsToRevokeItem[]
   /**
-   * The requests the system closes: all the open ones of a departure, the paid ones sent from the old department for a transfer.
+   * The paid requests sent from the old department that the system closes, with grantStage.
    * @maxItems 200
    */
   openRequestsToCancel: TransferPreviewResponseDtoDataOpenRequestsToCancelItem[]
   /**
-   * The requests with a grant being carried out: not closed, the IT Admin in charge is told to check the vendor and close them.
+   * The requests with a grant being carried out: left to the IT Admin to check, with grantStage.
    * @maxItems 200
    */
   provisioningInFlight: TransferPreviewResponseDtoDataProvisioningInFlightItem[]
   /**
-   * What is held and not spent for the requests that are closed and goes back to the budget, one entry for each currency.
+   * Deprecated: use moneyBack.cancelledRequests. What is held and not spent for the requests that are closed and goes back to the budget, one entry for each currency.
+   * @deprecated
    * @maxItems 200
    */
   commitmentToRelease: TransferPreviewResponseDtoDataCommitmentToReleaseItem[]
@@ -44,8 +47,8 @@ export type TransferPreviewResponseDtoData = {
   vendorAdminRoles: string[]
   /** The person heads the department they leave: the record needs an employee named to follow them. */
   headSuccessorRequired: boolean
-  /** The last day the person keeps the rights of the old department. */
-  graceEndsOn: string
-  /** The day the person is told once more that the rights are about to be taken back. */
-  graceReminderOn: string
+  /** Money returned to the old department budget: cancelledRequests, unusedRightMonths, and their combined total. */
+  moneyBack: TransferPreviewResponseDtoDataMoneyBack
+  /** Counts of open requests by grantStage alongside willCancel and itCheck totals. */
+  grantSummary: TransferPreviewResponseDtoDataGrantSummary
 } | null

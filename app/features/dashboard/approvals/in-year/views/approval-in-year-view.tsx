@@ -19,6 +19,7 @@ import { ReviewPeriodDetail } from '../components/review-period-detail'
 import { AdjustmentList } from '../components/adjustment-list'
 import { AdjustmentById, ADJUSTMENT_ID_PREFIX } from '../components/adjustment-by-id'
 import { DeadlineEvents } from '../components/deadline-events'
+import { ApprovalBudgetFigures } from '../components/approval-budget-figures'
 import { IN_YEAR_SECTIONS } from '../enums/in-year'
 
 /** The API takes a four-digit year; anything else in the box means "every year". */
@@ -58,6 +59,8 @@ export function ApprovalInYearView(props: ApprovalBudgetViewProps) {
       </nav>
       {section === 'periods' ? (
         <PeriodList onOpen={(id) => props.onSelectTab('in-year', { id: `period:${id}` })} />
+      ) : section === 'figures' ? (
+        <ApprovalBudgetFigures />
       ) : section === 'deadlines' ? (
         <DeadlineEvents />
       ) : (

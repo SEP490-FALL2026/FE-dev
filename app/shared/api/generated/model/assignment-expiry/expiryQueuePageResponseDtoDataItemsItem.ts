@@ -25,7 +25,6 @@ export type ExpiryQueuePageResponseDtoDataItemsItem = {
    * @exclusiveMinimum 0
    */
   daysOverdue: number
-  debt: boolean
   status: ExpiryQueuePageResponseDtoDataItemsItemStatus
   /** @nullable */
   pendingRenewal: ExpiryQueuePageResponseDtoDataItemsItemPendingRenewal

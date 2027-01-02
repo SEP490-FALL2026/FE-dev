@@ -74,7 +74,7 @@ export type RecommendationPageResponseDtoDataItemsItem = {
    * @nullable
    */
   activityAfterDecisionOn: string | null
-  /** What the days rest on that is weaker than a vendor report (P-05), and LOW_CONFIDENCE. */
+  /** Additional evidence labels: P-05 (collector source), LOW_CONFIDENCE, and OTHER_ACCOUNT (used on a company device with an outside account). */
   usageLabels: string[]
   /** @nullable */
   potentialSaving: RecommendationPageResponseDtoDataItemsItemPotentialSaving

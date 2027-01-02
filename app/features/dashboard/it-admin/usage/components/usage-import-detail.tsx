@@ -6,7 +6,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useItFormat as useDashboardFormat } from '~/features/dashboard/it-admin/shared/hooks/use-it-format'
 import { useUsageNavigation } from '../hooks/use-usage-navigation'
 import { ItChoiceSelect } from '../../shared/components/it-choice-select'
-import { UsageImportRowListOutcome } from '~/shared/api/generated/model'
+import { UsageImportRowListOutcome, type ConfirmUsageImportBodyDto } from '~/shared/api/generated/model'
 import {
   useUsageImportGet,
   getUsageImportGetQueryKey
@@ -15,7 +15,7 @@ import { getUsageImportListQueryKey } from '~/shared/api/generated/operations/us
 import { useUsageImportRowList } from '~/shared/api/generated/operations/usage-imports/usage-import-row-list'
 import { usageImportConfirm } from '~/shared/api/generated/operations/usage-imports/usage-import-confirm'
 import { useUsageImportCancel } from '~/shared/api/generated/operations/usage-imports/usage-import-cancel'
-import { itButtonClass } from '../../shared/components/it-form'
+import { ItField, itButtonClass, itInputClass } from '../../shared/components/it-form'
 import { useItMutationFeedback } from '../../shared/hooks/use-it-mutation-feedback'
 
 export function ImportDetail({ id, onBack }: { id: string; onBack: () => void }) {
@@ -26,16 +26,24 @@ export function ImportDetail({ id, onBack }: { id: string; onBack: () => void })
   const page = readPage('rowPage')
   const setPage = (value: number) => update({ rowPage: String(value) })
   const outcome = Object.values(UsageImportRowListOutcome).find((value) => value === params.get('rowOutcome'))
-  const [notice, setNotice] = useState(false)
-  const keys = useRef(new Map<number, string>())
+  const [notice, setNotice] = useState<ConfirmUsageImportBodyDto['notice']>()
+  const keys = useRef(new Map<string, string>())
   const preview = useUsageImportGet(id)
   const rows = useUsageImportRowList(id, { page, pageSize: 20, outcome })
   const feedback = useItMutationFeedback([getUsageImportGetQueryKey(id), getUsageImportListQueryKey(), rows.queryKey])
   const confirm = useMutation({
-    mutationFn: ({ version, key, sendNotice }: { version: number; key: string; sendNotice: boolean }) =>
+    mutationFn: ({
+      version,
+      key,
+      notice
+    }: {
+      version: number
+      key: string
+      notice?: ConfirmUsageImportBodyDto['notice']
+    }) =>
       usageImportConfirm(
         id,
-        { previewVersion: version, ...(sendNotice ? { notice: 'SYSTEM_SENT' as const } : {}) },
+        { previewVersion: version, ...(notice ? { notice } : {}) },
         { headers: { 'Idempotency-Key': key } }
       ),
     ...feedback,
@@ -57,7 +65,9 @@ export function ImportDetail({ id, onBack }: { id: string; onBack: () => void })
       <button type='button' className={itButtonClass} onClick={onBack}>
         {t('back')}
       </button>
-      <h1 className='text-2xl font-semibold'>{t('usageImport.preview')}</h1>
+      <h1 className='text-2xl font-semibold'>
+        {t(data?.status === 'PREVIEW' ? 'usageImport.preview' : 'usageImport.detail')}
+      </h1>
       <ItQueryState query={preview}>
         {data && (
           <>
@@ -113,10 +123,21 @@ export function ImportDetail({ id, onBack }: { id: string; onBack: () => void })
             {data.status === 'PREVIEW' && (
               <>
                 {data.summary.trackingNoticeRequired && (
-                  <label className='flex items-start gap-2'>
-                    <input type='checkbox' checked={notice} onChange={(event) => setNotice(event.target.checked)} />
-                    <span>{t('usageImport.notice')}</span>
-                  </label>
+                  <ItField label={t('usageImport.trackingNotice')}>
+                    <select
+                      className={itInputClass}
+                      value={notice ?? ''}
+                      disabled={pending}
+                      onChange={(event) => {
+                        const value = event.target.value
+                        setNotice(value === 'SYSTEM_SENT' || value === 'CONFIRMED_DELIVERED' ? value : undefined)
+                      }}
+                    >
+                      <option value=''>{t('usageImport.chooseNotice')}</option>
+                      <option value='SYSTEM_SENT'>{t('usageImport.notice')}</option>
+                      <option value='CONFIRMED_DELIVERED'>{t('usageImport.noticeDelivered')}</option>
+                    </select>
+                  </ItField>
                 )}
                 <div className='flex flex-wrap gap-3'>
                   <button
@@ -129,15 +150,17 @@ export function ImportDetail({ id, onBack }: { id: string; onBack: () => void })
                       data.summary.unmappedEventTypes.length > 0
                     }
                     onClick={() => {
-                      let key = keys.current.get(data.previewVersion)
+                      const selectedNotice = data.summary.trackingNoticeRequired ? notice : undefined
+                      const intent = `${data.previewVersion}:${selectedNotice ?? ''}`
+                      let key = keys.current.get(intent)
                       if (!key) {
                         key = crypto.randomUUID()
-                        keys.current.set(data.previewVersion, key)
+                        keys.current.set(intent, key)
                       }
                       confirm.mutate({
                         version: data.previewVersion,
                         key,
-                        sendNotice: data.summary.trackingNoticeRequired
+                        notice: selectedNotice
                       })
                     }}
                   >

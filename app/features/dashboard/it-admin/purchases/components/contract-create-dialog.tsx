@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { useContractCreate } from '~/shared/api/generated/operations/contracts/contract-create'
+import { getContractListQueryKey } from '~/shared/api/generated/operations/contracts/contract-list'
 import { useVendorList } from '~/shared/api/generated/operations/vendors/vendor-list'
 import { ItDateInput, ItField, ItFormDialog, itInputClass } from '../../shared/components/it-form'
 import { ItQueryState, ItEmpty } from '../../shared/components/it-query-state'
@@ -10,7 +11,7 @@ import { useItMutationFeedback } from '../../shared/hooks/use-it-mutation-feedba
 import { getItError } from '../../shared/hooks/it-errors'
 export function ContractCreateDialog({ onClose, onCreated }: { onClose: () => void; onCreated: (id: string) => void }) {
   const { t: translate } = useTranslation('itPurchases')
-  const feedback = useItMutationFeedback([])
+  const feedback = useItMutationFeedback([getContractListQueryKey()])
   const [uncertain, setUncertain] = useState(false)
   const [vendorId, setVendorId] = useState('')
   const [page, setPage] = useState(1)

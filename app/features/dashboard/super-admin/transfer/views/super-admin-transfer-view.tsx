@@ -2,7 +2,10 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { TransferDetail } from '../components/transfer-detail'
 import { useDashboardFormat } from '../../../dashboard-ui'
-import { getDepartmentTransferGetQueryKey } from '~/shared/api/generated/operations/department-transfers/department-transfer-get'
+import {
+  getDepartmentTransferGetQueryKey,
+  useDepartmentTransferGet
+} from '~/shared/api/generated/operations/department-transfers/department-transfer-get'
 import { getDepartmentTransferChangeListQueryKey } from '~/shared/api/generated/operations/department-transfers/department-transfer-change-list'
 import { useTranslation } from 'react-i18next'
 import {
@@ -38,6 +41,9 @@ export function SuperAdminTransferView({ employeeId, onClose }: { employeeId: st
     })
   const [page, setPage] = useState(1)
   const [action, setAction] = useState<Action | null>(null)
+  const actionTransfer = useDepartmentTransferGet(action?.id ?? '', {
+    query: { enabled: action?.kind === 'reschedule', retry: false }
+  })
   const query = useDepartmentTransferList({ employeeId, page, pageSize: 20 }, { query: { enabled: !selectedId } })
   const feedback = usePersonnelMutationFeedback(
     [
@@ -67,7 +73,7 @@ export function SuperAdminTransferView({ employeeId, onClose }: { employeeId: st
             <ArrowLeft aria-hidden strokeWidth={1.5} className='size-4' />
             {translate('backToProfile')}
           </button>
-          <AdminSectionTitle title={translate('transferHistory')} hint={translate('eventHelp')} />
+          <AdminSectionTitle title={translate('transferHistory')} />
           <AdminQueryState query={query}>
             <PersonnelList empty={!data?.items.length}>
               {data?.items.map((item) => (
@@ -108,11 +114,24 @@ export function SuperAdminTransferView({ employeeId, onClose }: { employeeId: st
           </AdminQueryState>
         </>
       )}
-      {action && (
+      {action && action.kind === 'reschedule' && (actionTransfer.isPending || actionTransfer.isError) && (
+        <AdminQueryState query={actionTransfer}>{null}</AdminQueryState>
+      )}
+      {action && (action.kind !== 'reschedule' || actionTransfer.data?.data) && (
         <PersonnelForm
           title={translate(action.kind === 'reschedule' ? 'reschedule' : 'cancelEvent')}
           pending={pending}
           basis='note'
+          successorContext={
+            action.kind === 'reschedule' && actionTransfer.data?.data
+              ? {
+                  departmentId: actionTransfer.data.data.from.department.id,
+                  employeeId: actionTransfer.data.data.employee.id,
+                  dateField: 'newEffectiveOn',
+                  optional: true
+                }
+              : undefined
+          }
           onClose={() => setAction(null)}
           fields={
             action.kind === 'reschedule'

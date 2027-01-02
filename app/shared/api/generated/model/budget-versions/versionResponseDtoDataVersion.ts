@@ -12,6 +12,7 @@ import type { VersionResponseDtoDataVersionCostCenter } from './versionResponseD
 import type { VersionResponseDtoDataVersionCreatedBy } from './versionResponseDtoDataVersionCreatedBy'
 import type { VersionResponseDtoDataVersionDecision } from './versionResponseDtoDataVersionDecision'
 import type { VersionResponseDtoDataVersionOrigin } from './versionResponseDtoDataVersionOrigin'
+import type { VersionResponseDtoDataVersionPendingCarriedOver } from './versionResponseDtoDataVersionPendingCarriedOver'
 import type { VersionResponseDtoDataVersionReserve } from './versionResponseDtoDataVersionReserve'
 import type { VersionResponseDtoDataVersionState } from './versionResponseDtoDataVersionState'
 import type { VersionResponseDtoDataVersionTotal } from './versionResponseDtoDataVersionTotal'
@@ -53,7 +54,9 @@ export type VersionResponseDtoDataVersion = {
   reason: string | null
   /** What the Cost Center carries into the year of the version: the amount the requests approved so far already saved for it (zero until the requests context tells it). */
   carriedOverNextYear: VersionResponseDtoDataVersionCarriedOverNextYear
-  /** The red flag: the budget of the department, the base and the reserve together (total), is below carriedOverNextYear. It never stops a sending or a decision. */
+  /** Next-year amount of requests still waiting for the spending approver; not part of carriedOverNextYear. */
+  pendingCarriedOver: VersionResponseDtoDataVersionPendingCarriedOver
+  /** Flags a version whose base plus reserve is below what approved requests carry into the year. Sending requires that total to also cover requests waiting for the spending approver. Approval and issuance can proceed with a shortfall. */
   belowCarriedOver: boolean
   /** What the base and the reserve lack of carriedOverNextYear: zero when they cover it, the amount to tell with the red flag when they do not. */
   carriedOverShortfall: VersionResponseDtoDataVersionCarriedOverShortfall

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BudgetAttachmentPageResponseDtoDataItemsItem } from '~/shared/api/generated/model/budgets/budgetAttachmentPageResponseDtoDataItemsItem'
 import { useBudgetAttachmentLink } from '~/shared/api/generated/operations/budgets/budget-attachment-link'
+import { useBudgetCycleAttachmentList } from '~/shared/api/generated/operations/budgets/budget-cycle-attachment-list'
 import { useBudgetProposalAttachmentList } from '~/shared/api/generated/operations/budgets/budget-proposal-attachment-list'
 import { useBudgetVersionAttachmentList } from '~/shared/api/generated/operations/budgets/budget-version-attachment-list'
 import { useDashboardFormat } from '../../../dashboard-ui'
@@ -25,10 +26,12 @@ function formatBytes(bytes: number, locale: string) {
 
 function AttachmentRow({
   attachment,
+  checked,
   downloading,
   onDownload
 }: {
   attachment: Attachment
+  checked: boolean
   downloading: boolean
   onDownload: () => void
 }) {
@@ -56,6 +59,7 @@ function AttachmentRow({
           </span>
           {removed && ` · ${translate('attachments.removed')}`}
         </p>
+        {checked && <p className='text-xs text-muted-foreground'>{translate('attachments.checkedForm')}</p>}
       </div>
       {!removed && (
         <button
@@ -75,13 +79,28 @@ function AttachmentRow({
 }
 
 /** Read-only list: the Spending Approver reviews supporting files but never uploads or removes them. */
-export function ApprovalBudgetAttachments({ target, ownerId }: { target: 'version' | 'proposal'; ownerId: string }) {
+export function ApprovalBudgetAttachments({
+  source,
+  checkedAttachmentId
+}: {
+  source: { target: 'version' | 'proposal'; id: string } | { target: 'cycle'; year: number }
+  checkedAttachmentId?: string
+}) {
   const { t: translate } = useTranslation('approvalsBudget')
   const [page, setPage] = useState(1)
   const params = { page, pageSize }
-  const versionQuery = useBudgetVersionAttachmentList(ownerId, params, { query: { enabled: target === 'version' } })
-  const proposalQuery = useBudgetProposalAttachmentList(ownerId, params, { query: { enabled: target === 'proposal' } })
-  const query = target === 'version' ? versionQuery : proposalQuery
+  const ownerId = 'id' in source ? source.id : ''
+  const versionQuery = useBudgetVersionAttachmentList(ownerId, params, {
+    query: { enabled: source.target === 'version' }
+  })
+  const proposalQuery = useBudgetProposalAttachmentList(ownerId, params, {
+    query: { enabled: source.target === 'proposal' }
+  })
+  const cycleQuery = useBudgetCycleAttachmentList('year' in source ? source.year : 0, params, {
+    query: { enabled: source.target === 'cycle' }
+  })
+  const query = source.target === 'cycle' ? cycleQuery : source.target === 'version' ? versionQuery : proposalQuery
+  const title = translate(source.target === 'cycle' ? 'attachments.cycleTitle' : 'attachments.title')
   const result = query.data?.data
   const linkFeedback = useApprovalsFeedback([])
   const link = useBudgetAttachmentLink({
@@ -93,8 +112,8 @@ export function ApprovalBudgetAttachments({ target, ownerId }: { target: 'versio
     }
   })
   return (
-    <div role='region' aria-label={translate('attachments.title')}>
-      <ApprovalsSection title={translate('attachments.title')}>
+    <div role='region' aria-label={title}>
+      <ApprovalsSection title={title}>
         <ApprovalsQueryState query={query}>
           {result?.items.length ? (
             <ul className='divide-y divide-border/50 overflow-hidden rounded-lg border border-border/70 bg-surface'>
@@ -102,6 +121,7 @@ export function ApprovalBudgetAttachments({ target, ownerId }: { target: 'versio
                 <AttachmentRow
                   key={attachment.id}
                   attachment={attachment}
+                  checked={attachment.id === checkedAttachmentId}
                   downloading={link.isPending && link.variables?.id === attachment.id}
                   onDownload={() => {
                     if (!link.isPending) link.mutate({ id: attachment.id })

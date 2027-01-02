@@ -1,4 +1,14 @@
-﻿export const itOffboarding = {
+export const itOffboarding = {
+  roleFilter: 'Role to hand over',
+  roleFlags: {
+    SUPER_ADMIN_HOLDER: 'Super Admin',
+    FINANCE: 'Finance',
+    SPENDING_APPROVER: 'Spending approver',
+    IT_ADMIN_IN_CHARGE: 'Responsible IT Admin',
+    DEPARTMENT_HEAD: 'Department head',
+    WORKSPACE_OWNER: 'Workspace owner',
+    EMERGENCY_ACCOUNT_HOLDER: 'Emergency administrator account holder'
+  },
   unknown: 'Not available',
   title: 'Offboarding cases',
   subtitle: 'Lock the company account, revoke software rights and close the mailbox for leavers on time.',
@@ -48,7 +58,7 @@
   openRequests: 'Open requests',
   openGrants: 'Open grant tasks',
   provisioning: 'Open provisioning queue',
-  noPermission: 'Only an IT Admin may record evidence or open revocations for this case.',
+  noPermission: 'You are not assigned to this case.',
   note: 'Evidence / reason',
   cancellationReason: 'Reason',
   cancellationEvidence: 'Rollback / invitation recovery evidence (optional)',

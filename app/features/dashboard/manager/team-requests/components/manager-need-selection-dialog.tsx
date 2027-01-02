@@ -237,12 +237,7 @@ export function ManagerNeedSelectionDialog({
     <ManagerSection title={translate('requestDetail.decisionTitle')}>
       {content}
       {confirming && (
-        <Dialog
-          presentation='sheet'
-          title={translate('decision')}
-          hint={translate('confirmAction')}
-          onClose={() => setConfirming(false)}
-        >
+        <Dialog presentation='sheet' title={translate('decision')} onClose={() => setConfirming(false)}>
           <p className='text-sm'>
             {translate('needSelection.title', { count: rows.length })} ·{' '}
             {translate(

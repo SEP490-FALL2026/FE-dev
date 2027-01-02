@@ -160,7 +160,6 @@ export function ManagerLiveCreate({ onOpen }: { onOpen: (id: string) => void }) 
         <Dialog
           presentation='sheet'
           title={translate('groupDetails')}
-          hint={translate('confirmAction')}
           onClose={() => {
             if (!action.isPending) setPending(null)
           }}

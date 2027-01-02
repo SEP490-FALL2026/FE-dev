@@ -34,13 +34,15 @@ import { MobileFormActions } from '~/shared/ui/mobile-form-actions'
 
 export function LiveCreateForm({
   mode,
+  initialPlanId = '',
   assignmentId,
 
   onSelectTab,
   onDirty,
   onBusyChange
 }: {
-  mode: Exclude<RequestMode, 'proposal'>
+  mode: RequestMode
+  initialPlanId?: string
   assignmentId: string
   onSelectTab: (tab: EmployeeTabKey, params?: Record<string, string>) => void
   onDirty: () => void
@@ -58,7 +60,7 @@ export function LiveCreateForm({
   const [unconfirmedSources, setUnconfirmedSources] = useState<Record<string, boolean>>({})
   const assignments = useRequestAssignments(mode)
   const selectedAssignment = assignments.items.find((item) => item.assignmentId === selectedAssignmentId)
-  const selection = useEmployeeCatalogSelection()
+  const selection = useEmployeeCatalogSelection(initialPlanId, mode === 'group')
   const { plan, setPlan } = selection
   const workflow = useLiveRequestForm(
     mode,
@@ -173,14 +175,11 @@ export function LiveCreateForm({
         <EmployeeFormErrors fields={workflow.feedback.invalidFields} validation={validation}>
           <fieldset disabled={softwareBlocked} className='min-w-0 space-y-5'>
             {needsPreview && (
-              <EmployeeFormStep
-                step={1}
-                title={translate('ui.create.softwareStep')}
-                hint={translate('ui.create.softwareStepHint')}
-              >
+              <EmployeeFormStep step={1} title={translate('ui.create.softwareStep')}>
                 <EmployeeCatalogPicker
+                  group={mode === 'group'}
                   value={plan}
-
+                  startInCatalog={!!initialPlanId}
                   onSelectPlanId={(id) => {
                     validation.clear('planId')
                     onDirty()
@@ -201,9 +200,9 @@ export function LiveCreateForm({
                   invalid={!!validation.messages.planId}
                 />
                 <EmployeeCatalogPlanDetails selection={selection} />
+                {!plan && <p className='text-sm text-muted-foreground'>{flow('departmentSoftware.askHead')}</p>}
                 <div className='grid items-start gap-5 sm:grid-cols-2'>
                   <TermMonthsField
-                    allowLongTerm={false}
                     key={plan?.id ?? 'none'}
                     subject={plan?.provisioningType}
                     refusal={preview?.preview?.termRefusal ?? preview?.groupCheck?.termRefusal}
@@ -266,6 +265,7 @@ export function LiveCreateForm({
               </EmployeeFormStep>
             )}
             <EmployeeRequestDetailsFields
+              multiple={softwareRows.length > 0}
               mode={mode}
               assignments={assignments}
               assignmentId={selectedAssignmentId}
