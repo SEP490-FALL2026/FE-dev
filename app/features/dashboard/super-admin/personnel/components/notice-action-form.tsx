@@ -61,7 +61,11 @@ export function NoticeActionForm({
           {
             name: 'lastWorkingDay',
             type: 'date',
-            initial: notice.proposedOn || new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()),
+            initial:
+              notice.proposedOn ||
+              new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(
+                new Date()
+              ),
             description: translate('fieldHelp.lastWorkingDayNotice')
           },
           {
@@ -118,9 +122,14 @@ export function NoticeActionForm({
             ? { startedOn: value(values, 'startedOn'), approvedReturnOn: value(values, 'approvedReturnOn') }
             : (() => {
                 const blockNow = Boolean(values.get('blockAccessNow'))
-                const today = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+                const today = new Intl.DateTimeFormat('en-CA', {
+                  year: 'numeric',
+                  month: '2-digit',
+                  day: '2-digit'
+                }).format(new Date())
                 return {
-                  lastWorkingDay: value(values, 'lastWorkingDay') || (blockNow ? today : value(values, 'lastWorkingDay')),
+                  lastWorkingDay:
+                    value(values, 'lastWorkingDay') || (blockNow ? today : value(values, 'lastWorkingDay')),
                   accessBlockMode: blockNow ? 'BLOCK_NOW' : 'WITH_LAST_DAY',
                   successor: readSuccessor(values),
                   ...(values.get('cancelPendingTransfer') ? { cancelPendingTransfer: true as const } : {})

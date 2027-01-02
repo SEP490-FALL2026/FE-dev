@@ -67,7 +67,8 @@ export const policyLibrary = {
   fullName: 'Họ và tên',
   noAcknowledgement: 'Chưa xác nhận',
   errors: {
-    stepSet: 'Cấu trúc bước phê duyệt đã bị thay đổi. Vui lòng tải lại chính sách hiện hành và giữ nguyên các bước mặc định.',
+    stepSet:
+      'Cấu trúc bước phê duyệt đã bị thay đổi. Vui lòng tải lại chính sách hiện hành và giữ nguyên các bước mặc định.',
     systemItem:
       'Điều kiện tự động không hợp lệ. Vui lòng giữ nguyên mã hệ thống hoặc chuyển sang hình thức người phê duyệt kiểm tra.'
   }

@@ -67,9 +67,7 @@ function ApprovalTicketView({
       id={ticketId}
       decisionKind='spend'
       analysisId={analysisId}
-      beforeDecision={
-        <SpendDecisionAnalysis id={ticketId} ticket names={names} onAnalysisIdChange={setAnalysisId} />
-      }
+      beforeDecision={<SpendDecisionAnalysis id={ticketId} ticket names={names} onAnalysisIdChange={setAnalysisId} />}
       onOpenRequest={(requestId) => onSelectTab('request', { id: requestId })}
       onOpenBatch={(requestId) => {
         const batchId = pending.data?.find((item) => item.requestId === requestId)?.batchId

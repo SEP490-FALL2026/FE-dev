@@ -15,7 +15,8 @@ export const adminDepartmentEditor = {
       'Chỉ hiển thị thành viên của phòng có tài khoản vai trò Quản lý đã kích hoạt. Nếu chưa có, hãy cấp vai trò Quản lý ở mục Tài khoản trước.',
     vacateHelp:
       'Từ ngày hiệu lực, các yêu cầu của phòng sẽ tạm chờ đến khi có trưởng phòng mới. Trưởng phòng cũ vẫn giữ vai trò Quản lý cho tới khi được thay đổi.',
-    partialSave: 'Đã lưu thông tin phòng ban, nhưng chưa đổi được trưởng phòng. Vui lòng sửa mục được đánh dấu rồi lưu lại.',
+    partialSave:
+      'Đã lưu thông tin phòng ban, nhưng chưa đổi được trưởng phòng. Vui lòng sửa mục được đánh dấu rồi lưu lại.',
     unknownOutcome:
       'Chưa xác định được trạng thái lưu. Vui lòng đối chiếu thông tin đã nhập với dữ liệu phòng ban mới nhất trước khi thử lại. Trưởng phòng có lịch hiệu lực trong tương lai có thể chưa hiển thị ngay.',
     latestTitle: 'Dữ liệu phòng ban mới nhất',

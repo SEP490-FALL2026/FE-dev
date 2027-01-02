@@ -24,7 +24,9 @@ export function SpendBatchResults({
 }) {
   const { t: translate } = useTranslation('approvalsSpend')
   const { t: translateCommon } = useTranslation('approvals')
-  const hasRetryable = Boolean(onRetryItem && results.some((result) => result.outcome === BATCH_RESULT_OUTCOME.RETRYABLE))
+  const hasRetryable = Boolean(
+    onRetryItem && results.some((result) => result.outcome === BATCH_RESULT_OUTCOME.RETRYABLE)
+  )
   return (
     <ApprovalsSection title={translate('batchResults')}>
       <ApprovalsTable
